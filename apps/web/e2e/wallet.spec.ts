@@ -5,8 +5,8 @@ import { authTest as test, chooseTheme, expect, signInAs } from './support/fixtu
 
 test.describe('wallet', () => {
   // A fresh account (and an empty wallet) for every test; the first sign-in recreates it.
-  test.beforeEach(() => {
-    convexRun('devTools:deleteUser', { clerkId: process.env['E2E_STUDENT_ID'] });
+  test.beforeEach(async () => {
+    await convexRun('devTools:deleteUser', { clerkId: process.env['E2E_STUDENT_ID'] });
   });
 
   const balance = (page: Page) => page.getByTestId('wallet-balance');
@@ -109,8 +109,7 @@ test.describe('wallet', () => {
   });
 
   test('the ledger still adds up after the top-ups above', async () => {
-    const output = convexRun('ledger:verify', {});
-    const report = JSON.parse(output.slice(output.indexOf('{'), output.lastIndexOf('}') + 1)) as {
+    const report = (await convexRun('ledger:verify', {})) as {
       unbalancedTransactions: string[];
       wrongBalances: unknown[];
       illegalNegatives: string[];

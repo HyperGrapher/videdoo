@@ -10,8 +10,8 @@ const preferencesForm = (page: Page) =>
 test.describe('student', () => {
   // The tests change the account (language, currency, learning profile). Deleting it gives each test
   // a clean one: the first sign-in recreates it through users.syncMe.
-  test.beforeEach(() => {
-    convexRun('devTools:deleteUser', { clerkId: process.env['E2E_STUDENT_ID'] });
+  test.beforeEach(async () => {
+    await convexRun('devTools:deleteUser', { clerkId: process.env['E2E_STUDENT_ID'] });
   });
 
   test('signs in, lands on /app and sees the greeting, the Convex result and the nav', async ({
@@ -91,7 +91,8 @@ test.describe('student', () => {
   });
 
   test('signing out returns to the landing page', async ({ page }) => {
-    await signInAs(page, 'student');
+    // A new session: signing out ends it, and the saved one is used by the other tests.
+    await signInAs(page, 'student', '/app', { fresh: true });
     await page.getByRole('button', { name: 'Account menu' }).click();
     await page.getByRole('menuitem', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/$/);
@@ -143,7 +144,7 @@ test.describe('admin', () => {
     // The account is created on the first sign-in (users.syncMe), then the role is granted.
     await signInAs(page, 'admin', '/admin');
     await expect(page.getByTestId('no-access')).toBeVisible();
-    convexRun('devTools:setRoles', {
+    await convexRun('devTools:setRoles', {
       clerkId: process.env['E2E_ADMIN_ID'],
       roles: ['student', 'admin'],
     });

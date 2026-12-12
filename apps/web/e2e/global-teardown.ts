@@ -11,7 +11,7 @@ export default async function globalTeardown() {
   if (!hasAuthEnv()) return;
   for (const key of Object.keys(E2E_USERS) as E2eUserKey[]) {
     for (const id of await deleteClerkUserByEmail(E2E_USERS[key].email)) {
-      convexRun('devTools:deleteUser', { clerkId: id });
+      await convexRun('devTools:deleteUser', { clerkId: id });
     }
   }
 }

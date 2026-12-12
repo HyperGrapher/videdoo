@@ -33,6 +33,7 @@ jobs:
     name: End-to-end (web and Electron on Linux)
     runs-on: ubuntu-latest
     needs: check
+    timeout-minutes: 30
     # The tests create and delete the same two Clerk users and use one shared Convex dev deployment,
     # so only one e2e job may run at a time (a push and its pull request would otherwise collide).
     concurrency:
@@ -55,7 +56,13 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: apps/web
       - run: sudo apt-get update && sudo apt-get install -y xvfb
-      - run: pnpm e2e
+      # Separate steps (not `pnpm e2e`): Turborepo groups the output of parallel tasks, so the log
+      # would stay silent until the slow web suite ends. Each step also shows its own time.
+      - run: pnpm build
+      - name: Desktop e2e (Electron)
+        run: pnpm --filter @videdoo/desktop e2e
+      - name: Web e2e
+        run: pnpm --filter @videdoo/web e2e
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

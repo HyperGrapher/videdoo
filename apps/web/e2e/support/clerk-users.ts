@@ -1,5 +1,4 @@
-import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { ConvexHttpClient } from 'convex/browser';
 import { requireEnv } from './env';
 
 const API = 'https://api.clerk.com/v1';
@@ -52,15 +51,26 @@ export async function createClerkUser(key: E2eUserKey): Promise<string> {
   return ((await response.json()) as { id: string }).id;
 }
 
-/** Runs an internal Convex function with the deploy key (see convex/devTools.ts). */
-export function convexRun(fn: string, args: Record<string, unknown>) {
-  const backend = fileURLToPath(new URL('../../../../packages/backend', import.meta.url));
-  const script = fileURLToPath(new URL('scripts/convex.mjs', `file://${backend}/`));
-  const result = spawnSync(process.execPath, [script, 'run', fn, JSON.stringify(args)], {
-    cwd: backend,
-    encoding: 'utf8',
-  });
-  if (result.status !== 0)
-    throw new Error(`convex run ${fn} failed:\n${result.stdout}${result.stderr}`);
-  return result.stdout;
+const QUERIES = new Set(['ledger:verify']);
+
+let client: ConvexHttpClient | undefined;
+
+/**
+ * Runs an internal Convex function with the deploy key as admin (see convex/devTools.ts). One
+ * HTTP client for the whole run: starting the Convex CLI for every call took seconds each.
+ * Returns what the function returned.
+ */
+export async function convexRun(fn: string, args: Record<string, unknown>): Promise<unknown> {
+  if (!client) {
+    client = new ConvexHttpClient(requireEnv('VITE_CONVEX_URL'), { logger: false });
+    // Not in the public types, but how `convex run` itself calls internal functions.
+    (client as unknown as { setAdminAuth(key: string): void }).setAdminAuth(
+      requireEnv('CONVEX_DEPLOY_KEY'),
+    );
+  }
+  // Function names are plain strings here: the e2e tests do not import the generated API.
+  const name = fn as never;
+  return QUERIES.has(fn)
+    ? await client.query(name, args as never)
+    : await client.mutation(name, args as never);
 }

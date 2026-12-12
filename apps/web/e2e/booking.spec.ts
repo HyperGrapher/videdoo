@@ -28,7 +28,7 @@ async function teacherSession(browser: Browser, baseURL: string, options: Teache
   const page = await context.newPage();
   await signInAs(page, 'admin', '/app');
   await expect(page.locator('main h1')).toBeVisible();
-  convexRun('devTools:makeTeacher', {
+  await convexRun('devTools:makeTeacher', {
     clerkId: process.env['E2E_ADMIN_ID'],
     headline: 'Friendly Turkish for travellers',
     lesson25Cents: 1000,
@@ -38,7 +38,7 @@ async function teacherSession(browser: Browser, baseURL: string, options: Teache
     ...(options.trial ? { trial25Cents: 500 } : {}),
   });
   if (options.admin) {
-    convexRun('devTools:setRoles', {
+    await convexRun('devTools:setRoles', {
       clerkId: process.env['E2E_ADMIN_ID'],
       roles: ['student', 'teacher', 'admin'],
     });
@@ -79,11 +79,11 @@ async function pickSingle50(page: Page, week = 0) {
 const CAMPAIGN_NAME = 'E2E welcome students';
 
 test.describe('booking', () => {
-  test.beforeEach(() => {
+  test.beforeEach(async () => {
     // Campaigns are not tied to an account; remove the one the campaign test creates.
-    convexRun('devTools:deleteCampaignsNamed', { name: CAMPAIGN_NAME });
-    convexRun('devTools:deleteUser', { clerkId: process.env['E2E_STUDENT_ID'] });
-    convexRun('devTools:deleteUser', { clerkId: process.env['E2E_ADMIN_ID'] });
+    await convexRun('devTools:deleteCampaignsNamed', { name: CAMPAIGN_NAME });
+    await convexRun('devTools:deleteUser', { clerkId: process.env['E2E_STUDENT_ID'] });
+    await convexRun('devTools:deleteUser', { clerkId: process.env['E2E_ADMIN_ID'] });
   });
 
   test('request a lesson, the teacher accepts, the student cancels and gets the credits back', async ({
@@ -452,7 +452,7 @@ test.describe('booking', () => {
         ).toBeVisible();
         await noAxeViolations(teacher.page);
 
-        convexRun('devTools:setRoles', {
+        await convexRun('devTools:setRoles', {
           clerkId: process.env['E2E_ADMIN_ID'],
           roles: ['student', 'teacher', 'admin'],
         });

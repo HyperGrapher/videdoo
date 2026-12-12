@@ -19,7 +19,7 @@ export default async function globalSetup() {
   // Start every run from fresh users, so leftovers of an aborted run cannot leak in.
   for (const key of Object.keys(E2E_USERS) as E2eUserKey[]) {
     for (const id of await deleteClerkUserByEmail(E2E_USERS[key].email)) {
-      convexRun('devTools:deleteUser', { clerkId: id });
+      await convexRun('devTools:deleteUser', { clerkId: id });
     }
     process.env[`E2E_${key.toUpperCase()}_ID`] = await createClerkUser(key);
   }
