@@ -63,23 +63,23 @@ Free slots are computed (not stored): expand rules in the teacher's zone for the
 - `requestExpiresAt?`, `acceptedAt?`, `cancelledAt?`, `cancelReason?`, `cancelledBy?`
 - `revision?` (goes up when the lesson is accepted, rescheduled or ended; the calendar feed's `SEQUENCE`)
 - `endedAt?` (when the room closed: end + grace at most; decision G1)
-- `attendance`: `{ teacherJoinedAt?, studentJoinedAt?, teacherConnectedMs, studentConnectedMs, bothConnectedMs }`
+- `attendance?`: `{ teacher: { joinedAt?, connectedMs, segmentStart?, lastPingAt? }, student: { … }, bothConnectedMs }` (`segmentStart` and `lastPingAt` are the working state of the ping folding, cleared when the room closes; M6)
 - `verified`: bool (both connected for at least the configured share of the slot)
 - `confirmedAt?`, `autoConfirmAt?`, `escrowReleasedAt?`
 - `recordingId?`, `notesDocId` (prosemirror-sync document id)
 - `issueId?`
-- Indexes: `by_teacher_startsAt`, `by_student_startsAt`, `by_status_autoConfirmAt`, `by_status_requestExpiresAt`
+- Indexes: `by_teacher_startsAt`, `by_student_startsAt`, `by_status_endsAt` (the room-closing sweep), `by_status_requestExpiresAt`, `by_package`. (`by_status_autoConfirmAt` comes with auto-confirm.)
 
 **packages**
 - `studentId`, `teacherId`, `durationMin`, `size` (5/10/15/20), `unitPriceCents` (after discount), `singlePriceCents` (for expiry re-pricing), `commissionRateBp`, `campaignId?`
 - `lessonsUsed`, `purchasedAt`, `expiresAt` (purchasedAt + 6 months), `extendedUntil?`, `status`: `"active" | "used" | "expired"`
 - Indexes: `by_student`, `by_teacher`, `by_status_expiresAt`
 
-**attendanceEvents**: `lessonId`, `userId`, `type`: `"join" | "leave" | "ice_connected" | "ice_disconnected" | "audio_only_on" | "audio_only_off" | "rejoin"`, `at`. Index `by_lesson`. Used to compute `attendance` and as dispute evidence.
+**attendanceEvents**: `lessonId`, `userId`, `type`: `"join" | "leave" | "ice_connected" | "ice_disconnected" | "audio_only_on" | "audio_only_off" | "rejoin"`, `at`. Index `by_lesson` (`lessonId`, `at`). Used to compute `attendance` and as dispute evidence.
 
 ## Call signaling
 
-**signals**: `lessonId`, `fromUserId`, `toUserId`, `peer`: `"main" | "tablet"`, `type`: `"offer" | "answer" | "candidate" | "bye"`, `payload` (string), `createdAt`. Index `by_lesson_to_createdAt`. Deleted by a cron after 1 hour.
+**signals**: `lessonId`, `fromUserId`, `toUserId`, `peer`: `"main" | "tablet"`, `type`: `"offer" | "answer" | "candidate" | "bye" | "ready"` (`ready`: the student says it is here, see [05](05-call-and-studio.md#as-built-m6)), `payload` (string: JSON with the sender's session id `s`, the session it is meant for `t`, and the data `d`), `createdAt`. Indexes `by_lesson_to_createdAt` (`lessonId`, `toUserId`, `createdAt`) and `by_createdAt` (for the cleanup). Deleted by a cron after 1 hour.
 
 ## Recordings
 

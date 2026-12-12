@@ -74,6 +74,8 @@ Container check: filter unit tests; email rendering snapshot tests (Resend mocke
 
 ## M6. Call core (browser only)
 
+**Status: done in the container. See [docs/progress/M6.md](../progress/M6.md).**
+
 - Signaling via Convex `signals`, perfect negotiation, TURN credentials action (Cloudflare API), reconnect with ICE restart.
 - Student room page and a **teacher studio running in a browser tab** (mock desktop bridge).
 - Fixed transceivers, screen-share-only mode, device check that never blocks, Join button for autoplay.

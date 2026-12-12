@@ -280,6 +280,67 @@ test.describe('call', () => {
     }
   });
 
+  test('lowers the video on a bad connection, suggests audio only and recovers', async ({
+    browser,
+    baseURL,
+  }) => {
+    const rig = await openRig(browser, baseURL!);
+    try {
+      await joinBoth(rig);
+      await expectConnected(rig.teacher);
+      await expectConnected(rig.student);
+      await expectFramesFlowing(rig.student);
+
+      const maxBitrate = () =>
+        rig.teacher.evaluate(() => {
+          const pc = (window as unknown as Window).__pcs.at(-1)!;
+          const sender = pc.getSenders().find((item) => item.track?.kind === 'video');
+          return sender?.getParameters().encodings?.[0]?.maxBitrate ?? null;
+        });
+      // The teacher's connection reports a round trip of 0.9 s from now on.
+      await rig.teacher.evaluate((rtt) => {
+        const w = window as unknown as { __fakeRtt: number };
+        w.__fakeRtt = rtt;
+        const original = RTCPeerConnection.prototype.getStats;
+        RTCPeerConnection.prototype.getStats = async function (this: RTCPeerConnection) {
+          const report = await original.call(this);
+          if (!w.__fakeRtt) return report;
+          const map = new Map(report as unknown as Map<string, unknown>);
+          map.set('fake-pair', {
+            type: 'candidate-pair',
+            nominated: true,
+            state: 'succeeded',
+            currentRoundTripTime: w.__fakeRtt,
+            availableOutgoingBitrate: 3_000_000,
+          });
+          return map as unknown as RTCStatsReport;
+        };
+      }, 0.9);
+
+      await expect(rig.teacher.getByTestId('quality-badge')).toHaveAttribute('data-level', 'bad', {
+        timeout: 15_000,
+      });
+      // Sustained trouble lowers the outgoing video, one step at a time.
+      await expect.poll(maxBitrate, { timeout: 20_000 }).toBeLessThanOrEqual(1_200_000);
+      await expect.poll(() => number(rig.teacher, 'Video quality step')).toBeGreaterThanOrEqual(1);
+      // Twenty seconds of bad suggests audio only.
+      await expect(rig.teacher.getByText('Your connection is poor. Try Audio only.')).toBeVisible({
+        timeout: 30_000,
+      });
+      // The line recovers, and the video climbs back to the top step.
+      await rig.teacher.evaluate(() => {
+        (window as unknown as { __fakeRtt: number }).__fakeRtt = 0;
+      });
+      await expect(rig.teacher.getByTestId('quality-badge')).toHaveAttribute('data-level', 'good', {
+        timeout: 15_000,
+      });
+      await expect.poll(maxBitrate, { timeout: 60_000 }).toBe(2_500_000);
+      await expect.poll(() => number(rig.teacher, 'Video quality step')).toBe(0);
+    } finally {
+      await closeRig(rig);
+    }
+  });
+
   test('rejoin builds a new connection, and a reload on either side recovers', async ({
     browser,
     baseURL,
