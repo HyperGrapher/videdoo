@@ -2,11 +2,29 @@
   "$schema": "https://turbo.build/schema.json",
   "globalEnv": ["VITE_CONVEX_URL", "VITE_CLERK_PUBLISHABLE_KEY"],
   "tasks": {
-    "build": { "dependsOn": ["^build"], "outputs": ["dist/**", ".output/**", "out/**"] },
-    "dev": { "cache": false, "persistent": true },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".output/**", "out/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
     "lint": {},
-    "typecheck": { "dependsOn": ["^typecheck"] },
+    "typecheck": {
+      "dependsOn": ["^typecheck"]
+    },
     "test": {},
-    "e2e": { "dependsOn": ["build"], "cache": false }
-  }
+    "e2e": {
+      "dependsOn": ["build"],
+      "cache": false
+    }
+  },
+  "globalPassThroughEnv": [
+    "CI",
+    "DISPLAY",
+    "PLAYWRIGHT_CHROMIUM_PATH",
+    "PLAYWRIGHT_BROWSERS_PATH",
+    "ELECTRON_GET_USE_PROXY"
+  ]
 }

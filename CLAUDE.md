@@ -19,7 +19,9 @@ The plan lives in docs/plan/. Read docs/plan/00-overview.md first, then the doc 
 - pnpm install
 - pnpm dev (web + Convex), pnpm dev:desktop
 - pnpm lint && pnpm typecheck && pnpm test ← run before every commit
-- pnpm e2e (Playwright, Chromium with fake media devices)
+- pnpm e2e (Playwright, Chromium with fake media devices; builds first, then runs the web tests and the Electron `_electron` tests, which use xvfb-run on Linux)
+- In Claude Code Web, run `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm e2e` (the pre-installed Chromium; don't run `playwright install`). The web build needs `VITE_CONVEX_URL` from the environment.
+- `pnpm --filter @videdoo/backend codegen` runs `convex dev --once` with `CONVEX_DEPLOY_KEY` and refreshes `convex/_generated`, which is committed.
 
 ## Rules
 

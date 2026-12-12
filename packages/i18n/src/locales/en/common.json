@@ -39,5 +39,11 @@
     "placeholderTitle": "Placeholder card",
     "placeholderBody": "This card stands in for a feed item such as your next lesson.",
     "backendError": "Could not reach the backend"
+  },
+  "desktop": {
+    "title": "Teacher studio",
+    "about": "About this app",
+    "version": "Version",
+    "loading": "Loading…"
   }
 }

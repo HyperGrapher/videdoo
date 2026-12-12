@@ -1,0 +1,24 @@
+appId: app.videdoo.desktop
+productName: videdoo
+directories:
+  buildResources: build
+  output: release
+files:
+  - out/**
+  - package.json
+asar: true
+npmRebuild: false
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  # Unsigned for now (plan/06): fine for testing, needs signing before real teachers.
+  signAndEditExecutable: false
+  executableName: videdoo
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: videdoo-setup-${version}.${ext}
+  shortcutName: videdoo
+  createDesktopShortcut: true
+publish: null

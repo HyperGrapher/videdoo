@@ -39,5 +39,11 @@
     "placeholderTitle": "Örnek kart",
     "placeholderBody": "Bu kart, bir sonraki dersin gibi bir akış öğesinin yerini tutar.",
     "backendError": "Arka uca ulaşılamadı"
+  },
+  "desktop": {
+    "title": "Öğretmen stüdyosu",
+    "about": "Bu uygulama hakkında",
+    "version": "Sürüm",
+    "loading": "Yükleniyor…"
   }
 }
