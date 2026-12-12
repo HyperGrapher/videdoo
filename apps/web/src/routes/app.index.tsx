@@ -39,18 +39,6 @@ function StudentHome() {
       <PackagesCard />
       <NotificationsCard />
       <HealthCard />
-      {[1, 2].map((n) => (
-        <Card key={n}>
-          <CardHeader>
-            <CardTitle>
-              {t('hello.placeholderTitle')} {n}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            {t('hello.placeholderBody')}
-          </CardContent>
-        </Card>
-      ))}
     </>
   );
 }

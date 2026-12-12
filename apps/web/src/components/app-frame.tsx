@@ -6,31 +6,10 @@ import { useTranslation } from 'react-i18next';
 import type { Language } from '@videdoo/i18n';
 import type { Role } from '@videdoo/shared';
 import { AppShell, navItemsFor } from '@videdoo/ui/app-shell';
-import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
 import { applyLanguage, isLanguage, languageOptions } from '~/lib/language';
 import { RouterLink } from './router-link';
 import { RequireUser } from './guards';
 import { WalletBadge } from './wallet-badge';
-
-function RailPlaceholders() {
-  const { t } = useTranslation('common');
-  return (
-    <>
-      {[1, 2].map((n) => (
-        <Card key={n}>
-          <CardHeader>
-            <CardTitle>
-              {t('hello.placeholderTitle')} {n}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            {t('hello.placeholderBody')}
-          </CardContent>
-        </Card>
-      ))}
-    </>
-  );
-}
 
 /**
  * The signed-in frame for /app, /teach and /admin: guards sign-in, picks the nav for the role,
@@ -82,7 +61,6 @@ export function AppFrame({
             topBarExtra={
               area === 'student' && user.roles.includes('student') ? <WalletBadge /> : undefined
             }
-            rightRail={<RailPlaceholders />}
           >
             {children(user)}
           </AppShell>

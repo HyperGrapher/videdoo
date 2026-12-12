@@ -100,12 +100,11 @@ test.describe('student', () => {
   });
 
   test.describe('layout', () => {
-    test('1280px shows the side panels, 1024px hides them', async ({ page }) => {
+    test('no empty side-panel landmark while the right rail has no panels', async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
       await signInAs(page, 'student');
-      await expect(page.getByRole('complementary', { name: 'Side panels' })).toBeVisible();
-      await page.setViewportSize({ width: 1024, height: 800 });
-      await expect(page.getByRole('complementary', { name: 'Side panels' })).toBeHidden();
+      await expect(page.getByRole('main')).toBeVisible();
+      await expect(page.getByRole('complementary')).toHaveCount(0);
     });
 
     test('a phone gets the bottom tab bar', async ({ page }) => {

@@ -30,7 +30,7 @@ export interface AppShellProps {
   onSignOut?: () => void;
   /** Extra item in the top bar before Messages, e.g. the wallet balance. */
   topBarExtra?: React.ReactNode;
-  /** Side panels for the right rail (hidden below 1280 px). */
+  /** Side panels for the right rail (hidden below 1280 px). No panels, no empty landmark. */
   rightRail?: React.ReactNode;
   /** The page: a stack of cards. */
   children: React.ReactNode;
@@ -160,12 +160,14 @@ export function AppShell({
             <div className="mx-auto flex w-full max-w-[680px] flex-col gap-4">{children}</div>
           </main>
 
-          <aside
-            aria-label={t('shell.rightRail')}
-            className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto p-4 xl:block"
-          >
-            <div className="flex flex-col gap-4">{rightRail}</div>
-          </aside>
+          {rightRail ? (
+            <aside
+              aria-label={t('shell.rightRail')}
+              className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto p-4 xl:block"
+            >
+              <div className="flex flex-col gap-4">{rightRail}</div>
+            </aside>
+          ) : null}
         </div>
       </div>
 
