@@ -23,7 +23,11 @@ export default defineConfig({
     colorScheme: 'light',
     // Set when the machine has a Chromium that is not the one this Playwright version downloads
     // (e.g. the Claude Code Web container: PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium).
-    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined },
+    launchOptions: {
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined,
+      // Calls use Chromium's fake camera and microphone, and the permission prompt answers itself.
+      args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+    },
   },
   projects: [
     // Signs the test users in once and saves their browser state (e2e/.auth, not committed).

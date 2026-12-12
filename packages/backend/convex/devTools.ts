@@ -1,7 +1,12 @@
 import { ConvexError, v } from 'convex/values';
 import { accountKeys } from '@videdoo/shared';
 import type { Id } from './_generated/dataModel';
-import { internalAction, internalMutation, type MutationCtx } from './_generated/server';
+import {
+  internalAction,
+  internalMutation,
+  internalQuery,
+  type MutationCtx,
+} from './_generated/server';
 import { sendViaResend } from './emails';
 import { renderEmail } from './lib/email';
 import { presign, r2Config, uploadUrl } from './lib/r2';
@@ -314,6 +319,31 @@ export const createTestLesson = internalMutation({
       createdAt: Date.now(),
     });
     return lessonId;
+  },
+});
+
+/** What a call test needs to check about a lesson: status, attendance and the connection events. */
+export const lessonInfo = internalQuery({
+  args: { lessonId: v.string() },
+  handler: async (ctx, { lessonId: rawId }) => {
+    assertDevTools();
+    const lessonId = ctx.db.normalizeId('lessons', rawId);
+    const lesson = lessonId ? await ctx.db.get(lessonId) : null;
+    if (!lessonId || !lesson) return null;
+    const events = await ctx.db
+      .query('attendanceEvents')
+      .withIndex('by_lesson', (q) => q.eq('lessonId', lessonId))
+      .collect();
+    return {
+      status: lesson.status,
+      startsAt: lesson.startsAt,
+      endsAt: lesson.endsAt,
+      endedAt: lesson.endedAt ?? null,
+      verified: lesson.verified ?? null,
+      autoConfirmAt: lesson.autoConfirmAt ?? null,
+      attendance: lesson.attendance ?? null,
+      events: events.map((event) => ({ userId: event.userId, type: event.type, at: event.at })),
+    };
   },
 });
 

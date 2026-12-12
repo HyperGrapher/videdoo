@@ -26,6 +26,7 @@ describe('dev tools guard', () => {
         teacherClerkId: 'x',
         studentClerkId: 'y',
       }),
+      t.query(internal.devTools.lessonInfo, { lessonId: 'x' }),
       t.mutation(internal.devTools.shiftTestLesson, {
         lessonId: 'x',
         startsInMin: 1,
