@@ -30,7 +30,13 @@ import {
 } from './_generated/server';
 import { requireRole, requireUser } from './lib/auth';
 import { postTransaction } from './lib/ledger';
-import { endLessonWithRefund, lessonError, notify, scheduleReminders } from './lib/lessonOps';
+import {
+  assertPackageCovers,
+  endLessonWithRefund,
+  lessonError,
+  notify,
+  scheduleReminders,
+} from './lib/lessonOps';
 import { getPolicy } from './lib/policy';
 import { studentIsFree, teacherCanTake } from './lib/schedule';
 import { bookingKindValidator, learnableLanguageValidator } from './lib/validators';
@@ -383,6 +389,7 @@ export const proposeTime = mutation({
     }
 
     const slot = { startsAt, endsAt: startsAt + lesson.durationMin * MINUTE_MS };
+    await assertPackageCovers(ctx, lesson, slot.startsAt);
     const profile = await teacherProfileOf(ctx, lesson);
     if (!(await teacherCanTake(ctx, profile, now, slot, lesson._id)))
       throw lessonError('SLOT_TAKEN');
@@ -461,6 +468,7 @@ export const respondToProposal = mutation({
     const profile = await teacherProfileOf(ctx, lesson);
     const slot = { startsAt: proposal.startsAt, endsAt: proposal.endsAt };
     if (slot.startsAt <= now) throw lessonError('REQUEST_EXPIRED');
+    await assertPackageCovers(ctx, lesson, slot.startsAt);
     if (!(await teacherCanTake(ctx, profile, now, slot, lesson._id, true)))
       throw lessonError('SLOT_TAKEN');
     if (!(await studentIsFree(ctx, lesson.studentId, slot, lesson._id)))

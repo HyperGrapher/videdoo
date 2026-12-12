@@ -1,10 +1,10 @@
 /// <reference types="vite/client" />
 import { convexTest } from 'convex-test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HOUR_MS, MINUTE_MS } from '@videdoo/shared';
+import { HOUR_MS, MINUTE_MS, accountKeys } from '@videdoo/shared';
 import { api, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
-import { checkLedgerIntegrity } from './lib/ledger';
+import { checkLedgerIntegrity, postTransaction } from './lib/ledger';
 import schema from './schema';
 
 const modules = import.meta.glob(['./**/*.*s', '!./**/*.test.ts']);
@@ -693,6 +693,80 @@ describe('packages', () => {
     expect(await code(s.book({ kind: 'package', packageId, startsAt: START + 20 * HOUR_MS }))).toBe(
       'PACKAGE_USED_UP',
     );
+  });
+
+  describe('a package that is about to end', () => {
+    async function endingSoon() {
+      const { s, packageId } = await withPackage();
+      const endsAt = START + 2 * 24 * HOUR_MS;
+      await s.t.run(async (ctx) => ctx.db.patch(packageId, { expiresAt: endsAt }));
+      const { lessonId } = await s.book({ kind: 'package', packageId, startsAt: START });
+      return { s, packageId, lessonId, endsAt };
+    }
+
+    it('does not let a package lesson be moved past the end of the package', async () => {
+      const { s, lessonId, endsAt } = await endingSoon();
+      const proposeAt = (startsAt: number) =>
+        s.as.student.mutation(api.lessons.proposeTime, { lessonId, startsAt });
+      expect(await code(proposeAt(endsAt + HOUR_MS))).toBe('PACKAGE_EXPIRED');
+      await proposeAt(endsAt - 6 * HOUR_MS); // still covered
+    });
+
+    it('checks the end of the package again when the new time is accepted', async () => {
+      const { s, packageId, lessonId, endsAt } = await endingSoon();
+      await s.as.student.mutation(api.lessons.proposeTime, {
+        lessonId,
+        startsAt: endsAt - 6 * HOUR_MS,
+      });
+      await s.t.run(async (ctx) => ctx.db.patch(packageId, { expiresAt: START + HOUR_MS }));
+      expect(
+        await code(
+          s.as.teacher.mutation(api.lessons.respondToProposal, { lessonId, accept: true }),
+        ),
+      ).toBe('PACKAGE_EXPIRED');
+    });
+
+    it('refunds to the wallet when the package already ended, never to the closed package', async () => {
+      const { s, packageId, lessonId } = await endingSoon();
+      const walletBefore = await s.balance('student');
+      // What the hourly sweep does to a package that ended: remaining credits go to the wallet.
+      await s.t.run(async (ctx) => {
+        const pkg = (await ctx.db.get(packageId))!;
+        await postTransaction(ctx, {
+          type: 'package_expire',
+          idempotencyKey: `package_expire:${packageId}`,
+          packageId,
+          entries: [
+            { accountKey: accountKeys.package(packageId), amountCents: -pkg.remainingCents },
+            {
+              accountKey: accountKeys.studentWallet(pkg.studentId),
+              amountCents: pkg.remainingCents,
+            },
+          ],
+        });
+        await ctx.db.patch(packageId, { status: 'expired', remainingCents: 0 });
+      });
+      await s.as.student.mutation(api.lessons.cancel, { lessonId });
+
+      const lesson = await s.lesson(lessonId);
+      expect(lesson.status).toBe('cancelled_by_student');
+      const pkg = await s.t.run(async (ctx) => (await ctx.db.get(packageId))!);
+      expect(pkg.status).toBe('expired');
+      expect(pkg.remainingCents).toBe(0);
+      // The package's credits (7 600 left after the booking) plus the lesson's 1 900 are all in the wallet.
+      expect(await s.balance('student')).toBe(walletBefore + 9500);
+      const packageAccount = await s.t.run(
+        async (ctx) =>
+          (
+            await ctx.db
+              .query('ledgerAccounts')
+              .withIndex('by_key', (q) => q.eq('key', accountKeys.package(packageId)))
+              .unique()
+          )?.balanceCents,
+      );
+      expect(packageAccount ?? 0).toBe(0);
+      expect((await s.integrity()).unbalancedTransactions).toEqual([]);
+    });
   });
 
   it('is for one teacher, one duration and one student', async () => {

@@ -1,5 +1,11 @@
 import { ConvexError } from 'convex/values';
-import { accountKeys, type BookingPolicy, type LessonStatus, reminderTimes } from '@videdoo/shared';
+import {
+  accountKeys,
+  effectiveExpiry,
+  type BookingPolicy,
+  type LessonStatus,
+  reminderTimes,
+} from '@videdoo/shared';
 import { internal } from '../_generated/api';
 import type { Doc, Id } from '../_generated/dataModel';
 import type { MutationCtx } from '../_generated/server';
@@ -28,8 +34,11 @@ export async function endLessonWithRefund(
 ) {
   const now = Date.now();
   const escrow = accountKeys.escrow(lesson._id);
-  if (lesson.kind === 'package' && lesson.packageId) {
-    const pkg = await ctx.db.get(lesson.packageId);
+  const pkg =
+    lesson.kind === 'package' && lesson.packageId ? await ctx.db.get(lesson.packageId) : null;
+  // A package that already ended has paid its unused credits out to the wallet, so a refund must
+  // go to the wallet as well; the package account of a closed package would hold them for good.
+  if (lesson.kind === 'package' && lesson.packageId && pkg && pkg.status !== 'expired') {
     await postTransaction(ctx, {
       type: 'escrow_refund',
       idempotencyKey: `escrow_refund:${lesson._id}`,
@@ -42,13 +51,11 @@ export async function endLessonWithRefund(
         { accountKey: accountKeys.package(lesson.packageId), amountCents: lesson.priceCents },
       ],
     });
-    if (pkg) {
-      await ctx.db.patch(pkg._id, {
-        remainingCents: pkg.remainingCents + lesson.priceCents,
-        lessonsUsed: Math.max(0, pkg.lessonsUsed - 1),
-        status: pkg.status === 'used' ? 'active' : pkg.status,
-      });
-    }
+    await ctx.db.patch(pkg._id, {
+      remainingCents: pkg.remainingCents + lesson.priceCents,
+      lessonsUsed: Math.max(0, pkg.lessonsUsed - 1),
+      status: pkg.status === 'used' ? 'active' : pkg.status,
+    });
   } else {
     await postTransaction(ctx, {
       type: 'escrow_refund',
@@ -70,6 +77,22 @@ export async function endLessonWithRefund(
     requestExpiresAt: undefined,
     proposal: undefined,
   });
+}
+
+/**
+ * A package lesson may only be moved to a time the package still covers (it is checked when
+ * booking too). Other lessons are not affected.
+ */
+export async function assertPackageCovers(
+  ctx: MutationCtx,
+  lesson: Doc<'lessons'>,
+  startsAt: number,
+) {
+  if (lesson.kind !== 'package' || !lesson.packageId) return;
+  const pkg = await ctx.db.get(lesson.packageId);
+  if (!pkg || pkg.status === 'expired' || startsAt > effectiveExpiry(pkg)) {
+    throw lessonError('PACKAGE_EXPIRED');
+  }
 }
 
 /** In-app reminders before a lesson (plan/03; e-mail comes with M5). Stale ones check the start time. */
