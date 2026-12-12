@@ -1,0 +1,8 @@
+{
+  "extends": "@videdoo/config/tsconfig/react.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": { "@videdoo/ui/*": ["./src/*"] }
+  },
+  "include": ["src", "*.ts"]
+}
