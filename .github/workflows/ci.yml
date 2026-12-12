@@ -35,6 +35,11 @@ jobs:
     name: End-to-end (web and Electron on Linux)
     runs-on: ubuntu-latest
     needs: check
+    # The tests create and delete the same two Clerk users and use one shared Convex dev deployment,
+    # so only one e2e job may run at a time (a push and its pull request would otherwise collide).
+    concurrency:
+      group: e2e-shared-dev-services
+      cancel-in-progress: false
     # The web app talks to the Convex dev deployment and Clerk, so it needs their public values.
     # The signed-in tests also need the two secrets below; without them those tests are skipped.
     if: ${{ vars.VITE_CONVEX_URL != '' && vars.VITE_CLERK_PUBLISHABLE_KEY != '' }}
