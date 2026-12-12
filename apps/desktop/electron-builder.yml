@@ -8,6 +8,15 @@ files:
   - package.json
 asar: true
 npmRebuild: false
+# Fuses are flipped in the packaged exe: it cannot be run as plain Node (ELECTRON_RUN_AS_NODE),
+# take NODE_OPTIONS or --inspect, and only loads the app from its integrity-checked asar.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableCookieEncryption: true
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
 win:
   target:
     - target: nsis

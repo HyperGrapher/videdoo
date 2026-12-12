@@ -1,4 +1,4 @@
-import { v } from 'convex/values';
+import { ConvexError, v } from 'convex/values';
 import { accountKeys } from '@videdoo/shared';
 import type { Id } from './_generated/dataModel';
 import { internalMutation, type MutationCtx } from './_generated/server';
@@ -8,10 +8,19 @@ import { roleValidator } from './lib/validators';
 // Internal functions: not callable from the browser, only with a deploy key
 // (`npx convex run devTools:setRoles ...`). Used by the e2e tests, which cannot click through
 // the Convex dashboard. Granting admin by hand in the dashboard stays the real process.
+//
+// These functions grant roles and rewrite ledger history, and they are deployed everywhere, so
+// every handler first calls `assertDevTools`: they only run where `DEV_TOOLS=on` is set (the dev
+// deployment, never production; docs/plan/01).
+
+export function assertDevTools(env: Record<string, string | undefined> = process.env): void {
+  if (env['DEV_TOOLS'] !== 'on') throw new ConvexError({ code: 'DISABLED' });
+}
 
 export const setRoles = internalMutation({
   args: { clerkId: v.string(), roles: v.array(roleValidator) },
   handler: async (ctx, { clerkId, roles }) => {
+    assertDevTools();
     const user = await ctx.db
       .query('users')
       .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
@@ -39,6 +48,7 @@ export const makeTeacher = internalMutation({
     minNoticeMinutes: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
+    assertDevTools();
     const { clerkId, headline, lesson25Cents, lesson50Cents } = args;
     const user = await ctx.db
       .query('users')
@@ -213,6 +223,7 @@ async function purgeWalletLedger(ctx: MutationCtx, userId: Id<'users'>) {
 export const deleteCampaignsNamed = internalMutation({
   args: { name: v.string() },
   handler: async (ctx, { name }) => {
+    assertDevTools();
     const rows = await ctx.db.query('commissionCampaigns').collect();
     let removed = 0;
     for (const row of rows) {
@@ -227,6 +238,7 @@ export const deleteCampaignsNamed = internalMutation({
 export const deleteUser = internalMutation({
   args: { clerkId: v.string() },
   handler: async (ctx, { clerkId }) => {
+    assertDevTools();
     const user = await ctx.db
       .query('users')
       .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
@@ -245,6 +257,11 @@ export const deleteUser = internalMutation({
       .withIndex('by_user', (q) => q.eq('userId', user._id))
       .unique();
     if (profile) await ctx.db.delete(profile._id);
+    const uploads = await ctx.db
+      .query('uploads')
+      .withIndex('by_user_createdAt', (q) => q.eq('userId', user._id))
+      .collect();
+    for (const row of uploads) await ctx.db.delete(row._id);
     const audit = await ctx.db.query('auditLog').order('desc').take(500);
     for (const row of audit) {
       if (
@@ -266,6 +283,7 @@ export const deleteUser = internalMutation({
 export const r2Probe = internalMutation({
   args: { name: v.string(), size: v.number() },
   handler: async (_ctx, { name, size }) => {
+    assertDevTools();
     const config = r2Config();
     if (!config) return null;
     const key = `probe/${name}`;

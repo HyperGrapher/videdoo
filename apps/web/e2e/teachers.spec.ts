@@ -52,7 +52,7 @@ async function adminPage(browser: Browser, baseURL: string, path: string) {
   await mockR2(page);
   await signInAs(page, 'admin', '/app');
   await expect(page.locator('main h1')).toBeVisible();
-  convexRun('devTools:setRoles', {
+  await convexRun('devTools:setRoles', {
     clerkId: process.env['E2E_ADMIN_ID'],
     roles: ['student', 'admin'],
   });
@@ -121,9 +121,9 @@ async function fillWizard(
 test.describe('teachers', () => {
   // Fresh accounts for every test (applications, profiles and prices go with them); the admin
   // account is created again, with its role, by adminPage().
-  test.beforeEach(() => {
-    convexRun('devTools:deleteUser', { clerkId: process.env['E2E_STUDENT_ID'] });
-    convexRun('devTools:deleteUser', { clerkId: process.env['E2E_ADMIN_ID'] });
+  test.beforeEach(async () => {
+    await convexRun('devTools:deleteUser', { clerkId: process.env['E2E_STUDENT_ID'] });
+    await convexRun('devTools:deleteUser', { clerkId: process.env['E2E_ADMIN_ID'] });
   });
 
   test('apply, get approved, set prices and be found in search', async ({
@@ -319,13 +319,13 @@ test.describe('teachers', () => {
     // Both accounts exist now: make two listed teachers (no application, no files).
     const admin = await adminPage(browser, baseURL!, '/app');
     await admin.context.close();
-    convexRun('devTools:makeTeacher', {
+    await convexRun('devTools:makeTeacher', {
       clerkId: process.env['E2E_ADMIN_ID'],
       headline: 'Exam coaching in Turkish',
       lesson25Cents: 2000,
       lesson50Cents: 3500,
     });
-    convexRun('devTools:makeTeacher', {
+    await convexRun('devTools:makeTeacher', {
       clerkId: process.env['E2E_STUDENT_ID'],
       headline: 'Patient Turkish for beginners',
       lesson25Cents: 800,
@@ -372,7 +372,7 @@ test.describe('teachers', () => {
         await page.setViewportSize({ width: 1280, height: 800 });
         await signInAs(page, 'student', '/app');
         await expect(page.locator('main h1')).toBeVisible();
-        convexRun('devTools:makeTeacher', {
+        await convexRun('devTools:makeTeacher', {
           clerkId: process.env['E2E_STUDENT_ID'],
           headline: 'Patient Turkish for beginners',
           lesson25Cents: 800,
@@ -433,9 +433,7 @@ test.describe('R2 round trip', () => {
   test('a signed URL accepts the signed file, refuses another size, and the file can be read and deleted', async () => {
     test.skip(!hasAuthEnv(), 'needs CONVEX_DEPLOY_KEY');
     const name = `e2e-${Date.now()}.txt`;
-    const output = convexRun('devTools:r2Probe', { name, size: 11 });
-    const start = output.indexOf('{');
-    const probe = (start === -1 ? null : JSON.parse(output.slice(start))) as {
+    const probe = (await convexRun('devTools:r2Probe', { name, size: 11 })) as {
       put: { url: string; headers: Record<string, string> };
       get: string;
       delete: string;

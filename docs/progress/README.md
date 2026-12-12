@@ -32,3 +32,10 @@ PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm e2e
 ```
 
 The container needs `VITE_CONVEX_URL`, `VITE_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `CONVEX_DEPLOY_KEY` in its environment. Without the last two the signed-in e2e tests are skipped (not failed). Locally, the same names go in the root `.env.local`.
+
+## Demo data
+
+`pnpm seed` fills the Convex deployment named in the root `.env.local` with 24 demo teachers (all ten languages, community and professional, prices, packages, weekly hours, avatars and a placeholder intro video uploaded to R2 under `seed/`), 8 demo students with learning profiles and credits, and one commission campaign. `pnpm seed:clear` removes it. It is safe to run again (nothing is duplicated). It needs `DEV_TOOLS=on` on the deployment, like the other dev tools, and uses `@faker-js/faker` in `packages/backend/scripts/seed.mjs` (the Convex side is `convex/seed.ts`). Demo accounts have a `seed_` Clerk id, so nobody can sign in as them; they only fill search, profiles and booking slots.
+
+**The e2e tests and the demo data do not share a deployment.** The web e2e tests expect an empty marketplace (for example "1 teacher" in search and no campaigns), so run `pnpm seed:clear` before `pnpm e2e` and before opening a PR whose CI uses the same deployment, or point the e2e tests (and CI) at a second deployment.
+

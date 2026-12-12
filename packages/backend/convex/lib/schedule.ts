@@ -10,10 +10,12 @@ import {
 import type { Doc, Id } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
 
-/** Lessons of a person that overlap (or sit near) a range and still hold their time. */
+/**
+ * Lessons of a person that overlap (or sit near) a range and still hold their time. A person can
+ * both teach and learn, so lessons on either side count, whichever side is being booked.
+ */
 export async function occupiedIntervals(
   ctx: QueryCtx,
-  by: 'teacher' | 'student',
   userId: Id<'users'>,
   fromMs: number,
   toMs: number,
@@ -21,28 +23,31 @@ export async function occupiedIntervals(
 ): Promise<Interval[]> {
   // A lesson is at most 50 minutes long; widen the range by a day to catch every overlap.
   const lower = fromMs - DAY_MS;
-  const rows =
-    by === 'teacher'
-      ? await ctx.db
-          .query('lessons')
-          .withIndex('by_teacher_startsAt', (q) =>
-            q
-              .eq('teacherId', userId)
-              .gte('startsAt', lower)
-              .lt('startsAt', toMs + DAY_MS),
-          )
-          .collect()
-      : await ctx.db
-          .query('lessons')
-          .withIndex('by_student_startsAt', (q) =>
-            q
-              .eq('studentId', userId)
-              .gte('startsAt', lower)
-              .lt('startsAt', toMs + DAY_MS),
-          )
-          .collect();
-  return rows
-    .filter((lesson) => lesson._id !== exceptLessonId && OCCUPYING_STATUSES.includes(lesson.status))
+  const teaching = await ctx.db
+    .query('lessons')
+    .withIndex('by_teacher_startsAt', (q) =>
+      q
+        .eq('teacherId', userId)
+        .gte('startsAt', lower)
+        .lt('startsAt', toMs + DAY_MS),
+    )
+    .collect();
+  const learning = await ctx.db
+    .query('lessons')
+    .withIndex('by_student_startsAt', (q) =>
+      q
+        .eq('studentId', userId)
+        .gte('startsAt', lower)
+        .lt('startsAt', toMs + DAY_MS),
+    )
+    .collect();
+  const seen = new Set<Id<'lessons'>>();
+  return [...teaching, ...learning]
+    .filter((lesson) => {
+      if (seen.has(lesson._id)) return false;
+      seen.add(lesson._id);
+      return lesson._id !== exceptLessonId && OCCUPYING_STATUSES.includes(lesson.status);
+    })
     .map((lesson) => ({ startsAt: lesson.startsAt, endsAt: lesson.endsAt }));
 }
 
@@ -73,7 +78,7 @@ export async function loadSchedule(
   return {
     rules,
     exceptions,
-    busy: await occupiedIntervals(ctx, 'teacher', profile.userId, fromMs, toMs, exceptLessonId),
+    busy: await occupiedIntervals(ctx, profile.userId, fromMs, toMs, exceptLessonId),
     timeZone: profile.timeZone,
     now,
     minNoticeMinutes: profile.minNoticeMinutes,
@@ -121,13 +126,6 @@ export async function studentIsFree(
   slot: Slot,
   exceptLessonId?: Id<'lessons'>,
 ): Promise<boolean> {
-  const busy = await occupiedIntervals(
-    ctx,
-    'student',
-    studentId,
-    slot.startsAt,
-    slot.endsAt,
-    exceptLessonId,
-  );
+  const busy = await occupiedIntervals(ctx, studentId, slot.startsAt, slot.endsAt, exceptLessonId);
   return !busy.some((lesson) => slot.startsAt < lesson.endsAt && slot.endsAt > lesson.startsAt);
 }

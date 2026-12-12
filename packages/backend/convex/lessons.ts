@@ -30,7 +30,13 @@ import {
 } from './_generated/server';
 import { requireRole, requireUser } from './lib/auth';
 import { postTransaction } from './lib/ledger';
-import { endLessonWithRefund, lessonError, notify, scheduleReminders } from './lib/lessonOps';
+import {
+  assertPackageCovers,
+  endLessonWithRefund,
+  lessonError,
+  notify,
+  scheduleReminders,
+} from './lib/lessonOps';
 import { getPolicy } from './lib/policy';
 import { studentIsFree, teacherCanTake } from './lib/schedule';
 import { bookingKindValidator, learnableLanguageValidator } from './lib/validators';
@@ -383,6 +389,7 @@ export const proposeTime = mutation({
     }
 
     const slot = { startsAt, endsAt: startsAt + lesson.durationMin * MINUTE_MS };
+    await assertPackageCovers(ctx, lesson, slot.startsAt);
     const profile = await teacherProfileOf(ctx, lesson);
     if (!(await teacherCanTake(ctx, profile, now, slot, lesson._id)))
       throw lessonError('SLOT_TAKEN');
@@ -461,6 +468,7 @@ export const respondToProposal = mutation({
     const profile = await teacherProfileOf(ctx, lesson);
     const slot = { startsAt: proposal.startsAt, endsAt: proposal.endsAt };
     if (slot.startsAt <= now) throw lessonError('REQUEST_EXPIRED');
+    await assertPackageCovers(ctx, lesson, slot.startsAt);
     if (!(await teacherCanTake(ctx, profile, now, slot, lesson._id, true)))
       throw lessonError('SLOT_TAKEN');
     if (!(await studentIsFree(ctx, lesson.studentId, slot, lesson._id)))
@@ -583,7 +591,28 @@ async function withNames(ctx: QueryCtx, lessons: Doc<'lessons'>[]) {
   };
   return await Promise.all(
     lessons.map(async (lesson) => ({
-      ...lesson,
+      // Only what the pages show: not the platform's cut (commissionRateBp, campaignId).
+      _id: lesson._id,
+      _creationTime: lesson._creationTime,
+      teacherId: lesson.teacherId,
+      studentId: lesson.studentId,
+      language: lesson.language,
+      kind: lesson.kind,
+      packageId: lesson.packageId,
+      durationMin: lesson.durationMin,
+      startsAt: lesson.startsAt,
+      endsAt: lesson.endsAt,
+      priceCents: lesson.priceCents,
+      status: lesson.status,
+      requestNote: lesson.requestNote,
+      learningSnapshot: lesson.learningSnapshot,
+      requestExpiresAt: lesson.requestExpiresAt,
+      acceptedAt: lesson.acceptedAt,
+      cancelledAt: lesson.cancelledAt,
+      cancelledBy: lesson.cancelledBy,
+      cancelReason: lesson.cancelReason,
+      proposal: lesson.proposal,
+      createdAt: lesson.createdAt,
       teacherName: await nameOf(lesson.teacherId),
       studentName: await nameOf(lesson.studentId),
     })),

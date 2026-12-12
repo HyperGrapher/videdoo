@@ -31,10 +31,13 @@ export const history = query({
     const items = await Promise.all(
       page.page.map(async (entry) => {
         const transaction = await ctx.db.get(entry.transactionId);
+        // An entry always belongs to a transaction; a missing one means the ledger is broken, which
+        // must not look like a normal admin change.
+        if (!transaction) throw new ConvexError({ code: 'LEDGER_BROKEN' });
         return {
           _id: entry._id,
-          type: transaction?.type ?? 'admin_adjust',
-          reason: transaction?.reason,
+          type: transaction.type,
+          reason: transaction.reason,
           amountCents: entry.amountCents,
           createdAt: entry.createdAt,
         };

@@ -21,15 +21,18 @@ export default defineConfig({
     trace: 'off',
     // Make "System" resolve to light unless a test says otherwise.
     colorScheme: 'light',
+    // Set when the machine has a Chromium that is not the one this Playwright version downloads
+    // (e.g. the Claude Code Web container: PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium).
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined },
   },
   projects: [
+    // Signs the test users in once and saves their browser state (e2e/.auth, not committed).
+    { name: 'setup', testMatch: /auth\.setup\.ts/ },
     {
       name: 'chromium',
+      dependencies: ['setup'],
       use: {
         ...devices['Desktop Chrome'],
-        // Set when the machine has a Chromium that is not the one this Playwright version downloads
-        // (e.g. the Claude Code Web container: PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium).
-        launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined },
       },
     },
   ],

@@ -28,10 +28,12 @@ import type * as lib_teachers from "../lib/teachers.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as notifications from "../notifications.js";
 import type * as packages from "../packages.js";
+import type * as seed from "../seed.js";
 import type * as settings from "../settings.js";
 import type * as teacher from "../teacher.js";
 import type * as teacherApplications from "../teacherApplications.js";
 import type * as teachers from "../teachers.js";
+import type * as uploads from "../uploads.js";
 import type * as users from "../users.js";
 import type * as wallet from "../wallet.js";
 
@@ -62,10 +64,12 @@ declare const fullApi: ApiFromModules<{
   "lib/validators": typeof lib_validators;
   notifications: typeof notifications;
   packages: typeof packages;
+  seed: typeof seed;
   settings: typeof settings;
   teacher: typeof teacher;
   teacherApplications: typeof teacherApplications;
   teachers: typeof teachers;
+  uploads: typeof uploads;
   users: typeof users;
   wallet: typeof wallet;
 }>;

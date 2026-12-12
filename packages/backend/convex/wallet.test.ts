@@ -223,6 +223,20 @@ describe('wallet.history', () => {
   });
 });
 
+describe('wallet.history on a broken ledger', () => {
+  it('throws instead of showing an entry without a transaction as an admin change', async () => {
+    const { t, as } = await signedUp();
+    await as.mutation(api.wallet.topUp, { credits: 10, idempotencyKey: 'attempt-0001' });
+    await t.run(async (ctx) => {
+      const entry = await ctx.db.query('ledgerEntries').first();
+      await ctx.db.delete(entry!.transactionId);
+    });
+    expect(
+      await code(as.query(api.wallet.history, { paginationOpts: { numItems: 10, cursor: null } })),
+    ).toBe('LEDGER_BROKEN');
+  });
+});
+
 describe('settings', () => {
   it('returns the defaults until the admin overrides a group', async () => {
     const { t, as } = await signedUp();

@@ -7,6 +7,16 @@ export function applicationKeyPrefix(userId: string, purpose?: string): string {
   return `teacher-applications/${userId}/${purpose ? `${purpose}/` : ''}`;
 }
 
+/** The whole key `createUploadUrl` makes: nothing else is accepted, so no `..` or other tricks. */
+const APPLICATION_KEY =
+  /^teacher-applications\/([a-z0-9]+)\/(photo|introVideo|credential)\/[0-9a-f-]{36}-[a-z0-9-]{1,40}\.(jpg|png|webp|mp4|webm|mov|pdf|bin)$/;
+
+/** True only for a key this server issued for this user and this purpose. */
+export function isOwnApplicationKey(key: string, userId: string, purpose: string): boolean {
+  const match = APPLICATION_KEY.exec(key);
+  return match !== null && match[1] === userId && match[2] === purpose;
+}
+
 /** The cheapest regular lesson price of a teacher, in credit cents (what search shows as "from"). */
 export function fromPriceCents(prices: LessonPrices): number | undefined {
   const regular = [prices.lesson25, prices.lesson50].filter((p): p is number => p !== undefined);

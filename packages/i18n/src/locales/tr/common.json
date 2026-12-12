@@ -373,6 +373,7 @@
       "tooBig": "Bu dosya çok büyük.",
       "notConfigured": "Dosya yükleme henüz kurulmadı. Daha sonra tekrar dene.",
       "locked": "Bu başvuru şu anda düzenlenemez.",
+      "limit": "Bugün çok fazla dosya yükledin. Yarın tekrar dene.",
       "existing": "Bir dosya yüklendi."
     },
     "errors": {

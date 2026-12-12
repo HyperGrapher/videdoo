@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { convexTest } from 'convex-test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { api } from './_generated/api';
+import { api, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { r2Config, uploadUrl } from './lib/r2';
 import schema from './schema';
@@ -178,6 +178,115 @@ describe('teacherApplications', () => {
     ).toBe('INVALID_DRAFT');
   });
 
+  it('refuses keys that climb out of the owner folder or are not in the issued format', async () => {
+    const { t, ada } = await setup();
+    const bob = t.withIdentity(other);
+    await bob.mutation(api.users.syncMe, syncArgs);
+    const bobsPhoto = await keyFor(bob, 'photo');
+    const own = await keyFor(ada, 'photo');
+    const [, adaId, , file = ''] = own.split('/');
+    const bobId = bobsPhoto.split('/')[1];
+    const bad = [
+      `teacher-applications/${adaId}/photo/../../${bobId}/photo/${bobsPhoto.split('/')[3]}`,
+      `teacher-applications/${adaId}/photo/../../../probe/x.jpg`,
+      `teacher-applications/${adaId}/photo/./${file}`,
+      `teacher-applications/${adaId}/photo//${file}`,
+      `teacher-applications/${adaId}/photo/${file}/..`,
+      `teacher-applications/${adaId}/photo/not-a-uuid.jpg`,
+      `teacher-applications/${adaId}/photo/${file.replace(/\.jpg$/, '.exe')}`,
+      `teacher-applications/${bobId}/photo/${file}`,
+      `teacher-applications/${adaId}/introVideo/${file}`,
+    ];
+    for (const photoKey of bad) {
+      expect(await code(ada.mutation(api.teacherApplications.saveDraft, { photoKey }))).toBe(
+        'INVALID_DRAFT',
+      );
+    }
+    // The key the server issued is still accepted.
+    await ada.mutation(api.teacherApplications.saveDraft, { photoKey: own });
+  });
+
+  it('refuses a well-formed key that this server never issued', async () => {
+    const { ada } = await setup();
+    const own = await keyFor(ada, 'photo');
+    const [prefix, userId, purpose] = own.split('/');
+    const forged = `${prefix}/${userId}/${purpose}/${crypto.randomUUID()}-forged.jpg`;
+    expect(await code(ada.mutation(api.teacherApplications.saveDraft, { photoKey: forged }))).toBe(
+      'INVALID_DRAFT',
+    );
+  });
+
+  it('allows 20 upload URLs a day and a new day starts the count again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-12T10:00:00Z'));
+      const { ada } = await setup();
+      for (let i = 0; i < 20; i += 1) await keyFor(ada, 'photo');
+      expect(await code(keyFor(ada, 'photo'))).toBe('UPLOAD_LIMIT');
+      vi.setSystemTime(new Date('2026-12-13T10:01:00Z'));
+      await keyFor(ada, 'photo');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('marks saved files as attached and deletes only the old unattached ones', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      vi.setSystemTime(new Date('2026-12-12T10:00:00Z'));
+      const { t, ada } = await setup();
+      const kept = await keyFor(ada, 'photo');
+      const dropped = await keyFor(ada, 'introVideo');
+      await ada.mutation(api.teacherApplications.saveDraft, { photoKey: kept });
+
+      // Not old enough yet.
+      expect(await t.action(internal.uploads.cleanupOrphans, {})).toEqual({
+        deleted: 0,
+        failed: 0,
+      });
+
+      vi.setSystemTime(new Date('2026-12-14T10:00:00Z'));
+      expect(await t.action(internal.uploads.cleanupOrphans, {})).toEqual({
+        deleted: 1,
+        failed: 0,
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+      expect(init.method).toBe('DELETE');
+      expect(url).toContain(dropped);
+
+      const rows = await t.run((ctx) => ctx.db.query('uploads').collect());
+      expect(rows.map((row) => row.key)).toEqual([kept]);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps a row when R2 refuses the delete, so the next run tries again', async () => {
+    const { t, ada } = await setup();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 500 })),
+    );
+    try {
+      vi.setSystemTime(new Date('2026-12-12T10:00:00Z'));
+      await keyFor(ada, 'photo');
+      vi.setSystemTime(new Date('2026-12-14T10:00:00Z'));
+      expect(await t.action(internal.uploads.cleanupOrphans, {})).toEqual({
+        deleted: 0,
+        failed: 1,
+      });
+      expect(await t.run((ctx) => ctx.db.query('uploads').collect())).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('keeps list sizes within the limits', async () => {
     const { ada } = await setup();
     expect(
@@ -316,6 +425,53 @@ describe('adminApplications', () => {
       const audit = await ctx.db.query('auditLog').collect();
       expect(audit.map((a) => a.action)).toEqual(['teacherApplication.approve']);
     });
+  });
+
+  it('does not approve a suspended applicant', async () => {
+    const { t, ada, admin } = await setup();
+    await fillApplication(ada, 'community');
+    await ada.mutation(api.teacherApplications.submit, {});
+    const [row] = await admin.query(api.adminApplications.list, { status: 'submitted' });
+    await t.run(async (ctx) => {
+      const account = await ctx.db
+        .query('users')
+        .filter((q) => q.eq(q.field('email'), applicant.email))
+        .unique();
+      await ctx.db.patch(account!._id, { status: 'suspended' });
+    });
+    expect(
+      await code(
+        admin.mutation(api.adminApplications.approve, {
+          applicationId: row!._id as Id<'teacherApplications'>,
+        }),
+      ),
+    ).toBe('APPLICANT_INACTIVE');
+    expect(await t.run((ctx) => ctx.db.query('teacherProfiles').collect())).toHaveLength(0);
+  });
+
+  it('hides a teacher whose account is suspended from search and the profile page', async () => {
+    const { t, ada, admin } = await approved();
+    const priced = { lesson25: 800 };
+    await ada.mutation(api.teachers.updatePricing, {
+      prices: priced,
+      packageDiscounts: {},
+      offersTrial: false,
+    });
+    const found = await t.query(api.teachers.search, {});
+    expect(found.total).toBe(1);
+    const profileId = found.items[0]!._id;
+    expect(await t.query(api.teachers.get, { teacherId: profileId })).not.toBeNull();
+
+    await t.run(async (ctx) => {
+      const owner = await ctx.db
+        .query('users')
+        .filter((q) => q.eq(q.field('email'), applicant.email))
+        .unique();
+      await ctx.db.patch(owner!._id, { status: 'suspended' });
+    });
+    expect(await t.query(api.teachers.search, {})).toEqual({ items: [], total: 0 });
+    expect(await t.query(api.teachers.get, { teacherId: profileId })).toBeNull();
+    void admin;
   });
 
   it('cannot approve or reject the same application twice', async () => {
