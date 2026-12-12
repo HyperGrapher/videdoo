@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videdoo · Teacher desktop studio (mockup)</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  body { background: #3b3b44; min-height: 100vh; }
+  .desk { padding: 22px; display: grid; place-items: center; }
+  .win { width: 100%; max-width: 1480px; height: calc(100vh - 34px - 44px); min-height: 680px; background: var(--background); border-radius: 10px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45); border: 1px solid #52525b; display: flex; flex-direction: column; }
+  .titlebar { height: 34px; display: flex; align-items: center; background: #111113; color: #a1a1aa; font-size: 12px; flex: none; user-select: none; }
+  .titlebar .t { padding-left: 12px; display: flex; gap: 8px; align-items: center; }
+  .titlebar .wc { margin-left: auto; display: flex; height: 100%; }
+  .titlebar .wc span { width: 46px; display: grid; place-items: center; }
+  .titlebar .wc span:hover { background: #27272a; } .titlebar .wc span:last-child:hover { background: #c42b1c; color: #fff; }
+  .titlebar svg { width: 14px; height: 14px; }
+  .sbar { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--border); flex: none; }
+  .timer { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: var(--muted); }
+  .conn { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); color: #4ade80; }
+  .conn .w { color: var(--foreground); }
+  .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; } .bars span { width: 3px; background: currentColor; border-radius: 1px; } .bars span:nth-child(1){height:5px} .bars span:nth-child(2){height:9px} .bars span:nth-child(3){height:14px}
+  .work { flex: 1; display: grid; grid-template-columns: 64px minmax(0,1fr) 360px; min-height: 0; }
+  .tools { border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; overflow: auto; }
+  .tools button.tb { width: 42px; height: 40px; border-radius: 8px; border: 0; background: transparent; color: #d4d4d8; display: grid; place-items: center; cursor: pointer; position: relative; }
+  .tools button.tb:hover { background: var(--muted); }
+  .tools button.tb[aria-pressed="true"] { background: #fafafa; color: #18181b; }
+  .tools svg { width: 18px; height: 18px; }
+  .tools .sep { width: 34px; height: 1px; background: var(--border); margin: 4px 0; }
+  .swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+  .swatch[aria-pressed="true"] { border-color: #fafafa; box-shadow: 0 0 0 2px #18181b inset; }
+  .center { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #0b0b0d; }
+  .center-top { display: flex; align-items: center; gap: 8px; padding: 10px 14px; flex-wrap: wrap; }
+  .preset { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; padding: 6px 10px; border-radius: 8px; border: 1px solid #27272a; background: #18181b; color: #d4d4d8; cursor: pointer; }
+  .preset[aria-pressed="true"] { background: #fafafa; color: #18181b; border-color: #fafafa; }
+  .preset .kbd { padding: 0 4px; font-size: 10px; background: transparent; border-color: currentColor; color: inherit; opacity: .6; }
+  .program { flex: 1; min-height: 0; display: grid; place-items: center; padding: 6px 18px 12px; position: relative; }
+  .program-frame { position: relative; width: 100%; aspect-ratio: 16/9; max-width: calc((100vh - 360px) * 16 / 9); border-radius: 6px; outline: 2px solid #ef4444; outline-offset: 3px; }
+  .program-frame svg { width: 100%; height: 100%; display: block; background: #fff; border-radius: 6px; }
+  .program-frame .pip { position: absolute; right: 2.5%; bottom: 4%; width: 19%; aspect-ratio: 4/3; border: 2px solid #fff; cursor: move; }
+  .prog-label { position: absolute; left: 18px; top: 0; font-size: 11px; color: #fca5a5; display: flex; gap: 6px; align-items: center; }
+  .strip { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid #27272a; overflow-x: auto; flex: none; align-items: center; }
+  .thumb { flex: none; width: 112px; aspect-ratio: 16/9; border-radius: 5px; background: #fff; border: 2px solid transparent; position: relative; cursor: pointer; overflow: hidden; }
+  .thumb.on { border-color: #ef4444; }
+  .thumb span { position: absolute; left: 4px; bottom: 2px; font-size: 10px; color: #71717a; }
+  .thumb i, .thumb b { display: block; margin: 8px 8px 0; height: 5px; border-radius: 2px; background: #d4d4d8; }
+  .thumb b { width: 60%; height: 7px; background: #52525b; }
+  .side { border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; background: var(--card); }
+  .studentcam { position: relative; aspect-ratio: 16/10; margin: 12px; }
+  .studentcam .meta { position: absolute; right: 8px; top: 8px; display: flex; gap: 6px; }
+  .side .tabs { padding: 0 12px 10px; border-bottom: 1px solid var(--border); }
+  .side .body { flex: 1; overflow: auto; padding: 14px; min-height: 0; font-size: 13.5px; }
+  .statusbar { height: 30px; display: flex; align-items: center; gap: 16px; padding: 0 14px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--muted-foreground); flex: none; background: #111113; }
+  .meter { display: inline-flex; gap: 2px; align-items: center; } .meter span { width: 3px; height: 10px; border-radius: 1px; background: #3f3f46; } .meter span.on { background: #4ade80; }
+  .pen-switch { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; color: var(--muted-foreground); text-align: center; padding: 6px 2px; }
+  .deck { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 8px; cursor: pointer; }
+  .deck:hover { background: var(--muted); }
+  .deck .th { width: 54px; aspect-ratio: 16/9; background: #fff; border-radius: 4px; flex: none; }
+  .student-ink-on #s-ink { display: inline; }
+  @media (max-width: 1100px) { .work { grid-template-columns: 56px minmax(0,1fr); } .side { display: none; } }
+</style>
+</head>
+<body class="dark">
+<div class="mock-bar"><div class="container" style="max-width:none"><a href="index.html">← All mockups</a><span>Teacher desktop app (Electron, Windows) · studio</span><span style="margin-left:auto" class="hide-sm">Static mockup, sample data</span></div></div>
+<div class="desk">
+<div class="win">
+  <div class="titlebar"><div class="t"><span class="logo-mark" style="width:16px;height:16px;font-size:9px;border-radius:4px">V</span>Videdoo · Lesson with Elif Kaya</div><div class="wc"><span><i data-i="minus"></i></span><span><i data-i="square"></i></span><span><i data-i="x"></i></span></div></div>
+
+  <div class="sbar">
+    <div><div class="bold">Elif Kaya · German · 50 min</div><div class="xs muted">17:00–17:50 Berlin · Lesson 5 of 10</div></div>
+    <div class="row" style="margin-left:auto;gap:8px">
+      <span class="badge badge-danger"><span class="rec-dot"></span>REC 37:12</span>
+      <span class="timer" aria-live="polite"><i data-i="clock"></i><span data-countdown="768"></span> left</span>
+      <span class="badge badge-outline">Next: Jonas Berg at 18:00</span>
+      <span class="conn"><span class="bars"><span></span><span></span><span></span></span><span class="w">Good</span></span>
+      <label class="row-sm small"><button class="switch" aria-label="Audio only"></button>Audio only</label>
+      <button class="btn btn-sm btn-outline"><i data-i="refresh"></i>Rejoin</button>
+      <button class="btn btn-sm btn-destructive">End lesson</button>
+    </div>
+  </div>
+
+  <div class="work" id="work">
+    <div class="tools" role="toolbar" aria-label="Drawing tools">
+      <div data-single style="display:contents">
+        <button class="tb" aria-pressed="false" title="Pointer" aria-label="Pointer"><i data-i="pointer"></i></button>
+        <button class="tb" aria-pressed="true" title="Pen" aria-label="Pen"><i data-i="pen"></i></button>
+        <button class="tb" aria-pressed="false" title="Highlighter" aria-label="Highlighter"><i data-i="highlighter"></i></button>
+        <button class="tb" aria-pressed="false" title="Eraser" aria-label="Eraser"><i data-i="eraser"></i></button>
+      </div>
+      <div class="sep"></div>
+      <div data-single style="display:flex;flex-direction:column;gap:6px;align-items:center">
+        <button class="swatch" style="background:#dc2626" aria-pressed="true" aria-label="Red"></button>
+        <button class="swatch" style="background:#18181b;border-color:#52525b" aria-pressed="false" aria-label="Black"></button>
+        <button class="swatch" style="background:#16a34a" aria-pressed="false" aria-label="Green"></button>
+        <button class="swatch" style="background:#f59e0b" aria-pressed="false" aria-label="Orange"></button>
+      </div>
+      <div class="xs muted center" style="font-size:9.5px;padding:0 4px">Blue is the student's</div>
+      <div class="sep"></div>
+      <button class="tb" title="Undo (Ctrl+Z)" aria-label="Undo"><i data-i="undo"></i></button>
+      <button class="tb" title="Clear page" aria-label="Clear page"><i data-i="trash"></i></button>
+      <div class="sep"></div>
+      <div class="pen-switch"><button class="switch blue" id="let-draw" aria-checked="true" aria-label="Let student draw"></button>Let student draw<span class="kbd" style="font-size:9px">P</span></div>
+      <button class="tb" title="Clear student ink" aria-label="Clear student ink" id="clear-student" style="color:var(--student-ink)"><i data-i="eraser"></i></button>
+    </div>
+
+    <div class="center">
+      <div class="center-top" data-single>
+        <button class="preset" aria-pressed="true"><i data-i="file"></i>Slides + face <span class="kbd">1</span></button>
+        <button class="preset" aria-pressed="false"><i data-i="monitor"></i>Screen + face <span class="kbd">2</span></button>
+        <button class="preset" aria-pressed="false"><i data-i="camera"></i>Notebook + face <span class="kbd">3</span></button>
+        <button class="preset" aria-pressed="false"><i data-i="video"></i>Face only <span class="kbd">4</span></button>
+        <button class="preset" aria-pressed="false"><i data-i="layout"></i>Side by side <span class="kbd">5</span></button>
+        <button class="preset" aria-pressed="false"><i data-i="monitor"></i>Screen only <span class="kbd">6</span></button>
+      </div>
+      <div class="program">
+        <span class="prog-label"><span class="rec-dot"></span>Program · this is what Elif sees and what's recorded</span>
+        <div class="program-frame">
+          <svg viewBox="0 0 1600 900" aria-label="Program feed: slide 4 of 12">
+            <rect width="1600" height="900" fill="#fff"/><rect width="1600" height="10" fill="#4f46e5"/>
+            <text x="90" y="120" font-size="54" font-weight="700" fill="#18181b" font-family="system-ui,sans-serif">Präpositionen mit Dativ</text>
+            <text x="90" y="170" font-size="26" fill="#71717a" font-family="system-ui,sans-serif">aus · bei · mit · nach · seit · von · zu — fill in the article</text>
+            <g font-size="36" fill="#27272a" font-family="system-ui,sans-serif">
+              <text x="90" y="290">1. Ich fahre mit</text><line x1="355" y1="296" x2="505" y2="296" stroke="#a1a1aa" stroke-width="3"/><text x="520" y="290">Bus zur Arbeit.</text>
+              <text x="90" y="390">2. Sie kommt aus</text><line x1="385" y1="396" x2="535" y2="396" stroke="#a1a1aa" stroke-width="3"/><text x="550" y="390">Türkei.</text>
+              <text x="90" y="490">3. Wir treffen uns bei</text><line x1="455" y1="496" x2="605" y2="496" stroke="#a1a1aa" stroke-width="3"/><text x="620" y="490">Freund.</text>
+              <text x="90" y="590">4. Seit</text><line x1="210" y1="596" x2="360" y2="596" stroke="#a1a1aa" stroke-width="3"/><text x="375" y="590">Jahr lerne ich Deutsch.</text>
+              <text x="90" y="690">5. Nach</text><line x1="220" y1="696" x2="370" y2="696" stroke="#a1a1aa" stroke-width="3"/><text x="385" y="690">Unterricht gehe ich nach Hause.</text>
+            </g>
+            <g id="s-ink">
+              <text x="390" y="284" font-size="38" fill="#2563eb" font-family="'Segoe Print','Comic Sans MS',cursive">dem</text>
+              <text x="418" y="384" font-size="38" fill="#2563eb" font-family="'Segoe Print','Comic Sans MS',cursive">der</text>
+              <text x="480" y="484" font-size="38" fill="#2563eb" font-family="'Segoe Print','Comic Sans MS',cursive">ein</text>
+              <rect x="200" y="555" width="170" height="54" rx="8" fill="#2563eb" fill-opacity=".14"/>
+            </g>
+            <g fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M370 288 q8 -46 70 -48 q70 2 70 44 q-6 26 -66 28 q-66 -2 -74 -24"/><path d="M545 260 l14 18 l26 -40"/>
+              <path d="M400 388 q6 -44 66 -46 q70 2 70 44 q-6 26 -66 28 q-60 -2 -70 -26"/><path d="M560 360 l12 16 l24 -36"/>
+              <path d="M1045 312 q-120 4 -170 -8" stroke-width="4"/>
+            </g>
+            <text x="1050" y="300" font-size="30" fill="#dc2626" font-family="'Segoe Print','Comic Sans MS',cursive">mit + Dativ!</text>
+            <text x="1460" y="860" font-size="22" fill="#a1a1aa" font-family="system-ui,sans-serif">4 / 12</text>
+          </svg>
+          <div class="pip cam warm" title="Drag to move"><span class="cam-name">You</span></div>
+        </div>
+      </div>
+      <div class="strip">
+        <button class="btn btn-sm btn-ghost" style="color:#d4d4d8" aria-label="Previous page"><i data-i="chevron-left"></i></button>
+        <div class="thumb"><b></b><i></i><i></i><span>1</span></div>
+        <div class="thumb"><b></b><i></i><i></i><i></i><span>2</span></div>
+        <div class="thumb"><b></b><i></i><span>3</span></div>
+        <div class="thumb on"><b></b><i></i><i></i><i></i><i></i><span>4</span></div>
+        <div class="thumb"><b></b><i></i><i></i><span>5</span></div>
+        <div class="thumb"><b></b><i></i><i></i><i></i><span>6</span></div>
+        <div class="thumb"><b></b><i></i><span>7</span></div>
+        <button class="btn btn-sm btn-ghost" style="color:#d4d4d8" aria-label="Next page"><i data-i="chevron"></i></button>
+        <span style="width:1px;height:40px;background:#27272a;margin:0 4px;flex:none"></span>
+        <button class="btn btn-sm btn-secondary"><i data-i="plus"></i>New board page</button>
+        <button class="btn btn-sm btn-secondary"><i data-i="image"></i>Image</button>
+        <button class="btn btn-sm btn-secondary"><i data-i="monitor"></i>Share screen</button>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="studentcam cam alt"><span class="cam-name"><i data-i="mic"></i>Elif Kaya</span><div class="meta"><span class="badge" style="background:rgba(0,0,0,.6);color:#4ade80"><span class="dot"></span>Good</span><span class="badge" id="pen-badge" style="background:#1e3a8a;color:#fff"><i data-i="pen"></i>Can draw</span></div></div>
+      <div class="tabs" data-tabs>
+        <div class="tabs-list" role="tablist">
+          <button role="tab" aria-selected="false" aria-controls="t-notes">Notes</button>
+          <button role="tab" aria-selected="false" aria-controls="t-nb">Notebook</button>
+          <button role="tab" aria-selected="true" aria-controls="t-chat">Chat</button>
+          <button role="tab" aria-selected="false" aria-controls="t-slides">Slides</button>
+        </div>
+      </div>
+      <div class="body" id="t-notes" role="tabpanel" hidden>
+        <div class="xs muted">This lesson's notes · Elif can type too</div>
+        <h4 class="mt-3">Goethe B1 · Sprechen Teil 2</h4>
+        <ul style="padding-left:18px;margin:6px 0" class="stack-sm"><li>Ich arbeite seit drei Jahren als …</li><li>Meiner Meinung nach …</li></ul>
+        <h4 class="mt-3">Mistakes today</h4>
+        <ul style="padding-left:18px;margin:6px 0" class="stack-sm"><li><s>mit der Bus</s> → mit dem Bus</li><li><s>bei ein Freund</s> → bei einem Freund</li></ul>
+      </div>
+      <div class="body" id="t-nb" role="tabpanel" hidden>
+        <div class="xs muted">Notebook with Elif · shared across lessons</div>
+        <table class="table small mt-2"><tbody><tr><td><b>die Bewerbung</b></td><td class="muted">application</td></tr><tr><td><b>zuverlässig</b></td><td class="muted">reliable</td></tr><tr><td><b>der Termin</b></td><td class="muted">appointment</td></tr></tbody></table>
+        <div class="alert small mt-3"><i data-i="target"></i><div>Elif · German <b>B1</b> · Goethe B1 in March, speaking confidence at work</div></div>
+      </div>
+      <div class="body" id="t-chat" role="tabpanel">
+        <div class="stack">
+          <div class="small"><span class="muted xs">You · 17:12</span><div>Here's the practice test I mentioned: <a class="link" href="#">Videdoo.app/r/goethe-b1-test3</a></div></div>
+          <div class="small"><span class="muted xs">Elif · 17:31</span><div>Danke! What was the word for "reliable"?</div></div>
+          <div class="small"><span class="muted xs">You · 17:31</span><div>zuverlässig 🙂 <span class="badge badge-success" style="height:18px">In notebook</span></div></div>
+          <div class="small"><span class="muted xs">You · 17:36</span><div>Try number 4 on the slide, I turned on your pen.</div></div>
+        </div>
+        <div class="row mt-4"><input class="input" placeholder="Message Elif"><button class="btn btn-icon" aria-label="Send"><i data-i="send"></i></button></div>
+      </div>
+      <div class="body" id="t-slides" role="tabpanel" hidden>
+        <div class="input-icon"><i data-i="search"></i><input class="input" placeholder="Search your library"></div>
+        <div class="stack-sm mt-3">
+          <div class="deck" style="background:var(--muted)"><span class="th"></span><div class="grow"><b class="small">Dativ prepositions</b><div class="xs muted">PDF · 12 pages · open</div></div></div>
+          <div class="deck"><span class="th"></span><div class="grow"><b class="small">Goethe B1 Sprechen</b><div class="xs muted">PDF · 18 pages</div></div></div>
+          <div class="deck"><span class="th" style="background:repeating-linear-gradient(#fff 0 9px,#cbd5e1 9px 10px)"></span><div class="grow"><b class="small">Lined board</b><div class="xs muted">Board · new pages on the fly</div></div></div>
+          <div class="deck"><span class="th" style="background:linear-gradient(135deg,#fde68a,#fca5a5)"></span><div class="grow"><b class="small">Wohnung worksheet</b><div class="xs muted">Image · 1 page</div></div></div>
+        </div>
+        <button class="btn btn-sm btn-outline btn-block mt-3"><i data-i="upload"></i>Upload PDF or image</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="statusbar">
+    <span class="row-sm"><i data-i="mic"></i>Shure MV7 <span class="meter"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></span></span>
+    <span class="row-sm"><i data-i="camera"></i>Logitech C920</span>
+    <span class="row-sm"><i data-i="camera"></i>Second camera: none</span>
+    <span style="margin-left:auto" class="row-sm"><span class="rec-dot"></span>Recording to disk · 1.2 GB · uploads after the lesson</span>
+  </div>
+</div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById('let-draw').addEventListener('change-switch', function (e) {
+    document.getElementById('pen-badge').hidden = !e.detail;
+  });
+  document.getElementById('clear-student').addEventListener('click', function () {
+    var g = document.getElementById('s-ink'); g.style.display = g.style.display === 'none' ? '' : 'none';
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'p' || e.key === 'P') { if (document.activeElement.tagName !== 'INPUT') document.getElementById('let-draw').click(); } });
+</script>
+</body>
+</html>

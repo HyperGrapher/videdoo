@@ -1,0 +1,59 @@
+# 07. Recording, upload and playback
+
+## Recording (desktop renderer)
+
+- Starts automatically when the call connects (decision 19: every lesson recorded, with a notice). The student sees a "Recording" indicator; the booking page and room show the notice text (see [08](08-web-app.md#legal-texts)).
+- Inputs: program feed canvas track + recording audio mix (program audio + student audio).
+- Encoder: WebCodecs `VideoEncoder` H.264 (`avc1`, 1280×720, 30 fps, ~1.5–2 Mbps, keyframe every 2 s) and `AudioEncoder` AAC 48 kHz ~96 kbps (Opus as fallback if AAC fails), run in a Worker.
+- Muxer: **Mediabunny** writing **fragmented MP4**; each fragment is passed to `desktopBridge.recording.writeChunk` and appended to `recordings/<lessonId>/recording.part.mp4` on disk, so a crash loses at most a few seconds.
+- Pausing: if the call drops and reconnects, keep recording the program feed (shows the reconnecting card); don't split files.
+- Stop: at the end of the call or when the teacher presses End. Then `finalize` remuxes into a normal MP4 with the `moov` box at the start (fast start) → `recordings/<lessonId>/lesson.mp4`. Keep the fragments until the final file is checked (duration > 0, playable header).
+- Disk check before the lesson: at least 2 GB free (config), warn otherwise.
+
+## Upload (desktop main process)
+
+### Server side (Convex actions, `packages/backend/convex/recordings.ts`)
+
+| Function | Does |
+|---|---|
+| `startUpload(lessonId, bytesTotal)` | Teacher-only. Creates/returns the multipart upload (`CreateMultipartUpload`), stores `uploadId`, `r2Key = recordings/<yyyy>/<mm>/<lessonId>.mp4`, `partSizeBytes` (16 MiB). Idempotent: returns the existing upload if already started |
+| `signParts(lessonId, partNumbers[])` | Returns presigned `UploadPart` URLs (valid 6 h) |
+| `progress(lessonId, bytesUploaded)` | Updates `bytesUploaded` for the web status |
+| `completeUpload(lessonId, parts[{n, etag}])` | `CompleteMultipartUpload`, `HeadObject` to verify size, sets `ready`, `uploadedAt`, `expiresAt = +7 days`, `late = now > dueAt`, triggers `holdback_release` if on time, notifies the student |
+| `abortUpload(lessonId)` | For a broken upload; next `startUpload` begins again |
+
+R2 rules to respect: all parts the same size except the last (5 MiB minimum), max 10,000 parts; unfinished multipart uploads are aborted by R2 after 7 days (our deadline is 24 h, so this only matters for very late uploads, which restart). Before building on it, run a quick test that presigned `UploadPart` and `ListParts` work against R2 (expected from S3 compatibility).
+
+### Client side (main process)
+
+Written with Effect (see [01](01-monorepo-and-stack.md#libraries-and-where-they-go)): the queue, parallel parts, retry schedule and quit-time cancellation are Effect programs, run from the Electron main process.
+
+
+- Upload queue persisted in local state: `lessonId, filePath, bytesTotal, uploadId, partSize, completedParts[{n, etag}]`.
+- Starts after `finalize`, **never during a live lesson** (pauses if a lesson starts, resumes after).
+- 3 parts in parallel, read with `fs.createReadStream({ start, end })`, PUT to presigned URLs with Node `fetch` (no CORS involved), retry with backoff, refresh URLs when they expire.
+- Saves each ETag as it completes; on restart, resumes from saved parts (optionally checks `ListParts`).
+- `powerSaveBlocker.start('prevent-app-suspension')` while uploading.
+- Progress → tray tooltip/menu, renderer, and `recordings.progress` every ~5 s.
+- After `ready`: keep the local file 7 days (config), then delete it.
+
+## Deadline and penalty
+
+- `dueAt = endsAt + 24h`, set when the lesson ends.
+- Reminders to the teacher if not `ready`: tray notification right after the lesson, email + web banner at `dueAt − 12h` and `dueAt − 2h`.
+- At `dueAt`: if not `ready` → `status = missed`, `holdback_penalty` (5% of price, doc 04), on-time upload metric drops. A later upload still completes and is shown to the student (`late = true`).
+
+## Playback and download (web)
+
+- Student and teacher of the lesson can watch and download while `ready` (decisions 18, 20).
+- Signed access: Convex query `recordings.playbackUrl(lessonId)` returns a short-lived URL (2 h). Use a small **Cloudflare Worker** on our media domain that checks a signed token (HMAC with `MEDIA_TOKEN_SECRET`, see [01](01-monorepo-and-stack.md#environments)) and streams from an R2 binding with HTTP Range support (R2 presigned URLs only work on the S3 API domain, not a custom domain). Download = same URL with `?download=1` → `Content-Disposition: attachment`.
+- Player: native `<video>` with custom controls, `controlsList="nodownload"`, name watermark overlay (deterrent only; see [research/05](../research/05-student-playback.md) on why recording can't be fully prevented).
+- **Chat linked to the video** (decision G5): the saved chat sits beside the player; each message shows its time in the recording (`createdAt − recordings.startedAt`) and clicking it seeks the video there. Messages sent before the recording started show no time.
+- Status shown on the lesson page: "Uploading (62%)" → "Ready until {date}" → "Expired" / "Deleted" / "Not uploaded".
+
+## Retention and deletion
+
+- **7 days after upload**, an hourly cron deletes the R2 object and sets `deleted`. An R2 lifecycle rule on `recordings/` deleting objects after 8 days is a safety net.
+- **Student delete:** "Delete recording" on the lesson page (confirm dialog). It disappears for both student and teacher at once (UI), but the R2 object is removed only after the issue window has closed and no issue is open, so it's still available as evidence for a dispute (decision A3).
+- Teacher keeps their local copy per the local retention setting.
+- Shared notes are kept (text), see [05](05-call-and-studio.md#shared-notes-document).

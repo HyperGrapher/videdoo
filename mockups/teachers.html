@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videdoo · Find a teacher (mockup)</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .t-card { display: grid; grid-template-columns: 200px minmax(0,1fr) 190px; gap: 18px; padding: 16px; }
+  .t-video { aspect-ratio: 4/3; position: relative; }
+  .t-video .play { position: absolute; inset: 0; margin: auto; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.9); display: grid; place-items: center; color: #18181b; }
+  .t-price { border-left: 1px solid var(--border); padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .slots { display: flex; flex-wrap: wrap; gap: 4px; }
+  .slots span { font-size: 11.5px; padding: 2px 6px; border-radius: 5px; background: var(--muted); }
+  .filter h4 { margin-bottom: 8px; }
+  .range { display: flex; gap: 8px; align-items: center; }
+  .avail-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; }
+  .avail-grid button { font: inherit; font-size: 11.5px; padding: 6px 0; border: 1px solid var(--border); border-radius: 6px; background: var(--background); cursor: pointer; }
+  .avail-grid button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+  @media (max-width: 900px) { .t-card { grid-template-columns: 1fr; } .t-price { border-left: 0; padding-left: 0; } }
+</style>
+</head>
+<body>
+<div class="mock-bar"><div class="container"><a href="index.html">← All mockups</a><span>Public web</span><span class="route">/teachers</span><span style="margin-left:auto" class="hide-sm">Static mockup, sample data</span></div></div>
+<header class="site-header"><div class="container">
+  <a class="logo" href="landing.html"><span class="logo-mark">V</span>Videdoo</a>
+  <nav class="nav hide-sm"><a href="student-dashboard.html">Home</a><a href="teachers.html" aria-current="page">Find a teacher</a><a href="lesson-review.html">Lessons</a><a href="my-teachers.html">My teachers</a><a href="notebook.html">Notebooks</a><a href="wallet.html">Wallet</a></nav>
+  <div class="header-right"><a href="wallet.html" class="badge badge-outline"><i data-i="wallet"></i>42 credits</a><button class="btn btn-ghost btn-icon" aria-label="Notifications"><i data-i="bell"></i></button><span class="avatar sm av-7">EK</span></div>
+</div></header>
+
+<main class="page"><div class="container">
+  <div class="row between wrap">
+    <div><h1>German teachers</h1><p class="muted mt-1">48 teachers · times shown in Istanbul time (UTC+3)</p></div>
+    <div class="row">
+      <div class="input-icon" style="width:260px"><i data-i="search"></i><input class="input" placeholder="Search by name or keyword"></div>
+      <select class="select" style="width:180px" aria-label="Sort"><option>Best match</option><option>Price: low to high</option><option>Rating</option><option>Starts soon</option></select>
+    </div>
+  </div>
+
+  <div class="layout-filter mt-6">
+    <aside class="card pad stack-lg filter" aria-label="Filters">
+      <div><h4>I want to learn</h4><select class="select"><option>German</option><option>English</option><option>Spanish</option><option>Japanese</option></select></div>
+      <div><h4>Teacher type</h4><div class="seg block"><button aria-pressed="true">All</button><button aria-pressed="false">Professional</button><button aria-pressed="false">Community</button></div></div>
+      <div><h4>Price per lesson</h4><div class="range"><input class="input" value="5"><span class="muted">to</span><input class="input" value="30"></div><p class="xs muted mt-1">In credits · 1 credit = €1 = $1 = ₺50</p></div>
+      <div><h4>Availability</h4>
+        <div class="avail-grid">
+          <button aria-pressed="false">Morning</button><button aria-pressed="false">Afternoon</button><button aria-pressed="true">Evening</button><button aria-pressed="false">Night</button>
+        </div>
+        <div class="avail-grid mt-2" style="grid-template-columns:repeat(7,1fr)"><button aria-pressed="true">M</button><button aria-pressed="false">T</button><button aria-pressed="true">W</button><button aria-pressed="false">T</button><button aria-pressed="false">F</button><button aria-pressed="false">S</button><button aria-pressed="false">S</button></div>
+        <label class="check mt-3"><input type="checkbox"> Starts in the next 24 hours</label>
+      </div>
+      <div><h4>Specialties</h4><div class="row wrap" style="gap:6px"><button class="chip" data-toggle aria-pressed="true">Conversation</button><button class="chip" data-toggle aria-pressed="false">Business</button><button class="chip" data-toggle aria-pressed="false">Exam prep (Goethe)</button><button class="chip" data-toggle aria-pressed="false">Grammar</button><button class="chip" data-toggle aria-pressed="false">Beginners</button></div></div>
+      <div><h4>Also speaks</h4><select class="select"><option>Any language</option><option selected>Turkish</option><option>English</option></select></div>
+      <button class="btn btn-outline">Clear filters</button>
+    </aside>
+
+    <section class="stack" aria-label="Results">
+      <article class="card t-card hover">
+        <div class="cam warm t-video"><span class="play"><i data-i="play"></i></span><span class="cam-name">1:12 intro</span></div>
+        <div class="stack-sm">
+          <div class="row wrap"><a href="teacher-profile.html"><h3>Anna Schmidt</h3></a><span class="badge badge-brand">Professional</span><span class="badge badge-outline">🇩🇪 Berlin</span></div>
+          <div class="row small"><span class="stars"><i data-i="star"></i></span><b>4.97</b><span class="muted">· 1,284 lessons · 312 students · 100% attendance</span></div>
+          <p class="muted">Certified DaF teacher with 9 years of experience. Conversation-first lessons that still fix your grammar. I prepare you for Goethe B1 and B2 and for moving to Germany.</p>
+          <div class="row-sm small"><span class="muted">Speaks</span> German <span class="badge">Native</span> English <span class="badge">C2</span> Turkish <span class="badge">B1</span></div>
+          <div class="row-sm wrap mt-1"><span class="xs muted">Next free (your time):</span><div class="slots"><span>Today 20:00</span><span>Today 21:00</span><span>Mon 18:30</span><span>Wed 19:00</span></div></div>
+        </div>
+        <div class="t-price">
+          <div><span class="stat-value">22</span> <span class="muted">credits</span><div class="xs muted">50 min · ≈ ₺1,100 · 25 min: 12</div></div>
+          <div class="small">Trial <b>8 credits</b></div>
+          <a href="teacher-profile.html" class="btn">Book trial</a>
+          <button class="btn btn-outline"><i data-i="message"></i>Message</button>
+        </div>
+      </article>
+
+      <article class="card t-card hover">
+        <div class="cam t-video"><span class="play"><i data-i="play"></i></span><span class="cam-name">0:58 intro</span></div>
+        <div class="stack-sm">
+          <div class="row wrap"><h3>Lukas Weber</h3><span class="badge">Community</span><span class="badge badge-outline">🇦🇹 Vienna</span><span class="badge badge-success">New teacher</span></div>
+          <div class="row small"><span class="stars"><i data-i="star"></i></span><b>5.0</b><span class="muted">· 38 lessons · 21 students</span></div>
+          <p class="muted">Relaxed conversation practice for A2 to C1. We talk about your life, the news, films, and I write down everything you should remember in our notebook.</p>
+          <div class="row-sm small"><span class="muted">Speaks</span> German <span class="badge">Native</span> English <span class="badge">C1</span></div>
+          <div class="row-sm wrap mt-1"><span class="xs muted">Next free (your time):</span><div class="slots"><span>Today 19:30</span><span>Sun 11:00</span><span>Mon 20:00</span></div></div>
+        </div>
+        <div class="t-price">
+          <div><span class="stat-value">11</span> <span class="muted">credits</span><div class="xs muted">50 min · ≈ ₺550 · 25 min: 6</div></div>
+          <div class="small">Trial <b>5 credits</b></div>
+          <button class="btn">Book trial</button>
+          <button class="btn btn-outline"><i data-i="message"></i>Message</button>
+        </div>
+      </article>
+
+      <article class="card t-card hover">
+        <div class="cam alt t-video"><span class="play"><i data-i="play"></i></span><span class="cam-name">1:40 intro</span></div>
+        <div class="stack-sm">
+          <div class="row wrap"><h3>Selin Arslan</h3><span class="badge badge-brand">Professional</span><span class="badge badge-outline">🇹🇷 İzmir</span></div>
+          <div class="row small"><span class="stars"><i data-i="star"></i></span><b>4.91</b><span class="muted">· 2,107 lessons · 460 students · 99% attendance</span></div>
+          <p class="muted">German teacher for Turkish speakers. I explain grammar in Turkish when you need it, then we practise only in German. Business German and job interviews.</p>
+          <div class="row-sm small"><span class="muted">Speaks</span> Turkish <span class="badge">Native</span> German <span class="badge">C2</span> English <span class="badge">C1</span></div>
+          <div class="row-sm wrap mt-1"><span class="xs muted">Next free (your time):</span><div class="slots"><span>Tomorrow 09:00</span><span>Tomorrow 21:30</span></div></div>
+        </div>
+        <div class="t-price">
+          <div><span class="stat-value">18</span> <span class="muted">credits</span><div class="xs muted">50 min · ≈ ₺900 · 25 min: 10</div></div>
+          <div class="small">Trial <b>7 credits</b></div>
+          <button class="btn">Book trial</button>
+          <button class="btn btn-outline"><i data-i="message"></i>Message</button>
+        </div>
+      </article>
+
+      <div class="row" style="justify-content:center"><button class="btn btn-outline">Show more teachers</button></div>
+    </section>
+  </div>
+</div></main>
+<script src="assets/app.js"></script>
+<script>document.querySelectorAll('.avail-grid button').forEach(function(b){b.addEventListener('click',function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')})})</script>
+</body>
+</html>

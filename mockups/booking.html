@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videdoo · Book a lesson (mockup)</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .step { display: flex; gap: 14px; }
+  .step-n { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border); display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+  .opt { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; background: var(--background); text-align: left; font: inherit; display: flex; flex-direction: column; gap: 2px; }
+  .opt[aria-pressed="true"] { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .day { border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; font: inherit; background: var(--background); cursor: pointer; }
+  .day[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+  .day small { display: block; font-size: 11px; opacity: .7; }
+  .times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .times button { font: inherit; padding: 8px 0; border: 1px solid var(--border); border-radius: 8px; background: var(--background); cursor: pointer; }
+  .times button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+  .times button[disabled] { opacity: .35; text-decoration: line-through; cursor: not-allowed; }
+  .sum-row { display: flex; justify-content: space-between; font-size: 13.5px; padding: 6px 0; }
+</style>
+</head>
+<body>
+<div class="mock-bar"><div class="container"><a href="index.html">← All mockups</a><span>Student web app</span><span class="route">/app/book/:teacherId</span><span style="margin-left:auto" class="hide-sm">Static mockup, sample data</span></div></div>
+<header class="site-header"><div class="container">
+  <a class="logo" href="landing.html"><span class="logo-mark">V</span>Videdoo</a>
+  <nav class="nav hide-sm"><a href="student-dashboard.html">Home</a><a href="teachers.html" aria-current="page">Find a teacher</a><a href="lesson-review.html">Lessons</a><a href="my-teachers.html">My teachers</a><a href="notebook.html">Notebooks</a><a href="wallet.html">Wallet</a></nav>
+  <div class="header-right"><a href="wallet.html" class="badge badge-outline"><i data-i="wallet"></i>42 credits</a><button class="btn btn-ghost btn-icon" aria-label="Notifications"><i data-i="bell"></i></button><span class="avatar sm av-7">EK</span></div>
+</div></header>
+
+<main class="page"><div class="container">
+  <a href="teacher-profile.html" class="row-sm small muted"><i data-i="chevron-left"></i>Anna Schmidt</a>
+  <h1 class="mt-2">Book a lesson with Anna</h1>
+  <div class="layout-side mt-6">
+    <div class="stack-lg">
+      <section class="card pad step">
+        <span class="step-n">1</span>
+        <div class="stack grow">
+          <h3>Lesson type</h3>
+          <div class="grid-3" id="kind" data-single>
+            <button class="opt" aria-pressed="true" data-value="trial"><b>Trial</b><span class="small muted">One time with each teacher</span><span class="small">8 credits</span></button>
+            <button class="opt" aria-pressed="false" data-value="single"><b>Single lesson</b><span class="small muted">Pay per lesson</span><span class="small">12 or 22 credits</span></button>
+            <button class="opt" aria-pressed="false" data-value="package"><b>Package</b><span class="small muted">5, 10, 15 or 20 lessons</span><span class="small">Up to 10% off</span></button>
+          </div>
+          <div class="row"><span class="label">Length</span><div class="seg" id="len"><button aria-pressed="false" data-value="25">25 min</button><button aria-pressed="true" data-value="50">50 min</button></div></div>
+        </div>
+      </section>
+
+      <section class="card pad step">
+        <span class="step-n">2</span>
+        <div class="stack grow">
+          <div class="row between wrap"><h3>Pick a time</h3><span class="badge badge-outline"><i data-i="globe"></i>Your time: Istanbul (UTC+3) · Anna's time: Berlin (UTC+1)</span></div>
+          <div class="days" data-single>
+            <button class="day" aria-pressed="false">Mon<small>14</small></button>
+            <button class="day" aria-pressed="true">Tue<small>15</small></button>
+            <button class="day" aria-pressed="false">Wed<small>16</small></button>
+            <button class="day" aria-pressed="false">Thu<small>17</small></button>
+            <button class="day" aria-pressed="false">Fri<small>18</small></button>
+            <button class="day" aria-pressed="false">Sat<small>19</small></button>
+            <button class="day" aria-pressed="false">Sun<small>20</small></button>
+          </div>
+          <div class="times" data-single>
+            <button aria-pressed="false">09:00</button><button aria-pressed="false">10:00</button><button disabled>11:00</button><button disabled>14:00</button>
+            <button aria-pressed="false">18:00</button><button aria-pressed="true">19:00</button><button aria-pressed="false">20:00</button><button disabled>21:00</button>
+          </div>
+          <p class="small muted">Tuesday, December 15 at 19:00 your time is 17:00 for Anna.</p>
+        </div>
+      </section>
+
+      <section class="card pad step">
+        <span class="step-n">3</span>
+        <div class="stack grow">
+          <h3>Tell Anna about you</h3>
+          <div class="alert"><i data-i="target"></i><div class="stack-sm grow"><div class="row between"><b>Your learning profile</b><a class="small link" href="#">Edit</a></div><div class="small">German · <b>B1</b> (self-rated) · Goals: pass Goethe B1 in March, speak more confidently at work</div><div class="xs muted">Anna sees this with your request.</div></div></div>
+          <div class="field"><label class="label" for="note">Note to Anna <span class="muted">(optional)</span></label><textarea class="textarea" id="note">Hi Anna! I'm taking the Goethe B1 exam in March. My biggest problem is speaking, I freeze when I have to answer quickly. Could we practise the speaking part?</textarea></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="sticky stack">
+      <div class="card">
+        <div class="card-header"><div class="row"><span class="avatar av-1">AS</span><div><b>Anna Schmidt</b><div class="xs muted">German · Professional</div></div></div></div>
+        <div class="card-body">
+          <div class="sum-row"><span class="muted">Lesson</span><span id="s-kind">Trial, 50 min</span></div>
+          <div class="sum-row"><span class="muted">When</span><span>Tue, Dec 15 · 19:00–19:50</span></div>
+          <div class="sum-row"><span class="muted">Booking</span><span>Request (Anna replies within 24 h)</span></div>
+          <hr class="separator mt-2">
+          <div class="sum-row mt-2"><b>Total</b><b id="s-total">8 credits</b></div>
+          <div class="sum-row"><span class="muted">Wallet after booking</span><span id="s-after">34 of 42 credits</span></div>
+          <div class="alert alert-success small mt-2" id="ok"><i data-i="check"></i><span>You have enough credits. They're held until the lesson is confirmed and returned if Anna declines.</span></div>
+          <div class="alert alert-warning small mt-2" id="short" hidden><i data-i="alert"></i><span>You need <b id="need">0</b> more credits. <a class="link" href="wallet.html">Top up your wallet</a> to continue.</span></div>
+          <button class="btn btn-lg btn-block mt-4">Send booking request</button>
+          <p class="xs muted mt-3">Free cancellation until Mon, Dec 14 at 19:00. This lesson is recorded and kept for 7 days for you and Anna.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div></main>
+<script src="assets/app.js"></script>
+<script>
+  var kind = 'trial', len = '50';
+  var price = { trial: 8, single: { '25': 12, '50': 22 }, package: { '25': 58.2, '50': 106.7 } };
+  function upd() {
+    var t = kind === 'trial' ? 8 : price[kind][len];
+    var label = { trial: 'Trial', single: 'Single lesson', package: '5-lesson package' }[kind] + ', ' + len + ' min';
+    document.getElementById('s-kind').textContent = label;
+    document.getElementById('s-total').textContent = t + ' credits';
+    var after = Math.round((42 - t) * 10) / 10;
+    document.getElementById('s-after').textContent = (after >= 0 ? after : 0) + ' of 42 credits';
+    document.getElementById('ok').hidden = after < 0;
+    document.getElementById('short').hidden = after >= 0;
+    document.getElementById('need').textContent = Math.abs(after);
+  }
+  document.getElementById('kind').addEventListener('pick', function (e) { kind = e.detail; upd(); });
+  document.getElementById('len').addEventListener('pick', function (e) { len = e.detail; upd(); });
+</script>
+</body>
+</html>

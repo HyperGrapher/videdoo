@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videdoo · Lesson room, student (mockup)</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 56px; border-bottom: 1px solid var(--border); flex: none; }
+  .timer { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: var(--muted); }
+  .timer.soon { background: #451a03; color: #fcd34d; }
+  .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+  .bars span { width: 3px; background: currentColor; border-radius: 1px; }
+  .bars span:nth-child(1) { height: 5px; } .bars span:nth-child(2) { height: 9px; } .bars span:nth-child(3) { height: 14px; }
+  .conn { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); }
+  .conn.good { color: #4ade80; } .conn.weak { color: #fbbf24; } .conn.weak .bars span:nth-child(3) { opacity: .25; }
+  .conn span.word { color: var(--foreground); }
+  .banner { display: flex; align-items: center; gap: 10px; padding: 9px 16px; font-size: 13px; flex: none; }
+  .banner.amber { background: #422006; color: #fde68a; border-bottom: 1px solid #713f12; }
+  .banner.blue { background: #172554; color: #bfdbfe; border-bottom: 1px solid #1e3a8a; }
+  .room { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: 0; transition: grid-template-columns .2s; }
+  .room.notes-large { grid-template-columns: minmax(0, .65fr) minmax(0, 1fr); }
+  .stage { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #0b0b0d; }
+  .feed-wrap { flex: 1; min-height: 0; display: grid; place-items: center; padding: 18px; position: relative; }
+  .feed { position: relative; width: 100%; max-height: 100%; aspect-ratio: 16/9; max-width: calc((100vh - 220px) * 16 / 9); }
+  .feed svg.slide-svg { width: 100%; height: 100%; display: block; border-radius: 8px; box-shadow: 0 6px 30px rgba(0,0,0,.5); background: #fff; }
+  .pip { position: absolute; right: 2%; top: 3%; width: 20%; aspect-ratio: 4/3; border: 2px solid rgba(255,255,255,.85); box-shadow: var(--shadow-lg); }
+  .pip.audio-only { background: #27272a; display: grid; place-items: center; color: #a1a1aa; font-size: 11px; text-align: center; }
+  .watermark { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); color: rgba(0,0,0,.12); font-size: 13px; font-weight: 600; letter-spacing: .1em; pointer-events: none; user-select: none; }
+  .selfview { position: absolute; right: 18px; bottom: 18px; width: 170px; aspect-ratio: 4/3; border: 1px solid #3f3f46; transform: scaleX(1); }
+  .pen-tools { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 12px; background: #18181b; border: 1px solid #3f3f46; box-shadow: var(--shadow-lg); }
+  .pen-tools button { width: 38px; height: 38px; border-radius: 8px; border: 0; background: transparent; color: #d4d4d8; display: grid; place-items: center; cursor: pointer; }
+  .pen-tools button:hover { background: #27272a; }
+  .pen-tools button[aria-pressed="true"] { background: #1e3a8a; color: #fff; }
+  .pen-tools svg { width: 18px; height: 18px; }
+  .pen-tools .sep { height: 1px; background: #3f3f46; margin: 2px 4px; }
+  .width-dot { border-radius: 50%; background: var(--student-ink); display: block; }
+  .toast { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); background: #1e3a8a; color: #fff; font-size: 13px; padding: 8px 14px; border-radius: 999px; display: flex; gap: 8px; align-items: center; box-shadow: var(--shadow-lg); }
+  .controls { flex: none; height: 72px; display: flex; align-items: center; justify-content: center; gap: 10px; border-top: 1px solid #27272a; position: relative; }
+  .ctl { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: #a1a1aa; background: none; border: 0; cursor: pointer; font-family: inherit; }
+  .ctl .b { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #27272a; color: #fafafa; }
+  .ctl .b svg { width: 19px; height: 19px; }
+  .ctl.on .b { background: var(--student-ink); }
+  .ctl.danger .b { background: #dc2626; }
+  .ctl.off .b { background: #fafafa; color: #18181b; }
+  .panel { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--border); background: var(--card); }
+  .panel-tabs { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .panel-body { flex: 1; overflow: auto; padding: 16px; min-height: 0; }
+  .doc-mini h4 { margin: 14px 0 6px; } .doc-mini h4:first-child { margin-top: 0; }
+  .doc-mini p, .doc-mini li { font-size: 13.5px; }
+  .doc-mini ul { margin: 0; padding-left: 18px; }
+  .typing { font-size: 12px; color: var(--muted-foreground); display: flex; align-items: center; gap: 6px; }
+  .msg { display: flex; gap: 8px; padding: 6px 0; position: relative; }
+  .msg .bubble { background: var(--muted); padding: 8px 10px; border-radius: 10px; font-size: 13.5px; max-width: 260px; }
+  .msg.me { flex-direction: row-reverse; }
+  .msg.me .bubble { background: var(--student-ink); color: #fff; }
+  .msg .meta { font-size: 11px; color: var(--muted-foreground); margin-top: 2px; }
+  .msg .add { opacity: 0; transition: opacity .1s; align-self: center; }
+  .msg:hover .add, .msg:focus-within .add { opacity: 1; }
+  .chat-input { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); }
+  .mockctl { position: fixed; left: 14px; bottom: 86px; z-index: 50; background: #fafafa; color: #18181b; border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow-lg); font-size: 12.5px; width: 230px; display: flex; flex-direction: column; gap: 9px; }
+  .mockctl .row { justify-content: space-between; }
+  .mockctl .switch { background: #d4d4d8; }
+  .mockctl .switch[aria-checked="true"] { background: #18181b; }
+  .mockctl h5 { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #71717a; }
+  @media (max-width: 900px) { .room, .room.notes-large { grid-template-columns: 1fr; } .panel { display: none; } .pen-tools { display: none !important; } }
+</style>
+</head>
+<body class="dark">
+<div class="mock-bar"><div class="container" style="max-width:none"><a href="index.html">← All mockups</a><span>Student web app · lesson room</span><span class="route">/lesson/:id</span><span style="margin-left:auto" class="hide-sm">Static mockup, sample data</span></div></div>
+
+<div class="topbar">
+  <a class="logo" href="student-dashboard.html"><span class="logo-mark">V</span><span class="hide-sm">Videdoo</span></a>
+  <div class="hide-sm" style="border-left:1px solid var(--border);padding-left:12px"><div class="bold">German with Anna Schmidt</div><div class="xs muted">Lesson 5 of 10 · 19:00–19:50</div></div>
+  <div class="row" style="margin-left:auto;gap:8px">
+    <span class="badge badge-danger" title="This lesson is recorded"><span class="rec-dot"></span>Recording</span>
+    <span class="timer soon" id="timer" aria-live="polite"><i data-i="clock"></i><span data-countdown="292"></span> left</span>
+    <span class="conn good" id="conn" title="Connection quality"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="word" id="conn-word">Good</span></span>
+    <label class="row-sm small" style="cursor:pointer"><button class="switch" id="audio-only" aria-label="Audio only"></button>Audio only</label>
+    <button class="btn btn-sm btn-outline" id="rejoin"><i data-i="refresh"></i>Rejoin</button>
+  </div>
+</div>
+<div class="banner amber" id="b-five" role="status"><i data-i="clock"></i><span><b>5 minutes left.</b> The lesson ends at 19:50. Anna can run a few minutes over if her schedule allows.</span><button class="btn btn-ghost btn-sm" style="margin-left:auto;color:inherit" onclick="this.parentNode.hidden=true">Dismiss</button></div>
+<div class="banner blue" id="b-weak" hidden role="status"><i data-i="wifi"></i><span><b>Your connection is weak.</b> Close other apps or tabs using the internet, or switch to audio only. Slides and the board keep working.</span><button class="btn btn-sm" style="margin-left:auto;background:#fafafa;color:#18181b" onclick="setAudioOnly(true)">Switch to audio only</button></div>
+
+<div class="room" id="room">
+  <section class="stage">
+    <div class="feed-wrap">
+      <div class="feed">
+        <svg class="slide-svg" viewBox="0 0 1600 900" role="img" aria-label="Slide 4 of 12: Dativ prepositions worksheet">
+          <rect width="1600" height="900" fill="#fff"/>
+          <rect x="0" y="0" width="1600" height="10" fill="#4f46e5"/>
+          <text x="90" y="120" font-size="54" font-weight="700" fill="#18181b" font-family="system-ui, sans-serif">Präpositionen mit Dativ</text>
+          <text x="90" y="170" font-size="26" fill="#71717a" font-family="system-ui, sans-serif">aus · bei · mit · nach · seit · von · zu — fill in the article</text>
+          <g font-size="36" fill="#27272a" font-family="system-ui, sans-serif">
+            <text x="90" y="290">1. Ich fahre mit</text><line x1="355" y1="296" x2="505" y2="296" stroke="#a1a1aa" stroke-width="3"/><text x="520" y="290">Bus zur Arbeit.</text>
+            <text x="90" y="390">2. Sie kommt aus</text><line x1="385" y1="396" x2="535" y2="396" stroke="#a1a1aa" stroke-width="3"/><text x="550" y="390">Türkei.</text>
+            <text x="90" y="490">3. Wir treffen uns bei</text><line x1="455" y1="496" x2="605" y2="496" stroke="#a1a1aa" stroke-width="3"/><text x="620" y="490">Freund.</text>
+            <text x="90" y="590">4. Seit</text><line x1="210" y1="596" x2="360" y2="596" stroke="#a1a1aa" stroke-width="3"/><text x="375" y="590">Jahr lerne ich Deutsch.</text>
+            <text x="90" y="690">5. Nach</text><line x1="220" y1="696" x2="370" y2="696" stroke="#a1a1aa" stroke-width="3"/><text x="385" y="690">Unterricht gehe ich nach Hause.</text>
+          </g>
+          <text x="1460" y="860" font-size="22" fill="#a1a1aa" font-family="system-ui, sans-serif">4 / 12</text>
+          <!-- student ink (blue, own layer, above the slide and below the teacher's ink) -->
+          <g id="student-ink" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <text x="390" y="284" font-size="38" fill="#2563eb" stroke="none" font-family="'Segoe Print','Comic Sans MS',cursive">dem</text>
+            <text x="418" y="384" font-size="38" fill="#2563eb" stroke="none" font-family="'Segoe Print','Comic Sans MS',cursive">der</text>
+            <text x="480" y="484" font-size="38" fill="#2563eb" stroke="none" font-family="'Segoe Print','Comic Sans MS',cursive">ein</text>
+            <path d="M548 488 q10 -10 14 -2" />
+            <rect x="200" y="555" width="170" height="54" rx="8" fill="#2563eb" fill-opacity=".14" stroke="none"/>
+          </g>
+          <!-- teacher ink (red) -->
+          <g fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M370 288 q8 -46 70 -48 q70 2 70 44 q-6 26 -66 28 q-66 -2 -74 -24"/>
+            <path d="M545 260 l14 18 l26 -40"/>
+            <path d="M400 388 q6 -44 66 -46 q70 2 70 44 q-6 26 -66 28 q-60 -2 -70 -26"/>
+            <path d="M560 360 l12 16 l24 -36"/>
+          </g>
+          <text x="1050" y="300" font-size="30" fill="#dc2626" font-family="'Segoe Print','Comic Sans MS',cursive">mit + Dativ!</text>
+          <path d="M1045 312 q-120 4 -170 -8" stroke="#dc2626" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="pip cam warm" id="pip"><span class="cam-name"><i data-i="mic"></i>Anna</span></div>
+        <div class="watermark">ELIF KAYA</div>
+      </div>
+      <div class="toast" id="toast"><i data-i="pen"></i>Your teacher let you draw. Your ink is blue.</div>
+      <div class="pen-tools" id="pen-tools" role="toolbar" aria-label="Your pen" data-single>
+        <button aria-pressed="true" aria-label="Pen" title="Pen"><i data-i="pen"></i></button>
+        <button aria-pressed="false" aria-label="Highlighter" title="Highlighter"><i data-i="highlighter"></i></button>
+        <button aria-pressed="false" aria-label="Eraser (your strokes only)" title="Eraser"><i data-i="eraser"></i></button>
+        <div class="sep"></div>
+        <button aria-pressed="false" aria-label="Thin" title="Thin"><span class="width-dot" style="width:6px;height:6px"></span></button>
+        <button aria-pressed="false" aria-label="Thick" title="Thick"><span class="width-dot" style="width:12px;height:12px"></span></button>
+        <div class="sep"></div>
+        <button aria-pressed="false" aria-label="Undo your last stroke" title="Undo"><i data-i="undo"></i></button>
+      </div>
+      <div class="selfview cam alt"><span class="cam-name">You</span></div>
+    </div>
+    <div class="controls">
+      <button class="ctl"><span class="b"><i data-i="mic"></i></span>Mute</button>
+      <button class="ctl"><span class="b"><i data-i="video"></i></span>Camera</button>
+      <button class="ctl on" id="pen-ctl"><span class="b"><i data-i="pen"></i></span>Pen</button>
+      <button class="ctl" id="notes-large"><span class="b"><i data-i="layout"></i></span>Notes large</button>
+      <button class="ctl" title="Available 15 minutes after the start if your teacher hasn't joined" disabled style="opacity:.4"><span class="b"><i data-i="flag"></i></span>Teacher didn't come</button>
+      <a class="ctl danger" href="lesson-review.html"><span class="b"><i data-i="leave"></i></span>Leave</a>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="panel-tabs" data-tabs>
+      <div class="tabs-list" role="tablist">
+        <button role="tab" aria-selected="true" aria-controls="p-notes"><i data-i="file"></i>Notes</button>
+        <button role="tab" aria-selected="false" aria-controls="p-nb"><i data-i="notebook"></i>Notebook</button>
+        <button role="tab" aria-selected="false" aria-controls="p-chat"><i data-i="message"></i>Chat <span class="badge badge-brand" style="height:18px;padding:0 6px">2</span></button>
+      </div>
+    </div>
+
+    <div class="panel-body doc-mini" id="p-notes" role="tabpanel">
+      <div class="row between"><span class="xs muted">This lesson's notes · you both can type</span><span class="typing"><span class="dot" style="color:#f97316"></span>Anna is typing…</span></div>
+      <hr class="separator mt-2 mb-2" style="margin:10px 0">
+      <h4>Goethe B1 · Sprechen Teil 2</h4>
+      <p>Topic: <b>Arbeit und Beruf</b>. Talk for 3 minutes, then answer one question.</p>
+      <h4>Useful phrases</h4>
+      <ul>
+        <li>Ich arbeite seit drei Jahren als …</li>
+        <li>Meiner Meinung nach …</li>
+        <li>Ein Vorteil ist, dass … / Ein Nachteil ist, dass …</li>
+      </ul>
+      <h4>Mistakes today</h4>
+      <ul>
+        <li><s>mit der Bus</s> → mit <b>dem</b> Bus</li>
+        <li><s>bei ein Freund</s> → bei <b>einem</b> Freund</li>
+      </ul>
+      <p class="muted" style="margin-top:12px">Elif: I find "seit" difficult, can we do more examples next time?<span class="caret-tag" style="background:#2563eb">You</span></p>
+      <div class="row mt-4"><button class="btn btn-sm btn-outline"><i data-i="plus"></i>Add selection to notebook</button></div>
+    </div>
+
+    <div class="panel-body doc-mini" id="p-nb" role="tabpanel" hidden>
+      <div class="xs muted">German with Anna · shared across all lessons</div>
+      <h4 style="margin-top:12px">Vocabulary</h4>
+      <table class="table small"><tbody>
+        <tr><td><b>die Bewerbung</b></td><td class="muted">application</td></tr>
+        <tr><td><b>sich vorstellen</b></td><td class="muted">to introduce oneself</td></tr>
+        <tr><td><b>zuverlässig</b></td><td class="muted">reliable</td></tr>
+        <tr><td><b>der Termin</b></td><td class="muted">appointment</td></tr>
+      </tbody></table>
+      <h4>Homework</h4>
+      <label class="check small"><input type="checkbox"> Goethe B1 Lesen Teil 2, test 3</label>
+      <label class="check small mt-1"><input type="checkbox"> 2-minute self-introduction recording</label>
+      <a href="notebook.html" class="btn btn-sm btn-ghost mt-3">Open full notebook <i data-i="external"></i></a>
+    </div>
+
+    <div id="p-chat" role="tabpanel" hidden style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="panel-body">
+        <div class="msg"><span class="avatar sm av-1">AS</span><div><div class="bubble">Here's the practice test I mentioned: <a class="link" href="#">Videdoo.app/r/goethe-b1-test3</a></div><div class="meta">Anna · 19:12</div></div><button class="btn btn-ghost btn-icon btn-sm add" title="Add to notebook" aria-label="Add to notebook"><i data-i="notebook"></i></button></div>
+        <div class="msg me"><div><div class="bubble">Danke! What was the word for "reliable"?</div><div class="meta right">You · 19:31</div></div></div>
+        <div class="msg"><span class="avatar sm av-1">AS</span><div><div class="bubble">zuverlässig 🙂</div><div class="meta">Anna · 19:31 · <span class="row-sm" style="display:inline-flex"><i data-i="check"></i>Added to notebook</span></div></div></div>
+        <div class="msg"><span class="avatar sm av-1">AS</span><div><div class="bubble">Try number 4 on the slide, I turned on your pen.</div><div class="meta">Anna · 19:36</div></div><button class="btn btn-ghost btn-icon btn-sm add" title="Add to notebook" aria-label="Add to notebook"><i data-i="notebook"></i></button></div>
+      </div>
+      <div class="chat-input"><input class="input" placeholder="Message Anna"><button class="btn btn-icon" aria-label="Send"><i data-i="send"></i></button></div>
+    </div>
+  </aside>
+</div>
+
+<div class="mockctl" aria-label="Mockup controls">
+  <h5>Mockup controls</h5>
+  <div class="row"><span>Teacher allows drawing</span><button class="switch" id="m-pen" aria-checked="true" aria-label="Teacher allows drawing"></button></div>
+  <div class="row"><span>Weak connection</span><button class="switch" id="m-weak" aria-label="Weak connection"></button></div>
+  <div class="xs" style="color:#71717a">These only exist in the mockup, to show the states.</div>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+  var pip = document.getElementById('pip');
+  var pipHTML = pip.outerHTML;
+  function setPen(on) {
+    document.getElementById('pen-tools').hidden = !on;
+    document.getElementById('pen-ctl').hidden = !on;
+    document.getElementById('toast').hidden = !on;
+    document.getElementById('m-pen').setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+  function setAudioOnly(on) {
+    var s = document.getElementById('audio-only');
+    s.setAttribute('aria-checked', on ? 'true' : 'false');
+    var p = document.getElementById('pip');
+    if (on) { p.className = 'pip audio-only'; p.innerHTML = '<div>' + vIcon('headphones') + '<div>Audio only</div><div style="font-size:10px">Anna\'s video is paused. Slides keep working.</div></div>'; }
+    else { p.outerHTML = pipHTML; vIcons(); }
+    if (on) document.getElementById('b-weak').hidden = true;
+  }
+  function setWeak(on) {
+    var c = document.getElementById('conn');
+    c.className = 'conn ' + (on ? 'weak' : 'good');
+    document.getElementById('conn-word').textContent = on ? 'Weak' : 'Good';
+    document.getElementById('b-weak').hidden = !on || document.getElementById('audio-only').getAttribute('aria-checked') === 'true';
+    document.getElementById('b-five').hidden = on;
+  }
+  document.getElementById('m-pen').addEventListener('change-switch', function (e) { setPen(e.detail); });
+  document.getElementById('m-weak').addEventListener('change-switch', function (e) { setWeak(e.detail); });
+  document.getElementById('audio-only').addEventListener('change-switch', function (e) { setAudioOnly(e.detail); });
+  document.getElementById('notes-large').addEventListener('click', function () {
+    var r = document.getElementById('room'); r.classList.toggle('notes-large');
+    this.classList.toggle('on');
+  });
+  document.getElementById('rejoin').addEventListener('click', function () {
+    var b = this; b.innerHTML = vIcon('refresh') + 'Reconnecting…'; b.disabled = true;
+    setTimeout(function () { b.innerHTML = vIcon('refresh') + 'Rejoin'; b.disabled = false; setWeak(false); document.getElementById('m-weak').setAttribute('aria-checked','false'); }, 1600);
+  });
+  setTimeout(function () { var t = document.getElementById('toast'); t.style.transition = 'opacity .4s'; t.style.opacity = '0'; }, 5000);
+</script>
+</body>
+</html>

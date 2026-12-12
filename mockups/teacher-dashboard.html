@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videdoo · Teacher dashboard (mockup)</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .req { padding: 18px 20px; display: grid; grid-template-columns: minmax(0,1fr) 230px; gap: 18px; border-bottom: 1px solid var(--border); }
+  .req:last-child { border-bottom: 0; }
+  .profile-box { background: var(--muted); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+  .profile-box dt { color: var(--muted-foreground); } .profile-box dd { margin: 0; }
+  .note { border-left: 3px solid var(--border); padding: 2px 0 2px 12px; font-size: 13.5px; color: var(--foreground); }
+  .expiry { font-variant-numeric: tabular-nums; }
+  @media (max-width: 900px) { .req { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="mock-bar"><div class="container"><a href="index.html">← All mockups</a><span>Teacher web app</span><span class="route">/teach</span><span style="margin-left:auto" class="hide-sm">Static mockup, sample data</span></div></div>
+<header class="site-header"><div class="container">
+  <a class="logo" href="landing.html"><span class="logo-mark">V</span>Videdoo <span class="badge badge-outline" style="margin-left:4px">Teach</span></a>
+  <nav class="nav hide-sm"><a href="teacher-dashboard.html" aria-current="page">Dashboard</a><a href="#">Lessons</a><a href="#">Availability</a><a href="#">Pricing</a><a href="#">Students</a><a href="#">Slides</a><a href="#">Earnings</a></nav>
+  <div class="header-right"><a class="btn btn-outline btn-sm" href="desktop-studio.html"><i data-i="monitor"></i>Open desktop app</a><button class="btn btn-ghost btn-icon" aria-label="Notifications"><i data-i="bell"></i></button><span class="avatar sm av-1">AS</span></div>
+</div></header>
+
+<main class="page"><div class="container">
+  <div class="row between wrap"><div><h1>Hallo, Anna</h1><p class="muted mt-1">Saturday, December 12 · Berlin time (UTC+1)</p></div><div class="row"><span class="small muted">Instant booking</span><button class="switch" aria-label="Instant booking"></button></div></div>
+
+  <div class="alert alert-warning mt-4"><i data-i="upload"></i><div class="grow stack-sm"><div><b>Recording for Elif Kaya (Fri, Dec 11) is uploading from your desktop app.</b> Due today at 17:50. Keep the app open until it finishes.</div><div class="progress" style="max-width:420px;background:#fde68a"><span style="width:72%;background:#b45309"></span></div><div class="xs">72% · 1.4 GB of 1.9 GB · about 6 minutes left</div></div></div>
+
+  <div class="grid-4 mt-6">
+    <div class="card pad stack-sm"><span class="small muted">Requests to answer</span><span class="stat-value">3</span><span class="xs muted">Oldest expires in 5 h</span></div>
+    <div class="card pad stack-sm"><span class="small muted">Lessons this week</span><span class="stat-value">17</span><span class="xs muted">4 today</span></div>
+    <div class="card pad stack-sm"><span class="small muted">Available to pay out</span><span class="stat-value">312.4</span><span class="xs muted">credits · 46 held until lessons are confirmed</span></div>
+    <div class="card pad stack-sm"><span class="small muted">Recordings on time</span><span class="stat-value">99%</span><span class="xs muted">Last 90 days</span></div>
+  </div>
+
+  <div class="layout-side mt-6" style="grid-template-columns:minmax(0,1fr) 360px">
+    <section class="card">
+      <div class="card-header"><div><h3>Booking requests</h3><p class="card-desc">Accept or decline before they expire. Credits go back to the student if a request expires.</p></div></div>
+      <div class="card-body" style="padding:8px 0 0">
+        <div class="req">
+          <div class="stack">
+            <div class="row wrap"><span class="avatar av-3">MY</span><div><b>Mert Yılmaz</b> <span class="badge badge-brand">Trial</span> <span class="badge badge-success">New student</span><div class="xs muted">Istanbul · joined 3 days ago</div></div></div>
+            <dl class="profile-box"><dt>Learning</dt><dd>German · <b>A2</b> (self-rated)</dd><dt>Goals</dt><dd>Move to Munich for work next summer. Needs everyday conversation and B1 for the visa.</dd><dt>Also speaks</dt><dd>Turkish (native), English (B2)</dd></dl>
+            <div class="note">"Merhaba Anna! I saw you speak some Turkish. I understand grammar but I can't speak at all. Can we start slowly?"</div>
+          </div>
+          <div class="stack">
+            <div class="small"><b>Sun, Dec 13</b> · 10:00–10:50<div class="xs muted">11:00–11:50 for Mert (Istanbul)</div></div>
+            <div class="small">8 credits · 0% commission on trials</div>
+            <div class="row-sm xs muted"><i data-i="clock"></i>Expires in <span class="expiry" data-countdown="18240"></span></div>
+            <button class="btn btn-block"><i data-i="check"></i>Accept</button>
+            <div class="row"><button class="btn btn-outline btn-sm grow">Suggest another time</button><button class="btn btn-ghost btn-sm">Decline</button></div>
+          </div>
+        </div>
+        <div class="req">
+          <div class="stack">
+            <div class="row wrap"><span class="avatar av-4">JL</span><div><b>Julia Lehmann</b> <span class="badge">Single lesson</span><div class="xs muted">Vienna · 12 lessons with you</div></div></div>
+            <dl class="profile-box"><dt>Learning</dt><dd>German · <b>C1</b></dd><dt>Goals</dt><dd>Business German, presentations and emails.</dd></dl>
+            <div class="note">"Could we go through my slides for Wednesday's client pitch?"</div>
+          </div>
+          <div class="stack">
+            <div class="small"><b>Tue, Dec 15</b> · 08:00–08:50<div class="xs muted">Same time zone</div></div>
+            <div class="small">22 credits · you earn 17.82 (19%)</div>
+            <div class="row-sm xs muted"><i data-i="clock"></i>Expires in <span class="expiry" data-countdown="61200"></span></div>
+            <button class="btn btn-block"><i data-i="check"></i>Accept</button>
+            <div class="row"><button class="btn btn-outline btn-sm grow">Suggest another time</button><button class="btn btn-ghost btn-sm">Decline</button></div>
+          </div>
+        </div>
+        <div class="req">
+          <div class="stack">
+            <div class="row wrap"><span class="avatar av-6">DP</span><div><b>Daniel Park</b> <span class="badge badge-brand">Trial</span><div class="xs muted">Seoul · joined today</div></div></div>
+            <dl class="profile-box"><dt>Learning</dt><dd>German · <b>Not sure</b></dd><dt>Goals</dt><dd class="muted">Not filled in yet</dd></dl>
+            <div class="note muted">No note</div>
+          </div>
+          <div class="stack">
+            <div class="small"><b>Wed, Dec 16</b> · 12:00–12:25<div class="xs muted">20:00–20:25 for Daniel (Seoul)</div></div>
+            <div class="small">5 credits · 25 min trial</div>
+            <div class="row-sm xs muted"><i data-i="clock"></i>Expires in <span class="expiry" data-countdown="79000"></span></div>
+            <button class="btn btn-block"><i data-i="check"></i>Accept</button>
+            <div class="row"><button class="btn btn-outline btn-sm grow">Suggest another time</button><button class="btn btn-ghost btn-sm">Decline</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="stack-lg">
+      <div class="card">
+        <div class="card-header"><div><h3>Today</h3><p class="card-desc">Berlin time</p></div></div>
+        <div class="card-body">
+          <div class="list-row"><div style="min-width:46px" class="bold">17:00</div><div class="grow"><b>Elif Kaya</b><div class="xs muted">50 min · B1 · Goethe speaking</div></div><a class="btn btn-sm" href="desktop-studio.html">Start</a></div>
+          <div class="list-row"><div style="min-width:46px" class="bold">18:00</div><div class="grow"><b>Jonas Berg</b><div class="xs muted">25 min · A1</div></div><span class="badge badge-outline">Confirmed</span></div>
+          <div class="list-row"><div style="min-width:46px" class="bold">19:00</div><div class="grow"><b>Mert Kaya</b><div class="xs muted">50 min · B2 · Conversation</div></div><span class="badge badge-outline">Confirmed</span></div>
+          <div class="list-row"><div style="min-width:46px" class="bold">20:30</div><div class="grow"><b>Sofia Rossi</b><div class="xs muted">50 min · A2</div></div><span class="badge badge-outline">Confirmed</span></div>
+        </div>
+        <div class="card-footer"><span class="xs muted">Lessons start in the Videdoo desktop app for Windows.</span></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Recordings</h3></div>
+        <div class="card-body">
+          <div class="list-row"><div class="icon-box"><i data-i="upload"></i></div><div class="grow small"><b>Elif Kaya · Dec 11</b><div class="xs muted">Uploading · due today 17:50</div></div><span class="badge badge-warning">72%</span></div>
+          <div class="list-row"><div class="icon-box"><i data-i="check"></i></div><div class="grow small"><b>Julia Lehmann · Dec 11</b><div class="xs muted">Uploaded in 4 minutes</div></div><span class="badge badge-success">Done</span></div>
+        </div>
+      </div>
+      <div class="card pad stack">
+        <div class="row between"><h3>Earnings</h3><a href="#" class="small link">History</a></div>
+        <div><span class="stat-value">312.4</span> <span class="muted">credits available</span></div>
+        <p class="xs muted">Minimum payout 30 credits. Payouts are simulated in this version.</p>
+        <button class="btn btn-outline btn-block">Request payout</button>
+      </div>
+    </aside>
+  </div>
+</div></main>
+<script src="assets/app.js"></script>
+</body>
+</html>

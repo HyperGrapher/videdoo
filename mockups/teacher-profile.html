@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videdoo · Anna Schmidt (mockup)</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .intro { aspect-ratio: 16/9; position: relative; border-radius: 14px; }
+  .intro .play { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; color: #18181b; box-shadow: var(--shadow-lg); }
+  .intro .play svg { width: 26px; height: 26px; }
+  .week { display: grid; grid-template-columns: 54px repeat(7, 1fr); gap: 4px; font-size: 12px; }
+  .week .h { text-align: center; color: var(--muted-foreground); padding-bottom: 4px; }
+  .week .t { color: var(--muted-foreground); text-align: right; padding-right: 6px; line-height: 26px; }
+  .week .c { height: 26px; border-radius: 5px; background: var(--muted); }
+  .week .c.free { background: #dcfce7; border: 1px solid #bbf7d0; }
+  .price-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .price-row:last-child { border-bottom: 0; }
+  .pkg { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+  .pkg div { border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="mock-bar"><div class="container"><a href="index.html">← All mockups</a><span>Public web</span><span class="route">/teachers/:id</span><span style="margin-left:auto" class="hide-sm">Static mockup, sample data</span></div></div>
+<header class="site-header"><div class="container">
+  <a class="logo" href="landing.html"><span class="logo-mark">V</span>Videdoo</a>
+  <nav class="nav hide-sm"><a href="student-dashboard.html">Home</a><a href="teachers.html" aria-current="page">Find a teacher</a><a href="lesson-review.html">Lessons</a><a href="my-teachers.html">My teachers</a><a href="notebook.html">Notebooks</a><a href="wallet.html">Wallet</a></nav>
+  <div class="header-right"><a href="wallet.html" class="badge badge-outline"><i data-i="wallet"></i>42 credits</a><button class="btn btn-ghost btn-icon" aria-label="Notifications"><i data-i="bell"></i></button><span class="avatar sm av-7">EK</span></div>
+</div></header>
+
+<main class="page"><div class="container">
+  <a href="teachers.html" class="row-sm small muted"><i data-i="chevron-left"></i>German teachers</a>
+  <div class="layout-side mt-4">
+    <div class="stack-lg">
+      <div class="row" style="align-items:flex-start;gap:18px">
+        <span class="avatar xl av-1">AS</span>
+        <div class="stack-sm grow">
+          <div class="row wrap"><h1>Anna Schmidt</h1><span class="badge badge-brand">Professional teacher</span></div>
+          <p class="muted">Certified DaF teacher · Conversation and Goethe exam prep</p>
+          <div class="row wrap small"><span class="row-sm"><span class="stars"><i data-i="star"></i></span><b>4.97</b> <span class="muted">(286 reviews)</span></span><span class="muted">·</span><span>1,284 lessons</span><span class="muted">·</span><span>100% attendance</span><span class="muted">·</span><span>Usually replies in 2 hours</span></div>
+          <div class="row-sm small wrap"><span class="muted">Teaches</span><b>German</b><span class="muted">· Speaks</span> German <span class="badge">Native</span> English <span class="badge">C2</span> Turkish <span class="badge">B1</span></div>
+        </div>
+      </div>
+
+      <div class="cam warm intro"><span class="play"><i data-i="play"></i></span><span class="cam-name">Intro video · 1:12</span></div>
+
+      <div class="tabs-underline" role="tablist"><button aria-selected="true">About</button><button aria-selected="false">Schedule</button><button aria-selected="false">Reviews</button><button aria-selected="false">Resume</button></div>
+
+      <section class="stack">
+        <h2>About me</h2>
+        <p>Hallo! I'm Anna, a German teacher from Berlin with a DaF certificate from the Goethe-Institut. I've taught adults online since 2017, mostly people preparing to study or work in Germany.</p>
+        <p>In my lessons you speak a lot. I write corrections and new words into our shared notebook while we talk, so after the lesson you have a clean list to review. For exam students I use real Goethe B1 and B2 papers as worksheets on the board.</p>
+        <div class="row wrap" style="gap:6px"><span class="badge badge-outline">Conversation</span><span class="badge badge-outline">Goethe B1/B2</span><span class="badge badge-outline">Business German</span><span class="badge badge-outline">Moving to Germany</span><span class="badge badge-outline">Pronunciation</span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><div><h3>Availability</h3><p class="card-desc">Shown in your time zone, Istanbul (UTC+3). Anna is in Berlin (UTC+1).</p></div><div class="row"><button class="btn btn-outline btn-icon btn-sm" aria-label="Previous week"><i data-i="chevron-left"></i></button><span class="small bold">Dec 14 – 20</span><button class="btn btn-outline btn-icon btn-sm" aria-label="Next week"><i data-i="chevron"></i></button></div></div>
+        <div class="card-body">
+          <div class="week" id="week"></div>
+          <div class="row small mt-3"><span class="row-sm"><span style="width:12px;height:12px;border-radius:3px;background:#dcfce7;border:1px solid #bbf7d0;display:inline-block"></span>Free</span><span class="row-sm"><span style="width:12px;height:12px;border-radius:3px;background:var(--muted);display:inline-block"></span>Not available</span><span class="muted">· Books with at least 12 hours' notice · Request and accept (Anna replies within 24 h)</span></div>
+        </div>
+      </section>
+
+      <section class="stack">
+        <div class="row between"><h2>What students say</h2><span class="row-sm"><span class="stars"><i data-i="star"></i><i data-i="star"></i><i data-i="star"></i><i data-i="star"></i><i data-i="star"></i></span><b>4.97</b></span></div>
+        <div class="card pad stack-sm"><div class="row"><span class="avatar sm av-3">MK</span><b>Mert K.</b><span class="muted small">· 34 lessons · November 2026</span></div><p>Passed Goethe B1 after three months with Anna. The notebook with all my mistakes was the best part, I reviewed it every morning.</p></div>
+        <div class="card pad stack-sm"><div class="row"><span class="avatar sm av-4">JL</span><b>Julia L.</b><span class="muted small">· 12 lessons · October 2026</span></div><p>Very patient and well prepared. She lets me write on the worksheets myself, which really helps with articles.</p></div>
+        <button class="btn btn-outline" style="align-self:flex-start">Show all 286 reviews</button>
+      </section>
+    </div>
+
+    <aside class="sticky stack">
+      <div class="card">
+        <div class="card-body stack">
+          <div class="seg block" id="dur"><button aria-pressed="false" data-value="25">25 min</button><button aria-pressed="true" data-value="50">50 min</button></div>
+          <div class="price-row"><span>Trial lesson</span><b>8 credits</b></div>
+          <div class="price-row"><span>Single lesson</span><b><span id="single">22</span> credits <span class="muted small" id="single-try">≈ ₺1,100</span></b></div>
+          <div>
+            <div class="small bold">Packages <span class="muted" style="font-weight:400">· valid 6 months</span></div>
+            <div class="pkg mt-2 small"><div><b>5</b><div class="xs muted">−3%</div></div><div><b>10</b><div class="xs muted">−5%</div></div><div><b>15</b><div class="xs muted">−8%</div></div><div><b>20</b><div class="xs muted">−10%</div></div></div>
+          </div>
+          <a class="btn btn-lg btn-block" href="booking.html">Book a trial lesson</a>
+          <a class="btn btn-outline btn-block" href="booking.html">Book a lesson</a>
+          <button class="btn btn-ghost btn-block"><i data-i="message"></i>Send a message</button>
+          <p class="xs muted center">Free cancellation up to 24 hours before. Every lesson is recorded and kept for 7 days.</p>
+        </div>
+      </div>
+      <div class="card pad stack-sm small">
+        <div class="row between"><span class="muted">Lessons taught</span><b>1,284</b></div>
+        <div class="row between"><span class="muted">Attendance</span><b>100%</b></div>
+        <div class="row between"><span class="muted">Recordings on time</span><b>99%</b></div>
+        <div class="row between"><span class="muted">Teaching since</span><b>2017</b></div>
+      </div>
+    </aside>
+  </div>
+</div></main>
+<script src="assets/app.js"></script>
+<script>
+  var days = ['Mon 14','Tue 15','Wed 16','Thu 17','Fri 18','Sat 19','Sun 20'];
+  var times = ['09:00','11:00','13:00','15:00','17:00','19:00','21:00'];
+  var free = { '0-5':1,'0-6':1,'1-0':1,'1-1':1,'2-4':1,'2-5':1,'2-6':1,'3-0':1,'3-5':1,'4-1':1,'4-2':1,'5-0':1,'5-1':1,'5-2':1,'6-4':1 };
+  var w = document.getElementById('week'), h = '<div></div>';
+  days.forEach(function(d){ h += '<div class="h">'+d+'</div>'; });
+  times.forEach(function(t,ti){ h += '<div class="t">'+t+'</div>'; days.forEach(function(d,di){ h += '<div class="c'+(free[di+'-'+ti]?' free':'')+'" title="'+d+' '+t+'"></div>'; }); });
+  w.innerHTML = h;
+  document.getElementById('dur').addEventListener('pick', function(e){
+    var fifty = e.detail === '50';
+    document.getElementById('single').textContent = fifty ? '22' : '12';
+    document.getElementById('single-try').textContent = fifty ? '≈ ₺1,100' : '≈ ₺600';
+  });
+</script>
+</body>
+</html>

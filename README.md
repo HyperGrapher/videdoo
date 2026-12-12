@@ -1,1 +1,1 @@
-# Video Education Platform (VidEdu)
+# Video Education Platform (videdoo)

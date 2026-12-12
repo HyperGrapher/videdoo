@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videdoo · My teachers (mockup)</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .mt-card { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 18px; align-items: center; padding: 18px 20px; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 10px; }
+  .facts div { background: var(--muted); border-radius: 8px; padding: 8px 10px; }
+  @media (max-width: 900px) { .mt-card { grid-template-columns: 1fr; } .facts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="mock-bar"><div class="container"><a href="index.html">← All mockups</a><span>Student web app</span><span class="route">/app/teachers</span><span style="margin-left:auto" class="hide-sm">Static mockup, sample data</span></div></div>
+<header class="site-header"><div class="container">
+  <a class="logo" href="landing.html"><span class="logo-mark">V</span>Videdoo</a>
+  <nav class="nav hide-sm"><a href="student-dashboard.html">Home</a><a href="teachers.html">Find a teacher</a><a href="lesson-review.html">Lessons</a><a href="my-teachers.html" aria-current="page">My teachers</a><a href="notebook.html">Notebooks</a><a href="wallet.html">Wallet</a></nav>
+  <div class="header-right"><a href="wallet.html" class="badge badge-outline"><i data-i="wallet"></i>42 credits</a><button class="btn btn-ghost btn-icon" aria-label="Messages"><i data-i="message"></i></button><button class="btn btn-ghost btn-icon" aria-label="Notifications"><i data-i="bell"></i></button><span class="avatar sm av-7">EK</span></div>
+</div></header>
+<main class="page"><div class="container" style="max-width:980px">
+  <div class="row between wrap"><div><h1>My teachers</h1><p class="muted mt-1">Teachers you've had lessons with</p></div><a class="btn btn-outline" href="teachers.html"><i data-i="search"></i>Find a new teacher</a></div>
+
+  <div class="stack mt-6">
+    <article class="card mt-card">
+      <span class="avatar lg av-1">AS</span>
+      <div>
+        <div class="row wrap"><h3>Anna Schmidt</h3><span class="badge badge-brand">Professional</span><span class="muted small">German · 14 lessons together since September</span></div>
+        <div class="facts small">
+          <div><div class="xs muted">Next lesson</div><b>Today, 19:00</b></div>
+          <div><div class="xs muted">Package</div><b>4 of 10 left</b> <span class="xs muted">· until Jun 2</span></div>
+          <div><div class="xs muted">Notebook</div><b>48 words · 3 homework</b></div>
+        </div>
+      </div>
+      <div class="stack">
+        <a class="btn" href="booking.html"><i data-i="calendar"></i>Book again</a>
+        <div class="row"><a class="btn btn-outline btn-sm grow" href="notebook.html"><i data-i="notebook"></i>Notebook</a><button class="btn btn-outline btn-sm grow"><i data-i="message"></i>Message</button></div>
+      </div>
+    </article>
+
+    <article class="card mt-card">
+      <span class="avatar lg av-5">JW</span>
+      <div>
+        <div class="row wrap"><h3>James Wilson</h3><span class="badge">Community</span><span class="muted small">English · 6 lessons together</span></div>
+        <div class="facts small">
+          <div><div class="xs muted">Next lesson</div><b>Thu, Dec 17, 08:30</b></div>
+          <div><div class="xs muted">Package</div><b>None</b> <span class="xs muted">· 9 credits per 25 min</span></div>
+          <div><div class="xs muted">Notebook</div><b>21 words · 1 homework</b></div>
+        </div>
+      </div>
+      <div class="stack">
+        <a class="btn" href="booking.html"><i data-i="calendar"></i>Book again</a>
+        <div class="row"><a class="btn btn-outline btn-sm grow" href="notebook.html"><i data-i="notebook"></i>Notebook</a><button class="btn btn-outline btn-sm grow"><i data-i="message"></i>Message</button></div>
+      </div>
+    </article>
+
+    <article class="card mt-card">
+      <span class="avatar lg av-3">CR</span>
+      <div>
+        <div class="row wrap"><h3>Carlos Rivera</h3><span class="badge">Community</span><span class="muted small">Spanish · 1 trial lesson in October</span></div>
+        <div class="facts small">
+          <div><div class="xs muted">Next lesson</div><b>Not booked</b></div>
+          <div><div class="xs muted">Package</div><b>None</b> <span class="xs muted">· 10 credits per 50 min</span></div>
+          <div><div class="xs muted">Notebook</div><b>7 words</b></div>
+        </div>
+      </div>
+      <div class="stack">
+        <a class="btn" href="booking.html"><i data-i="calendar"></i>Book again</a>
+        <div class="row"><a class="btn btn-outline btn-sm grow" href="notebook.html"><i data-i="notebook"></i>Notebook</a><button class="btn btn-outline btn-sm grow"><i data-i="message"></i>Message</button></div>
+      </div>
+    </article>
+  </div>
+</div></main>
+<script src="assets/app.js"></script>
+</body>
+</html>

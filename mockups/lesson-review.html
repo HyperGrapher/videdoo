@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videdoo · Lesson page after the lesson (mockup)</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .player { background: #0b0b0d; border-radius: 14px; overflow: hidden; }
+  .player .screen { position: relative; aspect-ratio: 16/9; display: grid; place-items: center; padding: 3%; }
+  .player .screen svg { width: 100%; height: 100%; background: #fff; border-radius: 6px; }
+  .player .pip { position: absolute; right: 5%; top: 7%; width: 18%; aspect-ratio: 4/3; border: 2px solid #fff; }
+  .player .bigplay { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.92); color: #18181b; display: grid; place-items: center; border: 0; cursor: pointer; }
+  .player .bigplay svg { width: 26px; height: 26px; }
+  .pbar { padding: 10px 14px 12px; color: #e4e4e7; }
+  .track { position: relative; height: 6px; background: #3f3f46; border-radius: 999px; cursor: pointer; margin: 10px 0 12px; }
+  .track .fill { position: absolute; left: 0; top: 0; bottom: 0; background: #fafafa; border-radius: 999px; }
+  .track .mark { position: absolute; top: -5px; width: 4px; height: 16px; border-radius: 2px; background: #818cf8; transform: translateX(-50%); }
+  .track .mark:hover::after { content: attr(data-label); position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: #18181b; color: #fff; font-size: 11px; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+  .pbar .row { color: #d4d4d8; }
+  .pbar .btn-ghost { color: #e4e4e7; }
+  .pbar .btn-ghost:hover { background: #27272a; }
+  .chat-line { display: flex; gap: 10px; padding: 9px 8px; border-radius: 8px; cursor: pointer; align-items: flex-start; }
+  .chat-line:hover { background: var(--accent); }
+  .chat-line .ts { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--brand); font-weight: 600; min-width: 40px; padding-top: 1px; }
+  .rate { display: flex; gap: 4px; }
+  .rate button { border: 0; background: none; cursor: pointer; color: #d4d4d8; padding: 0; }
+  .rate button svg { width: 28px; height: 28px; }
+  .rate button.on { color: #f59e0b; } .rate button.on svg { fill: currentColor; }
+</style>
+</head>
+<body>
+<div class="mock-bar"><div class="container"><a href="index.html">← All mockups</a><span>Student web app · after the lesson</span><span class="route">/lesson/:id</span><span style="margin-left:auto" class="hide-sm">Static mockup, sample data</span></div></div>
+<header class="site-header"><div class="container">
+  <a class="logo" href="landing.html"><span class="logo-mark">V</span>Videdoo</a>
+  <nav class="nav hide-sm"><a href="student-dashboard.html">Home</a><a href="teachers.html">Find a teacher</a><a href="lesson-review.html" aria-current="page">Lessons</a><a href="my-teachers.html">My teachers</a><a href="notebook.html">Notebooks</a><a href="wallet.html">Wallet</a></nav>
+  <div class="header-right"><a href="wallet.html" class="badge badge-outline"><i data-i="wallet"></i>42 credits</a><button class="btn btn-ghost btn-icon" aria-label="Notifications"><i data-i="bell"></i></button><span class="avatar sm av-7">EK</span></div>
+</div></header>
+
+<main class="page"><div class="container">
+  <a href="student-dashboard.html" class="row-sm small muted"><i data-i="chevron-left"></i>Lessons</a>
+  <div class="row between wrap mt-2">
+    <div><h1>German with Anna Schmidt</h1><p class="muted mt-1">Friday, December 11 · 19:00–19:50 · Lesson 4 of 10 · Both joined</p></div>
+    <span class="badge badge-warning">Waiting for your confirmation</span>
+  </div>
+
+  <div class="layout-side mt-6" style="grid-template-columns:minmax(0,1fr) 360px">
+    <div class="stack-lg">
+      <section class="player">
+        <div class="screen">
+          <svg viewBox="0 0 1600 900" aria-label="Recording frame">
+            <rect width="1600" height="900" fill="#fff"/><rect width="1600" height="10" fill="#4f46e5"/>
+            <text x="90" y="130" font-size="56" font-weight="700" fill="#18181b" font-family="system-ui,sans-serif">Sich vorstellen im Job</text>
+            <g font-size="38" fill="#27272a" font-family="system-ui,sans-serif"><text x="90" y="270">• Name, Herkunft, Wohnort</text><text x="90" y="350">• Ausbildung und Erfahrung</text><text x="90" y="430">• Stärken: zuverlässig, …</text><text x="90" y="510">• Warum diese Stelle?</text></g>
+            <path d="M560 440 q60 30 140 0" stroke="#dc2626" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <text x="720" y="440" font-size="34" fill="#2563eb" font-family="'Segoe Print','Comic Sans MS',cursive">teamfähig</text>
+          </svg>
+          <div class="pip cam warm"></div>
+          <button class="bigplay" aria-label="Play"><i data-i="play"></i></button>
+        </div>
+        <div class="pbar">
+          <div class="track" id="track"><span class="fill" id="fill" style="width:24%"></span></div>
+          <div class="row between">
+            <div class="row"><button class="btn btn-ghost btn-icon btn-sm" aria-label="Play"><i data-i="play"></i></button><button class="btn btn-ghost btn-icon btn-sm" aria-label="Volume"><i data-i="volume"></i></button><span class="small mono" id="time">12:04 / 50:00</span></div>
+            <div class="row"><span class="xs" style="color:#a1a1aa">Purple marks are chat messages</span><button class="btn btn-ghost btn-sm">1×</button><button class="btn btn-ghost btn-icon btn-sm" aria-label="Full screen"><i data-i="maximize"></i></button></div>
+          </div>
+        </div>
+      </section>
+      <div class="row wrap between">
+        <div class="row small muted"><i data-i="clock"></i>Recording available until <b style="color:var(--foreground)">Fri, Dec 18</b>. Only you and Anna can watch it.</div>
+        <div class="row"><button class="btn btn-outline btn-sm"><i data-i="download"></i>Download MP4</button><button class="btn btn-ghost btn-sm"><i data-i="trash"></i>Delete recording</button></div>
+      </div>
+
+      <section class="card">
+        <div class="card-header"><div><h3>Lesson notes</h3><p class="card-desc">You can both edit until today at 19:50. After that they're kept read-only.</p></div><span class="badge badge-outline">Editable for about 1 more hour</span></div>
+        <div class="card-body stack-sm">
+          <h4>Sich vorstellen im Job</h4>
+          <ul style="margin:0;padding-left:18px" class="stack-sm">
+            <li>Ich heiße Elif, ich komme aus der Türkei und wohne seit 2019 in Istanbul.</li>
+            <li>Ich arbeite seit drei Jahren als UX-Designerin.</li>
+            <li>Meine Stärken: zuverlässig, teamfähig, kreativ.</li>
+          </ul>
+          <div class="row mt-2"><button class="btn btn-sm btn-outline"><i data-i="plus"></i>Add selection to notebook</button><a class="btn btn-sm btn-ghost" href="notebook.html"><i data-i="notebook"></i>Open notebook</a></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="stack-lg">
+      <div class="card">
+        <div class="card-header"><div><h3>How was the lesson?</h3><p class="card-desc">Confirms by itself today at 19:50 if you do nothing.</p></div></div>
+        <div class="card-body stack">
+          <div class="rate" id="rate"><button aria-label="1 star"><i data-i="star"></i></button><button aria-label="2 stars"><i data-i="star"></i></button><button aria-label="3 stars"><i data-i="star"></i></button><button aria-label="4 stars"><i data-i="star"></i></button><button aria-label="5 stars"><i data-i="star"></i></button></div>
+          <textarea class="textarea" placeholder="Write a public review (optional)"></textarea>
+          <button class="btn btn-block">Confirm lesson</button>
+          <button class="btn btn-ghost btn-block"><i data-i="flag"></i>Report a problem</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div><h3>Lesson chat</h3><p class="card-desc">Click a message to jump to that moment</p></div></div>
+        <div class="card-body" style="padding-top:8px">
+          <div class="chat-line" data-t="252"><span class="ts">04:12</span><span class="avatar sm av-1">AS</span><div class="small">Today we practise introducing yourself for a job interview.</div></div>
+          <div class="chat-line" data-t="724"><span class="ts">12:04</span><span class="avatar sm av-7">EK</span><div class="small">What's "team player" in German?</div></div>
+          <div class="chat-line" data-t="741"><span class="ts">12:21</span><span class="avatar sm av-1">AS</span><div class="small"><b>teamfähig</b> 👍 <span class="badge badge-success" style="height:18px">In notebook</span></div></div>
+          <div class="chat-line" data-t="1630"><span class="ts">27:10</span><span class="avatar sm av-1">AS</span><div class="small">Good article on interviews: <a class="link" href="#" onclick="event.stopPropagation()">dw.com/de/vorstellungsgespraech</a></div></div>
+          <div class="chat-line" data-t="2790"><span class="ts">46:30</span><span class="avatar sm av-1">AS</span><div class="small">Homework is in the notebook. Bis Dienstag!</div></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div></main>
+<script src="assets/app.js"></script>
+<script>
+  var total = 3000, track = document.getElementById('track');
+  document.querySelectorAll('.chat-line').forEach(function (l) {
+    var t = +l.dataset.t, m = document.createElement('span');
+    m.className = 'mark'; m.style.left = (t / total * 100) + '%'; m.dataset.label = l.querySelector('.ts').textContent;
+    track.appendChild(m);
+    l.addEventListener('click', function () { seek(t); });
+  });
+  function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  function seek(t) { document.getElementById('fill').style.width = (t / total * 100) + '%'; document.getElementById('time').textContent = fmt(t) + ' / 50:00'; }
+  track.addEventListener('click', function (e) { var r = track.getBoundingClientRect(); seek(Math.round((e.clientX - r.left) / r.width * total)); });
+  var stars = document.querySelectorAll('#rate button');
+  stars.forEach(function (b, i) { b.addEventListener('click', function () { stars.forEach(function (o, j) { o.classList.toggle('on', j <= i); }); }); });
+</script>
+</body>
+</html>

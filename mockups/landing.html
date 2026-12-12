@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videdoo · Landing (mockup)</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .hero { padding: 72px 0 56px; }
+  .hero h1 { font-size: 48px; line-height: 1.05; letter-spacing: -0.035em; max-width: 620px; }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  .hero-visual { position: relative; }
+  .hero-visual .main { aspect-ratio: 4/3; border-radius: 16px; border: 1px solid var(--border); background: var(--muted); padding: 14px; box-shadow: var(--shadow-lg); display: grid; grid-template-columns: 1fr 120px; gap: 10px; }
+  .hero-visual .side { display: grid; grid-template-rows: 1fr 1fr; gap: 10px; }
+  .float { position: absolute; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow-lg); font-size: 12.5px; }
+  .lang-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); font-weight: 500; }
+  .lang-pill .flag { font-size: 18px; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .section { padding: 56px 0; }
+  .section.alt { background: var(--muted); }
+  .cta { background: #18181b; color: #fafafa; border-radius: 20px; padding: 40px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
+  @media (max-width: 900px) { .hero-grid, .cta { grid-template-columns: 1fr; } .hero h1 { font-size: 36px; } }
+</style>
+</head>
+<body>
+<div class="mock-bar"><div class="container"><a href="index.html">← All mockups</a><span>Public web</span><span class="route">/</span><span style="margin-left:auto" class="hide-sm">Static mockup, sample data</span></div></div>
+<header class="site-header"><div class="container">
+  <a class="logo" href="landing.html"><span class="logo-mark">V</span>Videdoo</a>
+  <nav class="nav hide-sm"><a href="teachers.html">Find a teacher</a><a href="#how">How it works</a><a href="#teach">Become a teacher</a></nav>
+  <div class="header-right">
+    <div class="seg" aria-label="Language"><button aria-pressed="false">TR</button><button aria-pressed="true">EN</button></div>
+    <a class="btn btn-ghost" href="student-dashboard.html">Log in</a>
+    <a class="btn" href="teachers.html">Get started</a>
+  </div>
+</div></header>
+
+<main>
+  <section class="hero"><div class="container hero-grid">
+    <div class="stack-lg">
+      <span class="badge badge-brand" style="align-self:flex-start"><i data-i="sparkle"></i>Live 1-on-1 lessons, right in your browser</span>
+      <h1>Learn any language with a teacher who knows your goals.</h1>
+      <p class="lg muted" style="max-width:540px">Book 25 or 50 minute lessons with approved teachers. Every lesson is recorded for you to watch again, and your vocabulary, corrections and homework live in one shared notebook.</p>
+      <div class="input-icon" style="max-width:520px">
+        <i data-i="search"></i>
+        <input class="input" style="height:48px;font-size:15px;border-radius:12px" placeholder="What do you want to learn? Try German, Spanish, Japanese…">
+      </div>
+      <div class="row wrap">
+        <a class="lang-pill" href="teachers.html"><span class="flag">🇩🇪</span>German</a>
+        <a class="lang-pill" href="teachers.html"><span class="flag">🇬🇧</span>English</a>
+        <a class="lang-pill" href="teachers.html"><span class="flag">🇪🇸</span>Spanish</a>
+        <a class="lang-pill" href="teachers.html"><span class="flag">🇫🇷</span>French</a>
+        <a class="lang-pill" href="teachers.html"><span class="flag">🇯🇵</span>Japanese</a>
+        <a class="lang-pill" href="teachers.html"><span class="flag">🇹🇷</span>Turkish</a>
+      </div>
+      <div class="row small muted"><span class="stars"><i data-i="star"></i><i data-i="star"></i><i data-i="star"></i><i data-i="star"></i><i data-i="star"></i></span> 4.9 average from 1,200 lessons · Trial lessons from 5 credits</div>
+    </div>
+    <div class="hero-visual">
+      <div class="main">
+        <div class="slide" style="aspect-ratio:auto">
+          <div class="slide-inner">
+            <h2>Der, die oder das?</h2>
+            <div class="s-sub">Choose the right article</div>
+            <div class="s-rows">
+              <div><span class="gap"></span> Tisch</div><div><span class="gap"></span> Lampe</div><div><span class="gap"></span> Fenster</div>
+            </div>
+          </div>
+          <svg class="ink" viewBox="0 0 400 300" preserveAspectRatio="none"><path d="M40 128 q20 -6 44 0" stroke="#dc2626" stroke-width="3" fill="none" stroke-linecap="round"/><text x="46" y="122" font-size="18" fill="#dc2626" font-family="Comic Sans MS, cursive">der</text><text x="46" y="170" font-size="18" fill="#2563eb" font-family="Comic Sans MS, cursive">die</text></svg>
+        </div>
+        <div class="side"><div class="cam warm"><span class="cam-name">Anna</span></div><div class="cam alt"><span class="cam-name">You</span></div></div>
+      </div>
+      <div class="float" style="left:-24px;bottom:28px"><div class="row-sm"><span class="rec-dot"></span><b>Recorded</b></div><div class="muted xs">Watch again for 7 days</div></div>
+      <div class="float" style="right:-16px;top:-18px"><div class="row-sm"><i data-i="notebook"></i><b>Added to notebook</b></div><div class="muted xs">das Fenster · the window</div></div>
+    </div>
+  </div></section>
+
+  <section class="section alt" id="how"><div class="container">
+    <h2 style="font-size:28px">How it works</h2>
+    <p class="muted mt-2">Three steps from finding a teacher to your first lesson.</p>
+    <div class="grid-3 mt-6">
+      <div class="card pad stack"><span class="step-num">1</span><h3>Find your teacher</h3><p class="muted">Filter by language, price, time and specialty. Watch intro videos and read reviews from other students.</p></div>
+      <div class="card pad stack"><span class="step-num">2</span><h3>Book a time that suits you</h3><p class="muted">Times are shown in your time zone. Tell the teacher your level and goals, and pay with credits.</p></div>
+      <div class="card pad stack"><span class="step-num">3</span><h3>Join from your browser</h3><p class="muted">No download for students. Slides, a shared board, notes and chat are all in the lesson room.</p></div>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="container">
+    <div class="grid-3">
+      <div class="stack"><div class="icon-box"><i data-i="play"></i></div><h3>Every lesson recorded</h3><p class="muted">Watch, download or delete your recording for 7 days. Chat messages jump to their moment in the video.</p></div>
+      <div class="stack"><div class="icon-box"><i data-i="notebook"></i></div><h3>One notebook per teacher</h3><p class="muted">Vocabulary, corrections and homework that you and your teacher both edit, in and between lessons.</p></div>
+      <div class="stack"><div class="icon-box"><i data-i="pen"></i></div><h3>Write on the board</h3><p class="muted">When your teacher lets you draw, fill in worksheets and practise new scripts by hand.</p></div>
+      <div class="stack"><div class="icon-box"><i data-i="wifi"></i></div><h3>Works on a weak line</h3><p class="muted">Switch to audio only and the slides keep working. Rejoin with one click if the call drops.</p></div>
+      <div class="stack"><div class="icon-box"><i data-i="calendar"></i></div><h3>In your calendar</h3><p class="muted">A private calendar link keeps Google Calendar or Outlook up to date with your lessons.</p></div>
+      <div class="stack"><div class="icon-box"><i data-i="shield"></i></div><h3>Fair for both sides</h3><p class="muted">24-hour free cancellation, a clear no-show rule and help when something goes wrong.</p></div>
+    </div>
+  </div></section>
+
+  <section class="section" id="teach" style="padding-top:0"><div class="container">
+    <div class="cta">
+      <div class="stack"><h2 style="font-size:26px">Teach on Videdoo</h2><p style="color:#a1a1aa;max-width:560px">Apply as a Professional teacher or a Community tutor. Teach from the Videdoo desktop app for Windows with slides, a board, a second camera and screen share. Your recordings upload in the background.</p></div>
+      <div class="row wrap"><a class="btn btn-lg" style="background:#fafafa;color:#18181b" href="teacher-dashboard.html">Become a teacher</a><a class="btn btn-lg btn-outline" style="background:transparent;color:#fafafa;border-color:#3f3f46" href="desktop-studio.html">See the studio</a></div>
+    </div>
+  </div></section>
+</main>
+
+<footer class="footer"><div class="container row between wrap">
+  <span>© 2026 Videdoo</span>
+  <span class="row"><a href="#">Terms</a><a href="#">Privacy</a><a href="#">Recording notice</a><span>Credits are simulated and have no cash value in v1.</span></span>
+</div></footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

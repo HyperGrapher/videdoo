@@ -1,0 +1,135 @@
+# 08. Web app
+
+TanStack Start app in `apps/web`. All UI text through i18next (`tr`, `en`). Times shown in the user's time zone; prices in credits plus the user's display currency.
+
+## Public
+
+| Route | Content |
+|---|---|
+| `/` | Landing: how it works, become a teacher, language picker |
+| `/teachers` | Search: language taught, teacher type, price range, availability (day/time, "starts soon"), specialty, also speaks; sorted by a ranking score (rating, reliability, new-teacher boost) |
+| `/teachers/:id` | Profile: intro video, about, prices (25/50, trial, packages), availability calendar, rating, stats, public reviews, "Book trial" / "Book" / "Message" |
+| `/become-a-teacher` | Explains types and requirements |
+| `/legal/terms`, `/legal/privacy`, `/legal/recording` | Legal texts (TR/EN) |
+
+## Student
+
+| Route | Content |
+|---|---|
+| `/app/welcome` | After sign-up: learning profile (language(s), self-rated level A1–C2 or "Not sure", goals), skippable (decision G4) |
+| `/app` | Upcoming lessons, pending requests, packages, wallet balance |
+| `/app/book/:teacherId` | Pick duration, kind (trial/single/package), slot (in own time zone, teacher's zone named), optional note to the teacher, confirm with balance check |
+| `/app/lessons` | Upcoming / past; per lesson: status, actions (cancel/reschedule/issue), notes, recording |
+| `/lesson/:id` | Lesson room (doc 05) and, after the lesson, notes + saved chat + recording + confirm/rate/issue |
+| `/app/wallet` | Balance, top-up (simulated), transaction history, packages and expiry |
+| `/app/messages` | Conversations |
+| `/app/teachers` | **My teachers**: each teacher taught by, with Book again, package balance and expiry, next lesson, notebook link, Message |
+| `/app/notebooks` | One notebook per teacher (vocabulary, corrections, homework), editable |
+| `/app/settings` | Language, time zone, display currency, notifications, learning profile, calendar feed, become a teacher |
+
+## Teacher (web part)
+
+| Route | Content |
+|---|---|
+| `/teach/apply` | Application wizard: type, languages, photo, intro video upload (R2), about, specialties, credentials (professional), tech check (opens the desktop app via deep link; result saved) |
+| `/teach` | Dashboard: requests to accept (with expiry countdown, the student's note and learning profile), upcoming lessons, uploads due, earnings |
+| `/teach/availability` | Weekly schedule editor in own time zone, exceptions, minimum notice, buffer, instant booking toggle |
+| `/teach/pricing` | 25/50 prices, trial prices, package discounts, validation against limits |
+| `/teach/lessons` | Lessons with attendance and recording status |
+| `/teach/slides` | Slide library: PDFs, images/worksheets, boards |
+| `/teach/students` | Students taught; per student the learning profile, shared notebook and past lessons |
+| `/teach/settings` | Notifications, calendar feed (the same user-level feed as students) |
+| `/teach/earnings` | Teacher wallet, holdbacks, payout request (min 30), history |
+| `/teach/reviews` | Ratings summary and public reviews |
+| `/download` | Desktop app download (Windows installer) |
+
+## Admin
+
+| Route | Content |
+|---|---|
+| `/admin/applications` | Queue; view video/credentials; approve (creates profile) / reject with reason |
+| `/admin/lessons` | Search; lesson detail with attendance events, recording, chat |
+| `/admin/issues` | Escalated disputes; decide resolution |
+| `/admin/payouts` | Requests; mark paid / reject |
+| `/admin/ledger` | Account lookup, entries, manual adjustment (reason required) |
+| `/admin/campaigns` | Commission campaigns: create, edit, end. Target new teachers, new students or both (N days since sign-up), date range, rates per booking kind, preview of who qualifies today |
+| `/admin/settings` | Policy numbers, commission defaults, price limits, currency rates, retention |
+| `/admin/users` | Search, suspend, hide teacher, reports queue, hide reviews |
+
+Every admin action writes `auditLog`.
+
+## Messaging
+
+- Student ↔ teacher conversations (Convex realtime), started from a profile or a lesson.
+- **Contact filter:** until `firstPaidLessonAt` is set for the pair, a server-side filter strips emails, phone numbers, URLs (except our own) and common handles (`@name`, Skype/WhatsApp/Telegram mentions) and marks the message `blockedContent`, with a note to the sender. Terms forbid moving lessons or payment off the platform.
+- Block and report buttons.
+
+## Notifications
+
+| Event | Email | In-app | Desktop tray |
+|---|---|---|---|
+| Booking requested / accepted / declined / expired | ✓ | ✓ | teacher |
+| Reschedule proposed / accepted | ✓ | ✓ | |
+| Cancelled | ✓ | ✓ | ✓ |
+| Reminder 24 h / 1 h / 10 min | 24 h, 1 h | ✓ | 10 min (teacher) |
+| Recording ready | ✓ (student) | ✓ | |
+| Upload due soon / missed | ✓ (teacher) | ✓ | ✓ |
+| Issue opened / answered / resolved | ✓ | ✓ | |
+| Package expiring | ✓ | ✓ | |
+| Payout paid | ✓ | ✓ | |
+| New message | digest after 10 min unread | ✓ | |
+
+Emails via Resend from Convex actions, templates in TR/EN using the same i18next messages, with an ICS attachment for bookings.
+
+## Calendar feed
+
+Decision G3. One private iCal feed per user, covering all their lessons as student and as teacher.
+
+- URL: `https://<convex-site>/calendar/<calendarFeedToken>.ics`, served by a Convex **HTTP action** with `Content-Type: text/calendar`.
+- Contains lessons from 30 days ago to 6 months ahead in `requested`, `confirmed` and finished states; cancelled, declined and expired lessons are sent with `STATUS:CANCELLED` for 7 days so calendars remove them. Each event has a stable `UID` (`lesson-<id>@videdoo`), a `SEQUENCE` that goes up on every change, the title "videdoo: {language} with {name}", a link to the lesson page (no secrets), and alarms 10 min before.
+- Settings show the URL with **Copy**, buttons that open Google Calendar's and Outlook's "add by URL" pages, and **Reset link** (new token; the old one stops working at once).
+- The feed is one-way. Calendar apps fetch it on their own schedule (Google can take several hours), so the emails with ICS attachments stay as the immediate notice.
+- Two-way Google Calendar (busy time blocking bookings) is later.
+
+## Look and layout
+
+Decisions U1 and U2.
+
+- **Themes:** light and dark from shadcn's CSS variables, switched by a `dark` class on `<html>`. Toggle in the account menu: Light, Dark, System (default). The choice is saved in `localStorage` for signed-out visitors and on the user (`users.theme`) once signed in, and an inline script sets the class before the first paint so the page doesn't flash.
+- **Shell** (`AppShell` in `packages/ui`), used by `/app`, `/teach` and `/admin`:
+  - **Top bar**, fixed, full width: logo at the left, search in the middle (teachers, and later messages and lessons), at the right Messages, Notifications (the bell from [Notifications](#notifications)), wallet balance, and the account menu (profile, settings, language TR/EN, theme, sign out).
+  - **Left nav**, about 280 px: the sections of the role (student: Home, Find teachers, My lessons, My teachers, Notebook, Messages, Wallet, Settings; teacher: Home, Requests, Calendar, Lessons, Students, Earnings, Settings), with icons and labels; collapses to icons below 1280 px and to a drawer below 1024 px.
+  - **Center column**, max about 680 px, centered: the page itself, built as a stack of cards (next lesson, requests, recordings ready, messages) like a feed.
+  - **Right rail**, about 320 px, hidden below 1280 px: context panels such as upcoming lessons, wallet and packages, My teachers, the calendar feed link.
+  - On phones: top bar, content, and a bottom tab bar with the main 4–5 sections.
+- **Not in the shell:** the public pages (landing, teacher search and profiles use their own full-width layout with the same top bar), and the student lesson room, which is full screen.
+- **Own look, not Facebook's:** our logo, name and accent color (the indigo `--brand` from the [mockups](../../mockups/index.html)), shadcn's neutral base colors, rounded cards, no blue Facebook bar and nothing copied from its icons or wording.
+- The [mockups](../../mockups/index.html) show the content of each page; their page frame (a top header only) is replaced by this shell.
+
+## Accessibility
+
+Decision G6. Target WCAG 2.2 AA for the web app, the student room and the desktop studio.
+
+- Everything works with a keyboard alone, with a visible focus ring; the studio's hotkeys have on-screen equivalents.
+- Text contrast at least 4.5:1 (3:1 for large text and UI parts) in light and dark themes.
+- Every button and icon has an accessible name (both languages); form errors are announced and tied to their fields (shadcn form components do this).
+- Use Base UI primitives for dialogs, menus, tabs and popovers rather than custom ones.
+- Respect `prefers-reduced-motion`; no information shown by colour alone (the connection indicator also has a word).
+- Timer notices and incoming chat use a polite live region.
+- Checks: `@axe-core/playwright` on the main pages in CI from M1; a keyboard-only walk-through of booking and the lesson room in M15.
+
+## i18n
+
+- `packages/i18n/locales/{tr,en}/*.json`, namespaces per area (`common`, `booking`, `lesson`, `wallet`, `teach`, `admin`, `email`).
+- Language from user setting, else browser; switcher in the header. URLs stay language-neutral in v1.
+- Dates, times and numbers with `Intl` in the user's locale and time zone; currency formatting per display currency.
+- Adding a language = add a folder + register it; CI fails on missing keys versus `en`.
+- Teacher-written content (about, notes) isn't translated.
+
+## Legal texts
+
+Before real users (needs a lawyer, see [research/09](../research/09-platform-research.md)):
+
+- Terms (18+, off-platform rule, recordings for personal study only, cancellation and dispute rules, simulated credits have no cash value in v1).
+- Privacy notice (KVKK aydınlatma metni + GDPR): data collected, purposes, recording, 7-day retention, storage abroad (Cloudflare), rights.
+- Recording notice shown at sign-up, on booking, and in the room ("This lesson is recorded and available to you and your teacher for 7 days").

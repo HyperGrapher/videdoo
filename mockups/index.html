@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videdoo · Page mockups</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .hero { padding: 48px 0 24px; }
+  .group { margin-top: 36px; }
+  .group h2 { display: flex; align-items: center; gap: 10px; }
+  .tile { display: flex; flex-direction: column; gap: 8px; padding: 18px; }
+  .tile .route { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted-foreground); }
+  .tile ul { margin: 0; padding-left: 18px; color: var(--muted-foreground); font-size: 13px; }
+  .tile:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+  .tile.key { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+</style>
+</head>
+<body>
+<main class="container" style="max-width:1100px;padding-bottom:64px">
+  <section class="hero stack">
+    <div class="logo"><span class="logo-mark">V</span>Videdoo</div>
+    <h1>Key page mockups</h1>
+    <p class="muted lg" style="max-width:760px">Static HTML views of the main Videdoo screens, built from the plan in <a class="link" href="../docs/plan/00-overview.md">docs/plan</a> and the decisions in <a class="link" href="../docs/decisions.md">docs/decisions.md</a>. They use plain HTML and CSS styled like shadcn/ui (neutral theme), with a little vanilla JavaScript for tabs, toggles and timers. Open any file by double-clicking it; no build step.</p>
+    <div class="alert small" style="max-width:760px"><i data-i="info"></i><span>Sample people and data throughout. The student is Elif Kaya in Istanbul (UTC+3), learning German with Anna Schmidt in Berlin (UTC+1). "Now" is Saturday, December 12, 2026, a few minutes before their 19:00 lesson. Credits are simulated, as in v1.</span></div>
+  </section>
+
+  <section class="group">
+    <h2><span class="icon-box"><i data-i="globe"></i></span>Public web</h2>
+    <div class="grid-3 mt-4">
+      <a class="card tile hover" href="landing.html"><span class="route">/</span><h3>Landing page</h3><ul><li>How it works, languages, features</li><li>Become a teacher</li><li>TR / EN switcher</li></ul></a>
+      <a class="card tile hover" href="teachers.html"><span class="route">/teachers</span><h3>Teacher search</h3><ul><li>Filters: type, price, availability, specialty, also speaks</li><li>Professional and Community teachers</li></ul></a>
+      <a class="card tile hover" href="teacher-profile.html"><span class="route">/teachers/:id</span><h3>Teacher profile</h3><ul><li>Intro video, about, reviews</li><li>Availability in your time zone</li><li>25/50 min, trial and package prices</li></ul></a>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2><span class="icon-box"><i data-i="grad"></i></span>Student web app</h2>
+    <div class="grid-3 mt-4">
+      <a class="card tile hover" href="booking.html"><span class="route">/app/book/:teacherId</span><h3>Booking</h3><ul><li>Trial, single or package; 25 or 50 min</li><li>Both time zones named</li><li>Learning profile and note to the teacher (G4)</li><li>Balance check</li></ul></a>
+      <a class="card tile hover" href="student-dashboard.html"><span class="route">/app</span><h3>Student home</h3><ul><li>Next lesson with Join</li><li>Confirm, pending request, recording ready</li><li>Wallet, packages, My teachers</li><li>Calendar feed (G3)</li></ul></a>
+      <a class="card tile hover key" href="lesson-room.html"><span class="route">/lesson/:id</span><h3>Lesson room (student) <span class="badge badge-brand">Key</span></h3><ul><li>Program feed with slide and ink</li><li>Student pen behind the teacher's switch (S1)</li><li>Notes / Notebook / Chat, Notes large</li><li>Timer with 5-minute notice (G1)</li><li>Quality indicator, Audio only, Rejoin (G2)</li></ul></a>
+      <a class="card tile hover" href="lesson-review.html"><span class="route">/lesson/:id (after)</span><h3>Lesson page after the lesson</h3><ul><li>Recording with chat marks; chat jumps to its moment (G5)</li><li>Notes, editable for 24 h</li><li>Confirm and rate, report a problem</li><li>Download or delete within 7 days</li></ul></a>
+      <a class="card tile hover" href="my-teachers.html"><span class="route">/app/teachers</span><h3>My teachers</h3><ul><li>Book again</li><li>Package balance and expiry</li><li>Next lesson, notebook, message</li></ul></a>
+      <a class="card tile hover" href="notebook.html"><span class="route">/app/notebooks/:teacherId</span><h3>Shared notebook</h3><ul><li>Vocabulary, Corrections, Homework (L2)</li><li>Items added from chat and notes</li></ul></a>
+      <a class="card tile hover" href="wallet.html"><span class="route">/app/wallet</span><h3>Wallet</h3><ul><li>Simulated credits, EUR / USD / TRY display</li><li>Held credits, packages, history</li><li>Simulated top-up</li></ul></a>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2><span class="icon-box"><i data-i="users"></i></span>Teacher</h2>
+    <div class="grid-3 mt-4">
+      <a class="card tile hover" href="teacher-dashboard.html"><span class="route">/teach</span><h3>Teacher dashboard (web)</h3><ul><li>Booking requests with expiry, note and learning profile (G4)</li><li>Today's lessons, uploads due, earnings</li></ul></a>
+      <a class="card tile hover key" href="desktop-studio.html"><span class="route">Desktop app (Electron, Windows)</span><h3>Teacher studio <span class="badge badge-brand">Key</span></h3><ul><li>Program feed: what's sent and recorded</li><li>Layout presets 1–6, drawing tools, slide strip</li><li>"Let student draw" switch (P), Clear student ink</li><li>Student camera, Notes / Notebook / Chat / Slides</li><li>Timer, next lesson, End lesson, REC</li></ul></a>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2><span class="icon-box"><i data-i="file"></i></span>Not drawn yet</h2>
+    <p class="muted mt-2" style="max-width:760px">Admin pages, messaging, availability and pricing editors, the teacher application wizard, settings and the phone layout of the lesson room. The plan describes them in <a class="link" href="../docs/plan/08-web-app.md">plan/08</a> and <a class="link" href="../docs/plan/05-call-and-studio.md">plan/05</a>.</p>
+  </section>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

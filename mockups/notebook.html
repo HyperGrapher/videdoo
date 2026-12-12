@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videdoo · Notebook (mockup)</title>
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .nb { display: grid; grid-template-columns: 240px minmax(0,1fr); gap: 24px; align-items: start; }
+  .nb-side a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; }
+  .nb-side a[aria-current="page"] { background: var(--accent); font-weight: 600; }
+  .doc { padding: 28px 36px; }
+  .doc h2 { margin: 26px 0 10px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .doc h2:first-of-type { margin-top: 0; }
+  .toolbar { display: flex; gap: 2px; padding: 6px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .toolbar button { border: 0; background: transparent; font: inherit; font-weight: 600; width: 30px; height: 30px; border-radius: 6px; cursor: pointer; display: grid; place-items: center; color: var(--muted-foreground); }
+  .toolbar button:hover { background: var(--accent); color: var(--foreground); }
+  .from { font-size: 11px; color: var(--muted-foreground); }
+  .hw label { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; }
+  .presence { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-foreground); }
+  .caret-tag { font-size: 10.5px; background: #f97316; color: #fff; padding: 0 5px; border-radius: 4px; vertical-align: top; margin-left: 2px; }
+  @media (max-width: 900px) { .nb { grid-template-columns: 1fr; } .doc { padding: 20px; } }
+</style>
+</head>
+<body>
+<div class="mock-bar"><div class="container"><a href="index.html">← All mockups</a><span>Student web app</span><span class="route">/app/notebooks/:teacherId</span><span style="margin-left:auto" class="hide-sm">Static mockup, sample data</span></div></div>
+<header class="site-header"><div class="container">
+  <a class="logo" href="landing.html"><span class="logo-mark">V</span>Videdoo</a>
+  <nav class="nav hide-sm"><a href="student-dashboard.html">Home</a><a href="teachers.html">Find a teacher</a><a href="lesson-review.html">Lessons</a><a href="my-teachers.html">My teachers</a><a href="notebook.html" aria-current="page">Notebooks</a><a href="wallet.html">Wallet</a></nav>
+  <div class="header-right"><a href="wallet.html" class="badge badge-outline"><i data-i="wallet"></i>42 credits</a><button class="btn btn-ghost btn-icon" aria-label="Messages"><i data-i="message"></i></button><button class="btn btn-ghost btn-icon" aria-label="Notifications"><i data-i="bell"></i></button><span class="avatar sm av-7">EK</span></div>
+</div></header>
+<main class="page"><div class="container">
+  <div class="nb">
+    <aside class="card pad nb-side stack-sm">
+      <div class="small muted bold" style="padding:0 10px 6px">Notebooks</div>
+      <a href="notebook.html" aria-current="page"><span class="avatar sm av-1">AS</span>Anna · German</a>
+      <a href="notebook.html"><span class="avatar sm av-5">JW</span>James · English</a>
+      <a href="notebook.html"><span class="avatar sm av-3">CR</span>Carlos · Spanish</a>
+      <hr class="separator mt-2">
+      <p class="xs muted" style="padding:6px 10px 0">One notebook per teacher. You both edit it, in lessons and between them. It never locks.</p>
+    </aside>
+
+    <section class="card">
+      <div class="row between" style="padding:14px 18px;border-bottom:1px solid var(--border)">
+        <div><h3>German with Anna</h3><div class="xs muted">Saved · last edit by Anna in yesterday's lesson</div></div>
+        <div class="row"><span class="presence"><span class="dot" style="color:#f97316"></span>Anna is here</span></div>
+      </div>
+      <div class="toolbar" aria-label="Formatting"><button aria-label="Bold">B</button><button aria-label="Italic"><i>I</i></button><button aria-label="Heading">H</button><button aria-label="List"><i data-i="menu"></i></button><button aria-label="Checklist"><i data-i="check"></i></button><button aria-label="Link"><i data-i="link"></i></button><button aria-label="Table"><i data-i="layout"></i></button></div>
+      <div class="doc">
+        <h2><i data-i="book"></i>Vocabulary</h2>
+        <table class="table">
+          <thead><tr><th>Word</th><th>Meaning</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td><b>die Bewerbung</b></td><td>application (job)</td><td>Ich schreibe eine Bewerbung. <div class="from">From lesson chat · Dec 11</div></td></tr>
+            <tr><td><b>sich vorstellen</b></td><td>to introduce oneself</td><td>Darf ich mich kurz vorstellen?</td></tr>
+            <tr><td><b>die Erfahrung</b></td><td>experience</td><td>Ich habe drei Jahre Erfahrung.</td></tr>
+            <tr><td><b>zuverlässig</b></td><td>reliable</td><td>Sie ist sehr zuverlässig. <div class="from">From lesson notes · Dec 11</div></td></tr>
+            <tr><td><b>der Termin</b></td><td>appointment</td><td>Ich habe morgen einen Termin.<span class="caret-tag">Anna</span></td></tr>
+          </tbody>
+        </table>
+
+        <h2><i data-i="pen"></i>Corrections</h2>
+        <ul class="stack-sm" style="padding-left:18px;margin:0">
+          <li><s class="muted">Ich habe gegangen.</s> → <b>Ich bin gegangen.</b> <span class="muted small">(movement verbs take sein)</span></li>
+          <li><s class="muted">mit der Bus</s> → <b>mit dem Bus</b> <span class="muted small">(mit + Dativ)</span></li>
+          <li><s class="muted">Ich wohne in Istanbul seit 2019.</s> → <b>Ich wohne seit 2019 in Istanbul.</b> <span class="muted small">(time before place)</span></li>
+        </ul>
+
+        <h2><i data-i="check"></i>Homework</h2>
+        <div class="hw small">
+          <label><input type="checkbox" checked> Write 5 sentences about your job using Perfekt <span class="muted">(Dec 3)</span></label>
+          <label><input type="checkbox"> Goethe B1 Lesen Teil 2, practice test 3 <span class="muted">(due Dec 15)</span></label>
+          <label><input type="checkbox"> Record yourself: 2-minute self-introduction <span class="muted">(due Dec 15)</span></label>
+          <label><input type="checkbox"> Learn the Dativ prepositions list <span class="muted">(due Dec 17)</span></label>
+        </div>
+      </div>
+    </section>
+  </div>
+</div></main>
+<script src="assets/app.js"></script>
+</body>
+</html>
