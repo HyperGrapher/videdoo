@@ -197,7 +197,7 @@ describe('users.setLearningProfile', () => {
     expect(
       await errorCode(asAlice.mutation(api.users.setLearningProfile, { learning: [de, de] })),
     ).toBe('DUPLICATE_LANGUAGE');
-    const many = (['ar', 'de', 'en', 'es', 'fr', 'it'] as const).map((language) => ({
+    const many = (['de', 'en', 'es', 'fr', 'it', 'nl'] as const).map((language) => ({
       language,
       level: 'A1' as const,
     }));

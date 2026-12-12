@@ -20,23 +20,21 @@ export type UserStatus = (typeof USER_STATUSES)[number];
 export const LEARNING_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'unsure'] as const;
 export type LearningLevel = (typeof LEARNING_LEVELS)[number];
 
-/** Languages offered in the learning profile. Codes are ISO 639-1; labels come from Intl.DisplayNames. */
+/**
+ * Languages offered in the learning profile. Codes are ISO 639-1; labels come from Intl.DisplayNames.
+ * Latin-script languages only: the platform does not offer lessons in other writing systems.
+ */
 export const LEARNABLE_LANGUAGES = [
-  'ar',
   'de',
   'en',
   'es',
   'fr',
   'it',
-  'ja',
-  'ko',
   'nl',
   'pl',
   'pt',
-  'ru',
   'sv',
   'tr',
-  'zh',
 ] as const;
 export type LearnableLanguage = (typeof LEARNABLE_LANGUAGES)[number];
 

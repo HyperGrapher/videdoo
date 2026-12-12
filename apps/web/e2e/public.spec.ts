@@ -133,3 +133,13 @@ test('unknown routes show the not-found page', async ({ page }) => {
 test('the favicon is served', async ({ request }) => {
   expect((await request.get('/favicon.svg')).ok()).toBe(true);
 });
+
+test('the scrollbar gutter is always reserved, so short and long pages do not shift sideways', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const gutter = await page.evaluate(
+    () => getComputedStyle(document.documentElement).scrollbarGutter,
+  );
+  expect(gutter).toBe('stable');
+});

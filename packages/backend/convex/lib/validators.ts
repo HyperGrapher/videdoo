@@ -32,21 +32,16 @@ export const levelValidator = v.union(
   v.literal('unsure'),
 );
 export const learnableLanguageValidator = v.union(
-  v.literal('ar'),
   v.literal('de'),
   v.literal('en'),
   v.literal('es'),
   v.literal('fr'),
   v.literal('it'),
-  v.literal('ja'),
-  v.literal('ko'),
   v.literal('nl'),
   v.literal('pl'),
   v.literal('pt'),
-  v.literal('ru'),
   v.literal('sv'),
   v.literal('tr'),
-  v.literal('zh'),
 );
 
 export const learningEntryValidator = v.object({

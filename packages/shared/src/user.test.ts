@@ -43,7 +43,7 @@ describe('learningProfileSchema', () => {
     expect(
       learningProfileSchema.safeParse({ learning: [{ language: 'de', level: 'D9' }] }).success,
     ).toBe(false);
-    const many = ['ar', 'de', 'en', 'es', 'fr', 'it'].map((language) => ({
+    const many = ['de', 'en', 'es', 'fr', 'it', 'nl'].map((language) => ({
       language,
       level: 'A1',
     }));
