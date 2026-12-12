@@ -28,6 +28,8 @@ export interface CallState {
   videoFramesDecoded: number;
   audioPacketsReceived: number;
   joined: boolean;
+  /** The studio says it is recording (shown to the student). */
+  recording: boolean;
   set: (patch: Partial<Omit<CallState, 'set' | 'reset'>>) => void;
   reset: () => void;
 }
@@ -50,6 +52,7 @@ const initial: Omit<CallState, 'set' | 'reset'> = {
   videoFramesDecoded: 0,
   audioPacketsReceived: 0,
   joined: false,
+  recording: false,
 };
 
 export const useCallStore = create<CallState>((set) => ({

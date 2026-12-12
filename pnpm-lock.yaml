@@ -128,6 +128,9 @@ importers:
       '@videdoo/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@videdoo/media':
+        specifier: workspace:*
+        version: link:../../packages/media
       '@videdoo/shared':
         specifier: workspace:*
         version: link:../../packages/shared

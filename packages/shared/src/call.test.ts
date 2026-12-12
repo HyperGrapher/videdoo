@@ -9,6 +9,7 @@ import {
   emptyAttendance,
   endNeedsConfirm,
   formatClock,
+  formatCountdown,
   isVerified,
   nextTier,
   timeLeft,
@@ -53,6 +54,13 @@ describe('timer', () => {
     expect(formatClock(0)).toBe('0:00');
     expect(formatClock(65_000)).toBe('1:05');
     expect(formatClock(75 * MIN)).toBe('75:00');
+  });
+
+  it('formats the countdown with hours when there are any', () => {
+    expect(formatCountdown(0)).toBe('0:00');
+    expect(formatCountdown(59_100)).toBe('1:00');
+    expect(formatCountdown(3_600_000)).toBe('1:00:00');
+    expect(formatCountdown(26 * 3_600_000 + 5 * 60_000 + 9_000)).toBe('26:05:09');
   });
 
   it('shows the 5 and 1 minute notices', () => {

@@ -56,6 +56,17 @@ export function formatClock(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
+/** "h:mm:ss" from one hour up, "m:ss" below it; for the countdown before the room opens. */
+export function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  const mm = String(minutes).padStart(2, '0');
+  const ss = String(seconds).padStart(2, '0');
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${minutes}:${ss}`;
+}
+
 /**
  * The notice that is due when `msLeft` is left: the smallest configured notice minute that has
  * been reached (so 5 and 1 min each show once as the time runs down), or null.
