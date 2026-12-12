@@ -46,7 +46,8 @@ export function readStats(report: Iterable<unknown>, previous: StatsTotals | nul
   let audioPacketsReceived = 0;
   let videoPacketsReceived = 0;
   for (const raw of report) {
-    const entry = raw as StatEntry;
+    // An `RTCStatsReport` iterates as [id, stats] pairs; plain arrays of stats work too.
+    const entry = (Array.isArray(raw) ? raw[1] : raw) as StatEntry;
     if (entry.type === 'candidate-pair' && (entry.nominated || entry.state === 'succeeded')) {
       if (typeof entry.currentRoundTripTime === 'number') rttMs = entry.currentRoundTripTime * 1000;
       if (typeof entry.availableOutgoingBitrate === 'number') {

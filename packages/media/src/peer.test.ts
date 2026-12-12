@@ -32,7 +32,14 @@ class FakePeerConnection {
   oniceconnectionstatechange: (() => void) | null = null;
   onnegotiationneeded: (() => void) | null = null;
   channel = new FakeChannel();
-  senders: FakeSender[] = [];
+  transceivers: {
+    sender: FakeSender;
+    direction: string;
+    receiver: { track: { kind: string } };
+  }[] = [];
+  get senders() {
+    return this.transceivers.map((transceiver) => transceiver.sender);
+  }
   candidates: unknown[] = [];
   restartIce = vi.fn();
   closed = false;
@@ -40,9 +47,12 @@ class FakePeerConnection {
     created.push(this);
   }
   private needed = false;
-  addTransceiver() {
+  getTransceivers() {
+    return this.transceivers;
+  }
+  addTransceiver(kind: string) {
     const sender = new FakeSender();
-    this.senders.push(sender);
+    this.transceivers.push({ sender, direction: 'sendrecv', receiver: { track: { kind } } });
     // Like a browser, one "negotiation needed" event however many transceivers were added.
     if (!this.needed) {
       this.needed = true;
@@ -64,6 +74,19 @@ class FakePeerConnection {
   }
   async setRemoteDescription(description: { type: string }) {
     this.remoteDescription = description;
+    // Like a browser: an offer brings its own transceivers, and only the offer's are used.
+    if (
+      description.type === 'offer' &&
+      this.transceivers.every((t) => t.direction !== 'recvonly')
+    ) {
+      for (const kind of ['video', 'audio']) {
+        this.transceivers.push({
+          sender: new FakeSender(),
+          direction: 'recvonly',
+          receiver: { track: { kind } },
+        });
+      }
+    }
     this.signalingState = description.type === 'offer' ? 'have-remote-offer' : 'stable';
   }
   async addIceCandidate(candidate: unknown) {
@@ -190,6 +213,13 @@ describe('connecting', () => {
     expect(student.events).toEqual(['ice_connected']);
     expect(student.pc().remoteDescription).toMatchObject({ type: 'offer' });
     expect(teacher.pc().remoteDescription).toMatchObject({ type: 'answer' });
+  });
+
+  it('answers on the offer transceivers, sending both ways', async () => {
+    await connect();
+    // The student adds none of its own: it takes the offer's and turns them to sendrecv.
+    expect(student.pc().transceivers.map((t) => t.direction)).toEqual(['sendrecv', 'sendrecv']);
+    expect(student.pc().transceivers.map((t) => t.receiver.track.kind)).toEqual(['video', 'audio']);
   });
 
   it('answers the offer it finds when the student arrives later', async () => {
@@ -387,7 +417,8 @@ describe('tracks and audio only', () => {
     expect(student.pc().senders[0]?.track).toBe(video);
     expect(student.pc().senders[1]?.track).toBe(audio);
     await student.peer.rejoin();
-    await settle();
+    // The new connection takes the transceivers of the teacher's new offer, then attaches again.
+    await deliver(teacher, student);
     expect(student.pc().senders[0]?.track).toBe(video);
     expect(student.pc().senders[1]?.track).toBe(audio);
   });
@@ -425,7 +456,7 @@ describe('tracks and audio only', () => {
     await student.peer.setLocalTracks({ video, audio });
     student.peer.setAudioOnly(true);
     await student.peer.rejoin();
-    await settle();
+    await deliver(teacher, student);
     expect(student.pc().senders[0]?.track).toBeNull();
     expect(student.peer.audioOnly).toBe(true);
   });

@@ -147,12 +147,16 @@ export class LessonPeer {
     this.settingRemoteAnswer = false;
     this.hasRemote = false;
 
-    // Fixed transceivers: always one video and one audio, both ways.
-    const video = connection.addTransceiver('video', { direction: 'sendrecv' });
-    const audio = connection.addTransceiver('audio', { direction: 'sendrecv' });
-    this.videoSender = video.sender;
-    this.audioSender = audio.sender;
-    void this.attachTracks();
+    // Fixed transceivers: always one video and one audio, both ways. The offering side creates
+    // them. The answering side takes the ones in the offer: a browser does not reuse transceivers
+    // added with `addTransceiver` for an incoming offer, so it adopts the offer's instead.
+    this.videoSender = null;
+    this.audioSender = null;
+    if (!this.polite) {
+      this.videoSender = connection.addTransceiver('video', { direction: 'sendrecv' }).sender;
+      this.audioSender = connection.addTransceiver('audio', { direction: 'sendrecv' }).sender;
+      void this.attachTracks();
+    }
 
     // Negotiated channel with a fixed id: both sides create it, so there is no glare over who does.
     this.channel = connection.createDataChannel(DATA_CHANNEL_LABEL, {
@@ -285,6 +289,7 @@ export class LessonPeer {
     this.hasRemote = true;
     this.settingRemoteAnswer = false;
     if (description.type === 'offer') {
+      this.adoptTransceivers(connection);
       await connection.setLocalDescription();
       this.post('answer', {
         s: this.sessionId,
@@ -292,6 +297,17 @@ export class LessonPeer {
         d: connection.localDescription?.toJSON(),
       });
     }
+  }
+
+  /** The answering side sends on the offer's transceivers, so the answer says sendrecv. */
+  private adoptTransceivers(connection: RTCPeerConnection): void {
+    for (const transceiver of connection.getTransceivers()) {
+      const kind = transceiver.receiver.track.kind;
+      transceiver.direction = 'sendrecv';
+      if (kind === 'video') this.videoSender = transceiver.sender;
+      else if (kind === 'audio') this.audioSender = transceiver.sender;
+    }
+    void this.attachTracks();
   }
 
   // --- Connection state ---

@@ -43,6 +43,13 @@ describe('readStats', () => {
     expect(second.lossRatio).toBeCloseTo(20 / (80 + 20));
   });
 
+  it('reads a real RTCStatsReport, which iterates as [id, stats] pairs', () => {
+    const map = new Map(report().map((entry, index) => [`id-${index}`, entry]));
+    const stats = readStats(map, null);
+    expect(stats.rttMs).toBeCloseTo(40);
+    expect(stats.videoFramesDecoded).toBe(50);
+  });
+
   it('copes with an empty report', () => {
     expect(readStats([], null)).toMatchObject({ videoFramesDecoded: 0, rttMs: undefined });
   });
