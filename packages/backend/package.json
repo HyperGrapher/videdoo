@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@edge-runtime/vm": "^5.0.0",
+    "@types/node": "^26.6.12",
     "@videdoo/config": "workspace:*",
     "convex-test": "^0.0.76",
     "typescript": "^7.0.2",

@@ -1,0 +1,84 @@
+import { z } from 'zod';
+
+/** Roles on an account. One account can be both student and teacher (decision 4). */
+export const ROLES = ['student', 'teacher', 'admin'] as const;
+export type Role = (typeof ROLES)[number];
+
+export const UI_LANGUAGES = ['tr', 'en'] as const;
+export type UiLanguage = (typeof UI_LANGUAGES)[number];
+
+export const DISPLAY_CURRENCIES = ['EUR', 'USD', 'TRY'] as const;
+export type DisplayCurrency = (typeof DISPLAY_CURRENCIES)[number];
+
+export const THEMES = ['light', 'dark', 'system'] as const;
+export type ThemeChoice = (typeof THEMES)[number];
+
+export const USER_STATUSES = ['active', 'suspended'] as const;
+export type UserStatus = (typeof USER_STATUSES)[number];
+
+/** Self-rated level in the learning profile (decision G4). */
+export const LEARNING_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'unsure'] as const;
+export type LearningLevel = (typeof LEARNING_LEVELS)[number];
+
+/** Languages offered in the learning profile. Codes are ISO 639-1; labels come from Intl.DisplayNames. */
+export const LEARNABLE_LANGUAGES = [
+  'ar',
+  'de',
+  'en',
+  'es',
+  'fr',
+  'it',
+  'ja',
+  'ko',
+  'nl',
+  'pl',
+  'pt',
+  'ru',
+  'sv',
+  'tr',
+  'zh',
+] as const;
+export type LearnableLanguage = (typeof LEARNABLE_LANGUAGES)[number];
+
+export const MAX_LEARNING_ENTRIES = 5;
+export const MAX_GOALS_LENGTH = 500;
+
+export const learningEntrySchema = z.object({
+  language: z.enum(LEARNABLE_LANGUAGES),
+  level: z.enum(LEARNING_LEVELS),
+  goals: z.string().trim().max(MAX_GOALS_LENGTH).optional(),
+});
+export type LearningEntry = z.infer<typeof learningEntrySchema>;
+
+/** The learning profile form: up to five languages, each only once. */
+export const learningProfileSchema = z.object({
+  learning: z
+    .array(learningEntrySchema)
+    .max(MAX_LEARNING_ENTRIES)
+    .refine((entries) => new Set(entries.map((e) => e.language)).size === entries.length, {
+      message: 'duplicate_language',
+    }),
+});
+export type LearningProfileInput = z.infer<typeof learningProfileSchema>;
+
+/** True for an IANA time zone name the runtime knows, e.g. "Europe/Istanbul". */
+export function isValidTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Currency shown to a new user until they pick one: Turkish UI gets TRY, others EUR. */
+export function defaultCurrencyFor(language: UiLanguage): DisplayCurrency {
+  return language === 'tr' ? 'TRY' : 'EUR';
+}
+
+export const accountSettingsSchema = z.object({
+  uiLanguage: z.enum(UI_LANGUAGES),
+  timeZone: z.string().refine(isValidTimeZone, { message: 'invalid_time_zone' }),
+  displayCurrency: z.enum(DISPLAY_CURRENCIES),
+});
+export type AccountSettingsInput = z.infer<typeof accountSettingsSchema>;
