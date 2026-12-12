@@ -15,3 +15,4 @@ test-results
 release
 coverage
 .DS_Store
+.vercel
