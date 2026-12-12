@@ -159,8 +159,18 @@ const bookingPolicyValidator = v.object({
   packageReminderDays: v.array(v.number()),
 });
 
+export const callPolicyValidator = v.object({
+  roomOpenMin: v.number(),
+  endGraceMin: v.number(),
+  signalsAfterEndMin: v.number(),
+  verifiedShareBp: v.number(),
+  pingIntervalSec: v.number(),
+  timerNoticeMin: v.array(v.number()),
+});
+
 export const settingsValuesValidator = v.object({
   booking: v.optional(bookingPolicyValidator),
+  call: v.optional(callPolicyValidator),
   commissionBp: v.optional(commissionRatesValidator),
   holdbackBp: v.optional(v.number()),
   priceLimitsCents: v.optional(
