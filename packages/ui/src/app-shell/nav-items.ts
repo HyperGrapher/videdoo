@@ -12,6 +12,7 @@ import {
   ReceiptTextIcon,
   SearchIcon,
   SettingsIcon,
+  TagIcon,
   UsersIcon,
   WalletIcon,
 } from 'lucide-react';
@@ -30,7 +31,7 @@ export function studentNavItems(t: Translate): NavItem[] {
     {
       id: 'find-teachers',
       label: t('nav.findTeachers'),
-      href: '/app#find-teachers',
+      href: '/teachers',
       icon: SearchIcon,
       tab: true,
     },
@@ -85,6 +86,7 @@ export function teacherNavItems(t: Translate): NavItem[] {
       tab: true,
     },
     { id: 'students', label: t('nav.students'), href: '/teach#students', icon: GraduationCapIcon },
+    { id: 'pricing', label: t('nav.pricing'), href: '/teach/pricing', icon: TagIcon },
     {
       id: 'earnings',
       label: t('nav.earnings'),
@@ -102,7 +104,7 @@ export function adminNavItems(t: Translate): NavItem[] {
     {
       id: 'applications',
       label: t('nav.applications'),
-      href: '/admin#applications',
+      href: '/admin/applications',
       icon: BadgeCheckIcon,
       tab: true,
     },

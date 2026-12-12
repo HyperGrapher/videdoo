@@ -36,6 +36,18 @@ function Landing() {
                 {t('landing.openApp')}
               </RouterLink>
             </Show>
+            <RouterLink
+              href="/teachers"
+              className={buttonVariants({ size: 'lg', variant: 'outline' })}
+            >
+              {t('teachers.title')}
+            </RouterLink>
+            <RouterLink
+              href="/become-a-teacher"
+              className={buttonVariants({ size: 'lg', variant: 'ghost' })}
+            >
+              {t('become.title')}
+            </RouterLink>
           </div>
         </section>
         <section aria-labelledby="how-it-works" className="flex flex-col gap-4">

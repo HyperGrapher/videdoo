@@ -1,7 +1,7 @@
 import { useClerk } from '@clerk/tanstack-react-start';
 import { api } from '@videdoo/backend/api';
 import { useMutation } from 'convex/react';
-import { useRouterState } from '@tanstack/react-router';
+import { useRouter, useRouterState } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import type { Language } from '@videdoo/i18n';
 import type { Role } from '@videdoo/shared';
@@ -47,6 +47,7 @@ export function AppFrame({
   const { signOut } = useClerk();
   const updateSettings = useMutation(api.users.updateSettings);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const router = useRouter();
 
   return (
     <RequireUser>
@@ -70,6 +71,12 @@ export function AppFrame({
               void updateSettings({ uiLanguage: language }).catch(() => undefined);
             }}
             linkComponent={RouterLink}
+            onSearch={(q) => {
+              const query = q.trim();
+              void router.navigate({
+                href: query ? `/teachers?q=${encodeURIComponent(query)}` : '/teachers',
+              });
+            }}
             userName={user.displayName}
             onSignOut={() => void signOut({ redirectUrl: '/' })}
             topBarExtra={

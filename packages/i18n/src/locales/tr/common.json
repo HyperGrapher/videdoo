@@ -27,7 +27,8 @@
     "payouts": "Ödemeler",
     "ledger": "Defter kayıtları",
     "campaigns": "Kampanyalar",
-    "users": "Kullanıcılar"
+    "users": "Kullanıcılar",
+    "pricing": "Fiyatlar"
   },
   "shell": {
     "skipToContent": "İçeriğe geç",
@@ -200,5 +201,304 @@
       "otherPacks": "Diğer paketler",
       "devFailure": "Başarısız ödemeyi simüle et (yalnızca geliştirme)"
     }
+  },
+  "become": {
+    "title": "videdoo'da ders ver",
+    "subtitle": "Kendi dilinde birebir görüntülü dersler ver, fiyatlarını kendin belirle, kazancını kredi olarak al.",
+    "professionalTitle": "Profesyonel öğretmen",
+    "professionalBody": "Öğretmenlik yeterliliğin var. Sertifika veya diploma yüklersin, ekip kontrol eder. Daha yüksek fiyat belirleyebilirsin.",
+    "communityTitle": "Topluluk öğretmeni",
+    "communityBody": "Dili anadilin gibi konuşuyorsun ve konuşma pratiği yaptırmayı seviyorsun. Sertifika gerekmez, fiyatlar makul bir aralıkta kalır.",
+    "stepsTitle": "Nasıl çalışır",
+    "step1Title": "Başvur",
+    "step1Body": "Kendini anlat, bir fotoğraf ve kısa bir tanıtım videosu ekle.",
+    "step2Title": "Onay al",
+    "step2Body": "Ekip başvurunu okur ve yanıtı burada görürsün.",
+    "step3Title": "Fiyatlarını belirle",
+    "step3Body": "Ders fiyatlarını seç ve öğretmen aramasında görün.",
+    "apply": "Başvurunu başlat",
+    "continue": "Başvurana devam et",
+    "signUp": "Başvurmak için kaydol",
+    "goTeach": "Öğretmen alanını aç"
+  },
+  "teachers": {
+    "title": "Öğretmen bul",
+    "intro": "Dersler birebirdir ve fiyatlar kredi cinsindendir.",
+    "filters": "Filtreler",
+    "q": "Ara",
+    "qPlaceholder": "İsim, başlık veya konu",
+    "language": "Öğrenilecek dil",
+    "type": "Öğretmen türü",
+    "specialty": "Odak",
+    "speaks": "Ayrıca konuştuğu dil",
+    "minPrice": "En düşük fiyat (kredi)",
+    "maxPrice": "En yüksek fiyat (kredi)",
+    "sort": "Sırala",
+    "any": "Hepsi",
+    "apply": "Öğretmenleri göster",
+    "reset": "Filtreleri temizle",
+    "sorts": {
+      "recommended": "Önerilen",
+      "priceAsc": "Fiyat: düşükten yükseğe",
+      "priceDesc": "Fiyat: yüksekten düşüğe"
+    },
+    "types": {
+      "professional": "Profesyonel",
+      "community": "Topluluk"
+    },
+    "specialties": {
+      "conversation": "Konuşma",
+      "business": "İş",
+      "exam": "Sınavlar",
+      "grammar": "Dilbilgisi",
+      "beginners": "Yeni başlayanlar"
+    },
+    "results_one": "{{count}} öğretmen",
+    "results_other": "{{count}} öğretmen",
+    "loading": "Öğretmenler yükleniyor…",
+    "empty": "Bu filtrelere uyan öğretmen henüz yok.",
+    "from": "{{price}}'den başlayan",
+    "teaches": "{{languages}} öğretir",
+    "photoAlt": "{{name}} fotoğrafı",
+    "trial": "Deneme dersi",
+    "levels": {
+      "native": "anadil",
+      "C2": "C2",
+      "A1": "A1",
+      "A2": "A2",
+      "B1": "B1",
+      "B2": "B2",
+      "C1": "C1"
+    },
+    "profile": {
+      "notFoundTitle": "Öğretmen bulunamadı",
+      "notFoundBody": "Bu öğretmen yok ya da şu anda uygun değil.",
+      "back": "Öğretmenlere dön",
+      "about": "Hakkında",
+      "languages": "Diller",
+      "teachesLabel": "Öğrettiği diller",
+      "speaksLabel": "Ayrıca konuştuğu diller",
+      "specialties": "Odak",
+      "prices": "Ders fiyatları",
+      "lesson25": "25 dakikalık ders",
+      "lesson50": "50 dakikalık ders",
+      "trial25": "25 dakikalık deneme",
+      "trial50": "50 dakikalık deneme",
+      "packages": "Paketler",
+      "packageLine": "{{minutes}} dakikalık {{count}} ders, %{{discount}} indirim: {{price}}",
+      "video": "Tanıtım videosu",
+      "videoLabel": "{{name}} tanıtım videosu",
+      "bookTitle": "Ders ayırt",
+      "bookSoon": "Ders ayırtma yakında açılıyor. Fiyatlar ve profiller şimdiden yayında.",
+      "stats": "Verilen ders",
+      "noRatings": "Henüz değerlendirme yok"
+    }
+  },
+  "apply": {
+    "title": "Öğretmen başvurusu",
+    "intro": "Kendini anlat. İstediğinde çıkıp sonra dönebilirsin; devam ettikçe yanıtların kaydedilir.",
+    "stepOf": "{{total}} adımın {{current}}. adımı: {{name}}",
+    "steps": {
+      "type": "Tür ve diller",
+      "profile": "Profilin",
+      "media": "Fotoğraf ve video",
+      "credentials": "Belgeler",
+      "review": "Gözden geçir"
+    },
+    "type": {
+      "legend": "Nasıl bir öğretmensin?",
+      "professional": "Profesyonel öğretmen",
+      "professionalHint": "Öğretmenlik yeterliliğin var ve sertifika ya da diploma yükleyeceksin.",
+      "community": "Topluluk öğretmeni",
+      "communityHint": "Dili anadilin gibi konuşuyorsun ve konuşma konusunda yardımcı olmak istiyorsun."
+    },
+    "teaching": {
+      "legend": "Öğrettiğin diller",
+      "hint": "En fazla {{max}} seç. Bir dili yalnızca anadil ya da C2 düzeyinde öğretirsin.",
+      "level": "{{language}} düzeyin"
+    },
+    "spoken": {
+      "legend": "Konuştuğun diğer diller",
+      "hint": "İsteğe bağlı. En fazla {{max}}. Başka bir dilde açıklama isteyen öğrencilere yardımcı olur.",
+      "level": "{{language}} düzeyin"
+    },
+    "levels": {
+      "native": "Anadil",
+      "C2": "C2 (anadile yakın)",
+      "A1": "A1",
+      "A2": "A2",
+      "B1": "B1",
+      "B2": "B2",
+      "C1": "C1"
+    },
+    "headline": {
+      "label": "Başlık",
+      "hint": "Kartında görünen tek satır, {{min}} ile {{max}} karakter.",
+      "placeholder": "Gezginler için sabırlı Türkçe öğretmeni"
+    },
+    "about": {
+      "label": "Hakkında",
+      "hint": "{{min}} ile {{max}} kelime. Nasıl öğrettiğini ve kime en çok yardımcı olduğunu anlat.",
+      "count_one": "{{count}} kelime",
+      "count_other": "{{count}} kelime"
+    },
+    "specialties": {
+      "legend": "Neye odaklanıyorsun?",
+      "hint": "En az birini seç."
+    },
+    "photo": {
+      "label": "Profil fotoğrafı",
+      "hint": "JPEG, PNG veya WebP, en fazla 5 MB. Yüzünün net göründüğü bir fotoğraf.",
+      "alt": "Profil fotoğrafın"
+    },
+    "video": {
+      "label": "Tanıtım videosu",
+      "hint": "MP4, WebM veya MOV, en fazla 200 MB. Öğrettiğin dilde merhaba dediğin yaklaşık bir dakikalık video."
+    },
+    "credentials": {
+      "title": "Sertifika ve diplomalar",
+      "body": "Öğretmenlik yeterliliğini gösteren en az bir belge ekle. PDF, JPEG veya PNG, her biri en fazla 10 MB, en fazla {{max}} belge. Yalnızca inceleme ekibi açabilir.",
+      "communityBody": "Topluluk öğretmenlerinin belge yüklemesi gerekmez. Devam edebilirsin.",
+      "add": "Belge ekle",
+      "remove": "{{name}} dosyasını kaldır",
+      "list": "Yüklenen belgeler"
+    },
+    "upload": {
+      "choose": "Dosya seç",
+      "replace": "Başka dosya seç",
+      "uploading": "Yükleniyor… %{{percent}}",
+      "done": "Yüklendi: {{name}}",
+      "failed": "Yükleme başarısız oldu. Tekrar dene.",
+      "wrongType": "Bu dosya türüne burada izin verilmiyor.",
+      "tooBig": "Bu dosya çok büyük.",
+      "notConfigured": "Dosya yükleme henüz kurulmadı. Daha sonra tekrar dene.",
+      "locked": "Bu başvuru şu anda düzenlenemez.",
+      "existing": "Bir dosya yüklendi."
+    },
+    "errors": {
+      "headline": "{{min}} ile {{max}} karakter arasında yaz.",
+      "about_too_short": "En az {{min}} kelime yaz.",
+      "about_too_long": "En fazla {{max}} kelime yaz.",
+      "teachingLanguages": "Bir ile {{max}} arasında dil seç.",
+      "specialties": "En az bir odak seç.",
+      "photo": "Profil fotoğrafı ekle.",
+      "video": "Tanıtım videosu ekle.",
+      "credentials": "En az bir belge ekle.",
+      "saveFailed": "Kaydedilemedi. Tekrar dene.",
+      "incomplete": "Bir şeyler eksik. Geri dönüp adımları kontrol et.",
+      "submitFailed": "Gönderilemedi. Tekrar dene.",
+      "type": "Bir öğretmen türü seç."
+    },
+    "back": "Geri",
+    "next": "Devam",
+    "saving": "Kaydediliyor…",
+    "submit": "Başvuruyu gönder",
+    "review": {
+      "title": "Başvurunu kontrol et",
+      "body": "Gönderdikten sonra ekip yanıt verene kadar değiştiremezsin.",
+      "type": "Öğretmen türü",
+      "teaches": "Öğrettiği diller",
+      "speaks": "Ayrıca konuştuğu diller",
+      "headline": "Başlık",
+      "about": "Hakkında",
+      "specialties": "Odak",
+      "photo": "Fotoğraf",
+      "video": "Video",
+      "credentials": "Belgeler",
+      "none": "Yok"
+    },
+    "status": {
+      "submittedTitle": "Başvurun alındı",
+      "submittedBody": "Ekip başvurunu inceleyecek ve yanıtı burada göreceksin. Beklerken düzenleyemezsin.",
+      "approvedTitle": "Artık bir öğretmensin",
+      "approvedBody": "Öğretmen aramasında görünmek için fiyatlarını belirle.",
+      "setPrices": "Fiyatlarını belirle",
+      "rejectedTitle": "Başvurunda değişiklik gerekiyor",
+      "rejectedBody": "Ekip şu notu bıraktı:",
+      "edit": "Düzenle ve yeniden gönder",
+      "alreadyTeacher": "Hesabın zaten öğretmen rolüne sahip."
+    }
+  },
+  "pricing": {
+    "title": "Fiyatlar",
+    "body": "Fiyatlar kredi cinsindendir. Öğrenciler bunları kendi para birimlerinde de görür.",
+    "noProfile": "Öğretmen profilin henüz hazır değil.",
+    "lessonsTitle": "Dersler",
+    "lessonsHint": "En az birini belirle. Her fiyat {{min}} ile {{max}} kredi arasında olmalı.",
+    "lesson25": "25 dakikalık ders",
+    "lesson50": "50 dakikalık ders",
+    "trialToggle": "Deneme dersi sun",
+    "trialHint": "Yeni öğrenciler için daha ucuz bir ilk ders. En az bir deneme fiyatı belirle.",
+    "trial25": "25 dakikalık deneme",
+    "trial50": "50 dakikalık deneme",
+    "credits": "kredi",
+    "packagesTitle": "Paket indirimleri",
+    "packagesHint": "Birden çok ders birlikte alan öğrenciler indirim alır. En fazla %{{max}}. İndirim yoksa boş bırak.",
+    "packDiscount": "{{count}} ders: indirim (%)",
+    "packPrice": "Öğrenci {{minutes}} dakikalık {{count}} ders için {{price}} öder",
+    "save": "Fiyatları kaydet",
+    "saving": "Kaydediliyor…",
+    "saved": "Fiyatlar kaydedildi.",
+    "saveFailed": "Fiyatlar kaydedilemedi. Alanları kontrol edip tekrar dene.",
+    "listed": "Profilin öğretmen aramasında görünüyor.",
+    "notListed": "Bir ders fiyatı kaydedince profilin aramada görünür.",
+    "errors": {
+      "required": "En az bir ders fiyatı belirle.",
+      "below": "En az {{min}} kredi.",
+      "above": "En fazla {{max}} kredi.",
+      "invalid": "Geçerli bir tutar gir.",
+      "trialRequired": "En az bir deneme fiyatı belirle.",
+      "discountInvalid": "Tam sayı bir yüzde gir.",
+      "discountHigh": "En fazla yüzde {{max}}."
+    }
+  },
+  "adminApps": {
+    "title": "Öğretmen başvuruları",
+    "tabs": {
+      "submitted": "Bekleyen",
+      "approved": "Onaylanan",
+      "rejected": "Reddedilen"
+    },
+    "empty": "Burada başvuru yok.",
+    "submittedAt": "Gönderildi: {{date}}",
+    "reviewedAt": "İncelendi: {{date}}",
+    "open": "İncele",
+    "back": "Başvurulara dön",
+    "notFound": "Başvuru bulunamadı.",
+    "applicant": "Başvuran",
+    "email": "E-posta",
+    "type": "Öğretmen türü",
+    "teaches": "Öğrettiği diller",
+    "speaks": "Ayrıca konuştuğu diller",
+    "headline": "Başlık",
+    "about": "Hakkında",
+    "specialties": "Odak",
+    "photo": "Fotoğraf",
+    "video": "Tanıtım videosu",
+    "credentials": "Belgeler",
+    "credentialsHint": "Özel bağlantılar, yaklaşık 20 dakika geçerli. Yenilemek için sayfayı yeniden yükle.",
+    "noCredentials": "Belge yüklenmedi.",
+    "status": "Durum",
+    "statuses": {
+      "draft": "Taslak",
+      "submitted": "İnceleme bekliyor",
+      "approved": "Onaylandı",
+      "rejected": "Reddedildi"
+    },
+    "approve": "Onayla",
+    "reject": "Reddet",
+    "reasonLabel": "Başvurana gösterilecek gerekçe",
+    "reasonHint": "Bu metni görecek ve düzenleyip yeniden gönderebilecek.",
+    "sendRejection": "Reddi gönder",
+    "cancel": "Vazgeç",
+    "working": "İşleniyor…",
+    "failed": "Olmadı. Sayfayı yenileyip tekrar dene.",
+    "reviewNote": "Başvurana gönderilen not",
+    "reviewedBy": "İnceleyen: {{name}}"
+  },
+  "teachHome": {
+    "applyTitle": "Öğretmen ol",
+    "applyBody": "Kendi dilinde birebir ders ver ve kredi kazan.",
+    "applyLink": "Daha fazla bilgi"
   }
 }
