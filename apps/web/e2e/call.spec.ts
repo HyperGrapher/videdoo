@@ -89,7 +89,7 @@ async function openRig(
   const lessonId = (await convexRun('devTools:createTestLesson', {
     teacherClerkId: process.env['E2E_ADMIN_ID'],
     studentClerkId: process.env['E2E_STUDENT_ID'],
-    startsInMin: options.startsInMin ?? 1,
+    startsInMin: options.startsInMin ?? -1,
     durationMin: options.durationMin ?? 25,
   })) as string;
   return {
