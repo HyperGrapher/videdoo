@@ -80,6 +80,7 @@ export function ApplyWizard({ draft }: { draft: ApplicationDraft | null }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [attempted, setAttempted] = useState<StepId[]>([]);
   const [credentialNames, setCredentialNames] = useState<Record<string, string>>(
     Object.fromEntries((draft?.credentials ?? []).map((c) => [c.key, c.name])),
   );
@@ -88,7 +89,9 @@ export function ApplyWizard({ draft }: { draft: ApplicationDraft | null }) {
     useForm<TeacherApplicationInput>({
       resolver: zodResolver(teacherApplicationSchema),
       defaultValues: initialValues(draft) as TeacherApplicationInput,
-      mode: 'onTouched',
+      // Validated live, but errors are shown only after "Continue" was pressed on the step: messages
+      // that appear when a field loses focus would move the button away from under the pointer.
+      mode: 'onChange',
     });
 
   const type = useWatch({ control, name: 'type' });
@@ -100,7 +103,7 @@ export function ApplyWizard({ draft }: { draft: ApplicationDraft | null }) {
     'review',
   ];
   const step = steps[Math.min(stepIndex, steps.length - 1)]!;
-  const errors = formState.errors;
+  const errors = attempted.includes(step) ? formState.errors : {};
 
   async function persist() {
     const v = getValues();
@@ -119,6 +122,7 @@ export function ApplyWizard({ draft }: { draft: ApplicationDraft | null }) {
 
   async function next() {
     setMessage(null);
+    setAttempted((list) => (list.includes(step) ? list : [...list, step]));
     const valid = await trigger(STEP_FIELDS[step]);
     if (!valid) return;
     setBusy(true);
@@ -184,32 +188,23 @@ export function ApplyWizard({ draft }: { draft: ApplicationDraft | null }) {
                     <FieldLegend variant="label">{t('apply.type.legend')}</FieldLegend>
                     <div className="grid gap-3 sm:grid-cols-2">
                       {TEACHER_TYPES.map((value) => (
-                        <div
+                        <label
                           key={value}
-                          className="relative flex items-start gap-3 rounded-lg border p-3 has-[:checked]:border-primary has-[:checked]:bg-brand-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+                          className="group grid cursor-pointer grid-cols-[auto_1fr] gap-x-3 rounded-lg border p-3 has-[:checked]:border-primary has-[:checked]:bg-brand-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
                         >
                           <input
-                            id={`type-${value}`}
                             type="radio"
                             name="teacher-type"
                             value={value}
                             checked={field.value === value}
                             onChange={() => field.onChange(value)}
-                            aria-describedby={`type-${value}-hint`}
-                            className="mt-1 accent-primary"
+                            className="row-span-2 mt-1 accent-primary"
                           />
-                          <div className="flex flex-col gap-1">
-                            <label
-                              htmlFor={`type-${value}`}
-                              className="font-medium after:absolute after:inset-0"
-                            >
-                              {t(`apply.type.${value}`)}
-                            </label>
-                            <p id={`type-${value}-hint`} className="text-sm text-muted-foreground">
-                              {t(`apply.type.${value}Hint`)}
-                            </p>
-                          </div>
-                        </div>
+                          <span className="font-medium">{t(`apply.type.${value}`)}</span>
+                          <span className="text-sm text-muted-foreground group-has-[:checked]:text-brand-soft-foreground">
+                            {t(`apply.type.${value}Hint`)}
+                          </span>
+                        </label>
                       ))}
                     </div>
                     {errors.type ? <FieldError>{t('apply.errors.type')}</FieldError> : null}
@@ -439,7 +434,6 @@ export function ApplyWizard({ draft }: { draft: ApplicationDraft | null }) {
           {step === 'review' ? (
             <Review values={getValues()} names={names} credentialNames={credentialNames} />
           ) : null}
-
           {message ? (
             <p role="alert" className="text-sm text-destructive">
               {message}

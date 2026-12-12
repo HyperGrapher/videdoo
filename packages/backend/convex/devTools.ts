@@ -23,6 +23,68 @@ export const setRoles = internalMutation({
 });
 
 /**
+ * Turns an existing account into a listed teacher with a sample profile (no uploaded files), so
+ * e2e tests can look at search and profile pages without going through the application.
+ */
+export const makeTeacher = internalMutation({
+  args: {
+    clerkId: v.string(),
+    headline: v.string(),
+    lesson25Cents: v.number(),
+    lesson50Cents: v.number(),
+  },
+  handler: async (ctx, { clerkId, headline, lesson25Cents, lesson50Cents }) => {
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+      .unique();
+    if (!user) return false;
+    const existing = await ctx.db
+      .query('teacherProfiles')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .unique();
+    if (existing) await ctx.db.delete(existing._id);
+    const about = Array.from({ length: 70 }, (_, i) => `word${i}`).join(' ');
+    await ctx.db.insert('teacherProfiles', {
+      userId: user._id,
+      type: 'community',
+      teachingLanguages: [{ code: 'tr', level: 'native' }],
+      spokenLanguages: [{ code: 'en', level: 'C1' }],
+      headline,
+      about,
+      searchText: `${headline}\n${about}`,
+      introVideoKey: `seed/${user._id}/intro.mp4`,
+      photoKey: `seed/${user._id}/photo.png`,
+      specialties: ['conversation'],
+      timeZone: user.timeZone,
+      minNoticeMinutes: 120,
+      bufferMinutes: 10,
+      instantBooking: false,
+      prices: { lesson25: lesson25Cents, lesson50: lesson50Cents },
+      packageDiscounts: { pack5: 5, pack10: 10 },
+      offersTrial: false,
+      visible: true,
+      listed: true,
+      stats: {
+        lessonsTaught: 0,
+        students: 0,
+        ratingAvg: 0,
+        ratingCount: 0,
+        attendanceRate: 0,
+        cancellationRate: 0,
+        onTimeUploadRate: 0,
+        responseMinutesMedian: 0,
+      },
+      registeredAt: Date.now(),
+    });
+    if (!user.roles.includes('teacher')) {
+      await ctx.db.patch(user._id, { roles: [...user.roles, 'teacher'] });
+    }
+    return true;
+  },
+});
+
+/**
  * Removes every ledger transaction that touches one of the user's wallets, undoing its effect on
  * the other accounts (e.g. `clearing:simulated`), so the books still balance. Test users only.
  */
