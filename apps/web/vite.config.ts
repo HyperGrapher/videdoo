@@ -2,6 +2,7 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import tailwindcss from '@tailwindcss/vite';
 import viteReact from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
+import { nitro } from 'nitro/vite';
 import { defineConfig, loadEnv } from 'vite';
 
 // One .env.local at the monorepo root (only VITE_ variables reach the browser).
@@ -25,6 +26,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       tailwindcss(),
       tanstackStart(),
+      // Turns the server build into the host's format; on Vercel it writes .vercel/output.
+      nitro(),
       // React's Vite plugin must come after Start's.
       viteReact(),
     ],
