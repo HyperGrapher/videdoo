@@ -1,16 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 import { convexRun } from './support/clerk-users';
 import { authTest as test, chooseTheme, expect, signInAs } from './support/fixtures';
-
-async function noAxeViolations(page: Page) {
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
-  ).toEqual([]);
-}
+import { noAxeViolations } from './support/axe';
 
 interface TeacherOptions {
   instant?: boolean;

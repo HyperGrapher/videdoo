@@ -1,0 +1,39 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+
+/**
+ * Waits until every finite CSS animation and transition on the page has ended. axe reads the
+ * colors the browser is painting right now, so a menu that is still fading in or a button that is
+ * still changing color after a theme switch reports a false color-contrast failure. A slow CI
+ * machine hits this window much more often than a fast one. Endless animations (spinners) are
+ * left alone.
+ */
+export async function settleAnimations(page: Page) {
+  await page.evaluate(async () => {
+    for (let round = 0; round < 5; round += 1) {
+      const running = document.getAnimations().filter((animation) => {
+        const end = animation.effect?.getComputedTiming().endTime;
+        return typeof end === 'number' && Number.isFinite(end);
+      });
+      if (running.length === 0) return;
+      await Promise.allSettled(running.map((animation) => animation.finished));
+    }
+  });
+}
+
+interface AxeOptions {
+  /** CSS selectors axe should skip (for third-party markup we cannot style). */
+  exclude?: string[];
+}
+
+/** Fails with the rule id and selectors of every WCAG 2.2 AA violation on the settled page. */
+export async function noAxeViolations(page: Page, options: AxeOptions = {}) {
+  await settleAnimations(page);
+  let builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']);
+  for (const selector of options.exclude ?? []) builder = builder.exclude(selector);
+  const results = await builder.analyze();
+  expect(
+    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
+  ).toEqual([]);
+}

@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { setupClerkTestingToken } from '@clerk/testing/playwright';
+import { noAxeViolations } from './support/axe';
 import { expect, test } from './support/fixtures';
 import { hasAuthEnv } from './support/env';
 
@@ -101,17 +101,9 @@ test.describe('accessibility', () => {
         await page.keyboard.press('Escape');
         await expect(page.getByRole('menu')).toHaveCount(0);
 
-        const results = await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-          // The "Secured by Clerk" badge is drawn by Clerk on the orange development-mode banner.
-          // Production instances do not show it, and we cannot style it.
-          .exclude('.cl-footer p[data-variant="buttonSmall"]')
-          .analyze();
-        expect(
-          results.violations.map(
-            (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
-          ),
-        ).toEqual([]);
+        // The "Secured by Clerk" badge is drawn by Clerk on the orange development-mode banner.
+        // Production instances do not show it, and we cannot style it.
+        await noAxeViolations(page, { exclude: ['.cl-footer p[data-variant="buttonSmall"]'] });
       });
     }
   }

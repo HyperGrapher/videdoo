@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { E2E_USERS, convexRun } from './support/clerk-users';
 import { authTest as test, chooseTheme, expect, signInAs } from './support/fixtures';
+import { noAxeViolations } from './support/axe';
 
 /** /app/settings has two forms with a "Save changes" button; this picks the preferences one. */
 const preferencesForm = (page: Page) =>
@@ -122,14 +122,7 @@ test.describe('student', () => {
           await signInAs(page, 'student', path);
           await expect(page.locator('main h1')).toBeVisible();
           await chooseTheme(page, theme);
-          const results = await new AxeBuilder({ page })
-            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-            .analyze();
-          expect(
-            results.violations.map(
-              (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
-            ),
-          ).toEqual([]);
+          await noAxeViolations(page);
         });
       }
     }
