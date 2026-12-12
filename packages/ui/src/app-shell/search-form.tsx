@@ -14,26 +14,26 @@ export function SearchForm({ onSearch }: { onSearch?: (query: string) => void })
   });
 
   return (
-    <form
-      role="search"
-      aria-label={t('shell.search')}
-      className="relative w-full max-w-md"
-      onSubmit={handleSubmit((values) => {
-        onSearch?.(values.query);
-        reset();
-      })}
-    >
-      <SearchIcon
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-      />
-      <Input
-        type="search"
-        aria-label={t('shell.search')}
-        placeholder={t('shell.searchPlaceholder')}
-        className="h-9 rounded-full bg-muted pl-9"
-        {...register('query')}
-      />
-    </form>
+    <search aria-label={t('shell.search')} className="w-full max-w-md">
+      <form
+        className="relative"
+        onSubmit={handleSubmit((values) => {
+          onSearch?.(values.query);
+          reset();
+        })}
+      >
+        <SearchIcon
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          type="search"
+          aria-label={t('shell.search')}
+          placeholder={t('shell.searchPlaceholder')}
+          className="h-9 rounded-full bg-muted pl-9"
+          {...register('query')}
+        />
+      </form>
+    </search>
   );
 }

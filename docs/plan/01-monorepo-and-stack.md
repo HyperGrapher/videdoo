@@ -18,7 +18,7 @@ videdoo/
 │  ├─ media/               Browser media code: WebRTC session, signaling client, compositor, recorder, data channel protocol, pdf slides
 │  ├─ ui/                  shadcn/ui components (Base UI primitives), Tailwind preset, shared React components (shared notes editor, lesson cards)
 │  ├─ i18n/                i18next setup and message files (tr, en)
-│  └─ config/              tsconfig, eslint, prettier presets
+│  └─ config/              tsconfig and prettier presets (linting is Oxlint, root .oxlintrc.json)
 ├─ docs/                   Copy or link of this plan
 ├─ CLAUDE.md               See plan/10
 ├─ turbo.json

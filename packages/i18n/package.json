@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "lint": "eslint .",
+    "lint": "oxlint -c ../../.oxlintrc.json .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
@@ -18,9 +18,8 @@
   "devDependencies": {
     "@types/react": "^19.3.3",
     "@videdoo/config": "workspace:*",
-    "eslint": "^9.39.5",
     "react": "^19.3.1",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }
 }

@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "convex dev",
     "codegen": "convex dev --once",
-    "lint": "eslint .",
+    "lint": "oxlint -c ../../.oxlintrc.json .",
     "typecheck": "tsc -p convex/tsconfig.json",
     "test": "vitest run"
   },
@@ -21,8 +21,7 @@
     "@edge-runtime/vm": "^5.0.0",
     "@videdoo/config": "workspace:*",
     "convex-test": "^0.0.76",
-    "eslint": "^9.39.5",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }

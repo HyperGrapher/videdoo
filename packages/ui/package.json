@@ -12,7 +12,7 @@
     "./app-shell": "./src/app-shell/index.ts"
   },
   "scripts": {
-    "lint": "eslint .",
+    "lint": "oxlint -c ../../.oxlintrc.json .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
@@ -38,9 +38,8 @@
     "@types/react-dom": "^19.3.0",
     "@videdoo/config": "workspace:*",
     "@vitejs/plugin-react": "^6.3.1",
-    "eslint": "^9.39.5",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }

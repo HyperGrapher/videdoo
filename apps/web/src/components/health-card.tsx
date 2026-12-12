@@ -13,7 +13,7 @@ function HealthStatus() {
   const parsed = result === undefined ? undefined : healthPingSchema.safeParse(result);
 
   return (
-    <p className="flex items-center gap-2 text-sm" role="status" data-testid="health-status">
+    <output className="flex items-center gap-2 text-sm" data-testid="health-status">
       {parsed === undefined ? (
         <>
           <LoaderCircleIcon aria-hidden="true" className="size-4 animate-spin" />
@@ -30,7 +30,7 @@ function HealthStatus() {
           {t('hello.backendError')}
         </>
       )}
-    </p>
+    </output>
   );
 }
 
@@ -57,10 +57,10 @@ export function HealthCard() {
       <CardContent>
         <ClientOnly
           fallback={
-            <p className="flex items-center gap-2 text-sm" role="status">
+            <output className="flex items-center gap-2 text-sm">
               <LoaderCircleIcon aria-hidden="true" className="size-4 animate-spin" />
               {t('hello.backendLoading')}
-            </p>
+            </output>
           }
         >
           <ConvexHealth />
