@@ -40,6 +40,8 @@ Container check: exhaustive unit tests for money math; convex-test for idempoten
 
 ## M3. Teacher application, approval, profiles, search
 
+**Status: done in the container. See [docs/progress/M3.md](../progress/M3.md).**
+
 - Application wizard with R2 uploads (photo, intro video, credentials); admin queue; approve creates `teacherProfiles`.
 - Pricing page with limits by type; package discounts.
 - Public search and profile pages.

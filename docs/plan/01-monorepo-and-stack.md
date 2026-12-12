@@ -107,7 +107,7 @@ Environment variables (names only; never commit values). Each Convex deployment 
 | `RESEND_API_KEY` | Resend key for sending emails from Convex actions | M5 |
 | `EMAIL_FROM` | Sender, e.g. `videdoo <no-reply@your-domain>`; the domain must be verified in Resend | M5 |
 | `CF_TURN_KEY_ID`, `CF_TURN_API_TOKEN` | Cloudflare Realtime TURN key; a Convex action turns them into short-lived ICE credentials | M6 |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | R2 S3 API token scoped to the bucket of this environment, used to presign uploads and multipart parts | M4 (avatars), M10 |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | R2 S3 API token scoped to the bucket of this environment, used to presign uploads and multipart parts | M3 (teacher photo, intro video, credentials), M10 |
 | `R2_PUBLIC_MEDIA_BASE` | Base URL of the playback Worker (see below), no trailing slash | M12 |
 | `MEDIA_TOKEN_SECRET` | Random secret (32+ bytes) that Convex uses to sign playback tokens and the Worker uses to check them. Same value in both places | M12 |
 
@@ -133,6 +133,21 @@ Environment variables (names only; never commit values). Each Convex deployment 
 **5. Electron app.** The renderer gets only `VITE_CONVEX_URL` and `VITE_CLERK_PUBLISHABLE_KEY`, built in at package time. The installer is public, so nothing secret is ever built into it.
 
 **What `R2_PUBLIC_MEDIA_BASE` is.** The bucket stays private (no r2.dev public access and no public custom domain on the bucket). Playback goes through a small Cloudflare Worker (see [07](07-recording-upload-playback.md)) that checks a signed token and streams the file from an R2 binding. `R2_PUBLIC_MEDIA_BASE` is that Worker's address: the custom domain you attach to it (for example `https://media.your-domain`, Worker → Settings → Domains & Routes) or, until you have a domain, its `https://<worker-name>.<your-subdomain>.workers.dev` URL shown on the Worker's page after `wrangler deploy`. It has no value before M12, so leave it unset until then.
+
+**R2 bucket CORS (needed from M3).** Browsers upload to R2 with a presigned `PUT` (teacher photo, intro video and credentials), which is a cross-origin request, so the bucket needs a CORS rule or the browser blocks it. In the Cloudflare dashboard: R2 → the bucket → Settings → CORS policy:
+
+```json
+[
+  {
+    "AllowedOrigins": ["http://localhost:3000", "http://localhost:4173", "https://<your web app origin>"],
+    "AllowedMethods": ["GET", "PUT", "HEAD"],
+    "AllowedHeaders": ["content-type"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+Use one bucket per environment and list only that environment's origins. The signature fixes the content type and the exact size of each upload, so R2 itself refuses a different file. Reads (photo, intro video, credentials) also use presigned URLs, signed locally in Convex queries with `aws4fetch`: public media URLs are the same for a whole day so browsers can cache them, credentials are valid for about 20 minutes.
 
 **Kept out of the plan for now:** a Clerk webhook secret (not needed, users are synced by `users.syncMe`), and the Sentry DSN (added in M15; a browser DSN is public and may use `VITE_`, an auth token for source maps is not).
 

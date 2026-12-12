@@ -18,22 +18,28 @@ All times are stored as UTC epoch milliseconds (`number`). Money is stored as **
 **teacherApplications**
 - `userId`, `type`: `"professional" | "community"`
 - `teachingLanguages`: `{ code, level: "native" | "C2" }[]`, `spokenLanguages`: `{ code, level }[]`
-- `headline`, `about` (60–200 words), `introVideoKey` (R2), `photoKey`, `credentialKeys` (R2, professional only)
+- `headline` (10–100 characters), `about` (60–200 words), `introVideoKey` (R2), `photoKey`, `credentialKeys` (R2, professional only, 1–5)
+- Every field except `userId`, `status` and the timestamps is optional while the application is a draft; `submit` checks them all again on the server. Keys must start with `teacher-applications/<userId>/<purpose>/`.
 - `specialties`: `("conversation" | "business" | "exam" | "grammar" | "beginners")[]`
 - `techCheck`: `{ passedAt, uploadMbps, turnOk }?` (filled by the desktop app)
 - `status`: `"draft" | "submitted" | "approved" | "rejected"`, `reviewNote?`, `reviewedBy?`, `submittedAt?`, `reviewedAt?`
-- Indexes: `by_user`, `by_status`
+- Indexes: `by_user`, `by_status` (`status`, `submittedAt`)
 
 **teacherProfiles** (created on approval)
 - `userId`, `type`, `teachingLanguages`, `spokenLanguages`, `headline`, `about`, `introVideoKey`, `photoKey`, `specialties`
 - `timeZone`, `minNoticeMinutes` (15–1440, default 120), `bufferMinutes` (default 10), `instantBooking` (bool, default false)
 - `prices`: `{ trial25?, trial50?, lesson25?, lesson50? }` in credit cents (within limits in config)
-- `packageDiscounts`: `{ 5?: pct, 10?: pct, 15?: pct, 20?: pct }` (teacher sets discounts)
+- `packageDiscounts`: `{ pack5?: pct, pack10?: pct, pack15?: pct, pack20?: pct }` (teacher sets discounts; whole percent, at most `maxPackageDiscountPct` from the settings document, default 30). The keys are words, not numbers, because Convex object keys cannot start with a digit.
 - `offersTrial`: bool
 - `visible`: bool (false when hidden by admin or reliability rules)
+- `listed`: bool, derived: `visible` and at least one regular lesson price (`lesson25` or `lesson50`). Only listed profiles appear in search and can be opened by anyone. Approval creates the profile unlisted with no prices; the teacher sets prices at `/teach/pricing`.
+- `searchText`: `headline` + `about`, the field the search index reads.
 - `stats` (denormalized, updated by jobs): `{ lessonsTaught, students, ratingAvg, ratingCount, attendanceRate, cancellationRate, onTimeUploadRate, responseMinutesMedian }`
 - `registeredAt` (for commission campaigns)
-- Indexes: `by_user`, `by_visible_language` (`visible`, first teaching language), search index on `headline`/`about`
+- Indexes: `by_user`, `by_listed` (`listed`, `registeredAt`), search index `search_text` on `searchText` filtered by `listed`. Language, type, specialty, spoken language and price filters run in memory on the result (about 50 teachers at launch).
+
+**auditLog**
+- `actorId`, `action` (for example `teacherApplication.approve`), `target`, `data`, `createdAt`. Index `by_createdAt`. Written by admin actions.
 
 ## Availability
 
