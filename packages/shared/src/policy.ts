@@ -32,6 +32,8 @@ export interface PolicySettings {
   topUpPacksCredits: number[];
   /** Display currency rates: units of currency per credit. */
   currencyRates: CurrencyRates;
+  /** Largest package discount a teacher may set, in percent. */
+  maxPackageDiscountPct: number;
 }
 
 export const DEFAULT_POLICY: PolicySettings = {
@@ -44,6 +46,7 @@ export const DEFAULT_POLICY: PolicySettings = {
   payoutMinCents: creditsToCents(30),
   topUpPacksCredits: [10, 25, 50, 100],
   currencyRates: DEFAULT_CURRENCY_RATES,
+  maxPackageDiscountPct: 30,
 };
 
 /** The settings document's overrides, group by group; missing groups use the defaults. */
