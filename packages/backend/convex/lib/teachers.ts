@@ -26,6 +26,8 @@ export async function toPublicCard(
 ) {
   return {
     _id: profile._id,
+    /** The teacher's account, which bookings and availability refer to. */
+    userId: profile.userId,
     displayName: user?.displayName ?? '',
     photoUrl: await publicReadUrl(config, profile.photoKey),
     headline: profile.headline,
@@ -35,6 +37,7 @@ export async function toPublicCard(
     specialties: profile.specialties,
     prices: profile.prices,
     offersTrial: profile.offersTrial,
+    instantBooking: profile.instantBooking,
     fromPriceCents: fromPriceCents(profile.prices),
     stats: profile.stats,
     registeredAt: profile.registeredAt,

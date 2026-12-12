@@ -657,6 +657,7 @@ export const myTeachers = query({
       const pkg = packages.find((p) => p.teacherId === teacherId && p.status === 'active');
       out.push({
         teacherId,
+        profileId: profile._id,
         displayName: teacher.displayName,
         headline: profile.headline,
         lessonCount: rows.length,
