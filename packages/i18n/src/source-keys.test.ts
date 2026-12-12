@@ -33,7 +33,9 @@ function flatten(obj: object, prefix = ''): string[] {
   );
 }
 
-const known = new Set(flatten(resources.en.common));
+// i18next plural forms (`credits_one`, `credits_other`) are looked up by their base key.
+const PLURAL = /_(zero|one|two|few|many|other)$/;
+const known = new Set(flatten(resources.en.common).map((key) => key.replace(PLURAL, '')));
 const files = [
   'apps/web/src/',
   'apps/desktop/src/',

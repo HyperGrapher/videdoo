@@ -28,6 +28,8 @@ export interface AppShellProps {
   settingsHref?: string;
   userName?: string;
   onSignOut?: () => void;
+  /** Extra item in the top bar before Messages, e.g. the wallet balance. */
+  topBarExtra?: React.ReactNode;
   /** Side panels for the right rail (hidden below 1280 px). */
   rightRail?: React.ReactNode;
   /** The page: a stack of cards. */
@@ -54,6 +56,7 @@ export function AppShell({
   settingsHref = '/app/settings',
   userName,
   onSignOut,
+  topBarExtra,
   rightRail,
   children,
 }: AppShellProps) {
@@ -94,6 +97,7 @@ export function AppShell({
           <SearchForm onSearch={onSearch} />
         </div>
         <div className="flex items-center justify-end gap-2 lg:w-60 xl:w-[17.5rem]">
+          {topBarExtra}
           <button
             type="button"
             className={cn(iconButton, 'hidden sm:inline-flex')}

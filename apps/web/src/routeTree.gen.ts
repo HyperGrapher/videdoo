@@ -20,6 +20,8 @@ import { Route as AppWelcomeRouteImport } from './routes/app.welcome'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
 import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as TeachIndexRouteImport } from './routes/teach.index'
+import { Route as AppWalletIndexRouteImport } from './routes/app.wallet.index'
+import { Route as AppWalletTopUpRouteImport } from './routes/app.wallet.top-up'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +78,16 @@ const TeachIndexRoute = TeachIndexRouteImport.update({
   path: '/',
   getParentRoute: () => TeachRoute,
 } as any)
+const AppWalletIndexRoute = AppWalletIndexRouteImport.update({
+  id: '/wallet/',
+  path: '/wallet/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWalletTopUpRoute = AppWalletTopUpRouteImport.update({
+  id: '/wallet/top-up',
+  path: '/wallet/top-up',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,6 +101,8 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
   '/teach/': typeof TeachIndexRoute
+  '/app/wallet/top-up': typeof AppWalletTopUpRoute
+  '/app/wallet/': typeof AppWalletIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -99,6 +113,8 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/app': typeof AppIndexRoute
   '/teach': typeof TeachIndexRoute
+  '/app/wallet/top-up': typeof AppWalletTopUpRoute
+  '/app/wallet': typeof AppWalletIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -113,6 +129,8 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
   '/teach/': typeof TeachIndexRoute
+  '/app/wallet/top-up': typeof AppWalletTopUpRoute
+  '/app/wallet/': typeof AppWalletIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -128,6 +146,8 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/app/'
     | '/teach/'
+    | '/app/wallet/top-up'
+    | '/app/wallet/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -138,6 +158,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/app'
     | '/teach'
+    | '/app/wallet/top-up'
+    | '/app/wallet'
   id:
     | '__root__'
     | '/'
@@ -151,6 +173,8 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/app/'
     | '/teach/'
+    | '/app/wallet/top-up'
+    | '/app/wallet/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -241,6 +265,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeachIndexRouteImport
       parentRoute: typeof TeachRoute
     }
+    '/app/wallet/': {
+      id: '/app/wallet/'
+      path: '/wallet'
+      fullPath: '/app/wallet/'
+      preLoaderRoute: typeof AppWalletIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/wallet/top-up': {
+      id: '/app/wallet/top-up'
+      path: '/wallet/top-up'
+      fullPath: '/app/wallet/top-up'
+      preLoaderRoute: typeof AppWalletTopUpRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -258,12 +296,16 @@ interface AppRouteChildren {
   AppSettingsRoute: typeof AppSettingsRoute
   AppWelcomeRoute: typeof AppWelcomeRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppWalletTopUpRoute: typeof AppWalletTopUpRoute
+  AppWalletIndexRoute: typeof AppWalletIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppSettingsRoute: AppSettingsRoute,
   AppWelcomeRoute: AppWelcomeRoute,
   AppIndexRoute: AppIndexRoute,
+  AppWalletTopUpRoute: AppWalletTopUpRoute,
+  AppWalletIndexRoute: AppWalletIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
