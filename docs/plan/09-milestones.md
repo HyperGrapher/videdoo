@@ -64,6 +64,8 @@ Container check: convex-test for every transition and its ledger entries; e2e bo
 
 ## M5. Messaging and notifications
 
+**Status: done in the container. See [docs/progress/M5.md](../progress/M5.md).**
+
 - Conversations, messages, contact filter until first paid lesson, block/report.
 - Notifications table + bell; Resend emails (TR/EN) with ICS for bookings; reminder emails.
 - **Calendar feed** (decision G3): token on users, Convex HTTP action serving the `.ics`, settings UI with Copy / add to Google or Outlook / Reset.

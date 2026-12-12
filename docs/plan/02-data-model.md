@@ -11,6 +11,7 @@ All times are stored as UTC epoch milliseconds (`number`). Money is stored as **
 - `birthDateConfirmed18`: boolean (sign-up checkbox; adults only)
 - `learning`: `{ language, level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | "unsure", goals?: string }[]` (learning profile, decision G4; shown to the student's teachers)
 - `calendarFeedToken`: string (random, 32+ bytes, reset by the user; decision G3)
+- `emailNotifications?`: boolean (false turns e-mails off; missing means on)
 - `status`: `"active" | "suspended"`
 - `createdAt`
 - Indexes: `by_clerkId`, `by_email`, `by_calendarFeedToken`
@@ -60,6 +61,7 @@ Free slots are computed (not stored): expand rules in the teacher's zone for the
 - `requestNote?` (student's note with the booking, contact filter applied; decision G4), `learningSnapshot?` (the student's learning entry for the lesson's language at booking)
 - `language`, `proposal?` (`by`, `startsAt`, `endsAt`, `createdAt`, `expiresAt`: one pending change of time)
 - `requestExpiresAt?`, `acceptedAt?`, `cancelledAt?`, `cancelReason?`, `cancelledBy?`
+- `revision?` (goes up when the lesson is accepted, rescheduled or ended; the calendar feed's `SEQUENCE`)
 - `endedAt?` (when the room closed: end + grace at most; decision G1)
 - `attendance`: `{ teacherJoinedAt?, studentJoinedAt?, teacherConnectedMs, studentConnectedMs, bothConnectedMs }`
 - `verified`: bool (both connected for at least the configured share of the slot)
@@ -108,7 +110,7 @@ See [04](04-credits-and-ledger.md).
 
 ## Messaging, reviews, disputes
 
-**conversations**: `studentId`, `teacherId`, `lastMessageAt`, `firstPaidLessonAt?` (unlocks contact details). Index `by_student`, `by_teacher`, `by_pair`.
+**conversations**: `studentId`, `teacherId`, `lastMessageAt`, `firstPaidLessonAt?` (unlocks contact details), `createdAt`. Index `by_student` (`studentId`, `lastMessageAt`), `by_teacher`, `by_pair`.
 
 **messages**: `conversationId`, `senderId`, `body`, `blockedContent`: bool (body had contact details removed), `createdAt`, `readAt?`. Index `by_conversation_createdAt`.
 
@@ -128,7 +130,9 @@ See [04](04-credits-and-ledger.md).
 
 **notebooks**: `teacherId`, `studentId`, `docId` (prosemirror-sync document id), `createdAt`, `updatedAt`. Index `by_pair`, `by_student`, `by_teacher`.
 
-**notifications**: `userId`, `kind`, `lessonId?`, `packageId?`, `data?` (`name?`, `startsAt?`, `days?`), `readAt?`, `createdAt`. Index `by_user_createdAt`. Created in M4 (in-app only); the bell and e-mail come in M5.
+**notifications**: `userId`, `kind`, `lessonId?`, `packageId?`, `conversationId?`, `data?` (`name?`, `startsAt?`, `days?`, `minutesBefore?`), `readAt?`, `createdAt`. Index `by_user_createdAt`. The bell reads them; most kinds also send an e-mail (`emails.sendNotification`, M5).
+
+**blocks**: `blockerId`, `blockedId`, `createdAt`. Index `by_blocker_blocked`, `by_blocked`. **reports** also has `resolvedBy?`, `resolvedAt?` (`status`: `open` / `actioned` / `dismissed`).
 
 **auditLog**: `actorId`, `action`, `target`, `data`, `createdAt` (admin actions and money adjustments).
 

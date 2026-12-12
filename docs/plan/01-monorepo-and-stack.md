@@ -104,7 +104,7 @@ Environment variables (names only; never commit values). Each Convex deployment 
 |---|---|---|
 | `CLERK_JWT_ISSUER_DOMAIN` | Issuer of the Clerk JWT template named `convex` (the Clerk Frontend API URL) | M1 |
 | `APP_URL` | Base URL of the web app, used in email links. Dev: `http://localhost:3000`; prod: the Vercel URL or custom domain | M5 |
-| `RESEND_API_KEY` | Resend key for sending emails from Convex actions | M5 |
+| `RESEND_API_KEY` | Resend key for sending emails from Convex actions. Without it (or `EMAIL_FROM`) nothing is sent | M5 |
 | `EMAIL_FROM` | Sender, e.g. `videdoo <no-reply@your-domain>`; the domain must be verified in Resend | M5 |
 | `CF_TURN_KEY_ID`, `CF_TURN_API_TOKEN` | Cloudflare Realtime TURN key; a Convex action turns them into short-lived ICE credentials | M6 |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | R2 S3 API token scoped to the bucket of this environment, used to presign uploads and multipart parts | M3 (teacher photo, intro video, credentials), M10 |

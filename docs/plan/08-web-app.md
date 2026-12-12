@@ -22,10 +22,10 @@ TanStack Start app in `apps/web`. All UI text through i18next (`tr`, `en`). Time
 | `/app/lessons` | Upcoming / past; per lesson: status, actions (cancel/reschedule/issue), notes, recording |
 | `/lesson/:id` | Lesson room (doc 05) and, after the lesson, notes + saved chat + recording + confirm/rate/issue |
 | `/app/wallet` | Balance, top-up (simulated), transaction history, packages and expiry |
-| `/app/messages` | Conversations |
+| `/app/messages` | Conversations (`?c=` opens one); teachers use `/teach/messages` |
 | `/app/teachers` | **My teachers**: each teacher taught by, with Book again, package balance and expiry, next lesson, notebook link, Message |
 | `/app/notebooks` | One notebook per teacher (vocabulary, corrections, homework), editable |
-| `/app/settings` | Language, time zone, display currency, notifications, learning profile, calendar feed, become a teacher |
+| `/app/settings` | Language, time zone, display currency, e-mail on/off, calendar feed, learning profile, become a teacher (teachers use this page too) |
 
 ## Teacher (web part)
 
@@ -62,7 +62,7 @@ Every admin action writes `auditLog`.
 
 - Student ↔ teacher conversations (Convex realtime), started from a profile or a lesson.
 - **Contact filter:** until `firstPaidLessonAt` is set for the pair, a server-side filter strips emails, phone numbers, URLs (except our own) and common handles (`@name`, Skype/WhatsApp/Telegram mentions) and marks the message `blockedContent`, with a note to the sender. Terms forbid moving lessons or payment off the platform.
-- Block and report buttons.
+- Block and report buttons (reports are stored; the admin queue comes later). A person who cannot write sees why instead of the composer. Limits: 2000 characters, 20 messages a minute.
 
 ## Notifications
 
@@ -79,7 +79,7 @@ Every admin action writes `auditLog`.
 | Payout paid | ✓ | ✓ | |
 | New message | digest after 10 min unread | ✓ | |
 
-Emails via Resend from Convex actions, templates in TR/EN using the same i18next messages, with an ICS attachment for bookings.
+Emails via Resend from Convex actions, templates in TR/EN using the same message files, with an ICS attachment for bookings (accepted, booked, rescheduled; a cancellation sends `METHOD:CANCEL`). One switch in settings turns all e-mails off; in-app notifications stay. Test and demo accounts use Resend's `delivered+label@resend.dev` addresses.
 
 ## Calendar feed
 
