@@ -15,6 +15,7 @@ import {
   pickCommissionRate,
   proposalExpiresAt,
   requestExpiresAt,
+  reminderSlotMinutes,
   stripContactDetails,
   trialEligibility,
   type CampaignRates,
@@ -276,6 +277,7 @@ export const accept = mutation({
       throw lessonError('SLOT_TAKEN');
     }
     await ctx.db.patch(lessonId, {
+      revision: (lesson.revision ?? 0) + 1,
       status: 'confirmed',
       acceptedAt: now,
       requestExpiresAt: undefined,
@@ -477,6 +479,7 @@ export const respondToProposal = mutation({
     const moved = { ...lesson, ...slot, status: 'confirmed' as const };
     await ctx.db.patch(lessonId, {
       ...slot,
+      revision: (lesson.revision ?? 0) + 1,
       status: 'confirmed',
       acceptedAt: lesson.acceptedAt ?? now,
       requestExpiresAt: undefined,
@@ -558,25 +561,20 @@ export const sendReminder = internalMutation({
       ctx.db.get(lesson.studentId),
       ctx.db.get(lesson.teacherId),
     ]);
+    const minutesBefore = reminderSlotMinutes(lesson.startsAt - Date.now());
     await notify(
       ctx,
       lesson.studentId,
       'lesson_reminder',
       { lessonId },
-      {
-        name: teacher?.displayName,
-        startsAt: lesson.startsAt,
-      },
+      { name: teacher?.displayName, startsAt: lesson.startsAt, minutesBefore },
     );
     await notify(
       ctx,
       lesson.teacherId,
       'lesson_reminder',
       { lessonId },
-      {
-        name: student?.displayName,
-        startsAt: lesson.startsAt,
-      },
+      { name: student?.displayName, startsAt: lesson.startsAt, minutesBefore },
     );
   },
 });

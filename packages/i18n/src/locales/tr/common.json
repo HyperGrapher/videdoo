@@ -43,7 +43,9 @@
     "signOut": "Çıkış yap",
     "preferences": "Dil ve tema",
     "signIn": "Giriş yap",
-    "signUp": "Kayıt ol"
+    "signUp": "Kayıt ol",
+    "messagesUnread": "Mesajlar, {{count}} okunmamış",
+    "notificationsUnread": "Bildirimler, {{count}} okunmamış"
   },
   "theme": {
     "light": "Açık",
@@ -126,7 +128,25 @@
     "saved": "Kaydedildi",
     "saveFailed": "Kaydedilemedi. Tekrar dene.",
     "learningTitle": "Öğrenme profili",
-    "learningBody": "Ders aldığın öğretmenlere gösterilir, böylece derse hazırlanabilirler."
+    "learningBody": "Ders aldığın öğretmenlere gösterilir, böylece derse hazırlanabilirler.",
+    "email": {
+      "title": "E-postalar",
+      "label": "Dersler, paketler ve yeni mesajlar için bana e-posta gönder",
+      "body": "Uygulama içi bildirimler her zaman açık kalır."
+    },
+    "calendar": {
+      "title": "Takvim",
+      "body": "Derslerinizi Google Takvim'e, Outlook'a veya herhangi bir takvim uygulamasına ekleyin. Bağlantı özeldir: elinde olan herkes ders saatlerinizi görebilir, bu yüzden paylaşmayın.",
+      "urlLabel": "Takvim bağlantısı",
+      "copy": "Bağlantıyı kopyala",
+      "copied": "Bağlantı kopyalandı",
+      "google": "Google Takvim'e ekle",
+      "outlook": "Outlook'a ekle",
+      "reset": "Bağlantıyı yenile",
+      "resetHint": "Eski bağlantı hemen çalışmaz olur.",
+      "resetDone": "Yeni bağlantı oluşturuldu. Takviminize yeniden ekleyin.",
+      "note": "Takvim uygulamaları değişiklikleri kendi takvimine göre kontrol eder; Google birkaç saat sürebilir. Hızlı bildirim için e-postalar devam eder."
+    }
   },
   "learning": {
     "language": "Dil",
@@ -767,7 +787,72 @@
       "lesson_proposal_declined": "{{name}} ders için ilk saati korudu.",
       "lesson_reminder": "Hatırlatma: {{name}} ile dersiniz {{time}} tarihinde.",
       "package_expiring": "Ders paketiniz {{days}} gün sonra bitiyor.",
-      "package_expired": "Ders paketiniz sona erdi. Kullanılmayan krediler cüzdanınıza döndü."
+      "package_expired": "Ders paketiniz sona erdi. Kullanılmayan krediler cüzdanınıza döndü.",
+      "new_message": "{{name}} size mesaj gönderdi."
+    }
+  },
+  "email": {
+    "greeting": "Merhaba {{name}},",
+    "open": "videdoo'yu aç",
+    "calendarNote": "Takvim daveti ekte.",
+    "footer": "Bu e-postayı videdoo hesabınız nedeniyle alıyorsunuz. E-postaları Ayarlar'dan kapatabilirsiniz.",
+    "settings": "E-posta ayarları",
+    "digestSubjectOne": "{{name}} size mesaj gönderdi",
+    "digestSubjectMany": "{{name}} kişisinden {{count}} okunmamış mesaj",
+    "digestBodyOne": "{{name}} kişisinden okunmamış bir mesajınız var.",
+    "digestBodyMany": "{{name}} kişisinden {{count}} okunmamış mesajınız var.",
+    "reminder1440": "{{name}} ile dersiniz 24 saat sonra başlıyor.",
+    "reminder60": "{{name}} ile dersiniz 1 saat sonra başlıyor.",
+    "subjects": {
+      "lesson_requested": "{{name}} yeni bir ders istedi",
+      "lesson_booked": "{{name}} ders ayırttı",
+      "lesson_accepted": "Dersiniz onaylandı",
+      "lesson_declined": "Ders isteğiniz reddedildi",
+      "lesson_expired": "Ders isteğinizin süresi doldu",
+      "lesson_cancelled": "Bir ders iptal edildi",
+      "lesson_time_proposed": "{{name}} yeni bir saat öneriyor",
+      "lesson_rescheduled": "Ders saati değişti",
+      "lesson_reminder": "Hatırlatma: {{name}} ile ders",
+      "package_expiring": "Ders paketiniz bitmek üzere",
+      "package_expired": "Ders paketiniz sona erdi"
+    }
+  },
+  "messages": {
+    "title": "Mesajlar",
+    "list": "Sohbetler",
+    "empty": "Henüz sohbet yok. Bir öğretmenin profilini açıp Mesaj gönder'i seçin.",
+    "back": "Tüm mesajlar",
+    "loading": "Mesajlar yükleniyor…",
+    "you": "Siz: ",
+    "unread_one": "{{count}} okunmamış mesaj",
+    "unread_other": "{{count}} okunmamış mesaj",
+    "thread": "{{name}} ile sohbet",
+    "noMessages": "Henüz mesaj yok. Merhaba deyin!",
+    "composerLabel": "Mesaj yazın",
+    "send": "Gönder",
+    "sending": "Gönderiliyor…",
+    "charCount": "{{count}} / {{max}}",
+    "mine": "Siz",
+    "contactRemoved": "Bu mesajdan iletişim bilgileri kaldırıldı. Lütfen dersleri ve yazışmaları videdoo üzerinde tutun.",
+    "contactNotice": "Birlikte ilk ücretli dersinize kadar e-posta adresleri, telefon numaraları, bağlantılar ve kullanıcı adları mesajlardan kaldırılır.",
+    "block": "Engelle",
+    "unblock": "Engeli kaldır",
+    "blockedByMe": "{{name}} kişisini engellediniz. Tekrar yazmak için engeli kaldırın.",
+    "blockedMe": "{{name}} kişisine yazamazsınız.",
+    "report": "Bildir",
+    "reportTitle": "Bu mesajı bildir",
+    "reportNote": "Sorun nedir? (isteğe bağlı)",
+    "reportSend": "Bildirimi gönder",
+    "reportCancel": "Vazgeç",
+    "reported": "Teşekkürler. İnceleyeceğiz.",
+    "profile": "Profili gör",
+    "message": "Mesaj gönder",
+    "errors": {
+      "BLOCKED": "Bu sohbette mesaj gönderemezsiniz.",
+      "CONTACT_ONLY": "Mesajınızda yalnızca iletişim bilgisi vardı, bu yüzden gönderilmedi. Lütfen dersleri ve yazışmaları videdoo üzerinde tutun.",
+      "RATE_LIMIT": "Çok hızlı mesaj gönderiyorsunuz. Biraz bekleyip tekrar deneyin.",
+      "INVALID_MESSAGE": "Mesaj boş ya da çok uzun.",
+      "generic": "Mesaj gönderilemedi. Tekrar deneyin."
     }
   }
 }

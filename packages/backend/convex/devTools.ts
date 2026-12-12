@@ -1,7 +1,9 @@
 import { ConvexError, v } from 'convex/values';
 import { accountKeys } from '@videdoo/shared';
 import type { Id } from './_generated/dataModel';
-import { internalMutation, type MutationCtx } from './_generated/server';
+import { internalAction, internalMutation, type MutationCtx } from './_generated/server';
+import { sendViaResend } from './emails';
+import { renderEmail } from './lib/email';
 import { presign, r2Config, uploadUrl } from './lib/r2';
 import { roleValidator } from './lib/validators';
 
@@ -171,6 +173,40 @@ async function purgeWalletLedger(ctx: MutationCtx, userId: Id<'users'>) {
     .withIndex('by_user_createdAt', (q) => q.eq('userId', userId))
     .collect();
   for (const row of notices) await ctx.db.delete(row._id);
+  // Conversations with their messages, blocks and reports.
+  const conversations = [
+    ...(await ctx.db
+      .query('conversations')
+      .withIndex('by_student', (q) => q.eq('studentId', userId))
+      .collect()),
+    ...(await ctx.db
+      .query('conversations')
+      .withIndex('by_teacher', (q) => q.eq('teacherId', userId))
+      .collect()),
+  ];
+  for (const conversation of conversations) {
+    const messages = await ctx.db
+      .query('messages')
+      .withIndex('by_conversation_createdAt', (q) => q.eq('conversationId', conversation._id))
+      .collect();
+    for (const message of messages) await ctx.db.delete(message._id);
+    await ctx.db.delete(conversation._id);
+  }
+  const blocks = [
+    ...(await ctx.db
+      .query('blocks')
+      .withIndex('by_blocker_blocked', (q) => q.eq('blockerId', userId))
+      .collect()),
+    ...(await ctx.db
+      .query('blocks')
+      .withIndex('by_blocked', (q) => q.eq('blockedId', userId))
+      .collect()),
+  ];
+  for (const row of blocks) await ctx.db.delete(row._id);
+  const reports = await ctx.db.query('reports').order('desc').take(500);
+  for (const row of reports) {
+    if (row.reporterId === userId || row.targetUserId === userId) await ctx.db.delete(row._id);
+  }
   for (const table of ['availabilityRules', 'availabilityExceptions'] as const) {
     const rows =
       table === 'availabilityRules'
@@ -294,5 +330,26 @@ export const r2Probe = internalMutation({
       get: await presign(config, key, { method: 'GET', expiresSeconds: 300 }),
       delete: await presign(config, key, { method: 'DELETE', expiresSeconds: 300 }),
     };
+  },
+});
+
+/**
+ * Sends one real e-mail through Resend, to see that the key, sender and address work
+ * (`npx convex run devTools:emailProbe '{"to":"delivered+probe@resend.dev"}'`). Resend's own
+ * `delivered+label@resend.dev` addresses accept the mail without delivering it anywhere.
+ */
+export const emailProbe = internalAction({
+  args: { to: v.string() },
+  handler: async (_ctx, { to }): Promise<'sent' | 'skipped' | 'failed'> => {
+    assertDevTools();
+    const mail = renderEmail({
+      language: 'en',
+      recipientName: 'probe',
+      subject: 'videdoo e-mail probe',
+      lines: ['This is a test of the e-mail setup.'],
+      buttonUrl: (process.env.APP_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
+      settingsUrl: (process.env.APP_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
+    });
+    return await sendViaResend({ ...mail, to }, `probe-${Date.now()}`);
   },
 });

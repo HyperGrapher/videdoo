@@ -20,8 +20,8 @@ async function clerkApi(path: string, init: RequestInit = {}) {
 
 /** Emails with `+clerk_test` are Clerk test addresses: no mail is sent and code 424242 always works. */
 export const E2E_USERS = {
-  student: { email: 'videdoo-e2e-student+clerk_test@example.com', first: 'Ela', last: 'Student' },
-  admin: { email: 'videdoo-e2e-admin+clerk_test@example.com', first: 'Ada', last: 'Admin' },
+  student: { email: 'delivered+e2e-student+clerk_test@resend.dev', first: 'Ela', last: 'Student' },
+  admin: { email: 'delivered+e2e-admin+clerk_test@resend.dev', first: 'Ada', last: 'Admin' },
 } as const;
 
 export type E2eUserKey = keyof typeof E2E_USERS;

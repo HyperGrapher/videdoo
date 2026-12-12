@@ -259,7 +259,7 @@ for (let i = 0; i < TEACHERS; i++) {
 
   await mutate('seed:upsertTeacher', {
     clerkId,
-    email: `${clerkId}@demo.videdoo.test`,
+    email: `delivered+${clerkId.replace(/_/g, '-')}@resend.dev`,
     displayName,
     timeZone: f.helpers.arrayElement(zones[language]),
     uiLanguage: language === 'tr' ? 'tr' : 'en',
@@ -301,7 +301,7 @@ for (let i = 0; i < STUDENTS; i++) {
     }));
   await mutate('seed:upsertStudent', {
     clerkId,
-    email: `${clerkId}@demo.videdoo.test`,
+    email: `delivered+${clerkId.replace(/_/g, '-')}@resend.dev`,
     displayName: name,
     timeZone: f.helpers.arrayElement(['Europe/Istanbul', 'Europe/Berlin', 'Europe/London']),
     uiLanguage: language,

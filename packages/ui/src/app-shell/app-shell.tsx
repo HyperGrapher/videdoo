@@ -30,6 +30,11 @@ export interface AppShellProps {
   onSignOut?: () => void;
   /** Extra item in the top bar before Messages, e.g. the wallet balance. */
   topBarExtra?: React.ReactNode;
+  /** Messages page for this person; the top bar shows a link with an unread badge. */
+  messagesHref?: string;
+  messagesUnread?: number;
+  /** The notifications bell (a menu); the plain button is shown when this is not given. */
+  notifications?: React.ReactNode;
   /** Side panels for the right rail (hidden below 1280 px). No panels, no empty landmark. */
   rightRail?: React.ReactNode;
   /** 'narrow' (680 px) suits feeds and forms; 'wide' (1024 px) suits pages with their own columns. */
@@ -38,8 +43,21 @@ export interface AppShellProps {
   children: React.ReactNode;
 }
 
-const iconButton =
+export const iconButton =
   'inline-flex size-9 items-center justify-center rounded-full bg-muted text-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50';
+
+/** The little number on a top bar button. Decorative: the button's label says the count. */
+export function CountBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] leading-none font-semibold text-brand-foreground"
+    >
+      {count > 9 ? '9+' : count}
+    </span>
+  );
+}
 
 /**
  * Social-app style shell (decision U2), with our own look:
@@ -59,6 +77,9 @@ export function AppShell({
   userName,
   onSignOut,
   topBarExtra,
+  messagesHref,
+  messagesUnread = 0,
+  notifications,
   rightRail,
   contentWidth = 'narrow',
   children,
@@ -101,16 +122,34 @@ export function AppShell({
         </div>
         <div className="flex items-center justify-end gap-2 lg:w-60 xl:w-[17.5rem]">
           {topBarExtra}
-          <button
-            type="button"
-            className={cn(iconButton, 'hidden sm:inline-flex')}
-            aria-label={t('nav.messages')}
-          >
-            <MessageCircleIcon aria-hidden="true" className="size-5" />
-          </button>
-          <button type="button" className={iconButton} aria-label={t('shell.notifications')}>
-            <BellIcon aria-hidden="true" className="size-5" />
-          </button>
+          {messagesHref ? (
+            <Link
+              href={messagesHref}
+              className={cn(iconButton, 'relative hidden sm:inline-flex')}
+              aria-label={
+                messagesUnread > 0
+                  ? t('shell.messagesUnread', { count: messagesUnread })
+                  : t('nav.messages')
+              }
+              data-testid="messages-link"
+            >
+              <MessageCircleIcon aria-hidden="true" className="size-5" />
+              <CountBadge count={messagesUnread} />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className={cn(iconButton, 'hidden sm:inline-flex')}
+              aria-label={t('nav.messages')}
+            >
+              <MessageCircleIcon aria-hidden="true" className="size-5" />
+            </button>
+          )}
+          {notifications ?? (
+            <button type="button" className={iconButton} aria-label={t('shell.notifications')}>
+              <BellIcon aria-hidden="true" className="size-5" />
+            </button>
+          )}
           <AccountMenu
             language={language}
             languages={languages}

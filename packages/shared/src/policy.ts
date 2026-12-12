@@ -70,7 +70,7 @@ export const DEFAULT_BOOKING_POLICY: BookingPolicy = {
   bookingHorizonDays: 60,
   minNoticeMinutes: { min: 15, max: 24 * 60 },
   maxNoteChars: 500,
-  reminderLeadMinutes: [24 * 60, 60],
+  reminderLeadMinutes: [24 * 60, 60, 10],
   packageValidityMonths: 6,
   packageExtendMonths: 3,
   packageReminderDays: [30, 7],

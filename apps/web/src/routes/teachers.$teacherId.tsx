@@ -13,6 +13,8 @@ import { buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
 import { BookingPanel } from '~/components/booking-panel';
 import { BrowseFrame } from '~/components/browse-frame';
+import { useCurrentUser } from '~/components/current-user';
+import { MessageButton } from '~/components/message-button';
 import { RouterLink } from '~/components/router-link';
 import { TeacherPhoto } from '~/components/teacher-card';
 import { useLanguageNames } from '~/lib/language-names';
@@ -33,6 +35,7 @@ function TeacherProfile() {
   const teacher = useQuery(api.teachers.get, { teacherId });
   const names = useLanguageNames();
   const money = useMoney();
+  const current = useCurrentUser();
 
   if (teacher === undefined) {
     return (
@@ -86,6 +89,11 @@ function TeacherProfile() {
     });
   });
 
+  const canMessage =
+    current.status === 'ready' &&
+    current.user.roles.includes('student') &&
+    current.user._id !== teacher.userId;
+
   return (
     <BrowseFrame>
       <div>
@@ -122,6 +130,11 @@ function TeacherProfile() {
               {t('teachers.profile.stats')}: {teacher.stats.lessonsTaught}
               {teacher.stats.ratingCount === 0 ? ` · ${t('teachers.profile.noRatings')}` : ''}
             </p>
+            {canMessage ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <MessageButton userId={teacher.userId} area="app" />
+              </div>
+            ) : null}
           </div>
         </CardContent>
       </Card>

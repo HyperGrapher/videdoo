@@ -207,6 +207,9 @@ importers:
 
   packages/backend:
     dependencies:
+      '@videdoo/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@videdoo/shared':
         specifier: workspace:*
         version: link:../shared

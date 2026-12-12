@@ -4,6 +4,7 @@ import { useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
 import { buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent } from '@videdoo/ui/components/ui/card';
+import { MessageButton } from '~/components/message-button';
 import { RouterLink } from '~/components/router-link';
 import { useMoney } from '~/lib/use-money';
 
@@ -53,12 +54,15 @@ function MyTeachers() {
                       </p>
                     ) : null}
                   </div>
-                  <RouterLink
-                    href={`/teachers/${teacher.profileId}`}
-                    className={buttonVariants({ variant: 'outline' })}
-                  >
-                    {t('myTeachers.bookAgain')}
-                  </RouterLink>
+                  <div className="flex flex-wrap gap-2">
+                    <RouterLink
+                      href={`/teachers/${teacher.profileId}`}
+                      className={buttonVariants({ variant: 'outline' })}
+                    >
+                      {t('myTeachers.bookAgain')}
+                    </RouterLink>
+                    <MessageButton userId={teacher.teacherId} area="app" />
+                  </div>
                 </CardContent>
               </Card>
             </li>

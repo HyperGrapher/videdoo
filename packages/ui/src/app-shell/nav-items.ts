@@ -52,7 +52,7 @@ export function studentNavItems(t: Translate): NavItem[] {
     {
       id: 'messages',
       label: t('nav.messages'),
-      href: '/app#messages',
+      href: '/app/messages',
       icon: MessageCircleIcon,
       tab: true,
     },
@@ -86,6 +86,12 @@ export function teacherNavItems(t: Translate): NavItem[] {
       tab: true,
     },
     { id: 'students', label: t('nav.students'), href: '/teach#students', icon: GraduationCapIcon },
+    {
+      id: 'messages',
+      label: t('nav.messages'),
+      href: '/teach/messages',
+      icon: MessageCircleIcon,
+    },
     { id: 'pricing', label: t('nav.pricing'), href: '/teach/pricing', icon: TagIcon },
     {
       id: 'earnings',

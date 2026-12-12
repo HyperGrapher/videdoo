@@ -55,6 +55,7 @@ export const NOTIFICATION_KINDS = [
   'lesson_reminder',
   'package_expiring',
   'package_expired',
+  'new_message',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -295,12 +296,27 @@ export interface FilteredText {
   blocked: boolean;
 }
 
-/** Removes e-mail addresses, links, phone numbers, handles and messenger mentions (decision L1). */
-export function stripContactDetails(input: string): FilteredText {
+function linkHost(match: string): string {
+  return match
+    .replace(/^https?:\/\//i, '')
+    .split(/[/?#:]/)[0]!
+    .toLowerCase();
+}
+
+/**
+ * Removes e-mail addresses, links, phone numbers, handles and messenger mentions (decision L1).
+ * Links to one of `allowedHosts` (our own site) stay.
+ */
+export function stripContactDetails(
+  input: string,
+  options: { allowedHosts?: string[] } = {},
+): FilteredText {
   let text = input;
   let blocked = false;
+  const allowed = new Set((options.allowedHosts ?? []).map((host) => host.toLowerCase()));
   for (const pattern of CONTACT_PATTERNS) {
     text = text.replace(pattern, (match) => {
+      if (allowed.size > 0 && allowed.has(linkHost(match.trim()))) return match;
       blocked = true;
       return match.startsWith(' ') || match.startsWith('\n') ? match[0]! : '';
     });

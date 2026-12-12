@@ -17,6 +17,7 @@
     "seed:clear": "node scripts/seed.mjs clear"
   },
   "dependencies": {
+    "@videdoo/i18n": "workspace:*",
     "@videdoo/shared": "workspace:*",
     "aws4fetch": "^1.0.20",
     "convex": "^1.51.2"
