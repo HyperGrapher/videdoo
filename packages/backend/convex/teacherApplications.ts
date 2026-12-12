@@ -13,7 +13,7 @@ import type { Doc } from './_generated/dataModel';
 import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
 import { requireRole } from './lib/auth';
 import { publicReadUrl, r2Config, uploadUrl } from './lib/r2';
-import { applicationKeyPrefix, fileLabel } from './lib/teachers';
+import { applicationKeyPrefix, fileLabel, isOwnApplicationKey } from './lib/teachers';
 import {
   specialtyValidator,
   spokenLanguageValidator,
@@ -159,7 +159,7 @@ export const saveDraft = mutation({
     }
     // Keys must be files this user uploaded for that purpose.
     const owns = (key: string, purpose: UploadPurpose) =>
-      key.startsWith(applicationKeyPrefix(user._id, purpose));
+      isOwnApplicationKey(key, user._id, purpose);
     if (args.photoKey !== undefined && !owns(args.photoKey, 'photo')) invalidDraft('photoKey');
     if (args.introVideoKey !== undefined && !owns(args.introVideoKey, 'introVideo')) {
       invalidDraft('introVideoKey');

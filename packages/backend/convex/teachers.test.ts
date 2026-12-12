@@ -178,6 +178,34 @@ describe('teacherApplications', () => {
     ).toBe('INVALID_DRAFT');
   });
 
+  it('refuses keys that climb out of the owner folder or are not in the issued format', async () => {
+    const { t, ada } = await setup();
+    const bob = t.withIdentity(other);
+    await bob.mutation(api.users.syncMe, syncArgs);
+    const bobsPhoto = await keyFor(bob, 'photo');
+    const own = await keyFor(ada, 'photo');
+    const [, adaId, , file] = own.split('/');
+    const bobId = bobsPhoto.split('/')[1];
+    const bad = [
+      `teacher-applications/${adaId}/photo/../../${bobId}/photo/${bobsPhoto.split('/')[3]}`,
+      `teacher-applications/${adaId}/photo/../../../probe/x.jpg`,
+      `teacher-applications/${adaId}/photo/./${file}`,
+      `teacher-applications/${adaId}/photo//${file}`,
+      `teacher-applications/${adaId}/photo/${file}/..`,
+      `teacher-applications/${adaId}/photo/not-a-uuid.jpg`,
+      `teacher-applications/${adaId}/photo/${file.replace(/\.jpg$/, '.exe')}`,
+      `teacher-applications/${bobId}/photo/${file}`,
+      `teacher-applications/${adaId}/introVideo/${file}`,
+    ];
+    for (const photoKey of bad) {
+      expect(await code(ada.mutation(api.teacherApplications.saveDraft, { photoKey }))).toBe(
+        'INVALID_DRAFT',
+      );
+    }
+    // The key the server issued is still accepted.
+    await ada.mutation(api.teacherApplications.saveDraft, { photoKey: own });
+  });
+
   it('keeps list sizes within the limits', async () => {
     const { ada } = await setup();
     expect(

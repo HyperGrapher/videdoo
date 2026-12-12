@@ -26,6 +26,10 @@ export function r2Config(env: Record<string, string | undefined> = process.env):
 }
 
 function objectUrl(config: R2Config, key: string): URL {
+  // `new URL` resolves `..` and `.` segments before signing, which would sign another object.
+  if (key.split('/').some((segment) => segment === '' || segment === '.' || segment === '..')) {
+    throw new Error('Invalid R2 key');
+  }
   const path = key.split('/').map(encodeURIComponent).join('/');
   return new URL(`https://${config.accountId}.r2.cloudflarestorage.com/${config.bucket}/${path}`);
 }
