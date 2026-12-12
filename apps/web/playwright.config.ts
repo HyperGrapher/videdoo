@@ -1,10 +1,18 @@
 import { defineConfig, devices } from '@playwright/test';
+import { loadRootEnv } from './e2e/support/env';
 
 const PORT = 4173;
 
+// Same variables as `pnpm dev`: the root .env.local, when it exists.
+loadRootEnv();
+
 export default defineConfig({
   testDir: './e2e',
-  fullyParallel: true,
+  // The signed-in tests share two Clerk users, and Clerk rate-limits testing tokens: run one at a time.
+  fullyParallel: false,
+  workers: 1,
+  globalSetup: './e2e/global-setup.ts',
+  globalTeardown: './e2e/global-teardown.ts',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

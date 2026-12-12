@@ -138,6 +138,9 @@
   }
   html {
     @apply font-sans;
+    /* Keep the room for the scrollbar even when a page is short, so switching between a short
+       and a long page does not shift the layout sideways. */
+    scrollbar-gutter: stable;
   }
 }
 

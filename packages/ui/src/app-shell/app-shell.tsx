@@ -12,7 +12,7 @@ import {
 import { cn } from '@videdoo/ui/lib/utils';
 import { AccountMenu, type LanguageOption } from './account-menu';
 import { Logo } from './logo';
-import { NavList, type NavItem } from './nav';
+import { NavList, PlainLink, type NavItem, type ShellLink } from './nav';
 import { SearchForm } from './search-form';
 
 export interface AppShellProps {
@@ -22,6 +22,12 @@ export interface AppShellProps {
   languages: LanguageOption[];
   onLanguageChange: (language: string) => void;
   onSearch?: (query: string) => void;
+  /** Router-aware link for navigation; defaults to a plain anchor. */
+  linkComponent?: ShellLink;
+  /** Where the logo and Settings point; defaults follow the first nav item. */
+  settingsHref?: string;
+  userName?: string;
+  onSignOut?: () => void;
   /** Side panels for the right rail (hidden below 1280 px). */
   rightRail?: React.ReactNode;
   /** The page: a stack of cards. */
@@ -44,14 +50,17 @@ export function AppShell({
   languages,
   onLanguageChange,
   onSearch,
+  linkComponent: Link = PlainLink,
+  settingsHref = '/app/settings',
+  userName,
+  onSignOut,
   rightRail,
   children,
 }: AppShellProps) {
   const { t } = useTranslation('common');
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const tabItems = navItems.filter((item) =>
-    ['home', 'find-teachers', 'my-lessons', 'messages', 'wallet'].includes(item.id),
-  );
+  const tabItems = navItems.filter((item) => item.tab).slice(0, 5);
+  const homeHref = navItems[0]?.href ?? '/';
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -73,13 +82,13 @@ export function AppShell({
           >
             <MenuIcon aria-hidden="true" />
           </Button>
-          <a
-            href="/"
+          <Link
+            href={homeHref}
             aria-label="videdoo"
             className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <Logo />
-          </a>
+          </Link>
         </div>
         <div className="flex min-w-0 flex-1 justify-center">
           <SearchForm onSearch={onSearch} />
@@ -99,6 +108,10 @@ export function AppShell({
             language={language}
             languages={languages}
             onLanguageChange={onLanguageChange}
+            settingsHref={settingsHref}
+            onSignOut={onSignOut}
+            userName={userName}
+            linkComponent={Link}
           />
         </div>
       </header>
@@ -114,6 +127,7 @@ export function AppShell({
               items={navItems}
               activeId={activeNavId}
               mode="full"
+              linkComponent={Link}
               onNavigate={() => setDrawerOpen(false)}
             />
           </nav>
@@ -126,7 +140,12 @@ export function AppShell({
             aria-label={t('nav.primary')}
             className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto p-2 lg:block"
           >
-            <NavList items={navItems} activeId={activeNavId} mode="responsive" />
+            <NavList
+              items={navItems}
+              activeId={activeNavId}
+              mode="responsive"
+              linkComponent={Link}
+            />
           </nav>
 
           <main
@@ -153,7 +172,7 @@ export function AppShell({
         <ul className="grid grid-cols-5">
           {tabItems.map(({ id, label, href, icon: Icon }) => (
             <li key={id}>
-              <a
+              <Link
                 href={href}
                 aria-current={id === activeNavId ? 'page' : undefined}
                 className={cn(
@@ -163,7 +182,7 @@ export function AppShell({
               >
                 <Icon aria-hidden="true" className="size-5" />
                 <span className="max-w-full truncate px-1">{label}</span>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

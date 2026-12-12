@@ -6,6 +6,8 @@ Tip for each session: start the prompt with "Implement milestone Mx from docs/pl
 
 ## M0. Monorepo skeleton
 
+_Status: done. See [progress/M0.md](../progress/M0.md)._
+
 - pnpm + Turborepo; `apps/web`, `apps/desktop`, `packages/{backend,shared,media,ui,i18n,config}` as in [01](01-monorepo-and-stack.md).
 - TanStack Start hello page with Tailwind + shadcn/ui on Base UI (`shadcn init` in `packages/ui`), plus zustand, Zod, React Hook Form and `@hookform/resolvers` installed where [01](01-monorepo-and-stack.md#libraries-and-where-they-go) says; Electron app set up with electron-vite as in [06](06-desktop-app.md#starting-point-electron-vite-no-template-repo), opening a window that renders a React page from `apps/desktop/src/renderer`; Convex project in `packages/backend` with one query; Vitest, convex-test, Playwright set up.
 - GitHub Actions: lint/typecheck/test on Linux; Windows job building an unsigned installer artifact.
@@ -15,6 +17,8 @@ Tip for each session: start the prompt with "Implement milestone Mx from docs/pl
 Container check: all commands green; Playwright opens the web hello page, switches the theme and finds the `dark` class on `<html>`, and checks that the right rail hides below 1280 px; Playwright `_electron` launches the Linux build under `xvfb-run` and finds the window and `window.desktopBridge`. Windows check: installer installs and opens the window.
 
 ## M1. Auth, users, roles, i18n
+
+_Status: done. See [progress/M1.md](../progress/M1.md)._
 
 - Clerk in web; Convex auth config; `users.syncMe` creates/updates the user (roles, uiLanguage, timeZone, displayCurrency, 18+ checkbox at sign-up).
 - i18next with TR/EN, header switcher, missing-key CI check.

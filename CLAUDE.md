@@ -4,6 +4,8 @@
 
 The plan lives in docs/plan/. Read docs/plan/00-overview.md first, then the doc for the area you're changing. Decisions: docs/decisions.md. If code and plan disagree, ask before changing behaviour, and update the plan in the same PR when a change is agreed.
 
+Progress per milestone, with differences from the plan and what is unverified: docs/progress/.
+
 ## Layout
 
 - apps/web: TanStack Start (students, teachers, admin, student lesson room)
@@ -20,13 +22,13 @@ The plan lives in docs/plan/. Read docs/plan/00-overview.md first, then the doc 
 - pnpm dev (web + Convex), pnpm dev:desktop
 - pnpm lint && pnpm typecheck && pnpm test ← run before every commit
 - pnpm e2e (Playwright, Chromium with fake media devices; builds first, then runs the web tests and the Electron `_electron` tests, which use xvfb-run on Linux)
-- In Claude Code Web, run `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm e2e` (the pre-installed Chromium; don't run `playwright install`). The web build needs `VITE_CONVEX_URL` from the environment.
+- In Claude Code Web, run `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm e2e` (the pre-installed Chromium; don't run `playwright install`). The web build needs `VITE_CONVEX_URL` and `VITE_CLERK_PUBLISHABLE_KEY` from the environment; the signed-in tests also need `CLERK_SECRET_KEY` and `CONVEX_DEPLOY_KEY` (without them they are skipped).
 - `pnpm --filter @videdoo/backend codegen` runs `convex dev --once` with `CONVEX_DEPLOY_KEY` and refreshes `convex/_generated`, which is committed.
 
 ## Environment files
 
 - One `.env.local` at the monorepo root (copy `.env.example`). Vite (web and desktop renderer) reads it through `envDir`, and `pnpm dev` / `pnpm --filter @videdoo/backend codegen` pass it to the Convex CLI with `--env-file`, so run both from anywhere and they use the same deployment.
-- Only `VITE_` variables reach the browser or the renderer. Without the file (Claude Code Web, CI), the Convex CLI uses `CONVEX_DEPLOY_KEY` from the environment.
+- Only `VITE_` variables reach the browser or the renderer. `apps/web/vite.config.ts` also copies `CLERK_SECRET_KEY` and `VITE_CLERK_PUBLISHABLE_KEY` from the root file into `process.env` for the web server (Clerk's server code reads them there); add any new server-side variable the web server needs to `SERVER_ENV` in that file. Without the file (Claude Code Web, CI), the Convex CLI uses `CONVEX_DEPLOY_KEY` from the environment.
 
 ## Rules
 

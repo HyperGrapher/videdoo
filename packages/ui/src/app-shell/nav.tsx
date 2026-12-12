@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import type { AnchorHTMLAttributes, ComponentType } from 'react';
 import { cn } from '@videdoo/ui/lib/utils';
 
 export interface NavItem {
@@ -7,25 +8,38 @@ export interface NavItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  /** Shown in the phone tab bar (keep to five). */
+  tab?: boolean;
 }
+
+/** Link used for navigation. Apps pass a router-aware one; the default is a plain anchor. */
+export type ShellLink = ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }>;
+
+export const PlainLink: ShellLink = ({ children, ...props }) => <a {...props}>{children}</a>;
 
 interface NavListProps {
   items: NavItem[];
   activeId: string;
-  /** `icons`: label hidden visually (kept for screen readers). `full`: icon plus label. */
+  /** `full`: icon plus label. `responsive`: label hidden visually below 1280 px (xl). */
   mode: 'full' | 'responsive';
+  linkComponent?: ShellLink;
   onNavigate?: () => void;
 }
 
-/** The left nav list. `responsive` shows icons only below 1280 px (xl). */
-export function NavList({ items, activeId, mode, onNavigate }: NavListProps) {
+export function NavList({
+  items,
+  activeId,
+  mode,
+  linkComponent: Link = PlainLink,
+  onNavigate,
+}: NavListProps) {
   return (
     <ul className="flex flex-col gap-1">
       {items.map(({ id, label, href, icon: Icon }) => {
         const active = id === activeId;
         return (
           <li key={id}>
-            <a
+            <Link
               href={href}
               aria-current={active ? 'page' : undefined}
               onClick={onNavigate}
@@ -38,7 +52,7 @@ export function NavList({ items, activeId, mode, onNavigate }: NavListProps) {
             >
               <Icon aria-hidden="true" className="size-5 shrink-0" />
               <span className={cn(mode === 'responsive' && 'sr-only xl:not-sr-only')}>{label}</span>
-            </a>
+            </Link>
           </li>
         );
       })}
