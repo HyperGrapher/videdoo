@@ -173,61 +173,63 @@ function Thread({ area, conversation }: { area: Area; conversation: Conversation
         {!thread.contactAllowed ? (
           <p className="text-xs text-muted-foreground">{t('messages.contactNotice')}</p>
         ) : null}
-        <ol
+        <div
           role="log"
           aria-label={t('messages.thread', { name: thread.otherName })}
-          className="flex max-h-[28rem] min-h-24 flex-col gap-3 overflow-y-auto"
+          className="max-h-[28rem] min-h-24 overflow-y-auto"
         >
-          {thread.messages.length === 0 ? (
-            <li className="text-sm text-muted-foreground">{t('messages.noMessages')}</li>
-          ) : null}
-          {thread.messages.map((m) => (
-            <li
-              key={m._id}
-              data-mine={m.mine}
-              className={cn('flex flex-col gap-1', m.mine ? 'items-end' : 'items-start')}
-            >
-              <div
-                className={cn(
-                  'max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap',
-                  m.mine ? 'bg-brand text-brand-foreground' : 'bg-muted text-foreground',
-                )}
+          <ol className="flex flex-col gap-3">
+            {thread.messages.length === 0 ? (
+              <li className="text-sm text-muted-foreground">{t('messages.noMessages')}</li>
+            ) : null}
+            {thread.messages.map((m) => (
+              <li
+                key={m._id}
+                data-mine={m.mine}
+                className={cn('flex flex-col gap-1', m.mine ? 'items-end' : 'items-start')}
               >
-                {m.body}
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <span>
-                  {m.mine ? `${t('messages.mine')} · ` : ''}
-                  {money.dateTime(m.createdAt)}
-                </span>
-                {m.blockedContent ? <span>{t('messages.contactRemoved')}</span> : null}
-                {!m.mine ? (
-                  reported === m._id ? (
-                    <output>{t('messages.reported')}</output>
-                  ) : (
-                    <button
-                      type="button"
-                      className="underline underline-offset-4"
-                      onClick={() => setReporting(reporting === m._id ? null : m._id)}
-                    >
-                      {t('messages.report')}
-                    </button>
-                  )
+                <div
+                  className={cn(
+                    'max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap',
+                    m.mine ? 'bg-brand text-brand-foreground' : 'bg-muted text-foreground',
+                  )}
+                >
+                  {m.body}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <span>
+                    {m.mine ? `${t('messages.mine')} · ` : ''}
+                    {money.dateTime(m.createdAt)}
+                  </span>
+                  {m.blockedContent ? <span>{t('messages.contactRemoved')}</span> : null}
+                  {!m.mine ? (
+                    reported === m._id ? (
+                      <output>{t('messages.reported')}</output>
+                    ) : (
+                      <button
+                        type="button"
+                        className="underline underline-offset-4"
+                        onClick={() => setReporting(reporting === m._id ? null : m._id)}
+                      >
+                        {t('messages.report')}
+                      </button>
+                    )
+                  ) : null}
+                </div>
+                {reporting === m._id ? (
+                  <ReportForm
+                    messageId={m._id}
+                    onDone={(sent) => {
+                      setReporting(null);
+                      if (sent) setReported(m._id);
+                    }}
+                  />
                 ) : null}
-              </div>
-              {reporting === m._id ? (
-                <ReportForm
-                  messageId={m._id}
-                  onDone={(sent) => {
-                    setReporting(null);
-                    if (sent) setReported(m._id);
-                  }}
-                />
-              ) : null}
-            </li>
-          ))}
+              </li>
+            ))}
+          </ol>
           <div ref={endRef} />
-        </ol>
+        </div>
         {blocked ? (
           <p className="text-sm text-muted-foreground" data-testid="blocked-note">
             {thread.blockedByMe
