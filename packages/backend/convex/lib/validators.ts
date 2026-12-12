@@ -141,7 +141,22 @@ export const packageDiscountsValidator = v.object({
   pack20: v.optional(v.number()),
 });
 
+const bookingPolicyValidator = v.object({
+  requestExpiryHours: v.number(),
+  studentCancelHours: v.number(),
+  rescheduleMinHours: v.number(),
+  maxTrials: v.number(),
+  bookingHorizonDays: v.number(),
+  minNoticeMinutes: v.object({ min: v.number(), max: v.number() }),
+  maxNoteChars: v.number(),
+  reminderLeadMinutes: v.array(v.number()),
+  packageValidityMonths: v.number(),
+  packageExtendMonths: v.number(),
+  packageReminderDays: v.array(v.number()),
+});
+
 export const settingsValuesValidator = v.object({
+  booking: v.optional(bookingPolicyValidator),
   commissionBp: v.optional(commissionRatesValidator),
   holdbackBp: v.optional(v.number()),
   priceLimitsCents: v.optional(

@@ -19,7 +19,33 @@ export interface PriceLimitCents {
   max: number;
 }
 
+/** Booking and cancellation numbers (plan/03 "Policy numbers"). */
+export interface BookingPolicy {
+  /** A request expires this long after it is made, or at the lesson start if that is sooner. */
+  requestExpiryHours: number;
+  /** A confirmed lesson can be cancelled free of charge by the student up to this long before it starts. */
+  studentCancelHours: number;
+  /** Nobody can propose a new time within this long of the start. */
+  rescheduleMinHours: number;
+  /** Trial lessons per student, each with a different teacher. */
+  maxTrials: number;
+  /** How far ahead a student can book. */
+  bookingHorizonDays: number;
+  /** The teacher's minimum notice setting must stay between these. */
+  minNoticeMinutes: { min: number; max: number };
+  /** Longest note a student can add to a booking. */
+  maxNoteChars: number;
+  /** In-app reminders go out this many minutes before a lesson. */
+  reminderLeadMinutes: number[];
+  packageValidityMonths: number;
+  /** A package can be extended once, by up to this many months. */
+  packageExtendMonths: number;
+  /** Days before a package expires when the student is reminded. */
+  packageReminderDays: number[];
+}
+
 export interface PolicySettings {
+  booking: BookingPolicy;
   /** Platform commission per booking kind, in basis points. */
   commissionBp: CommissionRatesBp;
   /** Share of the lesson price held back until the recording is settled. */
@@ -36,7 +62,22 @@ export interface PolicySettings {
   maxPackageDiscountPct: number;
 }
 
+export const DEFAULT_BOOKING_POLICY: BookingPolicy = {
+  requestExpiryHours: 48,
+  studentCancelHours: 24,
+  rescheduleMinHours: 24,
+  maxTrials: 3,
+  bookingHorizonDays: 60,
+  minNoticeMinutes: { min: 15, max: 24 * 60 },
+  maxNoteChars: 500,
+  reminderLeadMinutes: [24 * 60, 60],
+  packageValidityMonths: 6,
+  packageExtendMonths: 3,
+  packageReminderDays: [30, 7],
+};
+
 export const DEFAULT_POLICY: PolicySettings = {
+  booking: DEFAULT_BOOKING_POLICY,
   commissionBp: { trial: 0, single: 2100, pack5: 1900, pack10: 1700, pack15: 1500, pack20: 1500 },
   holdbackBp: DEFAULT_HOLDBACK_BP,
   priceLimitsCents: {
