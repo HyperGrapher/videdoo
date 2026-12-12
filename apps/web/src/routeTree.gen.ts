@@ -18,6 +18,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCampaignsRouteImport } from './routes/admin.campaigns'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppLessonsRouteImport } from './routes/app.lessons'
+import { Route as AppMessagesRouteImport } from './routes/app.messages'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppTeachersRouteImport } from './routes/app.teachers'
 import { Route as AppWelcomeRouteImport } from './routes/app.welcome'
@@ -26,6 +27,7 @@ import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as TeachIndexRouteImport } from './routes/teach.index'
 import { Route as TeachAvailabilityRouteImport } from './routes/teach.availability'
 import { Route as TeachLessonsRouteImport } from './routes/teach.lessons'
+import { Route as TeachMessagesRouteImport } from './routes/teach.messages'
 import { Route as TeachPricingRouteImport } from './routes/teach.pricing'
 import { Route as TeachRequestsRouteImport } from './routes/teach.requests'
 import { Route as TeachApplyRouteImport } from './routes/teach_.apply'
@@ -81,6 +83,11 @@ const AppLessonsRoute = AppLessonsRouteImport.update({
   path: '/lessons',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMessagesRoute = AppMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -119,6 +126,11 @@ const TeachAvailabilityRoute = TeachAvailabilityRouteImport.update({
 const TeachLessonsRoute = TeachLessonsRouteImport.update({
   id: '/lessons',
   path: '/lessons',
+  getParentRoute: () => TeachRoute,
+} as any)
+const TeachMessagesRoute = TeachMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => TeachRoute,
 } as any)
 const TeachPricingRoute = TeachPricingRouteImport.update({
@@ -176,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/teach': typeof TeachRouteWithChildren
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/app/lessons': typeof AppLessonsRoute
+  '/app/messages': typeof AppMessagesRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/teachers': typeof AppTeachersRoute
   '/app/welcome': typeof AppWelcomeRoute
@@ -183,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/sign-up/$': typeof SignUpSplatRoute
   '/teach/availability': typeof TeachAvailabilityRoute
   '/teach/lessons': typeof TeachLessonsRoute
+  '/teach/messages': typeof TeachMessagesRoute
   '/teach/pricing': typeof TeachPricingRoute
   '/teach/requests': typeof TeachRequestsRoute
   '/teach/apply': typeof TeachApplyRoute
@@ -201,6 +215,7 @@ export interface FileRoutesByTo {
   '/become-a-teacher': typeof BecomeATeacherRoute
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/app/lessons': typeof AppLessonsRoute
+  '/app/messages': typeof AppMessagesRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/teachers': typeof AppTeachersRoute
   '/app/welcome': typeof AppWelcomeRoute
@@ -208,6 +223,7 @@ export interface FileRoutesByTo {
   '/sign-up/$': typeof SignUpSplatRoute
   '/teach/availability': typeof TeachAvailabilityRoute
   '/teach/lessons': typeof TeachLessonsRoute
+  '/teach/messages': typeof TeachMessagesRoute
   '/teach/pricing': typeof TeachPricingRoute
   '/teach/requests': typeof TeachRequestsRoute
   '/teach/apply': typeof TeachApplyRoute
@@ -230,6 +246,7 @@ export interface FileRoutesById {
   '/teach': typeof TeachRouteWithChildren
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/app/lessons': typeof AppLessonsRoute
+  '/app/messages': typeof AppMessagesRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/teachers': typeof AppTeachersRoute
   '/app/welcome': typeof AppWelcomeRoute
@@ -237,6 +254,7 @@ export interface FileRoutesById {
   '/sign-up/$': typeof SignUpSplatRoute
   '/teach/availability': typeof TeachAvailabilityRoute
   '/teach/lessons': typeof TeachLessonsRoute
+  '/teach/messages': typeof TeachMessagesRoute
   '/teach/pricing': typeof TeachPricingRoute
   '/teach/requests': typeof TeachRequestsRoute
   '/teach_/apply': typeof TeachApplyRoute
@@ -260,6 +278,7 @@ export interface FileRouteTypes {
     | '/teach'
     | '/admin/campaigns'
     | '/app/lessons'
+    | '/app/messages'
     | '/app/settings'
     | '/app/teachers'
     | '/app/welcome'
@@ -267,6 +286,7 @@ export interface FileRouteTypes {
     | '/sign-up/$'
     | '/teach/availability'
     | '/teach/lessons'
+    | '/teach/messages'
     | '/teach/pricing'
     | '/teach/requests'
     | '/teach/apply'
@@ -285,6 +305,7 @@ export interface FileRouteTypes {
     | '/become-a-teacher'
     | '/admin/campaigns'
     | '/app/lessons'
+    | '/app/messages'
     | '/app/settings'
     | '/app/teachers'
     | '/app/welcome'
@@ -292,6 +313,7 @@ export interface FileRouteTypes {
     | '/sign-up/$'
     | '/teach/availability'
     | '/teach/lessons'
+    | '/teach/messages'
     | '/teach/pricing'
     | '/teach/requests'
     | '/teach/apply'
@@ -313,6 +335,7 @@ export interface FileRouteTypes {
     | '/teach'
     | '/admin/campaigns'
     | '/app/lessons'
+    | '/app/messages'
     | '/app/settings'
     | '/app/teachers'
     | '/app/welcome'
@@ -320,6 +343,7 @@ export interface FileRouteTypes {
     | '/sign-up/$'
     | '/teach/availability'
     | '/teach/lessons'
+    | '/teach/messages'
     | '/teach/pricing'
     | '/teach/requests'
     | '/teach_/apply'
@@ -412,6 +436,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLessonsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/messages': {
+      id: '/app/messages'
+      path: '/messages'
+      fullPath: '/app/messages'
+      preLoaderRoute: typeof AppMessagesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/settings': {
       id: '/app/settings'
       path: '/settings'
@@ -466,6 +497,13 @@ declare module '@tanstack/react-router' {
       path: '/lessons'
       fullPath: '/teach/lessons'
       preLoaderRoute: typeof TeachLessonsRouteImport
+      parentRoute: typeof TeachRoute
+    }
+    '/teach/messages': {
+      id: '/teach/messages'
+      path: '/messages'
+      fullPath: '/teach/messages'
+      preLoaderRoute: typeof TeachMessagesRouteImport
       parentRoute: typeof TeachRoute
     }
     '/teach/pricing': {
@@ -552,6 +590,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface AppRouteChildren {
   AppLessonsRoute: typeof AppLessonsRoute
+  AppMessagesRoute: typeof AppMessagesRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppTeachersRoute: typeof AppTeachersRoute
   AppWelcomeRoute: typeof AppWelcomeRoute
@@ -562,6 +601,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppLessonsRoute: AppLessonsRoute,
+  AppMessagesRoute: AppMessagesRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppTeachersRoute: AppTeachersRoute,
   AppWelcomeRoute: AppWelcomeRoute,
@@ -575,6 +615,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 interface TeachRouteChildren {
   TeachAvailabilityRoute: typeof TeachAvailabilityRoute
   TeachLessonsRoute: typeof TeachLessonsRoute
+  TeachMessagesRoute: typeof TeachMessagesRoute
   TeachPricingRoute: typeof TeachPricingRoute
   TeachRequestsRoute: typeof TeachRequestsRoute
   TeachIndexRoute: typeof TeachIndexRoute
@@ -583,6 +624,7 @@ interface TeachRouteChildren {
 const TeachRouteChildren: TeachRouteChildren = {
   TeachAvailabilityRoute: TeachAvailabilityRoute,
   TeachLessonsRoute: TeachLessonsRoute,
+  TeachMessagesRoute: TeachMessagesRoute,
   TeachPricingRoute: TeachPricingRoute,
   TeachRequestsRoute: TeachRequestsRoute,
   TeachIndexRoute: TeachIndexRoute,

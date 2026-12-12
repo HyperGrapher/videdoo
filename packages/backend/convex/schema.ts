@@ -339,6 +339,7 @@ export default defineSchema({
     kind: notificationKindValidator,
     lessonId: v.optional(v.id('lessons')),
     packageId: v.optional(v.id('packages')),
+    conversationId: v.optional(v.id('conversations')),
     /** What the message needs to name: the other person, the lesson time, days left. */
     data: v.optional(
       v.object({

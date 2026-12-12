@@ -296,7 +296,13 @@ export const send = mutation({
     });
     await ctx.db.patch(args.conversationId, { lastMessageAt: now });
     if (!alreadyUnread) {
-      await notify(ctx, otherId, 'new_message', {}, { name: me.displayName });
+      await notify(
+        ctx,
+        otherId,
+        'new_message',
+        { conversationId: args.conversationId },
+        { name: me.displayName },
+      );
       await ctx.scheduler.runAfter(MESSAGE_DIGEST_DELAY_MS, internal.messages.digest, {
         messageId,
       });

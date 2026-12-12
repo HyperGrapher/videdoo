@@ -8,6 +8,7 @@ export * from './ledger';
 export * from './messaging';
 export * from './money';
 export * from './policy';
+export * from './schemas/messaging';
 export * from './schemas/search';
 export * from './schemas/teacher-search';
 export * from './schemas/wallet';

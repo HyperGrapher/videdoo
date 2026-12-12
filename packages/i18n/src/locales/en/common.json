@@ -43,7 +43,9 @@
     "signOut": "Sign out",
     "preferences": "Language and theme",
     "signIn": "Sign in",
-    "signUp": "Sign up"
+    "signUp": "Sign up",
+    "messagesUnread": "Messages, {{count}} unread",
+    "notificationsUnread": "Notifications, {{count}} unread"
   },
   "theme": {
     "light": "Light",
@@ -126,7 +128,25 @@
     "saved": "Saved",
     "saveFailed": "Could not save. Try again.",
     "learningTitle": "Learning profile",
-    "learningBody": "Shown to teachers you book, so they can prepare."
+    "learningBody": "Shown to teachers you book, so they can prepare.",
+    "email": {
+      "title": "E-mails",
+      "label": "E-mail me about lessons, packages and new messages",
+      "body": "Notifications in the app always stay on."
+    },
+    "calendar": {
+      "title": "Calendar",
+      "body": "Add your lessons to Google Calendar, Outlook or any calendar app. The link is private: anyone who has it can see your lesson times, so do not share it.",
+      "urlLabel": "Calendar link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "google": "Add to Google Calendar",
+      "outlook": "Add to Outlook",
+      "reset": "Reset link",
+      "resetHint": "The old link stops working at once.",
+      "resetDone": "New link created. Add it to your calendar again.",
+      "note": "Calendar apps check for changes on their own schedule; Google can take several hours. The e-mails stay the quick notice."
+    }
   },
   "learning": {
     "language": "Language",
@@ -795,6 +815,44 @@
       "lesson_reminder": "Reminder: lesson with {{name}}",
       "package_expiring": "Your lesson package is about to end",
       "package_expired": "Your lesson package has ended"
+    }
+  },
+  "messages": {
+    "title": "Messages",
+    "list": "Conversations",
+    "empty": "No conversations yet. Open a teacher's profile and choose Message.",
+    "back": "All messages",
+    "loading": "Loading messages…",
+    "you": "You: ",
+    "unread_one": "{{count}} unread message",
+    "unread_other": "{{count}} unread messages",
+    "thread": "Conversation with {{name}}",
+    "noMessages": "No messages yet. Say hello!",
+    "composerLabel": "Write a message",
+    "send": "Send",
+    "sending": "Sending…",
+    "charCount": "{{count}} / {{max}}",
+    "mine": "You",
+    "contactRemoved": "Contact details were removed from this message. Please keep lessons and messages on videdoo.",
+    "contactNotice": "Until your first paid lesson together, e-mail addresses, phone numbers, links and handles are removed from messages.",
+    "block": "Block",
+    "unblock": "Unblock",
+    "blockedByMe": "You blocked {{name}}. Unblock to write again.",
+    "blockedMe": "You cannot write to {{name}}.",
+    "report": "Report",
+    "reportTitle": "Report this message",
+    "reportNote": "What is wrong? (optional)",
+    "reportSend": "Send report",
+    "reportCancel": "Cancel",
+    "reported": "Thank you. We will look at it.",
+    "profile": "View profile",
+    "message": "Message",
+    "errors": {
+      "BLOCKED": "You cannot send messages in this conversation.",
+      "CONTACT_ONLY": "Your message only had contact details, so nothing was sent. Please keep lessons and messages on videdoo.",
+      "RATE_LIMIT": "You are sending messages too fast. Wait a moment and try again.",
+      "INVALID_MESSAGE": "The message is empty or too long.",
+      "generic": "The message could not be sent. Try again."
     }
   }
 }

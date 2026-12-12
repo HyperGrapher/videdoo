@@ -18,6 +18,7 @@ import { Button } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent } from '@videdoo/ui/components/ui/card';
 import { Field, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { Input } from '@videdoo/ui/components/ui/input';
+import { MessageButton } from '~/components/message-button';
 import { SlotPicker } from '~/components/slot-picker';
 import { errorCode } from '~/lib/errors';
 import { useLanguageNames } from '~/lib/language-names';
@@ -295,6 +296,12 @@ export function LessonCard({ lesson, viewer }: { lesson: LessonRow; viewer: View
             </div>
           </div>
         ) : null}
+        <div>
+          <MessageButton
+            userId={(viewer === 'student' ? lesson.teacherId : lesson.studentId) as Id<'users'>}
+            area={viewer === 'student' ? 'app' : 'teach'}
+          />
+        </div>
       </CardContent>
     </Card>
   );

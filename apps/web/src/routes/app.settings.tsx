@@ -6,6 +6,7 @@ import { useCurrentUser } from '~/components/current-user';
 import { LearningProfileForm } from '~/components/learning-profile-form';
 import { PreferencesForm } from '~/components/preferences-form';
 import { RouterLink } from '~/components/router-link';
+import { CalendarFeedCard, EmailNotificationsCard } from '~/components/settings-notifications';
 
 export const Route = createFileRoute('/app/settings')({ component: Settings });
 
@@ -45,6 +46,8 @@ function Settings() {
           <LearningProfileForm initial={user.learning} submitLabel={t('settings.save')} />
         </CardContent>
       </Card>
+      <EmailNotificationsCard enabled={user.emailNotifications} />
+      <CalendarFeedCard />
       {user.roles.includes('teacher') ? null : (
         <Card>
           <CardHeader>

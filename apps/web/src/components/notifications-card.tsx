@@ -3,9 +3,11 @@ import { useMutation, useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
+import { cn } from '@videdoo/ui/lib/utils';
 import { useMoney } from '~/lib/use-money';
+import { RouterLink } from './router-link';
 
-/** The latest in-app notifications (the bell and e-mail come with M5). */
+/** The latest in-app notifications, also in the bell. */
 export function NotificationsCard() {
   const { t } = useTranslation('common');
   const money = useMoney();
@@ -34,15 +36,19 @@ export function NotificationsCard() {
           <ul className="flex flex-col gap-2">
             {rows.slice(0, 8).map((row) => (
               <li key={row._id} className="text-sm" data-unread={row.readAt === undefined}>
-                <span
-                  className={row.readAt === undefined ? 'font-medium' : 'text-muted-foreground'}
+                <RouterLink
+                  href={row.href}
+                  className={cn(
+                    'underline-offset-4 hover:underline',
+                    row.readAt === undefined ? 'font-medium' : 'text-muted-foreground',
+                  )}
                 >
                   {t(`notifications.kinds.${row.kind}`, {
                     name: row.data?.name ?? '',
                     time: row.data?.startsAt ? money.dateTime(row.data.startsAt) : '',
                     days: row.data?.days ?? 0,
                   })}
-                </span>
+                </RouterLink>
               </li>
             ))}
           </ul>

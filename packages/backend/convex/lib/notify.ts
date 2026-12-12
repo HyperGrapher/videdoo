@@ -17,7 +17,11 @@ export async function notify(
   ctx: MutationCtx,
   userId: Id<'users'>,
   kind: NotificationKind,
-  refs: { lessonId?: Id<'lessons'>; packageId?: Id<'packages'> } = {},
+  refs: {
+    lessonId?: Id<'lessons'>;
+    packageId?: Id<'packages'>;
+    conversationId?: Id<'conversations'>;
+  } = {},
   data?: NotificationData,
 ) {
   const notificationId = await ctx.db.insert('notifications', {
