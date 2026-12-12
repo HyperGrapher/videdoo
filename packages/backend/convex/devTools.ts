@@ -166,7 +166,19 @@ async function purgeWalletLedger(ctx: MutationCtx, userId: Id<'users'>) {
     for (const row of rows) transactionIds.add(row._id);
     walletKeys.push(accountKeys.package(pkg._id));
   }
-  for (const lesson of lessons) await ctx.db.delete(lesson._id);
+  for (const lesson of lessons) {
+    const signals = await ctx.db
+      .query('signals')
+      .withIndex('by_lesson_to_createdAt', (q) => q.eq('lessonId', lesson._id))
+      .collect();
+    for (const row of signals) await ctx.db.delete(row._id);
+    const events = await ctx.db
+      .query('attendanceEvents')
+      .withIndex('by_lesson', (q) => q.eq('lessonId', lesson._id))
+      .collect();
+    for (const row of events) await ctx.db.delete(row._id);
+    await ctx.db.delete(lesson._id);
+  }
   for (const pkg of packages) await ctx.db.delete(pkg._id);
   const notices = await ctx.db
     .query('notifications')
@@ -256,6 +268,69 @@ async function purgeWalletLedger(ctx: MutationCtx, userId: Id<'users'>) {
 }
 
 /** Removes commission campaigns with this exact name (the e2e test creates one). */
+/**
+ * A confirmed lesson between two accounts without a booking or any money, so a studio and a
+ * student room can be connected for testing (plan/05 "Screen-share-only mode"). It starts
+ * `startsInMin` minutes from now (negative: already running); the room is open from 10 min before.
+ */
+export const createTestLesson = internalMutation({
+  args: {
+    teacherClerkId: v.string(),
+    studentClerkId: v.string(),
+    startsInMin: v.optional(v.number()),
+    durationMin: v.optional(v.union(v.literal(25), v.literal(50))),
+  },
+  handler: async (ctx, args) => {
+    assertDevTools();
+    const find = async (clerkId: string) =>
+      await ctx.db
+        .query('users')
+        .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+        .unique();
+    const teacher = await find(args.teacherClerkId);
+    const student = await find(args.studentClerkId);
+    if (!teacher || !student) return null;
+    const profile = await ctx.db
+      .query('teacherProfiles')
+      .withIndex('by_user', (q) => q.eq('userId', teacher._id))
+      .unique();
+    if (!profile) return null;
+    const durationMin = args.durationMin ?? 25;
+    const startsAt = Date.now() + (args.startsInMin ?? 2) * 60_000;
+    const lessonId = await ctx.db.insert('lessons', {
+      teacherId: teacher._id,
+      studentId: student._id,
+      teacherProfileId: profile._id,
+      language: 'tr',
+      kind: 'single',
+      durationMin,
+      startsAt,
+      endsAt: startsAt + durationMin * 60_000,
+      priceCents: 0,
+      commissionRateBp: 0,
+      status: 'confirmed',
+      acceptedAt: Date.now(),
+      revision: 1,
+      createdAt: Date.now(),
+    });
+    return lessonId;
+  },
+});
+
+/** Moves a test lesson in time so the room timer and the close can be tried without waiting. */
+export const shiftTestLesson = internalMutation({
+  args: { lessonId: v.string(), startsInMin: v.number() },
+  handler: async (ctx, { lessonId: rawId, startsInMin }) => {
+    assertDevTools();
+    const lessonId = ctx.db.normalizeId('lessons', rawId);
+    const lesson = lessonId ? await ctx.db.get(lessonId) : null;
+    if (!lessonId || !lesson) return false;
+    const startsAt = Date.now() + startsInMin * 60_000;
+    await ctx.db.patch(lessonId, { startsAt, endsAt: startsAt + lesson.durationMin * 60_000 });
+    return true;
+  },
+});
+
 export const deleteCampaignsNamed = internalMutation({
   args: { name: v.string() },
   handler: async (ctx, { name }) => {

@@ -10,6 +10,9 @@ import {
   canTeacherCancel,
   commissionKeyFor,
   effectiveExpiry,
+  emptyAttendance,
+  endNeedsConfirm,
+  isVerified,
   lessonPriceFor,
   packageLessonCents,
   pickCommissionRate,
@@ -30,6 +33,7 @@ import {
   type QueryCtx,
 } from './_generated/server';
 import { requireRole, requireUser } from './lib/auth';
+import { compactAttendance, loadParticipant, recordPing, windowOf } from './lib/callOps';
 import { postTransaction } from './lib/ledger';
 import {
   assertPackageCovers,
@@ -701,5 +705,114 @@ export const myTeachers = query({
     return out.sort(
       (a, b) => (b.nextLessonAt ?? b.lastLessonAt ?? 0) - (a.nextLessonAt ?? a.lastLessonAt ?? 0),
     );
+  },
+});
+
+// --- The call: room opens, room closes (plan/03, plan/05) ---
+
+/**
+ * Joins the room. The first person in moves a confirmed lesson to `live` and schedules the room to
+ * close at the end plus the grace. The join counts as the first attendance ping.
+ */
+export const joinRoom = mutation({
+  args: { lessonId: v.id('lessons') },
+  handler: async (ctx, { lessonId }) => {
+    const user = await requireUser(ctx);
+    const { lesson, side } = await loadParticipant(ctx, lessonId, user);
+    if (lesson.status !== 'confirmed' && lesson.status !== 'live') throw lessonError('ROOM_CLOSED');
+    const now = Date.now();
+    const { window } = await windowOf(ctx, lesson);
+    if (now < window.opensAt) throw lessonError('ROOM_NOT_OPEN');
+    if (now >= window.closesAt) throw lessonError('ROOM_CLOSED');
+    if (lesson.status === 'confirmed') {
+      await ctx.db.patch(lessonId, {
+        status: 'live',
+        revision: (lesson.revision ?? 0) + 1,
+      });
+      await ctx.scheduler.runAt(window.closesAt, internal.lessons.closeRoom, { lessonId });
+    }
+    const current = (await ctx.db.get(lessonId)) ?? lesson;
+    await recordPing(ctx, current, side, now);
+    await ctx.db.insert('attendanceEvents', { lessonId, userId: user._id, type: 'join', at: now });
+    return { closesAt: window.closesAt };
+  },
+});
+
+/**
+ * Closes the room: the lesson goes to `awaiting_confirmation`, `endedAt` records when, and the
+ * attendance is folded into `verified`. Auto-confirm waits 24 h after a verified lesson and 72 h
+ * after an unverified one. Money does not move here; confirming does (a later milestone).
+ */
+async function closeOne(ctx: MutationCtx, lesson: Doc<'lessons'>, now: number) {
+  const attendance = lesson.attendance ?? emptyAttendance();
+  // Anyone still connected stops counting at their last ping.
+  const settled = {
+    teacher: { ...attendance.teacher, segmentStart: undefined, lastPingAt: undefined },
+    student: { ...attendance.student, segmentStart: undefined, lastPingAt: undefined },
+    bothConnectedMs: attendance.bothConnectedMs,
+  };
+  const policy = await getPolicy(ctx);
+  const verified = isVerified(settled, lesson, policy.call);
+  await ctx.db.patch(lesson._id, {
+    status: 'awaiting_confirmation',
+    endedAt: now,
+    attendance: compactAttendance(settled),
+    verified,
+    autoConfirmAt: lesson.endsAt + (verified ? 24 : 72) * HOUR_MS,
+    revision: (lesson.revision ?? 0) + 1,
+  });
+}
+
+/** The teacher ends the lesson; before `endsAt − 5 min` the studio asks first (plan/05). */
+export const endLesson = mutation({
+  args: { lessonId: v.id('lessons'), confirmed: v.optional(v.boolean()) },
+  handler: async (ctx, { lessonId, confirmed }) => {
+    const user = await requireRole(ctx, 'teacher');
+    const lesson = await loadLesson(ctx, lessonId);
+    if (lesson.teacherId !== user._id) throw lessonError('FORBIDDEN');
+    if (lesson.status !== 'live') throw lessonError('WRONG_STATUS');
+    const now = Date.now();
+    if (endNeedsConfirm(now, lesson.endsAt) && confirmed !== true) {
+      throw lessonError('CONFIRM_REQUIRED');
+    }
+    await closeOne(ctx, lesson, now);
+  },
+});
+
+async function closeIfDue(ctx: MutationCtx, lessonId: Id<'lessons'>): Promise<boolean> {
+  const lesson = await ctx.db.get(lessonId);
+  if (!lesson || (lesson.status !== 'live' && lesson.status !== 'confirmed')) return false;
+  const now = Date.now();
+  const { window } = await windowOf(ctx, lesson);
+  if (now < window.closesAt) return false;
+  await closeOne(ctx, lesson, now);
+  return true;
+}
+
+/** Scheduled by the first join to fire at the end plus the grace. */
+export const closeRoom = internalMutation({
+  args: { lessonId: v.id('lessons') },
+  handler: async (ctx, { lessonId }) => {
+    await closeIfDue(ctx, lessonId);
+  },
+});
+
+/**
+ * Safety net for `closeRoom`, and the way a confirmed lesson nobody joined reaches
+ * `awaiting_confirmation` once its slot is over (plan/03 "No-shows").
+ */
+export const closeDueRooms = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const now = Date.now();
+    let closed = 0;
+    for (const status of ['live', 'confirmed'] as const) {
+      const due = await ctx.db
+        .query('lessons')
+        .withIndex('by_status_endsAt', (q) => q.eq('status', status).lte('endsAt', now))
+        .take(100);
+      for (const lesson of due) if (await closeIfDue(ctx, lesson._id)) closed++;
+    }
+    return closed;
   },
 });

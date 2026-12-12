@@ -182,6 +182,34 @@ export const settingsValuesValidator = v.object({
   maxPackageDiscountPct: v.optional(v.number()),
 });
 
+const sideAttendanceValidator = v.object({
+  joinedAt: v.optional(v.number()),
+  segmentStart: v.optional(v.number()),
+  lastPingAt: v.optional(v.number()),
+  connectedMs: v.number(),
+});
+export const attendanceValidator = v.object({
+  teacher: sideAttendanceValidator,
+  student: sideAttendanceValidator,
+  bothConnectedMs: v.number(),
+});
+export const signalTypeValidator = v.union(
+  v.literal('offer'),
+  v.literal('answer'),
+  v.literal('candidate'),
+  v.literal('bye'),
+  v.literal('ready'),
+);
+export const attendanceEventTypeValidator = v.union(
+  v.literal('join'),
+  v.literal('leave'),
+  v.literal('ice_connected'),
+  v.literal('ice_disconnected'),
+  v.literal('audio_only_on'),
+  v.literal('audio_only_off'),
+  v.literal('rejoin'),
+);
+
 export const bookingKindValidator = v.union(
   v.literal('trial'),
   v.literal('single'),

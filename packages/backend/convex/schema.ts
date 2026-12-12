@@ -25,6 +25,9 @@ import {
   userStatusValidator,
   reportContextValidator,
   reportStatusValidator,
+  attendanceEventTypeValidator,
+  attendanceValidator,
+  signalTypeValidator,
 } from './lib/validators';
 
 // Tables are added milestone by milestone; see docs/plan/02-data-model.md.
@@ -240,9 +243,18 @@ export default defineSchema({
     ),
     /** Goes up when the time or status changes, for the calendar feed's SEQUENCE (decision G3). */
     revision: v.optional(v.number()),
+    /** When the room closed: the end plus the grace at most (decision G1). */
+    endedAt: v.optional(v.number()),
+    /** Who was connected and for how long, folded from the attendance pings (plan/03). */
+    attendance: v.optional(attendanceValidator),
+    /** Both sides were connected for the configured share of the slot. */
+    verified: v.optional(v.boolean()),
+    /** When the lesson confirms itself if the student does nothing (24 h verified, 72 h not). */
+    autoConfirmAt: v.optional(v.number()),
     createdAt: v.number(),
   })
     .index('by_teacher_startsAt', ['teacherId', 'startsAt'])
+    .index('by_status_endsAt', ['status', 'endsAt'])
     .index('by_student_startsAt', ['studentId', 'startsAt'])
     .index('by_status_requestExpiresAt', ['status', 'requestExpiresAt'])
     .index('by_package', ['packageId']),
@@ -301,6 +313,26 @@ export default defineSchema({
     .index('by_student', ['studentId', 'lastMessageAt'])
     .index('by_teacher', ['teacherId', 'lastMessageAt'])
     .index('by_pair', ['studentId', 'teacherId']),
+
+  // The call (plan/02 "Call signaling", plan/05). Signals are deleted after an hour by a cron.
+  signals: defineTable({
+    lessonId: v.id('lessons'),
+    fromUserId: v.id('users'),
+    toUserId: v.id('users'),
+    peer: v.union(v.literal('main'), v.literal('tablet')),
+    type: signalTypeValidator,
+    payload: v.string(),
+    createdAt: v.number(),
+  })
+    .index('by_lesson_to_createdAt', ['lessonId', 'toUserId', 'createdAt'])
+    .index('by_createdAt', ['createdAt']),
+
+  attendanceEvents: defineTable({
+    lessonId: v.id('lessons'),
+    userId: v.id('users'),
+    type: attendanceEventTypeValidator,
+    at: v.number(),
+  }).index('by_lesson', ['lessonId', 'at']),
 
   messages: defineTable({
     conversationId: v.id('conversations'),

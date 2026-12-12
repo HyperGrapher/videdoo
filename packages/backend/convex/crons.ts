@@ -8,4 +8,7 @@ crons.interval('expire lesson requests', { minutes: 5 }, internal.lessons.expire
 crons.interval('sweep packages', { hours: 1 }, internal.packages.sweep);
 crons.interval('delete unattached uploads', { hours: 24 }, internal.uploads.cleanupOrphans);
 
+crons.interval('close finished rooms', { minutes: 5 }, internal.lessons.closeDueRooms);
+crons.interval('clean call signals', { minutes: 10 }, internal.signals.cleanup);
+
 export default crons;

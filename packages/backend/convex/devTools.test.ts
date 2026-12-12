@@ -22,6 +22,14 @@ describe('dev tools guard', () => {
     const calls = [
       t.mutation(internal.devTools.setRoles, { clerkId: 'x', roles: ['admin'] }),
       t.mutation(internal.devTools.deleteUser, { clerkId: 'x' }),
+      t.mutation(internal.devTools.createTestLesson, {
+        teacherClerkId: 'x',
+        studentClerkId: 'y',
+      }),
+      t.mutation(internal.devTools.shiftTestLesson, {
+        lessonId: 'x',
+        startsInMin: 1,
+      }),
       t.mutation(internal.devTools.deleteCampaignsNamed, { name: 'x' }),
       t.mutation(internal.devTools.r2Probe, { name: 'x', size: 1 }),
       t.action(internal.devTools.emailProbe, { to: 'delivered@resend.dev' }),
