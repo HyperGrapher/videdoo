@@ -209,6 +209,21 @@ async function purgeWalletLedger(ctx: MutationCtx, userId: Id<'users'>) {
   }
 }
 
+/** Removes commission campaigns with this exact name (the e2e test creates one). */
+export const deleteCampaignsNamed = internalMutation({
+  args: { name: v.string() },
+  handler: async (ctx, { name }) => {
+    const rows = await ctx.db.query('commissionCampaigns').collect();
+    let removed = 0;
+    for (const row of rows) {
+      if (row.name !== name) continue;
+      await ctx.db.delete(row._id);
+      removed++;
+    }
+    return removed;
+  },
+});
+
 export const deleteUser = internalMutation({
   args: { clerkId: v.string() },
   handler: async (ctx, { clerkId }) => {
