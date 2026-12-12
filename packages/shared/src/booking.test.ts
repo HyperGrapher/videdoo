@@ -209,9 +209,14 @@ describe('reminderTimes', () => {
     expect(reminderTimes(startsAt, policy, now)).toEqual([
       startsAt - 24 * HOUR_MS,
       startsAt - HOUR_MS,
+      startsAt - 10 * 60_000,
     ]);
-    expect(reminderTimes(now + 3 * HOUR_MS, policy, now)).toEqual([now + 2 * HOUR_MS]);
-    expect(reminderTimes(now + 30 * 60_000, policy, now)).toEqual([]);
+    expect(reminderTimes(now + 3 * HOUR_MS, policy, now)).toEqual([
+      now + 2 * HOUR_MS,
+      now + 3 * HOUR_MS - 10 * 60_000,
+    ]);
+    expect(reminderTimes(now + 30 * 60_000, policy, now)).toEqual([now + 20 * 60_000]);
+    expect(reminderTimes(now + 5 * 60_000, policy, now)).toEqual([]);
   });
 });
 
@@ -234,6 +239,18 @@ describe('stripContactDetails', () => {
       expect(result.blocked).toBe(true);
       expect(result.text).not.toMatch(/example|555|@ela|whatsapp|skype/i);
     }
+  });
+  it('keeps links to our own site and removes other links', () => {
+    const own = 'see https://app.videdoo.example/teachers/abc for the profile';
+    expect(stripContactDetails(own, { allowedHosts: ['app.videdoo.example'] })).toEqual({
+      text: own,
+      blocked: false,
+    });
+    const other = stripContactDetails('see https://evil.example/x', {
+      allowedHosts: ['app.videdoo.example'],
+    });
+    expect(other.blocked).toBe(true);
+    expect(other.text).not.toContain('evil');
   });
   it('keeps the harmless words around what it removes', () => {
     expect(stripContactDetails('Hello, mail me at a@b.co about grammar').text).toContain('Hello');

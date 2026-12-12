@@ -29,12 +29,13 @@ function toPublicUser(user: Doc<'users'>) {
     displayCurrency: user.displayCurrency,
     birthDateConfirmed18: user.birthDateConfirmed18,
     learning: user.learning,
+    emailNotifications: user.emailNotifications !== false,
     status: user.status,
     createdAt: user.createdAt,
   };
 }
 
-function newFeedToken(): string {
+export function newFeedToken(): string {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -113,6 +114,7 @@ export const updateSettings = mutation({
     timeZone: v.optional(v.string()),
     displayCurrency: v.optional(displayCurrencyValidator),
     theme: v.optional(themeValidator),
+    emailNotifications: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
@@ -120,7 +122,13 @@ export const updateSettings = mutation({
       throw new ConvexError({ code: 'INVALID_TIME_ZONE' });
     }
     const patch: Partial<Doc<'users'>> = {};
-    for (const key of ['uiLanguage', 'timeZone', 'displayCurrency', 'theme'] as const) {
+    for (const key of [
+      'uiLanguage',
+      'timeZone',
+      'displayCurrency',
+      'theme',
+      'emailNotifications',
+    ] as const) {
       const value = args[key];
       if (value !== undefined && value !== user[key]) Object.assign(patch, { [key]: value });
     }

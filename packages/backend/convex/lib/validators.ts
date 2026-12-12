@@ -210,6 +210,18 @@ export const notificationKindValidator = v.union(
   v.literal('lesson_reminder'),
   v.literal('package_expiring'),
   v.literal('package_expired'),
+  v.literal('new_message'),
+);
+
+export const reportContextValidator = v.union(
+  v.literal('message'),
+  v.literal('review'),
+  v.literal('lesson'),
+);
+export const reportStatusValidator = v.union(
+  v.literal('open'),
+  v.literal('actioned'),
+  v.literal('dismissed'),
 );
 
 export const learningEntryValidator = v.object({

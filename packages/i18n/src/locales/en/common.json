@@ -767,7 +767,34 @@
       "lesson_proposal_declined": "{{name}} kept the original time for the lesson.",
       "lesson_reminder": "Reminder: lesson with {{name}} on {{time}}.",
       "package_expiring": "Your lesson package ends in {{days}} days.",
-      "package_expired": "Your lesson package has ended. Unused credits are back in your wallet."
+      "package_expired": "Your lesson package has ended. Unused credits are back in your wallet.",
+      "new_message": "{{name}} sent you a message."
+    }
+  },
+  "email": {
+    "greeting": "Hi {{name}},",
+    "open": "Open videdoo",
+    "calendarNote": "The calendar invitation is attached.",
+    "footer": "You get this e-mail because of your videdoo account. You can turn e-mails off in Settings.",
+    "settings": "E-mail settings",
+    "digestSubjectOne": "{{name}} sent you a message",
+    "digestSubjectMany": "{{count}} unread messages from {{name}}",
+    "digestBodyOne": "You have an unread message from {{name}}.",
+    "digestBodyMany": "You have {{count}} unread messages from {{name}}.",
+    "reminder1440": "Your lesson with {{name}} starts in 24 hours.",
+    "reminder60": "Your lesson with {{name}} starts in 1 hour.",
+    "subjects": {
+      "lesson_requested": "New lesson request from {{name}}",
+      "lesson_booked": "{{name}} booked a lesson",
+      "lesson_accepted": "Your lesson is confirmed",
+      "lesson_declined": "Your lesson request was declined",
+      "lesson_expired": "Your lesson request expired",
+      "lesson_cancelled": "A lesson was cancelled",
+      "lesson_time_proposed": "{{name}} proposes a new time",
+      "lesson_rescheduled": "The lesson time changed",
+      "lesson_reminder": "Reminder: lesson with {{name}}",
+      "package_expiring": "Your lesson package is about to end",
+      "package_expired": "Your lesson package has ended"
     }
   }
 }

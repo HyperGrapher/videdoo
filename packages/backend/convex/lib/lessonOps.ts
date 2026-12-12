@@ -71,6 +71,7 @@ export async function endLessonWithRefund(
   }
   await ctx.db.patch(lesson._id, {
     status,
+    revision: (lesson.revision ?? 0) + 1,
     cancelledAt: now,
     cancelledBy: extra.cancelledBy,
     cancelReason: extra.reason,

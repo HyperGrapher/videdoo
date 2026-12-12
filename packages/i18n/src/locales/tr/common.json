@@ -767,7 +767,34 @@
       "lesson_proposal_declined": "{{name}} ders için ilk saati korudu.",
       "lesson_reminder": "Hatırlatma: {{name}} ile dersiniz {{time}} tarihinde.",
       "package_expiring": "Ders paketiniz {{days}} gün sonra bitiyor.",
-      "package_expired": "Ders paketiniz sona erdi. Kullanılmayan krediler cüzdanınıza döndü."
+      "package_expired": "Ders paketiniz sona erdi. Kullanılmayan krediler cüzdanınıza döndü.",
+      "new_message": "{{name}} size mesaj gönderdi."
+    }
+  },
+  "email": {
+    "greeting": "Merhaba {{name}},",
+    "open": "videdoo'yu aç",
+    "calendarNote": "Takvim daveti ekte.",
+    "footer": "Bu e-postayı videdoo hesabınız nedeniyle alıyorsunuz. E-postaları Ayarlar'dan kapatabilirsiniz.",
+    "settings": "E-posta ayarları",
+    "digestSubjectOne": "{{name}} size mesaj gönderdi",
+    "digestSubjectMany": "{{name}} kişisinden {{count}} okunmamış mesaj",
+    "digestBodyOne": "{{name}} kişisinden okunmamış bir mesajınız var.",
+    "digestBodyMany": "{{name}} kişisinden {{count}} okunmamış mesajınız var.",
+    "reminder1440": "{{name}} ile dersiniz 24 saat sonra başlıyor.",
+    "reminder60": "{{name}} ile dersiniz 1 saat sonra başlıyor.",
+    "subjects": {
+      "lesson_requested": "{{name}} yeni bir ders istedi",
+      "lesson_booked": "{{name}} ders ayırttı",
+      "lesson_accepted": "Dersiniz onaylandı",
+      "lesson_declined": "Ders isteğiniz reddedildi",
+      "lesson_expired": "Ders isteğinizin süresi doldu",
+      "lesson_cancelled": "Bir ders iptal edildi",
+      "lesson_time_proposed": "{{name}} yeni bir saat öneriyor",
+      "lesson_rescheduled": "Ders saati değişti",
+      "lesson_reminder": "Hatırlatma: {{name}} ile ders",
+      "package_expiring": "Ders paketiniz bitmek üzere",
+      "package_expired": "Ders paketiniz sona erdi"
     }
   }
 }

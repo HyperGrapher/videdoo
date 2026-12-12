@@ -23,6 +23,8 @@ import {
   themeValidator,
   uiLanguageValidator,
   userStatusValidator,
+  reportContextValidator,
+  reportStatusValidator,
 } from './lib/validators';
 
 // Tables are added milestone by milestone; see docs/plan/02-data-model.md.
@@ -45,6 +47,8 @@ export default defineSchema({
     learning: v.array(learningEntryValidator),
     /** Random secret for the private calendar feed URL (decision G3). */
     calendarFeedToken: v.string(),
+    /** False turns the e-mails off; in-app notifications stay. Missing means on. */
+    emailNotifications: v.optional(v.boolean()),
     status: userStatusValidator,
     createdAt: v.number(),
   })
@@ -234,6 +238,8 @@ export default defineSchema({
         expiresAt: v.number(),
       }),
     ),
+    /** Goes up when the time or status changes, for the calendar feed's SEQUENCE (decision G3). */
+    revision: v.optional(v.number()),
     createdAt: v.number(),
   })
     .index('by_teacher_startsAt', ['teacherId', 'startsAt'])
@@ -283,7 +289,51 @@ export default defineSchema({
     createdAt: v.number(),
   }).index('by_active_startsAt', ['active', 'startsAt']),
 
-  /** In-app notifications (the bell and e-mail arrive with M5). */
+  // Messaging (plan/08). A conversation is one student and one teacher.
+  conversations: defineTable({
+    studentId: v.id('users'),
+    teacherId: v.id('users'),
+    lastMessageAt: v.number(),
+    /** Set when the pair's first paid lesson is released; unlocks contact details. */
+    firstPaidLessonAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index('by_student', ['studentId', 'lastMessageAt'])
+    .index('by_teacher', ['teacherId', 'lastMessageAt'])
+    .index('by_pair', ['studentId', 'teacherId']),
+
+  messages: defineTable({
+    conversationId: v.id('conversations'),
+    senderId: v.id('users'),
+    body: v.string(),
+    /** The text had contact details removed before it was saved. */
+    blockedContent: v.boolean(),
+    createdAt: v.number(),
+    readAt: v.optional(v.number()),
+  }).index('by_conversation_createdAt', ['conversationId', 'createdAt']),
+
+  /** `blockerId` does not want messages from `blockedId` (and cannot send to them either). */
+  blocks: defineTable({
+    blockerId: v.id('users'),
+    blockedId: v.id('users'),
+    createdAt: v.number(),
+  })
+    .index('by_blocker_blocked', ['blockerId', 'blockedId'])
+    .index('by_blocked', ['blockedId']),
+
+  reports: defineTable({
+    reporterId: v.id('users'),
+    targetUserId: v.id('users'),
+    context: reportContextValidator,
+    contextId: v.string(),
+    note: v.string(),
+    status: reportStatusValidator,
+    createdAt: v.number(),
+    resolvedBy: v.optional(v.id('users')),
+    resolvedAt: v.optional(v.number()),
+  }).index('by_status', ['status', 'createdAt']),
+
+  /** In-app notifications; e-mail is sent for most kinds by emails.sendNotification. */
   notifications: defineTable({
     userId: v.id('users'),
     kind: notificationKindValidator,
@@ -295,6 +345,7 @@ export default defineSchema({
         name: v.optional(v.string()),
         startsAt: v.optional(v.number()),
         days: v.optional(v.number()),
+        minutesBefore: v.optional(v.number()),
       }),
     ),
     createdAt: v.number(),
