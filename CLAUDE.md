@@ -23,6 +23,11 @@ The plan lives in docs/plan/. Read docs/plan/00-overview.md first, then the doc 
 - In Claude Code Web, run `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm e2e` (the pre-installed Chromium; don't run `playwright install`). The web build needs `VITE_CONVEX_URL` from the environment.
 - `pnpm --filter @videdoo/backend codegen` runs `convex dev --once` with `CONVEX_DEPLOY_KEY` and refreshes `convex/_generated`, which is committed.
 
+## Environment files
+
+- One `.env.local` at the monorepo root (copy `.env.example`). Vite (web and desktop renderer) reads it through `envDir`, and `pnpm dev` / `pnpm --filter @videdoo/backend codegen` pass it to the Convex CLI with `--env-file`, so run both from anywhere and they use the same deployment.
+- Only `VITE_` variables reach the browser or the renderer. Without the file (Claude Code Web, CI), the Convex CLI uses `CONVEX_DEPLOY_KEY` from the environment.
+
 ## Rules
 
 - Money is integer credit cents. Only packages/shared/money.ts splits amounts. Every money change is a zero-sum ledger transaction with an idempotency key, written in the same Convex mutation as the lesson status change.

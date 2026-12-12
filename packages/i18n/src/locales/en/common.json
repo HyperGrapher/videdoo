@@ -38,12 +38,17 @@
     "backendLoading": "Checking the backend…",
     "placeholderTitle": "Placeholder card",
     "placeholderBody": "This card stands in for a feed item such as your next lesson.",
-    "backendError": "Could not reach the backend"
+    "backendError": "Could not reach the backend",
+    "backendNotConfigured": "VITE_CONVEX_URL is not set. Add it to .env.local at the repository root and restart."
   },
   "desktop": {
     "title": "Teacher studio",
     "about": "About this app",
     "version": "Version",
     "loading": "Loading…"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page does not exist."
   }
 }

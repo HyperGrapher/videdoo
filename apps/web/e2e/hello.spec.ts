@@ -122,3 +122,13 @@ test.describe('accessibility', () => {
     });
   }
 });
+
+test('unknown routes show the not-found page', async ({ page }) => {
+  await page.goto('/this-page-does-not-exist');
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+});
+
+test('the favicon is served', async ({ request }) => {
+  const response = await request.get('/favicon.svg');
+  expect(response.ok()).toBe(true);
+});

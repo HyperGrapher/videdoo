@@ -39,7 +39,17 @@ function HealthStatus() {
  * render shows the loading line. In M1 the provider moves to the root route with auth.
  */
 function ConvexHealth() {
-  const [client] = useState(() => new ConvexReactClient(import.meta.env.VITE_CONVEX_URL));
+  const { t } = useTranslation('common');
+  const url = import.meta.env.VITE_CONVEX_URL;
+  const [client] = useState(() => (url ? new ConvexReactClient(url) : null));
+  if (!client) {
+    return (
+      <output className="flex items-center gap-2 text-sm" data-testid="health-missing-url">
+        <XCircleIcon aria-hidden="true" className="size-4 text-destructive" />
+        {t('hello.backendNotConfigured')}
+      </output>
+    );
+  }
   return (
     <ConvexProvider client={client}>
       <HealthStatus />

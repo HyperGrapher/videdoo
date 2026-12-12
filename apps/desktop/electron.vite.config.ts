@@ -20,6 +20,8 @@ export default defineConfig({
   },
   renderer: {
     root: resolve('src/renderer'),
+    // One .env.local at the monorepo root (only VITE_ variables reach the renderer).
+    envDir: resolve('../..'),
     resolve: { alias: { '~': resolve('src/renderer/src') } },
     build: { rollupOptions: { input: { index: resolve('src/renderer/index.html') } } },
     plugins: [

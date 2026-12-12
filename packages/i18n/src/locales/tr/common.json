@@ -38,12 +38,17 @@
     "backendLoading": "Arka uç kontrol ediliyor…",
     "placeholderTitle": "Örnek kart",
     "placeholderBody": "Bu kart, bir sonraki dersin gibi bir akış öğesinin yerini tutar.",
-    "backendError": "Arka uca ulaşılamadı"
+    "backendError": "Arka uca ulaşılamadı",
+    "backendNotConfigured": "VITE_CONVEX_URL tanımlı değil. Depo kökündeki .env.local dosyasına ekleyip yeniden başlat."
   },
   "desktop": {
     "title": "Öğretmen stüdyosu",
     "about": "Bu uygulama hakkında",
     "version": "Sürüm",
     "loading": "Yükleniyor…"
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "body": "Bu sayfa mevcut değil."
   }
 }
