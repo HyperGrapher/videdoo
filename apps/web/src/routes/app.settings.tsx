@@ -1,9 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
 import { useCurrentUser } from '~/components/current-user';
 import { LearningProfileForm } from '~/components/learning-profile-form';
 import { PreferencesForm } from '~/components/preferences-form';
+import { RouterLink } from '~/components/router-link';
 
 export const Route = createFileRoute('/app/settings')({ component: Settings });
 
@@ -43,6 +45,21 @@ function Settings() {
           <LearningProfileForm initial={user.learning} submitLabel={t('settings.save')} />
         </CardContent>
       </Card>
+      {user.roles.includes('teacher') ? null : (
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>{t('teachHome.applyTitle')}</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col items-start gap-3">
+            <p className="text-sm text-muted-foreground">{t('teachHome.applyBody')}</p>
+            <RouterLink href="/become-a-teacher" className={buttonVariants({ variant: 'outline' })}>
+              {t('teachHome.applyLink')}
+            </RouterLink>
+          </CardContent>
+        </Card>
+      )}
     </>
   );
 }

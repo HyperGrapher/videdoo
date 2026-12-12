@@ -73,3 +73,21 @@ export function splitLessonPrice(
   const teacherCents = priceCents - commissionCents - holdbackCents;
   return { commissionCents, holdbackCents, teacherCents };
 }
+
+/**
+ * Price of a package of `count` lessons at a percentage discount (plan/04, "Packages"): the discount
+ * is rounded down to a whole cent, so the student never pays more than the exact discounted price
+ * plus part of a cent in the teacher's favour.
+ */
+export function packagePrice(unitCents: number, count: number, discountPct: number) {
+  assertCents(unitCents, 'unit price');
+  if (!Number.isInteger(count) || count < 1)
+    throw new MoneyError(`count must be at least 1, got ${count}`);
+  if (!Number.isInteger(discountPct) || discountPct < 0 || discountPct > 100) {
+    throw new MoneyError(`discount must be a whole percentage from 0 to 100, got ${discountPct}`);
+  }
+  const fullCents = unitCents * count;
+  assertCents(fullCents, 'package price');
+  const discountCents = Math.floor((fullCents * discountPct) / 100);
+  return { fullCents, discountCents, priceCents: fullCents - discountCents };
+}

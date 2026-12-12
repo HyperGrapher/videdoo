@@ -16,6 +16,7 @@ describe('DEFAULT_POLICY', () => {
     expect(DEFAULT_POLICY.payoutMinCents).toBe(creditsToCents(30));
     expect(DEFAULT_POLICY.topUpPacksCredits).toEqual([10, 25, 50, 100]);
     expect(DEFAULT_POLICY.currencyRates).toEqual({ EUR: 1, USD: 1, TRY: 50 });
+    expect(DEFAULT_POLICY.maxPackageDiscountPct).toBe(30);
     expect(DEFAULT_POLICY.priceLimitsCents.professional).toEqual({ min: 1000, max: 12_000 });
     expect(DEFAULT_POLICY.priceLimitsCents.community).toEqual({ min: 500, max: 12_000 });
   });

@@ -27,7 +27,8 @@
     "payouts": "Payouts",
     "ledger": "Ledger",
     "campaigns": "Campaigns",
-    "users": "Users"
+    "users": "Users",
+    "pricing": "Pricing"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -200,5 +201,304 @@
       "otherPacks": "Other packs",
       "devFailure": "Simulate a failed payment (development only)"
     }
+  },
+  "become": {
+    "title": "Teach on videdoo",
+    "subtitle": "Give 1-on-1 video lessons in your language, set your own prices and get paid in credits.",
+    "professionalTitle": "Professional teacher",
+    "professionalBody": "You have teaching qualifications. You upload a certificate or diploma and the team checks it. You can set higher prices.",
+    "communityTitle": "Community teacher",
+    "communityBody": "You speak the language natively and enjoy conversation practice. No certificate needed, and prices stay in a friendly range.",
+    "stepsTitle": "How it works",
+    "step1Title": "Apply",
+    "step1Body": "Tell us about yourself and add a photo and a short intro video.",
+    "step2Title": "Get approved",
+    "step2Body": "The team reads your application and answers here.",
+    "step3Title": "Set your prices",
+    "step3Body": "Choose your lesson prices and show up in teacher search.",
+    "apply": "Start your application",
+    "continue": "Continue your application",
+    "signUp": "Sign up to apply",
+    "goTeach": "Open the teacher area"
+  },
+  "teachers": {
+    "title": "Find a teacher",
+    "intro": "Lessons are 1-on-1 and prices are in credits.",
+    "filters": "Filters",
+    "q": "Name or topic",
+    "qPlaceholder": "e.g. exam preparation",
+    "language": "Language to learn",
+    "type": "Teacher type",
+    "specialty": "Focus",
+    "speaks": "Also speaks",
+    "minPrice": "Lowest price (credits)",
+    "maxPrice": "Highest price (credits)",
+    "sort": "Sort by",
+    "any": "Any",
+    "apply": "Show teachers",
+    "reset": "Clear filters",
+    "sorts": {
+      "recommended": "Recommended",
+      "priceAsc": "Price: low to high",
+      "priceDesc": "Price: high to low"
+    },
+    "types": {
+      "professional": "Professional",
+      "community": "Community"
+    },
+    "specialties": {
+      "conversation": "Conversation",
+      "business": "Business",
+      "exam": "Exams",
+      "grammar": "Grammar",
+      "beginners": "Beginners"
+    },
+    "results_one": "{{count}} teacher",
+    "results_other": "{{count}} teachers",
+    "loading": "Loading teachers…",
+    "empty": "No teachers match these filters yet.",
+    "from": "from {{price}}",
+    "teaches": "Teaches {{languages}}",
+    "photoAlt": "Photo of {{name}}",
+    "trial": "Trial lesson",
+    "levels": {
+      "native": "native",
+      "C2": "C2",
+      "A1": "A1",
+      "A2": "A2",
+      "B1": "B1",
+      "B2": "B2",
+      "C1": "C1"
+    },
+    "profile": {
+      "notFoundTitle": "Teacher not found",
+      "notFoundBody": "This teacher does not exist or is not available right now.",
+      "back": "Back to teachers",
+      "about": "About",
+      "languages": "Languages",
+      "teachesLabel": "Teaches",
+      "speaksLabel": "Also speaks",
+      "specialties": "Focus",
+      "prices": "Lesson prices",
+      "lesson25": "25-minute lesson",
+      "lesson50": "50-minute lesson",
+      "trial25": "25-minute trial",
+      "trial50": "50-minute trial",
+      "packages": "Packages",
+      "packageLine": "{{count}} lessons of {{minutes}} minutes, {{discount}}% off: {{price}}",
+      "video": "Introduction video",
+      "videoLabel": "Introduction video of {{name}}",
+      "bookTitle": "Book a lesson",
+      "bookSoon": "Booking opens soon. Prices and profiles are already live.",
+      "stats": "Lessons taught",
+      "noRatings": "No reviews yet"
+    }
+  },
+  "apply": {
+    "title": "Teacher application",
+    "intro": "Tell us about you. You can leave and come back; your answers are saved when you continue.",
+    "stepOf": "Step {{current}} of {{total}}: {{name}}",
+    "steps": {
+      "type": "Type and languages",
+      "profile": "Your profile",
+      "media": "Photo and video",
+      "credentials": "Credentials",
+      "review": "Review"
+    },
+    "type": {
+      "legend": "What kind of teacher are you?",
+      "professional": "Professional teacher",
+      "professionalHint": "You have teaching qualifications and will upload a certificate or diploma.",
+      "community": "Community teacher",
+      "communityHint": "You speak the language natively and want to help with conversation."
+    },
+    "teaching": {
+      "legend": "Languages you teach",
+      "hint": "Choose up to {{max}}. You teach a language only as a native or C2 speaker.",
+      "level": "Your level in {{language}}"
+    },
+    "spoken": {
+      "legend": "Other languages you speak",
+      "hint": "Optional. Up to {{max}}. Helps students who need explanations in another language.",
+      "level": "Your level in {{language}}"
+    },
+    "levels": {
+      "native": "Native",
+      "C2": "C2 (near native)",
+      "A1": "A1",
+      "A2": "A2",
+      "B1": "B1",
+      "B2": "B2",
+      "C1": "C1"
+    },
+    "headline": {
+      "label": "Headline",
+      "hint": "One line on your card, {{min}} to {{max}} characters.",
+      "placeholder": "Patient Turkish teacher for travellers"
+    },
+    "about": {
+      "label": "About you",
+      "hint": "{{min}} to {{max}} words. Say how you teach and who you help best.",
+      "count_one": "{{count}} word",
+      "count_other": "{{count}} words"
+    },
+    "specialties": {
+      "legend": "What do you focus on?",
+      "hint": "Choose at least one."
+    },
+    "photo": {
+      "label": "Profile photo",
+      "hint": "JPEG, PNG or WebP, up to 5 MB. A clear photo of your face.",
+      "alt": "Your profile photo"
+    },
+    "video": {
+      "label": "Introduction video",
+      "hint": "MP4, WebM or MOV, up to 200 MB. About one minute where you say hello in the language you teach."
+    },
+    "credentials": {
+      "title": "Certificates and diplomas",
+      "body": "Add at least one document that shows your teaching qualification. PDF, JPEG or PNG, up to 10 MB each, at most {{max}}. Only the review team can open them.",
+      "communityBody": "Community teachers do not need to upload credentials. You can continue.",
+      "add": "Add a document",
+      "remove": "Remove {{name}}",
+      "list": "Uploaded documents"
+    },
+    "upload": {
+      "choose": "Choose a file",
+      "replace": "Choose another file",
+      "uploading": "Uploading… {{percent}}%",
+      "done": "Uploaded: {{name}}",
+      "failed": "The upload failed. Try again.",
+      "wrongType": "This kind of file is not allowed here.",
+      "tooBig": "This file is too large.",
+      "notConfigured": "File uploads are not set up yet. Try again later.",
+      "locked": "This application can not be edited right now.",
+      "existing": "A file is uploaded."
+    },
+    "errors": {
+      "headline": "Write {{min}} to {{max}} characters.",
+      "about_too_short": "Write at least {{min}} words.",
+      "about_too_long": "Write at most {{max}} words.",
+      "teachingLanguages": "Choose one to {{max}} languages.",
+      "specialties": "Choose at least one focus.",
+      "photo": "Add a profile photo.",
+      "video": "Add an introduction video.",
+      "credentials": "Add at least one document.",
+      "saveFailed": "Could not save. Try again.",
+      "incomplete": "Something is missing. Go back and check the steps.",
+      "submitFailed": "Could not submit. Try again.",
+      "type": "Choose a teacher type."
+    },
+    "back": "Back",
+    "next": "Continue",
+    "saving": "Saving…",
+    "submit": "Submit application",
+    "review": {
+      "title": "Check your application",
+      "body": "After you submit, you can not change it until the team has replied.",
+      "type": "Teacher type",
+      "teaches": "Teaches",
+      "speaks": "Also speaks",
+      "headline": "Headline",
+      "about": "About you",
+      "specialties": "Focus",
+      "photo": "Photo",
+      "video": "Video",
+      "credentials": "Documents",
+      "none": "None"
+    },
+    "status": {
+      "submittedTitle": "Application received",
+      "submittedBody": "The team will look at it and you will see the answer here. You can not edit it while it waits.",
+      "approvedTitle": "You are a teacher",
+      "approvedBody": "Set your prices to appear in teacher search.",
+      "setPrices": "Set your prices",
+      "rejectedTitle": "Your application needs changes",
+      "rejectedBody": "The team left this note:",
+      "edit": "Edit and submit again",
+      "alreadyTeacher": "Your account already has the teacher role."
+    }
+  },
+  "pricing": {
+    "title": "Prices",
+    "body": "Prices are in credits. Students see them in their own currency too.",
+    "noProfile": "Your teacher profile is not ready yet.",
+    "lessonsTitle": "Lessons",
+    "lessonsHint": "Set at least one. Each price is between {{min}} and {{max}} credits.",
+    "lesson25": "25-minute lesson",
+    "lesson50": "50-minute lesson",
+    "trialToggle": "Offer a trial lesson",
+    "trialHint": "A cheaper first lesson for new students. Set at least one trial price.",
+    "trial25": "25-minute trial",
+    "trial50": "50-minute trial",
+    "credits": "credits",
+    "packagesTitle": "Package discounts",
+    "packagesHint": "Students who buy several lessons at once get a discount. Up to {{max}}%. Leave empty for no discount.",
+    "packDiscount": "{{count}} lessons: discount (%)",
+    "packPrice": "Students pay {{price}} for {{count}} lessons of {{minutes}} minutes",
+    "save": "Save prices",
+    "saving": "Saving…",
+    "saved": "Prices saved.",
+    "saveFailed": "Could not save the prices. Check the fields and try again.",
+    "listed": "Your profile is visible in teacher search.",
+    "notListed": "Your profile appears in search once you save a lesson price.",
+    "errors": {
+      "required": "Set at least one lesson price.",
+      "below": "At least {{min}} credits.",
+      "above": "At most {{max}} credits.",
+      "invalid": "Enter a valid amount.",
+      "trialRequired": "Set at least one trial price.",
+      "discountInvalid": "Enter a whole percent.",
+      "discountHigh": "At most {{max}} percent."
+    }
+  },
+  "adminApps": {
+    "title": "Teacher applications",
+    "tabs": {
+      "submitted": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "empty": "No applications here.",
+    "submittedAt": "Submitted {{date}}",
+    "reviewedAt": "Reviewed {{date}}",
+    "open": "Review",
+    "back": "Back to applications",
+    "notFound": "Application not found.",
+    "applicant": "Applicant",
+    "email": "E-mail",
+    "type": "Teacher type",
+    "teaches": "Teaches",
+    "speaks": "Also speaks",
+    "headline": "Headline",
+    "about": "About",
+    "specialties": "Focus",
+    "photo": "Photo",
+    "video": "Introduction video",
+    "credentials": "Credentials",
+    "credentialsHint": "Private links, valid for about 20 minutes. Reload to get new ones.",
+    "noCredentials": "No documents uploaded.",
+    "status": "Status",
+    "statuses": {
+      "draft": "Draft",
+      "submitted": "Waiting for review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "approve": "Approve",
+    "reject": "Reject",
+    "reasonLabel": "Reason for the applicant",
+    "reasonHint": "They will see this text and can edit and submit again.",
+    "sendRejection": "Send rejection",
+    "cancel": "Cancel",
+    "working": "Working…",
+    "failed": "That did not work. Reload and try again.",
+    "reviewNote": "Note sent to the applicant",
+    "reviewedBy": "Reviewed by {{name}}"
+  },
+  "teachHome": {
+    "applyTitle": "Become a teacher",
+    "applyBody": "Give 1-on-1 lessons in your language and earn credits.",
+    "applyLink": "Learn more"
   }
 }

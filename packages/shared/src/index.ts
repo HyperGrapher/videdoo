@@ -5,6 +5,8 @@ export * from './ledger';
 export * from './money';
 export * from './policy';
 export * from './schemas/search';
+export * from './schemas/teacher-search';
 export * from './schemas/wallet';
+export * from './teacher';
 export * from './time';
 export * from './user';

@@ -1,0 +1,48 @@
+import type { LessonPrices } from '@videdoo/shared';
+import type { Doc } from '../_generated/dataModel';
+import { publicReadUrl, type R2Config } from './r2';
+
+/** R2 keys of an applicant's files all start with this, so a key can be tied to its owner. */
+export function applicationKeyPrefix(userId: string, purpose?: string): string {
+  return `teacher-applications/${userId}/${purpose ? `${purpose}/` : ''}`;
+}
+
+/** The cheapest regular lesson price of a teacher, in credit cents (what search shows as "from"). */
+export function fromPriceCents(prices: LessonPrices): number | undefined {
+  const regular = [prices.lesson25, prices.lesson50].filter((p): p is number => p !== undefined);
+  return regular.length === 0 ? undefined : Math.min(...regular);
+}
+
+/** A teacher appears in search when visible and at least one regular lesson price is set. */
+export function isListed(profile: Pick<Doc<'teacherProfiles'>, 'visible' | 'prices'>): boolean {
+  return profile.visible && fromPriceCents(profile.prices) !== undefined;
+}
+
+/** What anyone may see of a teacher: no e-mail, no files other than the photo. */
+export async function toPublicCard(
+  profile: Doc<'teacherProfiles'>,
+  user: Doc<'users'> | null,
+  config: R2Config | null,
+) {
+  return {
+    _id: profile._id,
+    displayName: user?.displayName ?? '',
+    photoUrl: await publicReadUrl(config, profile.photoKey),
+    headline: profile.headline,
+    type: profile.type,
+    teachingLanguages: profile.teachingLanguages,
+    spokenLanguages: profile.spokenLanguages,
+    specialties: profile.specialties,
+    prices: profile.prices,
+    offersTrial: profile.offersTrial,
+    fromPriceCents: fromPriceCents(profile.prices),
+    stats: profile.stats,
+    registeredAt: profile.registeredAt,
+  };
+}
+
+/** Last part of an R2 key without the random prefix: the file name the teacher uploaded. */
+export function fileLabel(key: string): string {
+  const last = key.split('/').pop() ?? key;
+  return last.replace(/^[0-9a-f-]{36}-/, '');
+}

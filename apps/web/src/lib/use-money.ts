@@ -16,7 +16,9 @@ import { useCurrentUser } from '~/components/current-user';
 export function useMoney() {
   const { t, i18n } = useTranslation('common');
   const state = useCurrentUser();
-  const policy = useQuery(api.settings.get);
+  const signedIn = state.status === 'ready';
+  // The policy needs an account; signed-out visitors see credits and the default rates.
+  const policy = useQuery(api.settings.get, signedIn ? {} : 'skip');
 
   const locale = i18n.language;
   const currency = state.status === 'ready' ? state.user.displayCurrency : 'EUR';
@@ -26,6 +28,9 @@ export function useMoney() {
   return {
     locale,
     currency,
+    /** False for visitors without an account: they see credits only. */
+    signedIn,
+    policy,
     packsCredits: policy?.topUpPacksCredits,
     /** "25 credits", "1 credit". */
     credits: (cents: number) =>

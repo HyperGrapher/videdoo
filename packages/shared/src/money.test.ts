@@ -5,6 +5,7 @@ import {
   assertCents,
   centsToCredits,
   creditsToCents,
+  packagePrice,
   splitLessonPrice,
 } from './money';
 
@@ -133,5 +134,45 @@ describe('assertCents', () => {
     expect(() => assertCents(-1)).toThrow(MoneyError);
     expect(() => assertCents(1.5)).toThrow(MoneyError);
     expect(() => assertCents(Number.POSITIVE_INFINITY)).toThrow(MoneyError);
+  });
+});
+
+describe('packagePrice', () => {
+  it('discounts the whole package and rounds the discount down', () => {
+    // 10 lessons at 18.00 = 180.00, 10% off
+    expect(packagePrice(1800, 10, 10)).toEqual({
+      fullCents: 18_000,
+      discountCents: 1800,
+      priceCents: 16_200,
+    });
+    // 5 x 9.99 = 49.95, 15% = 7.4925 -> 7.49
+    expect(packagePrice(999, 5, 15)).toEqual({
+      fullCents: 4995,
+      discountCents: 749,
+      priceCents: 4246,
+    });
+    expect(packagePrice(2000, 20, 0).priceCents).toBe(40_000);
+  });
+
+  it('never goes below zero or above the full price', () => {
+    for (let unit = 0; unit <= 3000; unit += 7) {
+      for (const count of [5, 10, 15, 20]) {
+        for (const pct of [0, 1, 5, 10, 15, 20, 30, 50, 100]) {
+          const { fullCents, discountCents, priceCents } = packagePrice(unit, count, pct);
+          expect(priceCents + discountCents).toBe(fullCents);
+          expect(priceCents).toBeGreaterThanOrEqual(0);
+          expect(priceCents).toBeLessThanOrEqual(fullCents);
+        }
+      }
+    }
+  });
+
+  it('rejects bad input', () => {
+    expect(() => packagePrice(-1, 5, 10)).toThrow(MoneyError);
+    expect(() => packagePrice(1000, 0, 10)).toThrow(MoneyError);
+    expect(() => packagePrice(1000, 2.5, 10)).toThrow(MoneyError);
+    expect(() => packagePrice(1000, 5, -1)).toThrow(MoneyError);
+    expect(() => packagePrice(1000, 5, 101)).toThrow(MoneyError);
+    expect(() => packagePrice(1000, 5, 10.5)).toThrow(MoneyError);
   });
 });
