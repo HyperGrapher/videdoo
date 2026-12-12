@@ -11,10 +11,15 @@
 import type * as admin from "../admin.js";
 import type * as devTools from "../devTools.js";
 import type * as health from "../health.js";
+import type * as ledger from "../ledger.js";
 import type * as lib_auth from "../lib/auth.js";
+import type * as lib_ledger from "../lib/ledger.js";
+import type * as lib_policy from "../lib/policy.js";
 import type * as lib_validators from "../lib/validators.js";
+import type * as settings from "../settings.js";
 import type * as teacher from "../teacher.js";
 import type * as users from "../users.js";
+import type * as wallet from "../wallet.js";
 
 import type {
   ApiFromModules,
@@ -26,10 +31,15 @@ declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   devTools: typeof devTools;
   health: typeof health;
+  ledger: typeof ledger;
   "lib/auth": typeof lib_auth;
+  "lib/ledger": typeof lib_ledger;
+  "lib/policy": typeof lib_policy;
   "lib/validators": typeof lib_validators;
+  settings: typeof settings;
   teacher: typeof teacher;
   users: typeof users;
+  wallet: typeof wallet;
 }>;
 
 /**

@@ -3,6 +3,9 @@ import type {
   DisplayCurrency,
   LearnableLanguage,
   LearningLevel,
+  LedgerAccountKind,
+  LedgerTransactionType,
+  PolicyOverrides,
   Role,
   ThemeChoice,
   UiLanguage,
@@ -44,6 +47,57 @@ export const learnableLanguageValidator = v.union(
   v.literal('tr'),
 );
 
+export const ledgerTransactionTypeValidator = v.union(
+  v.literal('topup'),
+  v.literal('escrow_hold'),
+  v.literal('escrow_release'),
+  v.literal('holdback_release'),
+  v.literal('holdback_penalty'),
+  v.literal('escrow_refund'),
+  v.literal('package_purchase'),
+  v.literal('package_book'),
+  v.literal('package_expire'),
+  v.literal('issue_split'),
+  v.literal('payout_request'),
+  v.literal('payout_paid'),
+  v.literal('admin_adjust'),
+);
+export const ledgerAccountKindValidator = v.union(
+  v.literal('student_wallet'),
+  v.literal('teacher_wallet'),
+  v.literal('package'),
+  v.literal('escrow'),
+  v.literal('holdback'),
+  v.literal('payout'),
+  v.literal('platform_revenue'),
+  v.literal('platform_promo'),
+  v.literal('clearing'),
+);
+
+/**
+ * The settings document's overrides (plan/02 "settings"). Each group is replaced as a whole, so the
+ * admin editor in M14 writes complete groups; what is missing uses the defaults in packages/shared.
+ */
+const commissionRatesValidator = v.object({
+  trial: v.number(),
+  single: v.number(),
+  pack5: v.number(),
+  pack10: v.number(),
+  pack15: v.number(),
+  pack20: v.number(),
+});
+const priceLimitValidator = v.object({ min: v.number(), max: v.number() });
+export const settingsValuesValidator = v.object({
+  commissionBp: v.optional(commissionRatesValidator),
+  holdbackBp: v.optional(v.number()),
+  priceLimitsCents: v.optional(
+    v.object({ professional: priceLimitValidator, community: priceLimitValidator }),
+  ),
+  payoutMinCents: v.optional(v.number()),
+  topUpPacksCredits: v.optional(v.array(v.number())),
+  currencyRates: v.optional(v.object({ EUR: v.number(), USD: v.number(), TRY: v.number() })),
+});
+
 export const learningEntryValidator = v.object({
   language: learnableLanguageValidator,
   level: levelValidator,
@@ -60,5 +114,8 @@ const _same: [
   Same<Infer<typeof userStatusValidator>, UserStatus>,
   Same<Infer<typeof levelValidator>, LearningLevel>,
   Same<Infer<typeof learnableLanguageValidator>, LearnableLanguage>,
-] = [true, true, true, true, true, true, true];
+  Same<Infer<typeof ledgerTransactionTypeValidator>, LedgerTransactionType>,
+  Same<Infer<typeof ledgerAccountKindValidator>, LedgerAccountKind>,
+  Same<Infer<typeof settingsValuesValidator>, PolicyOverrides>,
+] = [true, true, true, true, true, true, true, true, true, true];
 void _same;

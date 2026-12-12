@@ -1,0 +1,60 @@
+import { DEFAULT_CURRENCY_RATES, type CurrencyRates } from './currency';
+import { DEFAULT_HOLDBACK_BP, creditsToCents } from './money';
+
+/**
+ * Policy numbers (plan/03 and plan/04). The admin `settings` document can override each group;
+ * what it does not set falls back to the defaults here. Later milestones add their groups.
+ */
+export interface CommissionRatesBp {
+  trial: number;
+  single: number;
+  pack5: number;
+  pack10: number;
+  pack15: number;
+  pack20: number;
+}
+
+export interface PriceLimitCents {
+  min: number;
+  max: number;
+}
+
+export interface PolicySettings {
+  /** Platform commission per booking kind, in basis points. */
+  commissionBp: CommissionRatesBp;
+  /** Share of the lesson price held back until the recording is settled. */
+  holdbackBp: number;
+  /** Allowed price per lesson by teacher type (decision A5), in credit cents. */
+  priceLimitsCents: { professional: PriceLimitCents; community: PriceLimitCents };
+  /** Smallest payout a teacher may request. */
+  payoutMinCents: number;
+  /** Simulated top-up packs, in whole credits. */
+  topUpPacksCredits: number[];
+  /** Display currency rates: units of currency per credit. */
+  currencyRates: CurrencyRates;
+}
+
+export const DEFAULT_POLICY: PolicySettings = {
+  commissionBp: { trial: 0, single: 2100, pack5: 1900, pack10: 1700, pack15: 1500, pack20: 1500 },
+  holdbackBp: DEFAULT_HOLDBACK_BP,
+  priceLimitsCents: {
+    professional: { min: creditsToCents(10), max: creditsToCents(120) },
+    community: { min: creditsToCents(5), max: creditsToCents(120) },
+  },
+  payoutMinCents: creditsToCents(30),
+  topUpPacksCredits: [10, 25, 50, 100],
+  currencyRates: DEFAULT_CURRENCY_RATES,
+};
+
+/** The settings document's overrides, group by group; missing groups use the defaults. */
+export type PolicyOverrides = Partial<PolicySettings>;
+
+export function resolvePolicy(overrides: PolicyOverrides | null | undefined): PolicySettings {
+  return { ...DEFAULT_POLICY, ...stripUndefined(overrides ?? {}) };
+}
+
+function stripUndefined<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => entry !== undefined),
+  ) as Partial<T>;
+}
