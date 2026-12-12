@@ -1,5 +1,6 @@
 export * from './app-shell';
+export * from './public-shell';
 export * from './nav';
 export * from './logo';
-export type { LanguageOption } from './account-menu';
 export * from './nav-items';
+export type { LanguageOption } from './account-menu';

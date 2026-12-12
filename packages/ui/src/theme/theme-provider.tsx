@@ -10,7 +10,10 @@ import { THEME_STORAGE_KEY, isTheme, resolveDark, type Theme } from './theme';
 
 interface ThemeContextValue {
   theme: Theme;
+  /** The user picked a theme: applies it and calls `onChange`. */
   setTheme: (theme: Theme) => void;
+  /** Applies a theme without calling `onChange`, e.g. one loaded from the account. */
+  applyTheme: (theme: Theme) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -44,7 +47,14 @@ function subscribe(listener: () => void) {
  * The first paint is handled by `themeInitScript`, so this only keeps the class in step afterwards.
  * The server render and hydration use 'system', then the saved choice is read.
  */
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
+export function ThemeProvider({
+  children,
+  onChange,
+}: {
+  children: React.ReactNode;
+  /** Called after the user picks a theme (not for changes made with `applyTheme`), e.g. to save it on the account. */
+  onChange?: (theme: Theme) => void;
+}) {
   const theme = useSyncExternalStore(subscribe, readStoredTheme, () => 'system' as Theme);
 
   useEffect(() => {
@@ -58,7 +68,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => media.removeEventListener('change', apply);
   }, [theme]);
 
-  const setTheme = useCallback((next: Theme) => {
+  const applyTheme = useCallback((next: Theme) => {
     memoryTheme = next;
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next);
@@ -68,7 +78,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     listeners.forEach((listener) => listener());
   }, []);
 
-  const value = useMemo(() => ({ theme, setTheme }), [theme, setTheme]);
+  const setTheme = useCallback(
+    (next: Theme) => {
+      applyTheme(next);
+      onChange?.(next);
+    },
+    [applyTheme, onChange],
+  );
+
+  const value = useMemo(() => ({ theme, setTheme, applyTheme }), [theme, setTheme, applyTheme]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

@@ -1,6 +1,8 @@
 {
   "app": {
-    "name": "videdoo"
+    "greeting": "Hello, {{name}}",
+    "welcomeBanner": "Tell us what you want to learn",
+    "welcomeLink": "Add your learning profile"
   },
   "nav": {
     "home": "Home",
@@ -14,7 +16,18 @@
     "primary": "Main navigation",
     "mobile": "Main sections",
     "open": "Open menu",
-    "close": "Close menu"
+    "close": "Close menu",
+    "requests": "Requests",
+    "calendar": "Calendar",
+    "lessons": "Lessons",
+    "students": "Students",
+    "earnings": "Earnings",
+    "applications": "Applications",
+    "issues": "Issues",
+    "payouts": "Payouts",
+    "ledger": "Ledger",
+    "campaigns": "Campaigns",
+    "users": "Users"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -24,7 +37,11 @@
     "account": "Account menu",
     "language": "Language",
     "theme": "Theme",
-    "rightRail": "Side panels"
+    "rightRail": "Side panels",
+    "signOut": "Sign out",
+    "preferences": "Language and theme",
+    "signIn": "Sign in",
+    "signUp": "Sign up"
   },
   "theme": {
     "light": "Light",
@@ -50,5 +67,92 @@
   "notFound": {
     "title": "Page not found",
     "body": "This page does not exist."
+  },
+  "landing": {
+    "title": "Learn a language with a live 1-on-1 teacher",
+    "subtitle": "Find a teacher, book a lesson and learn in your browser. Every lesson is recorded so you can watch it again.",
+    "signUp": "Create an account",
+    "signIn": "Sign in",
+    "openApp": "Open the app",
+    "stepsTitle": "How it works",
+    "step1Title": "Find a teacher",
+    "step1Body": "Search by language, price and time. Book a trial lesson to start.",
+    "step2Title": "Join in your browser",
+    "step2Body": "No download for students. Lessons are peer to peer and recorded.",
+    "step3Title": "Review and improve",
+    "step3Body": "Watch the recording and use the shared notebook after each lesson."
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "signUpTitle": "Create your account",
+    "adultLabel": "I confirm that I am 18 years old or older",
+    "adultHint": "videdoo lessons are for adults only. Check the box to continue with sign-up.",
+    "adultConfirmTitle": "One more step",
+    "adultConfirmBody": "Please confirm your age to continue.",
+    "adultConfirmButton": "Continue",
+    "loading": "Loading your account…",
+    "error": "We could not set up your account. Please reload the page.",
+    "reload": "Reload",
+    "redirecting": "Redirecting to sign in…"
+  },
+  "noAccess": {
+    "title": "You do not have access to this page",
+    "teacher": "This area is for teachers. Teacher applications open in a later release.",
+    "admin": "This area is for administrators.",
+    "back": "Back to the app"
+  },
+  "teach": {
+    "title": "Teacher home",
+    "body": "Requests, your calendar and uploads will appear here."
+  },
+  "admin": {
+    "title": "Admin home",
+    "body": "Applications, issues and payouts will appear here.",
+    "accessOk": "Server-side admin check passed for {{name}}."
+  },
+  "welcome": {
+    "title": "Welcome to videdoo",
+    "body": "Tell teachers what you want to learn. You can skip this and change it later in Settings.",
+    "skip": "Skip for now",
+    "save": "Save and continue"
+  },
+  "settings": {
+    "title": "Settings",
+    "preferencesTitle": "Preferences",
+    "language": "Language",
+    "timeZone": "Time zone",
+    "currency": "Display currency",
+    "save": "Save changes",
+    "saved": "Saved",
+    "saveFailed": "Could not save. Try again.",
+    "learningTitle": "Learning profile",
+    "learningBody": "Shown to teachers you book, so they can prepare."
+  },
+  "learning": {
+    "language": "Language",
+    "level": "Level",
+    "levelHint": "Your own estimate is fine.",
+    "goals": "Goals (optional)",
+    "goalsPlaceholder": "For example: speak with colleagues, pass the B2 exam",
+    "add": "Add a language",
+    "remove": "Remove {{language}}",
+    "empty": "No languages yet.",
+    "entry": "Language {{n}}",
+    "levels": {
+      "A1": "A1 (beginner)",
+      "A2": "A2",
+      "B1": "B1",
+      "B2": "B2",
+      "C1": "C1",
+      "C2": "C2 (proficient)",
+      "unsure": "Not sure"
+    },
+    "errors": {
+      "duplicate": "Each language can be added only once.",
+      "goalsTooLong": "Goals can be at most 500 characters."
+    }
+  },
+  "form": {
+    "required": "This field is required"
   }
 }

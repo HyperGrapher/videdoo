@@ -1,6 +1,8 @@
 {
   "app": {
-    "name": "videdoo"
+    "greeting": "Merhaba, {{name}}",
+    "welcomeBanner": "Ne öğrenmek istediğini anlat",
+    "welcomeLink": "Öğrenme profilini ekle"
   },
   "nav": {
     "home": "Ana sayfa",
@@ -14,7 +16,18 @@
     "primary": "Ana gezinme",
     "mobile": "Ana bölümler",
     "open": "Menüyü aç",
-    "close": "Menüyü kapat"
+    "close": "Menüyü kapat",
+    "requests": "Talepler",
+    "calendar": "Takvim",
+    "lessons": "Dersler",
+    "students": "Öğrenciler",
+    "earnings": "Kazançlar",
+    "applications": "Başvurular",
+    "issues": "Sorunlar",
+    "payouts": "Ödemeler",
+    "ledger": "Defter kayıtları",
+    "campaigns": "Kampanyalar",
+    "users": "Kullanıcılar"
   },
   "shell": {
     "skipToContent": "İçeriğe geç",
@@ -24,7 +37,11 @@
     "account": "Hesap menüsü",
     "language": "Dil",
     "theme": "Tema",
-    "rightRail": "Yan paneller"
+    "rightRail": "Yan paneller",
+    "signOut": "Çıkış yap",
+    "preferences": "Dil ve tema",
+    "signIn": "Giriş yap",
+    "signUp": "Kayıt ol"
   },
   "theme": {
     "light": "Açık",
@@ -50,5 +67,92 @@
   "notFound": {
     "title": "Sayfa bulunamadı",
     "body": "Bu sayfa mevcut değil."
+  },
+  "landing": {
+    "title": "Canlı birebir öğretmenle yeni bir dil öğren",
+    "subtitle": "Bir öğretmen bul, ders rezerve et ve tarayıcından öğren. Her ders kaydedilir, istediğin zaman tekrar izleyebilirsin.",
+    "signUp": "Hesap oluştur",
+    "signIn": "Giriş yap",
+    "openApp": "Uygulamayı aç",
+    "stepsTitle": "Nasıl çalışır",
+    "step1Title": "Öğretmen bul",
+    "step1Body": "Dile, fiyata ve saate göre ara. Başlamak için deneme dersi rezerve et.",
+    "step2Title": "Tarayıcından katıl",
+    "step2Body": "Öğrenciler için indirme yok. Dersler doğrudan bağlantıyla yapılır ve kaydedilir.",
+    "step3Title": "Tekrar et, geliş",
+    "step3Body": "Her dersten sonra kaydı izle ve ortak defteri kullan."
+  },
+  "auth": {
+    "signInTitle": "Giriş yap",
+    "signUpTitle": "Hesabını oluştur",
+    "adultLabel": "18 yaşında veya daha büyük olduğumu onaylıyorum",
+    "adultHint": "videdoo dersleri yalnızca yetişkinler içindir. Kayıt olmaya devam etmek için kutuyu işaretle.",
+    "adultConfirmTitle": "Bir adım daha",
+    "adultConfirmBody": "Devam etmek için yaşını onayla.",
+    "adultConfirmButton": "Devam et",
+    "loading": "Hesabın yükleniyor…",
+    "error": "Hesabın hazırlanamadı. Lütfen sayfayı yenile.",
+    "reload": "Yenile",
+    "redirecting": "Girişe yönlendiriliyor…"
+  },
+  "noAccess": {
+    "title": "Bu sayfaya erişimin yok",
+    "teacher": "Bu alan öğretmenler içindir. Öğretmen başvuruları sonraki sürümde açılacak.",
+    "admin": "Bu alan yöneticiler içindir.",
+    "back": "Uygulamaya dön"
+  },
+  "teach": {
+    "title": "Öğretmen ana sayfası",
+    "body": "Talepler, takvimin ve yüklemelerin burada görünecek."
+  },
+  "admin": {
+    "title": "Yönetici ana sayfası",
+    "body": "Başvurular, sorunlar ve ödemeler burada görünecek.",
+    "accessOk": "{{name}} için sunucu tarafı yönetici denetimi geçti."
+  },
+  "welcome": {
+    "title": "videdoo'ya hoş geldin",
+    "body": "Öğretmenlere ne öğrenmek istediğini anlat. Bunu atlayabilir, daha sonra Ayarlar'dan değiştirebilirsin.",
+    "skip": "Şimdilik atla",
+    "save": "Kaydet ve devam et"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "preferencesTitle": "Tercihler",
+    "language": "Dil",
+    "timeZone": "Saat dilimi",
+    "currency": "Gösterilecek para birimi",
+    "save": "Değişiklikleri kaydet",
+    "saved": "Kaydedildi",
+    "saveFailed": "Kaydedilemedi. Tekrar dene.",
+    "learningTitle": "Öğrenme profili",
+    "learningBody": "Ders aldığın öğretmenlere gösterilir, böylece derse hazırlanabilirler."
+  },
+  "learning": {
+    "language": "Dil",
+    "level": "Seviye",
+    "levelHint": "Kendi tahminin yeterli.",
+    "goals": "Hedefler (isteğe bağlı)",
+    "goalsPlaceholder": "Örneğin: iş arkadaşlarımla konuşmak, B2 sınavını geçmek",
+    "add": "Dil ekle",
+    "remove": "{{language}} dilini kaldır",
+    "empty": "Henüz dil eklenmedi.",
+    "entry": "{{n}}. dil",
+    "levels": {
+      "A1": "A1 (başlangıç)",
+      "A2": "A2",
+      "B1": "B1",
+      "B2": "B2",
+      "C1": "C1",
+      "C2": "C2 (ileri)",
+      "unsure": "Emin değilim"
+    },
+    "errors": {
+      "duplicate": "Her dil yalnızca bir kez eklenebilir.",
+      "goalsTooLong": "Hedefler en fazla 500 karakter olabilir."
+    }
+  },
+  "form": {
+    "required": "Bu alan zorunlu"
   }
 }

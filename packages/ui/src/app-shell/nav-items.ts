@@ -1,40 +1,136 @@
 import {
+  BadgeCheckIcon,
+  BanknoteIcon,
   BookOpenIcon,
   CalendarIcon,
+  FlagIcon,
   GraduationCapIcon,
   HomeIcon,
+  InboxIcon,
+  MegaphoneIcon,
   MessageCircleIcon,
+  ReceiptTextIcon,
   SearchIcon,
   SettingsIcon,
+  UsersIcon,
   WalletIcon,
 } from 'lucide-react';
+import type { Role } from '@videdoo/shared';
 import type { NavItem } from './nav';
 
 type Translate = (key: string) => string;
 
 /**
- * Student sections from plan/08, as placeholders until the pages exist.
- * Links point at in-page anchors for now so no item leads to a missing route.
+ * Sections per role (plan/08). Items without a page yet link to an anchor on the role's home page,
+ * so no item leads to a missing route; they get real routes in later milestones.
  */
 export function studentNavItems(t: Translate): NavItem[] {
   return [
-    { id: 'home', label: t('nav.home'), href: '/', icon: HomeIcon },
+    { id: 'home', label: t('nav.home'), href: '/app', icon: HomeIcon, tab: true },
     {
       id: 'find-teachers',
       label: t('nav.findTeachers'),
-      href: '/#find-teachers',
+      href: '/app#find-teachers',
       icon: SearchIcon,
+      tab: true,
     },
-    { id: 'my-lessons', label: t('nav.myLessons'), href: '/#my-lessons', icon: CalendarIcon },
+    {
+      id: 'my-lessons',
+      label: t('nav.myLessons'),
+      href: '/app#my-lessons',
+      icon: CalendarIcon,
+      tab: true,
+    },
     {
       id: 'my-teachers',
       label: t('nav.myTeachers'),
-      href: '/#my-teachers',
+      href: '/app#my-teachers',
       icon: GraduationCapIcon,
     },
-    { id: 'notebook', label: t('nav.notebook'), href: '/#notebook', icon: BookOpenIcon },
-    { id: 'messages', label: t('nav.messages'), href: '/#messages', icon: MessageCircleIcon },
-    { id: 'wallet', label: t('nav.wallet'), href: '/#wallet', icon: WalletIcon },
-    { id: 'settings', label: t('nav.settings'), href: '/#settings', icon: SettingsIcon },
+    { id: 'notebook', label: t('nav.notebook'), href: '/app#notebook', icon: BookOpenIcon },
+    {
+      id: 'messages',
+      label: t('nav.messages'),
+      href: '/app#messages',
+      icon: MessageCircleIcon,
+      tab: true,
+    },
+    { id: 'wallet', label: t('nav.wallet'), href: '/app#wallet', icon: WalletIcon, tab: true },
+    { id: 'settings', label: t('nav.settings'), href: '/app/settings', icon: SettingsIcon },
   ];
+}
+
+export function teacherNavItems(t: Translate): NavItem[] {
+  return [
+    { id: 'home', label: t('nav.home'), href: '/teach', icon: HomeIcon, tab: true },
+    {
+      id: 'requests',
+      label: t('nav.requests'),
+      href: '/teach#requests',
+      icon: InboxIcon,
+      tab: true,
+    },
+    {
+      id: 'calendar',
+      label: t('nav.calendar'),
+      href: '/teach#calendar',
+      icon: CalendarIcon,
+      tab: true,
+    },
+    {
+      id: 'lessons',
+      label: t('nav.lessons'),
+      href: '/teach#lessons',
+      icon: BookOpenIcon,
+      tab: true,
+    },
+    { id: 'students', label: t('nav.students'), href: '/teach#students', icon: GraduationCapIcon },
+    {
+      id: 'earnings',
+      label: t('nav.earnings'),
+      href: '/teach#earnings',
+      icon: WalletIcon,
+      tab: true,
+    },
+    { id: 'settings', label: t('nav.settings'), href: '/app/settings', icon: SettingsIcon },
+  ];
+}
+
+export function adminNavItems(t: Translate): NavItem[] {
+  return [
+    { id: 'home', label: t('nav.home'), href: '/admin', icon: HomeIcon, tab: true },
+    {
+      id: 'applications',
+      label: t('nav.applications'),
+      href: '/admin#applications',
+      icon: BadgeCheckIcon,
+      tab: true,
+    },
+    { id: 'lessons', label: t('nav.lessons'), href: '/admin#lessons', icon: BookOpenIcon },
+    { id: 'issues', label: t('nav.issues'), href: '/admin#issues', icon: FlagIcon, tab: true },
+    {
+      id: 'payouts',
+      label: t('nav.payouts'),
+      href: '/admin#payouts',
+      icon: BanknoteIcon,
+      tab: true,
+    },
+    { id: 'ledger', label: t('nav.ledger'), href: '/admin#ledger', icon: ReceiptTextIcon },
+    { id: 'campaigns', label: t('nav.campaigns'), href: '/admin#campaigns', icon: MegaphoneIcon },
+    { id: 'users', label: t('nav.users'), href: '/admin#users', icon: UsersIcon, tab: true },
+    { id: 'settings', label: t('nav.settings'), href: '/app/settings', icon: SettingsIcon },
+  ];
+}
+
+const builders: Record<
+  Exclude<Role, 'admin' | 'teacher'> | 'teacher' | 'admin',
+  (t: Translate) => NavItem[]
+> = {
+  student: studentNavItems,
+  teacher: teacherNavItems,
+  admin: adminNavItems,
+};
+
+export function navItemsFor(role: Role, t: Translate): NavItem[] {
+  return builders[role](t);
 }
