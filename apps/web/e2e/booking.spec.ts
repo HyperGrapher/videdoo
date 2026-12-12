@@ -1,0 +1,470 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Browser, BrowserContext, Page } from '@playwright/test';
+import { convexRun } from './support/clerk-users';
+import { authTest as test, chooseTheme, expect, signInAs } from './support/fixtures';
+
+async function noAxeViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
+  ).toEqual([]);
+}
+
+interface TeacherOptions {
+  instant?: boolean;
+  trial?: boolean;
+  alwaysAvailable?: boolean;
+  admin?: boolean;
+}
+
+/**
+ * The second browser session: the admin account becomes a listed teacher (24/7 schedule unless
+ * told otherwise), and optionally keeps the admin role for the campaigns page.
+ */
+async function teacherSession(browser: Browser, baseURL: string, options: TeacherOptions = {}) {
+  const context = await browser.newContext({ baseURL, colorScheme: 'light' });
+  const page = await context.newPage();
+  await signInAs(page, 'admin', '/app');
+  await expect(page.locator('main h1')).toBeVisible();
+  convexRun('devTools:makeTeacher', {
+    clerkId: process.env['E2E_ADMIN_ID'],
+    headline: 'Friendly Turkish for travellers',
+    lesson25Cents: 1000,
+    lesson50Cents: 2000,
+    alwaysAvailable: options.alwaysAvailable ?? true,
+    instantBooking: options.instant ?? false,
+    ...(options.trial ? { trial25Cents: 500 } : {}),
+  });
+  if (options.admin) {
+    convexRun('devTools:setRoles', {
+      clerkId: process.env['E2E_ADMIN_ID'],
+      roles: ['student', 'teacher', 'admin'],
+    });
+  }
+  await page.goto(options.admin ? '/admin/campaigns' : '/teach/requests');
+  return { page, context };
+}
+
+async function topUp(page: Page, credits: 25 | 50 | 100) {
+  await page.goto(`/app/wallet/top-up?credits=${credits}`);
+  await page.getByRole('button', { name: /^Pay / }).click();
+  await expect(page).toHaveURL(/\/app\/wallet\?added=/);
+  await expect(page.getByTestId('wallet-balance')).toContainText('credits');
+}
+
+const wallet = (page: Page) => page.getByTestId('wallet-badge');
+
+async function openTeacher(page: Page) {
+  await page.goto('/teachers');
+  await page
+    .getByRole('link', { name: /Ada Admin/ })
+    .first()
+    .click();
+  await expect(page.getByTestId('teacher-name')).toHaveText('Ada Admin');
+  await expect(page.getByTestId('booking-panel')).toBeVisible();
+}
+
+/** Picks "Single lesson", 50 minutes and the first free time, in the given week (0 = this one). */
+async function pickSingle50(page: Page, week = 0) {
+  const panel = page.getByTestId('booking-panel');
+  const single = panel.getByRole('radio', { name: 'Single lesson' });
+  if (await single.count()) await single.check();
+  await panel.getByRole('radio', { name: '50 minutes' }).check();
+  for (let i = 0; i < week; i++) await panel.getByRole('button', { name: 'Next week' }).click();
+  await panel.getByTestId('slot').first().click();
+}
+
+const CAMPAIGN_NAME = 'E2E welcome students';
+
+test.describe('booking', () => {
+  test.beforeEach(() => {
+    // Campaigns are not tied to an account; remove the one the campaign test creates.
+    convexRun('devTools:deleteCampaignsNamed', { name: CAMPAIGN_NAME });
+    convexRun('devTools:deleteUser', { clerkId: process.env['E2E_STUDENT_ID'] });
+    convexRun('devTools:deleteUser', { clerkId: process.env['E2E_ADMIN_ID'] });
+  });
+
+  test('request a lesson, the teacher accepts, the student cancels and gets the credits back', async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    test.setTimeout(180_000);
+    await signInAs(page, 'student', '/app');
+    await expect(page.locator('main h1')).toBeVisible();
+    const teacher = await teacherSession(browser, baseURL!);
+    await topUp(page, 100);
+
+    await openTeacher(page);
+    await expect(page.getByText('The teacher has up to 48 hours to answer.')).toBeVisible();
+    await pickSingle50(page, 1);
+    await page.getByLabel('Note for the teacher (optional)').fill('I want to practise travel talk');
+    await expect(page.getByTestId('booking-price')).toContainText('20 credits');
+    await page.getByTestId('booking-submit').click();
+    await expect(page.getByTestId('booking-done')).toContainText(
+      'Your request was sent to Ada Admin',
+    );
+    await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 80 credits');
+
+    // The teacher sees the request with the note and accepts it.
+    await teacher.page.reload();
+    const request = teacher.page.getByTestId('lesson-card');
+    await expect(request).toHaveCount(1);
+    await expect(request.getByTestId('lesson-note')).toHaveText('I want to practise travel talk');
+    await expect(request.getByTestId('lesson-status')).toHaveText('Requested');
+    await request.getByTestId('accept').click();
+    await expect(teacher.page.getByTestId('no-requests')).toBeVisible();
+    await teacher.page.goto('/teach/lessons');
+    await expect(teacher.page.getByTestId('lesson-status')).toHaveText('Confirmed');
+
+    // The student sees it confirmed, then cancels (it is more than 24 hours away).
+    await page.goto('/app/lessons');
+    const lesson = page.getByTestId('lesson-card');
+    await expect(lesson.getByTestId('lesson-status')).toHaveText('Confirmed');
+    await expect(lesson).toContainText('Turkish with Ada Admin');
+    await lesson.getByTestId('cancel').click();
+    await lesson.getByLabel('Reason (optional)').fill('Plans changed');
+    await lesson.getByTestId('confirm-cancel').click();
+    await expect(lesson.getByTestId('lesson-status')).toHaveText('Cancelled by student');
+    await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 100 credits');
+
+    // The slot is free again.
+    await teacher.page.goto('/teach/lessons');
+    await expect(teacher.page.getByTestId('lesson-status')).toHaveText('Cancelled by student');
+    await teacher.context.close();
+  });
+
+  test('instant booking confirms at once; the teacher then shows under My teachers', async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    test.setTimeout(150_000);
+    await signInAs(page, 'student', '/app');
+    await expect(page.locator('main h1')).toBeVisible();
+    const teacher = await teacherSession(browser, baseURL!, { instant: true });
+    await topUp(page, 50);
+
+    await openTeacher(page);
+    await pickSingle50(page);
+    await page.getByTestId('booking-submit').click();
+    await expect(page.getByTestId('booking-done')).toContainText(
+      'Your lesson with Ada Admin is booked',
+    );
+
+    await page.goto('/app/lessons');
+    await expect(page.getByTestId('lesson-status')).toHaveText('Confirmed');
+    // Within 24 hours the student cannot cancel; the page says so. (The first free time is soon.)
+    await expect(page.getByTestId('cancel')).toHaveCount(0);
+    await expect(page.getByText('cannot be cancelled within 24 hours')).toBeVisible();
+
+    await page.goto('/app/teachers');
+    const mine = page.getByTestId('my-teacher');
+    await expect(mine).toContainText('Ada Admin');
+    await expect(mine).toContainText('1 lesson');
+    await mine.getByRole('link', { name: 'Book again' }).click();
+    await expect(page.getByTestId('teacher-name')).toHaveText('Ada Admin');
+
+    // The teacher was told, and can cancel at any time with a full refund.
+    await teacher.page.goto('/teach');
+    await expect(teacher.page.getByTestId('notifications-card')).toContainText(
+      'Ela Student booked a lesson',
+    );
+    await teacher.page.goto('/teach/lessons');
+    await teacher.page.getByTestId('cancel').click();
+    await teacher.page.getByTestId('confirm-cancel').click();
+    await expect(teacher.page.getByTestId('lesson-status')).toHaveText('Cancelled by teacher');
+    await page.goto('/app');
+    await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 50 credits');
+    await expect(page.getByTestId('notifications-card')).toContainText('cancelled the lesson');
+    await teacher.context.close();
+  });
+
+  test('declining a request gives the credits back', async ({ page, browser, baseURL }) => {
+    test.setTimeout(150_000);
+    await signInAs(page, 'student', '/app');
+    await expect(page.locator('main h1')).toBeVisible();
+    const teacher = await teacherSession(browser, baseURL!);
+    await topUp(page, 25);
+    await openTeacher(page);
+    await pickSingle50(page);
+    await page.getByTestId('booking-submit').click();
+    await expect(page.getByTestId('booking-done')).toBeVisible();
+    await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 5 credits');
+
+    await teacher.page.reload();
+    await teacher.page.getByTestId('decline').click();
+    await expect(teacher.page.getByTestId('no-requests')).toBeVisible();
+
+    await page.goto('/app/lessons');
+    await expect(page.getByTestId('lesson-status')).toHaveText('Declined');
+    await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 25 credits');
+    await teacher.context.close();
+  });
+
+  test('the teacher proposes another time and the student accepts it', async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    test.setTimeout(150_000);
+    await signInAs(page, 'student', '/app');
+    await expect(page.locator('main h1')).toBeVisible();
+    const teacher = await teacherSession(browser, baseURL!);
+    await topUp(page, 25);
+    await openTeacher(page);
+    await pickSingle50(page);
+    await page.getByTestId('booking-submit').click();
+    await expect(page.getByTestId('booking-done')).toBeVisible();
+
+    await teacher.page.reload();
+    await teacher.page.getByTestId('propose').click();
+    await teacher.page.getByRole('button', { name: 'Next week' }).click();
+    await teacher.page.getByTestId('slot').first().click();
+    await teacher.page.getByTestId('send-proposal').click();
+    await expect(teacher.page.getByTestId('lesson-proposal')).toContainText('You proposed');
+
+    await page.goto('/app/lessons');
+    await expect(page.getByTestId('lesson-proposal')).toContainText('Ada Admin proposes');
+    const before = await page.getByTestId('lesson-time').textContent();
+    await page.getByRole('button', { name: 'Accept new time' }).click();
+    await expect(page.getByTestId('lesson-status')).toHaveText('Confirmed');
+    await expect(page.getByTestId('lesson-time')).not.toHaveText(before ?? '');
+    await teacher.context.close();
+  });
+
+  test('without enough credits the panel says so', async ({ page, browser, baseURL }) => {
+    test.setTimeout(120_000);
+    await signInAs(page, 'student', '/app');
+    await expect(page.locator('main h1')).toBeVisible();
+    const teacher = await teacherSession(browser, baseURL!);
+    await openTeacher(page);
+    await expect(page.getByTestId('booking-insufficient')).toContainText(
+      'You do not have enough credits.',
+    );
+    await pickSingle50(page);
+    await page.getByTestId('booking-submit').click();
+    await expect(page.getByTestId('booking-error')).toContainText(
+      'You do not have enough credits.',
+    );
+    await teacher.context.close();
+  });
+
+  test('a trial lesson is offered once per teacher', async ({ page, browser, baseURL }) => {
+    test.setTimeout(150_000);
+    await signInAs(page, 'student', '/app');
+    await expect(page.locator('main h1')).toBeVisible();
+    const teacher = await teacherSession(browser, baseURL!, { trial: true, instant: true });
+    await topUp(page, 25);
+    await openTeacher(page);
+    const panel = page.getByTestId('booking-panel');
+    await expect(panel.getByRole('radio', { name: 'Trial lesson' })).toBeChecked();
+    await expect(page.getByTestId('booking-price')).toContainText('5 credits');
+    await expect(panel.getByLabel('What would you like to work on?')).toBeVisible();
+    await panel.getByTestId('slot').first().click();
+    await page.getByTestId('booking-submit').click();
+    await expect(page.getByTestId('booking-done')).toBeVisible();
+    await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 20 credits');
+
+    await page.reload();
+    await panel.getByTestId('slot').nth(5).click();
+    await page.getByTestId('booking-submit').click();
+    await expect(page.getByTestId('booking-error')).toContainText('You already had a trial lesson');
+    await teacher.context.close();
+  });
+
+  test('a teacher sets weekly hours and students only see those days', async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    test.setTimeout(150_000);
+    await signInAs(page, 'student', '/app');
+    await expect(page.locator('main h1')).toBeVisible();
+    const teacher = await teacherSession(browser, baseURL!, { alwaysAvailable: false });
+    await teacher.page.goto('/teach/availability');
+    await expect(
+      teacher.page.getByRole('heading', { level: 1, name: 'Availability' }),
+    ).toBeVisible();
+
+    // No hours yet: nothing to book.
+    await openTeacher(page);
+    await expect(page.getByTestId('slots-empty')).toBeVisible();
+
+    const monday = teacher.page.getByTestId('day-1');
+    await expect(monday).toContainText('Not available');
+    await monday.getByRole('button', { name: 'Add hours on Monday' }).click();
+    await monday.getByLabel('From').fill('09:00');
+    await monday.getByLabel('To').fill('12:00');
+    // Overlapping hours on one day are refused.
+    await monday.getByRole('button', { name: 'Add hours on Monday' }).click();
+    await teacher.page.getByTestId('availability-save').click();
+    await expect(teacher.page.getByText('Windows on the same day cannot overlap.')).toBeVisible();
+    await monday.getByRole('button', { name: 'Remove hours on Monday' }).last().click();
+    await teacher.page.getByTestId('availability-save').click();
+    await expect(teacher.page.getByTestId('availability-saved')).toBeVisible();
+
+    // A day off.
+    await teacher.page.getByRole('combobox', { name: 'Type' }).click();
+    await teacher.page.getByRole('option', { name: 'Not available' }).click();
+    await teacher.page.getByLabel('From', { exact: true }).last().fill('2030-01-07T00:00');
+    await teacher.page.getByLabel('To', { exact: true }).last().fill('2030-01-08T00:00');
+    await teacher.page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(teacher.page.getByTestId('exceptions')).toContainText('Not available');
+    await teacher.page.getByTestId('exceptions').getByRole('button', { name: 'Remove' }).click();
+    await expect(teacher.page.getByText('No days off or extra hours.')).toBeVisible();
+
+    await openTeacher(page);
+    await page.getByTestId('booking-panel').getByRole('button', { name: 'Next week' }).click();
+    const legends = page.getByTestId('slots-picker').locator('legend');
+    await expect(legends).toHaveCount(1);
+    await expect(legends.first()).toContainText(/^Monday/);
+    await expect(page.getByTestId('slot')).toHaveCount(5); // 09:00 … 11:00 for a 25-minute trial or 50-minute lesson
+    await teacher.context.close();
+  });
+
+  test('buy a package and book a lesson from it', async ({ page, browser, baseURL }) => {
+    test.setTimeout(150_000);
+    await signInAs(page, 'student', '/app');
+    await expect(page.locator('main h1')).toBeVisible();
+    const teacher = await teacherSession(browser, baseURL!, { instant: true });
+    await topUp(page, 100);
+    await openTeacher(page);
+
+    const packages = page.getByTestId('package-purchase');
+    const five = packages.getByRole('listitem').filter({ hasText: '5 lessons of 50 minutes' });
+    await expect(five).toContainText('95 credits');
+    await five.getByRole('button', { name: 'Buy package' }).click();
+    await five.getByRole('button', { name: 'Pay 95 credits' }).click();
+    await expect(page.getByTestId('package-message')).toContainText('Package bought');
+    await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 5 credits');
+
+    // The booking panel now offers the package.
+    const panel = page.getByTestId('booking-panel');
+    await panel.getByRole('radio', { name: /From my package \(5 left\)/ }).check();
+    await panel.getByRole('radio', { name: '50 minutes' }).check();
+    await panel.getByTestId('slot').first().click();
+    await expect(page.getByTestId('booking-price')).toContainText('19 credits');
+    await page.getByTestId('booking-submit').click();
+    await expect(page.getByTestId('booking-done')).toBeVisible();
+    await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 5 credits'); // paid from the package
+
+    await page.goto('/app/lessons');
+    await expect(page.getByTestId('packages-card')).toContainText(
+      '4 of 5 lessons of 50 minutes left',
+    );
+    await expect(page.getByTestId('packages-card')).toContainText('Ada Admin');
+    await page.getByRole('button', { name: 'Extend by 3 months' }).click();
+    await expect(page.getByRole('button', { name: 'Extend by 3 months' })).toHaveCount(0);
+    await teacher.context.close();
+  });
+
+  test('an admin creates and turns off a commission campaign', async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    test.setTimeout(120_000);
+    await signInAs(page, 'student', '/app'); // the student account must exist before anything else
+    const admin = await teacherSession(browser, baseURL!, { admin: true });
+    const form = admin.page.getByTestId('campaign-form');
+    await expect(admin.page.getByTestId('no-campaigns')).toBeVisible();
+
+    // Both limits empty is refused.
+    await form.getByLabel('Name').fill(CAMPAIGN_NAME);
+    await form.getByLabel('First day').fill('2030-01-01');
+    await form.getByLabel('Last day').fill('2030-03-01');
+    await form.getByLabel('New students: registered within (days)').fill('');
+    await form.getByTestId('campaign-create').click();
+    await expect(form.getByText('Set at least one limit.')).toBeVisible();
+
+    await form.getByLabel('New students: registered within (days)').fill('30');
+    await form.getByLabel('Single lesson (default 21%)').fill('12');
+    await form.getByTestId('campaign-create').click();
+    const campaign = admin.page.getByTestId('campaign');
+    await expect(campaign).toContainText(CAMPAIGN_NAME);
+    await expect(campaign).toContainText('students registered within 30 days');
+    await expect(campaign).toContainText('Single 12%');
+    await expect(campaign).toContainText('Active');
+    await campaign.getByRole('button', { name: 'Turn off' }).click();
+    await expect(campaign).toContainText('Off');
+    await admin.context.close();
+  });
+
+  test('students and teachers cannot open the other roles’ pages', async ({ page }) => {
+    await signInAs(page, 'student', '/admin/campaigns');
+    await expect(page.getByTestId('no-access')).toBeVisible();
+    await page.goto('/teach/availability');
+    await expect(page.getByTestId('no-access')).toBeVisible();
+  });
+
+  test.describe('accessibility', () => {
+    for (const theme of ['Light', 'Dark'] as const) {
+      test(`booking pages have no axe violations in the ${theme} theme`, async ({
+        page,
+        browser,
+        baseURL,
+      }) => {
+        test.setTimeout(240_000);
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await signInAs(page, 'student', '/app');
+        await expect(page.locator('main h1')).toBeVisible();
+        await chooseTheme(page, theme);
+        const teacher = await teacherSession(browser, baseURL!, { instant: true, trial: true });
+        await teacher.page.getByRole('button', { name: 'Account menu' }).click();
+        await teacher.page.getByRole('menuitemradio', { name: theme }).click();
+        await teacher.page.keyboard.press('Escape');
+        await topUp(page, 100);
+
+        await openTeacher(page);
+        // Next week, so the lesson is more than 24 hours away and can still be moved or cancelled.
+        await page.getByTestId('booking-panel').getByRole('button', { name: 'Next week' }).click();
+        await page.getByTestId('booking-panel').getByTestId('slot').first().click();
+        await page.getByLabel('What would you like to work on?').fill('Travel');
+        await noAxeViolations(page);
+        await page.getByTestId('booking-submit').click();
+        await expect(page.getByTestId('booking-done')).toBeVisible();
+        await noAxeViolations(page);
+
+        for (const path of ['/app/lessons', '/app/teachers', '/app']) {
+          await page.goto(path);
+          await expect(page.locator('main h1')).toBeVisible();
+          await noAxeViolations(page);
+        }
+        await page.goto('/app/lessons');
+        await page.getByTestId('propose').click();
+        await expect(
+          page.locator('[data-testid^="propose-"][data-testid$="-picker"]').first(),
+        ).toBeVisible();
+        await noAxeViolations(page);
+
+        for (const path of ['/teach/availability', '/teach/requests', '/teach/lessons']) {
+          await teacher.page.goto(path);
+          await expect(teacher.page.locator('main h1')).toBeVisible();
+          await noAxeViolations(teacher.page);
+        }
+        await teacher.page.goto('/teach/lessons');
+        await teacher.page.getByTestId('propose').click();
+        await expect(
+          teacher.page.locator('[data-testid^="propose-"][data-testid$="-picker"]').first(),
+        ).toBeVisible();
+        await noAxeViolations(teacher.page);
+
+        convexRun('devTools:setRoles', {
+          clerkId: process.env['E2E_ADMIN_ID'],
+          roles: ['student', 'teacher', 'admin'],
+        });
+        await teacher.page.goto('/admin/campaigns');
+        await expect(teacher.page.locator('main h1')).toBeVisible();
+        await noAxeViolations(teacher.page);
+        await closeAll(teacher.context);
+      });
+    }
+  });
+});
+
+async function closeAll(context: BrowserContext) {
+  await context.close();
+}

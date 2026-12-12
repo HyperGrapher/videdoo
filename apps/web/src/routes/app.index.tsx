@@ -2,6 +2,8 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
 import { HealthCard } from '~/components/health-card';
+import { NotificationsCard } from '~/components/notifications-card';
+import { PackagesCard } from '~/components/packages-card';
 import { BalanceCard } from '~/components/wallet-card';
 import { useCurrentUser } from '~/components/current-user';
 import { RouterLink } from '~/components/router-link';
@@ -34,6 +36,8 @@ function StudentHome() {
         </Card>
       ) : null}
       <BalanceCard />
+      <PackagesCard />
+      <NotificationsCard />
       <HealthCard />
       {[1, 2].map((n) => (
         <Card key={n}>

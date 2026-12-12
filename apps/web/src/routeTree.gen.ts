@@ -15,13 +15,19 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as BecomeATeacherRouteImport } from './routes/become-a-teacher'
 import { Route as TeachRouteImport } from './routes/teach'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminCampaignsRouteImport } from './routes/admin.campaigns'
 import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppLessonsRouteImport } from './routes/app.lessons'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as AppTeachersRouteImport } from './routes/app.teachers'
 import { Route as AppWelcomeRouteImport } from './routes/app.welcome'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
 import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as TeachIndexRouteImport } from './routes/teach.index'
+import { Route as TeachAvailabilityRouteImport } from './routes/teach.availability'
+import { Route as TeachLessonsRouteImport } from './routes/teach.lessons'
 import { Route as TeachPricingRouteImport } from './routes/teach.pricing'
+import { Route as TeachRequestsRouteImport } from './routes/teach.requests'
 import { Route as TeachApplyRouteImport } from './routes/teach_.apply'
 import { Route as TeachersIndexRouteImport } from './routes/teachers.index'
 import { Route as TeachersTeacherIdRouteImport } from './routes/teachers.$teacherId'
@@ -60,14 +66,29 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminCampaignsRoute = AdminCampaignsRouteImport.update({
+  id: '/campaigns',
+  path: '/campaigns',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLessonsRoute = AppLessonsRouteImport.update({
+  id: '/lessons',
+  path: '/lessons',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTeachersRoute = AppTeachersRouteImport.update({
+  id: '/teachers',
+  path: '/teachers',
   getParentRoute: () => AppRoute,
 } as any)
 const AppWelcomeRoute = AppWelcomeRouteImport.update({
@@ -90,9 +111,24 @@ const TeachIndexRoute = TeachIndexRouteImport.update({
   path: '/',
   getParentRoute: () => TeachRoute,
 } as any)
+const TeachAvailabilityRoute = TeachAvailabilityRouteImport.update({
+  id: '/availability',
+  path: '/availability',
+  getParentRoute: () => TeachRoute,
+} as any)
+const TeachLessonsRoute = TeachLessonsRouteImport.update({
+  id: '/lessons',
+  path: '/lessons',
+  getParentRoute: () => TeachRoute,
+} as any)
 const TeachPricingRoute = TeachPricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => TeachRoute,
+} as any)
+const TeachRequestsRoute = TeachRequestsRouteImport.update({
+  id: '/requests',
+  path: '/requests',
   getParentRoute: () => TeachRoute,
 } as any)
 const TeachApplyRoute = TeachApplyRouteImport.update({
@@ -138,11 +174,17 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteWithChildren
   '/become-a-teacher': typeof BecomeATeacherRoute
   '/teach': typeof TeachRouteWithChildren
+  '/admin/campaigns': typeof AdminCampaignsRoute
+  '/app/lessons': typeof AppLessonsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/app/teachers': typeof AppTeachersRoute
   '/app/welcome': typeof AppWelcomeRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/teach/availability': typeof TeachAvailabilityRoute
+  '/teach/lessons': typeof TeachLessonsRoute
   '/teach/pricing': typeof TeachPricingRoute
+  '/teach/requests': typeof TeachRequestsRoute
   '/teach/apply': typeof TeachApplyRoute
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -157,11 +199,17 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/become-a-teacher': typeof BecomeATeacherRoute
+  '/admin/campaigns': typeof AdminCampaignsRoute
+  '/app/lessons': typeof AppLessonsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/app/teachers': typeof AppTeachersRoute
   '/app/welcome': typeof AppWelcomeRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/teach/availability': typeof TeachAvailabilityRoute
+  '/teach/lessons': typeof TeachLessonsRoute
   '/teach/pricing': typeof TeachPricingRoute
+  '/teach/requests': typeof TeachRequestsRoute
   '/teach/apply': typeof TeachApplyRoute
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
   '/admin': typeof AdminIndexRoute
@@ -180,11 +228,17 @@ export interface FileRoutesById {
   '/app': typeof AppRouteWithChildren
   '/become-a-teacher': typeof BecomeATeacherRoute
   '/teach': typeof TeachRouteWithChildren
+  '/admin/campaigns': typeof AdminCampaignsRoute
+  '/app/lessons': typeof AppLessonsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/app/teachers': typeof AppTeachersRoute
   '/app/welcome': typeof AppWelcomeRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
+  '/teach/availability': typeof TeachAvailabilityRoute
+  '/teach/lessons': typeof TeachLessonsRoute
   '/teach/pricing': typeof TeachPricingRoute
+  '/teach/requests': typeof TeachRequestsRoute
   '/teach_/apply': typeof TeachApplyRoute
   '/teachers/$teacherId': typeof TeachersTeacherIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -204,11 +258,17 @@ export interface FileRouteTypes {
     | '/app'
     | '/become-a-teacher'
     | '/teach'
+    | '/admin/campaigns'
+    | '/app/lessons'
     | '/app/settings'
+    | '/app/teachers'
     | '/app/welcome'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/teach/availability'
+    | '/teach/lessons'
     | '/teach/pricing'
+    | '/teach/requests'
     | '/teach/apply'
     | '/teachers/$teacherId'
     | '/admin/'
@@ -223,11 +283,17 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/become-a-teacher'
+    | '/admin/campaigns'
+    | '/app/lessons'
     | '/app/settings'
+    | '/app/teachers'
     | '/app/welcome'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/teach/availability'
+    | '/teach/lessons'
     | '/teach/pricing'
+    | '/teach/requests'
     | '/teach/apply'
     | '/teachers/$teacherId'
     | '/admin'
@@ -245,11 +311,17 @@ export interface FileRouteTypes {
     | '/app'
     | '/become-a-teacher'
     | '/teach'
+    | '/admin/campaigns'
+    | '/app/lessons'
     | '/app/settings'
+    | '/app/teachers'
     | '/app/welcome'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/teach/availability'
+    | '/teach/lessons'
     | '/teach/pricing'
+    | '/teach/requests'
     | '/teach_/apply'
     | '/teachers/$teacherId'
     | '/admin/'
@@ -319,6 +391,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/campaigns': {
+      id: '/admin/campaigns'
+      path: '/campaigns'
+      fullPath: '/admin/campaigns'
+      preLoaderRoute: typeof AdminCampaignsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/app/': {
       id: '/app/'
       path: '/'
@@ -326,11 +405,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/lessons': {
+      id: '/app/lessons'
+      path: '/lessons'
+      fullPath: '/app/lessons'
+      preLoaderRoute: typeof AppLessonsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/settings': {
       id: '/app/settings'
       path: '/settings'
       fullPath: '/app/settings'
       preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/teachers': {
+      id: '/app/teachers'
+      path: '/teachers'
+      fullPath: '/app/teachers'
+      preLoaderRoute: typeof AppTeachersRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/welcome': {
@@ -361,11 +454,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeachIndexRouteImport
       parentRoute: typeof TeachRoute
     }
+    '/teach/availability': {
+      id: '/teach/availability'
+      path: '/availability'
+      fullPath: '/teach/availability'
+      preLoaderRoute: typeof TeachAvailabilityRouteImport
+      parentRoute: typeof TeachRoute
+    }
+    '/teach/lessons': {
+      id: '/teach/lessons'
+      path: '/lessons'
+      fullPath: '/teach/lessons'
+      preLoaderRoute: typeof TeachLessonsRouteImport
+      parentRoute: typeof TeachRoute
+    }
     '/teach/pricing': {
       id: '/teach/pricing'
       path: '/pricing'
       fullPath: '/teach/pricing'
       preLoaderRoute: typeof TeachPricingRouteImport
+      parentRoute: typeof TeachRoute
+    }
+    '/teach/requests': {
+      id: '/teach/requests'
+      path: '/requests'
+      fullPath: '/teach/requests'
+      preLoaderRoute: typeof TeachRequestsRouteImport
       parentRoute: typeof TeachRoute
     }
     '/teach_/apply': {
@@ -421,12 +535,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminCampaignsRoute: typeof AdminCampaignsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminApplicationsApplicationIdRoute: typeof AdminApplicationsApplicationIdRoute
   AdminApplicationsIndexRoute: typeof AdminApplicationsIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminCampaignsRoute: AdminCampaignsRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminApplicationsApplicationIdRoute: AdminApplicationsApplicationIdRoute,
   AdminApplicationsIndexRoute: AdminApplicationsIndexRoute,
@@ -435,7 +551,9 @@ const AdminRouteChildren: AdminRouteChildren = {
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface AppRouteChildren {
+  AppLessonsRoute: typeof AppLessonsRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppTeachersRoute: typeof AppTeachersRoute
   AppWelcomeRoute: typeof AppWelcomeRoute
   AppIndexRoute: typeof AppIndexRoute
   AppWalletTopUpRoute: typeof AppWalletTopUpRoute
@@ -443,7 +561,9 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppLessonsRoute: AppLessonsRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppTeachersRoute: AppTeachersRoute,
   AppWelcomeRoute: AppWelcomeRoute,
   AppIndexRoute: AppIndexRoute,
   AppWalletTopUpRoute: AppWalletTopUpRoute,
@@ -453,12 +573,18 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface TeachRouteChildren {
+  TeachAvailabilityRoute: typeof TeachAvailabilityRoute
+  TeachLessonsRoute: typeof TeachLessonsRoute
   TeachPricingRoute: typeof TeachPricingRoute
+  TeachRequestsRoute: typeof TeachRequestsRoute
   TeachIndexRoute: typeof TeachIndexRoute
 }
 
 const TeachRouteChildren: TeachRouteChildren = {
+  TeachAvailabilityRoute: TeachAvailabilityRoute,
+  TeachLessonsRoute: TeachLessonsRoute,
   TeachPricingRoute: TeachPricingRoute,
+  TeachRequestsRoute: TeachRequestsRoute,
   TeachIndexRoute: TeachIndexRoute,
 }
 

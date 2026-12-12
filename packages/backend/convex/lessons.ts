@@ -1,0 +1,678 @@
+import { v } from 'convex/values';
+import {
+  HOUR_MS,
+  MINUTE_MS,
+  OCCUPYING_STATUSES,
+  TRIAL_COUNTING_STATUSES,
+  accountKeys,
+  canProposeTime,
+  canStudentCancel,
+  canTeacherCancel,
+  commissionKeyFor,
+  effectiveExpiry,
+  lessonPriceFor,
+  packageLessonCents,
+  pickCommissionRate,
+  proposalExpiresAt,
+  requestExpiresAt,
+  stripContactDetails,
+  trialEligibility,
+  type CampaignRates,
+} from '@videdoo/shared';
+import { internal } from './_generated/api';
+import type { Doc, Id } from './_generated/dataModel';
+import {
+  internalMutation,
+  mutation,
+  query,
+  type MutationCtx,
+  type QueryCtx,
+} from './_generated/server';
+import { requireRole, requireUser } from './lib/auth';
+import { postTransaction } from './lib/ledger';
+import { endLessonWithRefund, lessonError, notify, scheduleReminders } from './lib/lessonOps';
+import { getPolicy } from './lib/policy';
+import { studentIsFree, teacherCanTake } from './lib/schedule';
+import { bookingKindValidator, learnableLanguageValidator } from './lib/validators';
+
+const MAX_LISTED = 100;
+const MAX_CANCEL_REASON = 300;
+
+// --- Reading helpers ---
+
+async function activeCampaigns(ctx: QueryCtx, now: number): Promise<CampaignRates[]> {
+  const rows = await ctx.db
+    .query('commissionCampaigns')
+    .withIndex('by_active_startsAt', (q) => q.eq('active', true).lte('startsAt', now))
+    .collect();
+  return rows
+    .filter((row) => row.endsAt > now)
+    .map((row) => ({
+      _id: row._id,
+      startsAt: row.startsAt,
+      endsAt: row.endsAt,
+      active: row.active,
+      eligibility: row.eligibility,
+      rates: row.rates,
+    }));
+}
+
+async function loadLesson(ctx: QueryCtx, lessonId: Id<'lessons'>) {
+  const lesson = await ctx.db.get(lessonId);
+  if (!lesson) throw lessonError('NOT_FOUND');
+  return lesson;
+}
+
+function sideOf(lesson: Doc<'lessons'>, user: Doc<'users'>): 'student' | 'teacher' {
+  if (lesson.studentId === user._id) return 'student';
+  if (lesson.teacherId === user._id) return 'teacher';
+  throw lessonError('FORBIDDEN');
+}
+
+async function teacherProfileOf(ctx: QueryCtx, lesson: Doc<'lessons'>) {
+  const profile = await ctx.db.get(lesson.teacherProfileId);
+  if (!profile) throw lessonError('NOT_FOUND');
+  return profile;
+}
+
+// --- Booking ---
+
+/**
+ * Books a lesson (plan/03 "Booking"). Inside one mutation it checks the slot is still free for both
+ * people, the trial rules and the balance, creates the lesson and holds the price in escrow, so two
+ * students cannot take the same slot. Instant-booking teachers confirm at once; otherwise the
+ * request waits for the teacher for up to 48 h.
+ */
+export const book = mutation({
+  args: {
+    teacherId: v.id('users'),
+    language: learnableLanguageValidator,
+    kind: bookingKindValidator,
+    durationMin: v.number(),
+    startsAt: v.number(),
+    packageId: v.optional(v.id('packages')),
+    note: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const student = await requireRole(ctx, 'student');
+    const now = Date.now();
+    const policy = await getPolicy(ctx);
+    const booking = policy.booking;
+
+    if (args.teacherId === student._id) throw lessonError('OWN_LESSON');
+    if (args.durationMin !== 25 && args.durationMin !== 50) throw lessonError('INVALID_DURATION');
+    if (!Number.isFinite(args.startsAt) || args.startsAt <= now) throw lessonError('SLOT_TAKEN');
+    if (args.startsAt > now + booking.bookingHorizonDays * 24 * HOUR_MS) {
+      throw lessonError('TOO_FAR_AHEAD');
+    }
+
+    const teacher = await ctx.db.get(args.teacherId);
+    const profile = await ctx.db
+      .query('teacherProfiles')
+      .withIndex('by_user', (q) => q.eq('userId', args.teacherId))
+      .unique();
+    if (!teacher || teacher.status !== 'active' || !profile || !profile.visible) {
+      throw lessonError('TEACHER_UNAVAILABLE');
+    }
+    if (!profile.teachingLanguages.some((l) => l.code === args.language)) {
+      throw lessonError('LANGUAGE_NOT_TAUGHT');
+    }
+
+    const slot = { startsAt: args.startsAt, endsAt: args.startsAt + args.durationMin * MINUTE_MS };
+
+    // What it costs and where the money comes from.
+    let priceCents: number;
+    let rate: { rateBp: number; campaignId?: string };
+    let pkg: Doc<'packages'> | null = null;
+    if (args.kind === 'package') {
+      if (!args.packageId) throw lessonError('PACKAGE_REQUIRED');
+      pkg = await ctx.db.get(args.packageId);
+      if (!pkg || pkg.studentId !== student._id || pkg.teacherId !== args.teacherId) {
+        throw lessonError('PACKAGE_NOT_FOUND');
+      }
+      if (pkg.status !== 'active' || pkg.lessonsUsed >= pkg.size)
+        throw lessonError('PACKAGE_USED_UP');
+      if (pkg.durationMin !== args.durationMin) throw lessonError('PACKAGE_DURATION');
+      if (slot.startsAt > effectiveExpiry(pkg)) throw lessonError('PACKAGE_EXPIRED');
+      priceCents = packageLessonCents(pkg.remainingCents, pkg.size - pkg.lessonsUsed);
+      rate = {
+        rateBp: pkg.commissionRateBp,
+        ...(pkg.campaignId ? { campaignId: pkg.campaignId } : {}),
+      };
+    } else {
+      const price = lessonPriceFor(profile.prices, args.kind, args.durationMin);
+      if (price === undefined) throw lessonError('NOT_OFFERED');
+      priceCents = price;
+      if (args.kind === 'trial') {
+        if (!profile.offersTrial) throw lessonError('NOT_OFFERED');
+        const mine = await ctx.db
+          .query('lessons')
+          .withIndex('by_student_startsAt', (q) => q.eq('studentId', student._id))
+          .collect();
+        const trialTeachers = mine
+          .filter(
+            (lesson) => lesson.kind === 'trial' && TRIAL_COUNTING_STATUSES.includes(lesson.status),
+          )
+          .map((lesson) => lesson.teacherId as string);
+        const eligibility = trialEligibility(trialTeachers, args.teacherId, booking);
+        if (eligibility !== 'ok') throw lessonError(eligibility.toUpperCase());
+      }
+      rate = pickCommissionRate({
+        teacherRegisteredAt: profile.registeredAt,
+        studentRegisteredAt: student.createdAt,
+        key: commissionKeyFor(args.kind),
+        now,
+        campaigns: await activeCampaigns(ctx, now),
+        defaults: policy.commissionBp,
+      });
+    }
+
+    // The slot must still be free for the teacher and for the student.
+    if (!(await teacherCanTake(ctx, profile, now, slot))) throw lessonError('SLOT_TAKEN');
+    if (!(await studentIsFree(ctx, student._id, slot))) throw lessonError('STUDENT_BUSY');
+
+    const filtered = args.note
+      ? stripContactDetails(args.note.slice(0, booking.maxNoteChars))
+      : null;
+    const entry = student.learning.find((l) => l.language === args.language);
+    const instant = profile.instantBooking;
+
+    const lessonId = await ctx.db.insert('lessons', {
+      teacherId: args.teacherId,
+      studentId: student._id,
+      teacherProfileId: profile._id,
+      language: args.language,
+      kind: args.kind,
+      ...(pkg ? { packageId: pkg._id } : {}),
+      durationMin: args.durationMin,
+      startsAt: slot.startsAt,
+      endsAt: slot.endsAt,
+      priceCents,
+      commissionRateBp: rate.rateBp,
+      ...(rate.campaignId ? { campaignId: rate.campaignId as Id<'commissionCampaigns'> } : {}),
+      status: instant ? 'confirmed' : 'requested',
+      ...(filtered && filtered.text ? { requestNote: filtered.text } : {}),
+      ...(entry ? { learningSnapshot: entry } : {}),
+      ...(instant
+        ? { acceptedAt: now }
+        : { requestExpiresAt: requestExpiresAt(now, slot.startsAt, booking) }),
+      createdAt: now,
+    });
+
+    // Escrow hold, in the same mutation.
+    if (pkg) {
+      await postTransaction(ctx, {
+        type: 'package_book',
+        idempotencyKey: `package_book:${lessonId}`,
+        lessonId,
+        packageId: pkg._id,
+        actorId: student._id,
+        entries: [
+          { accountKey: accountKeys.package(pkg._id), amountCents: -priceCents },
+          { accountKey: accountKeys.escrow(lessonId), amountCents: priceCents },
+        ],
+      });
+      const lessonsUsed = pkg.lessonsUsed + 1;
+      await ctx.db.patch(pkg._id, {
+        remainingCents: pkg.remainingCents - priceCents,
+        lessonsUsed,
+        status: lessonsUsed >= pkg.size ? 'used' : 'active',
+      });
+    } else {
+      await postTransaction(ctx, {
+        type: 'escrow_hold',
+        idempotencyKey: `escrow_hold:${lessonId}`,
+        lessonId,
+        actorId: student._id,
+        entries: [
+          { accountKey: accountKeys.studentWallet(student._id), amountCents: -priceCents },
+          { accountKey: accountKeys.escrow(lessonId), amountCents: priceCents },
+        ],
+      });
+    }
+
+    const lesson = (await ctx.db.get(lessonId))!;
+    const data = { name: student.displayName, startsAt: slot.startsAt };
+    if (instant) {
+      await notify(ctx, args.teacherId, 'lesson_booked', { lessonId }, data);
+      await scheduleReminders(ctx, lesson, booking);
+    } else {
+      await notify(ctx, args.teacherId, 'lesson_requested', { lessonId }, data);
+      await ctx.scheduler.runAt(lesson.requestExpiresAt!, internal.lessons.expireRequest, {
+        lessonId,
+      });
+    }
+    return {
+      lessonId,
+      status: lesson.status,
+      noteFiltered: filtered?.blocked ?? false,
+    };
+  },
+});
+
+// --- Teacher answers a request ---
+
+export const accept = mutation({
+  args: { lessonId: v.id('lessons') },
+  handler: async (ctx, { lessonId }) => {
+    const user = await requireRole(ctx, 'teacher');
+    const lesson = await loadLesson(ctx, lessonId);
+    if (lesson.teacherId !== user._id) throw lessonError('FORBIDDEN');
+    if (lesson.status !== 'requested') throw lessonError('WRONG_STATUS');
+    const now = Date.now();
+    if (lesson.startsAt <= now || (lesson.requestExpiresAt ?? 0) <= now) {
+      throw lessonError('REQUEST_EXPIRED');
+    }
+    // The request holds the time, so the slot is checked without this lesson.
+    const profile = await teacherProfileOf(ctx, lesson);
+    const slot = { startsAt: lesson.startsAt, endsAt: lesson.endsAt };
+    if (!(await teacherCanTake(ctx, profile, now, slot, lesson._id, true))) {
+      throw lessonError('SLOT_TAKEN');
+    }
+    await ctx.db.patch(lessonId, {
+      status: 'confirmed',
+      acceptedAt: now,
+      requestExpiresAt: undefined,
+      proposal: undefined,
+    });
+    const policy = await getPolicy(ctx);
+    await scheduleReminders(ctx, { ...lesson, status: 'confirmed' }, policy.booking);
+    await notify(
+      ctx,
+      lesson.studentId,
+      'lesson_accepted',
+      { lessonId },
+      {
+        name: user.displayName,
+        startsAt: lesson.startsAt,
+      },
+    );
+  },
+});
+
+export const decline = mutation({
+  args: { lessonId: v.id('lessons') },
+  handler: async (ctx, { lessonId }) => {
+    const user = await requireRole(ctx, 'teacher');
+    const lesson = await loadLesson(ctx, lessonId);
+    if (lesson.teacherId !== user._id) throw lessonError('FORBIDDEN');
+    if (lesson.status !== 'requested') throw lessonError('WRONG_STATUS');
+    await endLessonWithRefund(ctx, lesson, 'declined', {
+      cancelledBy: 'teacher',
+      actorId: user._id,
+    });
+    await notify(
+      ctx,
+      lesson.studentId,
+      'lesson_declined',
+      { lessonId },
+      {
+        name: user.displayName,
+        startsAt: lesson.startsAt,
+      },
+    );
+  },
+});
+
+// --- Cancel ---
+
+export const cancel = mutation({
+  args: { lessonId: v.id('lessons'), reason: v.optional(v.string()) },
+  handler: async (ctx, { lessonId, reason }) => {
+    const user = await requireUser(ctx);
+    const lesson = await loadLesson(ctx, lessonId);
+    const side = sideOf(lesson, user);
+    const now = Date.now();
+    const policy = await getPolicy(ctx);
+    const text = reason?.trim().slice(0, MAX_CANCEL_REASON) || undefined;
+    const otherId = side === 'student' ? lesson.teacherId : lesson.studentId;
+
+    if (side === 'student') {
+      if (!canStudentCancel(lesson, now, policy.booking)) {
+        throw lessonError(lesson.status === 'confirmed' ? 'TOO_LATE_TO_CANCEL' : 'WRONG_STATUS');
+      }
+      await endLessonWithRefund(ctx, lesson, 'cancelled_by_student', {
+        cancelledBy: 'student',
+        reason: text,
+        actorId: user._id,
+      });
+    } else {
+      if (!canTeacherCancel(lesson, now)) throw lessonError('WRONG_STATUS');
+      await endLessonWithRefund(ctx, lesson, 'cancelled_by_teacher', {
+        cancelledBy: 'teacher',
+        reason: text,
+        actorId: user._id,
+      });
+    }
+    await notify(
+      ctx,
+      otherId,
+      'lesson_cancelled',
+      { lessonId },
+      {
+        name: user.displayName,
+        startsAt: lesson.startsAt,
+      },
+    );
+  },
+});
+
+// --- Propose another time ---
+
+/**
+ * Either side can propose a new time; the other side has to accept, otherwise the original booking
+ * stands (plan/03). For a request, only the teacher can propose, and the student then has until the
+ * earlier of 48 h or the proposed start to answer. Not possible within 24 h of a confirmed start.
+ */
+export const proposeTime = mutation({
+  args: { lessonId: v.id('lessons'), startsAt: v.number() },
+  handler: async (ctx, { lessonId, startsAt }) => {
+    const user = await requireUser(ctx);
+    const lesson = await loadLesson(ctx, lessonId);
+    const side = sideOf(lesson, user);
+    const now = Date.now();
+    const policy = await getPolicy(ctx);
+    if (!canProposeTime(lesson, now, policy.booking)) throw lessonError('TOO_LATE_TO_RESCHEDULE');
+    if (lesson.status === 'requested' && side !== 'teacher') throw lessonError('FORBIDDEN');
+    if (lesson.proposal && lesson.proposal.by !== side && lesson.proposal.expiresAt > now) {
+      throw lessonError('PROPOSAL_PENDING');
+    }
+    if (startsAt <= now || startsAt === lesson.startsAt) throw lessonError('SLOT_TAKEN');
+    if (startsAt > now + policy.booking.bookingHorizonDays * 24 * HOUR_MS) {
+      throw lessonError('TOO_FAR_AHEAD');
+    }
+
+    const slot = { startsAt, endsAt: startsAt + lesson.durationMin * MINUTE_MS };
+    const profile = await teacherProfileOf(ctx, lesson);
+    if (!(await teacherCanTake(ctx, profile, now, slot, lesson._id)))
+      throw lessonError('SLOT_TAKEN');
+    if (!(await studentIsFree(ctx, lesson.studentId, slot, lesson._id)))
+      throw lessonError('STUDENT_BUSY');
+
+    const expiresAt = proposalExpiresAt(now, slot.startsAt, policy.booking);
+    await ctx.db.patch(lessonId, {
+      proposal: {
+        by: side,
+        startsAt: slot.startsAt,
+        endsAt: slot.endsAt,
+        createdAt: now,
+        expiresAt,
+      },
+      // A request waits for the answer to the new time, not for the original deadline.
+      ...(lesson.status === 'requested' ? { requestExpiresAt: expiresAt } : {}),
+    });
+    if (lesson.status === 'requested') {
+      await ctx.scheduler.runAt(expiresAt, internal.lessons.expireRequest, { lessonId });
+    } else {
+      await ctx.scheduler.runAt(expiresAt, internal.lessons.expireProposal, { lessonId });
+    }
+    await notify(
+      ctx,
+      side === 'student' ? lesson.teacherId : lesson.studentId,
+      'lesson_time_proposed',
+      { lessonId },
+      { name: user.displayName, startsAt: slot.startsAt },
+    );
+  },
+});
+
+export const respondToProposal = mutation({
+  args: { lessonId: v.id('lessons'), accept: v.boolean() },
+  handler: async (ctx, { lessonId, accept: accepted }) => {
+    const user = await requireUser(ctx);
+    const lesson = await loadLesson(ctx, lessonId);
+    const side = sideOf(lesson, user);
+    const now = Date.now();
+    const proposal = lesson.proposal;
+    if (!proposal || proposal.expiresAt <= now) throw lessonError('NO_PROPOSAL');
+    if (proposal.by === side) throw lessonError('FORBIDDEN');
+    const proposerId = proposal.by === 'student' ? lesson.studentId : lesson.teacherId;
+
+    if (!accepted) {
+      if (lesson.status === 'requested') {
+        // The student turned down the teacher's other time: the request ends and the money returns.
+        await endLessonWithRefund(ctx, lesson, 'declined', {
+          cancelledBy: side,
+          actorId: user._id,
+        });
+        await notify(
+          ctx,
+          proposerId,
+          'lesson_declined',
+          { lessonId },
+          { name: user.displayName, startsAt: lesson.startsAt },
+        );
+      } else {
+        await ctx.db.patch(lessonId, { proposal: undefined });
+        await notify(
+          ctx,
+          proposerId,
+          'lesson_proposal_declined',
+          { lessonId },
+          {
+            name: user.displayName,
+            startsAt: proposal.startsAt,
+          },
+        );
+      }
+      return;
+    }
+
+    const profile = await teacherProfileOf(ctx, lesson);
+    const slot = { startsAt: proposal.startsAt, endsAt: proposal.endsAt };
+    if (slot.startsAt <= now) throw lessonError('REQUEST_EXPIRED');
+    if (!(await teacherCanTake(ctx, profile, now, slot, lesson._id, true)))
+      throw lessonError('SLOT_TAKEN');
+    if (!(await studentIsFree(ctx, lesson.studentId, slot, lesson._id)))
+      throw lessonError('STUDENT_BUSY');
+
+    const moved = { ...lesson, ...slot, status: 'confirmed' as const };
+    await ctx.db.patch(lessonId, {
+      ...slot,
+      status: 'confirmed',
+      acceptedAt: lesson.acceptedAt ?? now,
+      requestExpiresAt: undefined,
+      proposal: undefined,
+    });
+    const policy = await getPolicy(ctx);
+    await scheduleReminders(ctx, moved, policy.booking);
+    await notify(
+      ctx,
+      proposerId,
+      'lesson_rescheduled',
+      { lessonId },
+      {
+        name: user.displayName,
+        startsAt: slot.startsAt,
+      },
+    );
+  },
+});
+
+// --- Jobs ---
+
+/** Gives back the money of a request nobody answered in time. */
+export const expireRequest = internalMutation({
+  args: { lessonId: v.id('lessons') },
+  handler: async (ctx, { lessonId }) => {
+    await expireOne(ctx, lessonId);
+  },
+});
+
+async function expireOne(ctx: MutationCtx, lessonId: Id<'lessons'>) {
+  const lesson = await ctx.db.get(lessonId);
+  if (!lesson || lesson.status !== 'requested') return false;
+  if ((lesson.requestExpiresAt ?? 0) > Date.now()) return false; // answered or extended since
+  await endLessonWithRefund(ctx, lesson, 'expired', { reason: 'no_answer' });
+  const data = { startsAt: lesson.startsAt };
+  await notify(ctx, lesson.studentId, 'lesson_expired', { lessonId }, data);
+  await notify(ctx, lesson.teacherId, 'lesson_expired', { lessonId }, data);
+  return true;
+}
+
+/** Safety net for `expireRequest`: sweeps requests whose scheduled job did not run. */
+export const expireDueRequests = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const due = await ctx.db
+      .query('lessons')
+      .withIndex('by_status_requestExpiresAt', (q) =>
+        q.eq('status', 'requested').lte('requestExpiresAt', Date.now()),
+      )
+      .take(100);
+    let expired = 0;
+    for (const lesson of due) if (await expireOne(ctx, lesson._id)) expired++;
+    return expired;
+  },
+});
+
+export const expireProposal = internalMutation({
+  args: { lessonId: v.id('lessons') },
+  handler: async (ctx, { lessonId }) => {
+    const lesson = await ctx.db.get(lessonId);
+    if (
+      lesson?.status === 'confirmed' &&
+      lesson.proposal &&
+      lesson.proposal.expiresAt <= Date.now()
+    ) {
+      await ctx.db.patch(lessonId, { proposal: undefined });
+    }
+  },
+});
+
+export const sendReminder = internalMutation({
+  args: { lessonId: v.id('lessons'), forStartsAt: v.number() },
+  handler: async (ctx, { lessonId, forStartsAt }) => {
+    const lesson = await ctx.db.get(lessonId);
+    // The lesson was cancelled or moved since this reminder was scheduled.
+    if (!lesson || lesson.status !== 'confirmed' || lesson.startsAt !== forStartsAt) return;
+    const [student, teacher] = await Promise.all([
+      ctx.db.get(lesson.studentId),
+      ctx.db.get(lesson.teacherId),
+    ]);
+    await notify(
+      ctx,
+      lesson.studentId,
+      'lesson_reminder',
+      { lessonId },
+      {
+        name: teacher?.displayName,
+        startsAt: lesson.startsAt,
+      },
+    );
+    await notify(
+      ctx,
+      lesson.teacherId,
+      'lesson_reminder',
+      { lessonId },
+      {
+        name: student?.displayName,
+        startsAt: lesson.startsAt,
+      },
+    );
+  },
+});
+
+// --- Reading ---
+
+async function withNames(ctx: QueryCtx, lessons: Doc<'lessons'>[]) {
+  const names = new Map<Id<'users'>, string>();
+  const nameOf = async (id: Id<'users'>) => {
+    if (!names.has(id)) names.set(id, (await ctx.db.get(id))?.displayName ?? '');
+    return names.get(id)!;
+  };
+  return await Promise.all(
+    lessons.map(async (lesson) => ({
+      ...lesson,
+      teacherName: await nameOf(lesson.teacherId),
+      studentName: await nameOf(lesson.studentId),
+    })),
+  );
+}
+
+/** The student's lessons, newest start first. */
+export const listMine = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    const rows = await ctx.db
+      .query('lessons')
+      .withIndex('by_student_startsAt', (q) => q.eq('studentId', user._id))
+      .order('desc')
+      .take(MAX_LISTED);
+    return await withNames(ctx, rows);
+  },
+});
+
+/** The teacher's lessons and requests, newest start first. */
+export const listTeaching = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireRole(ctx, 'teacher');
+    const rows = await ctx.db
+      .query('lessons')
+      .withIndex('by_teacher_startsAt', (q) => q.eq('teacherId', user._id))
+      .order('desc')
+      .take(MAX_LISTED);
+    return await withNames(ctx, rows);
+  },
+});
+
+/**
+ * The student's teachers (plan/08 "My teachers"): everyone they have a lesson with that was not
+ * declined or cancelled, with the next lesson and the package left.
+ */
+export const myTeachers = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    const now = Date.now();
+    const lessons = await ctx.db
+      .query('lessons')
+      .withIndex('by_student_startsAt', (q) => q.eq('studentId', user._id))
+      .collect();
+    const kept = lessons.filter((lesson) =>
+      (OCCUPYING_STATUSES as readonly string[])
+        .concat(['completed', 'no_show_student', 'resolved'])
+        .includes(lesson.status),
+    );
+    const byTeacher = new Map<Id<'users'>, Doc<'lessons'>[]>();
+    for (const lesson of kept)
+      byTeacher.set(lesson.teacherId, [...(byTeacher.get(lesson.teacherId) ?? []), lesson]);
+    const packages = await ctx.db
+      .query('packages')
+      .withIndex('by_student', (q) => q.eq('studentId', user._id))
+      .collect();
+
+    const out = [];
+    for (const [teacherId, rows] of byTeacher) {
+      const profile = await ctx.db
+        .query('teacherProfiles')
+        .withIndex('by_user', (q) => q.eq('userId', teacherId))
+        .unique();
+      const teacher = await ctx.db.get(teacherId);
+      if (!profile || !teacher) continue;
+      const upcoming = rows.filter((l) => l.startsAt > now).sort((a, b) => a.startsAt - b.startsAt);
+      const past = rows.filter((l) => l.startsAt <= now).sort((a, b) => b.startsAt - a.startsAt);
+      const pkg = packages.find((p) => p.teacherId === teacherId && p.status === 'active');
+      out.push({
+        teacherId,
+        profileId: profile._id,
+        displayName: teacher.displayName,
+        headline: profile.headline,
+        lessonCount: rows.length,
+        nextLessonAt: upcoming[0]?.startsAt ?? null,
+        lastLessonAt: past[0]?.startsAt ?? null,
+        package: pkg
+          ? {
+              lessonsLeft: pkg.size - pkg.lessonsUsed,
+              expiresAt: effectiveExpiry(pkg),
+            }
+          : null,
+      });
+    }
+    return out.sort(
+      (a, b) => (b.nextLessonAt ?? b.lastLessonAt ?? 0) - (a.nextLessonAt ?? a.lastLessonAt ?? 0),
+    );
+  },
+});

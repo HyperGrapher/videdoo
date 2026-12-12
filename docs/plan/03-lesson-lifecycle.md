@@ -31,7 +31,7 @@ All numbers are defaults in `packages/shared/policy.ts` and can be overridden in
 ## State machine
 
 ```
-                    ┌───────── decline / expire ─────────▶ refunded
+                    ┌───────── decline / expire ─────────▶ declined / expired (refunded)
                     │
  (book) ──▶ requested ──accept──▶ confirmed ──room opens──▶ live ──slot ends──▶ awaiting_confirmation
             (instant booking skips requested)   │                                      │

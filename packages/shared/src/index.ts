@@ -1,3 +1,5 @@
+export * from './availability';
+export * from './booking';
 export * from './currency';
 export * from './desktop-bridge';
 export * from './health';

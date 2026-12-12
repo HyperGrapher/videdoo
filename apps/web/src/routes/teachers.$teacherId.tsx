@@ -9,8 +9,9 @@ import {
   type LessonPrices,
 } from '@videdoo/shared';
 import { Badge } from '@videdoo/ui/components/ui/badge';
-import { Button, buttonVariants } from '@videdoo/ui/components/ui/button';
+import { buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
+import { BookingPanel } from '~/components/booking-panel';
 import { BrowseFrame } from '~/components/browse-frame';
 import { RouterLink } from '~/components/router-link';
 import { TeacherPhoto } from '~/components/teacher-card';
@@ -203,17 +204,7 @@ function TeacherProfile() {
               ) : null}
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h2>{t('teachers.profile.bookTitle')}</h2>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <p className="text-sm text-muted-foreground">{t('teachers.profile.bookSoon')}</p>
-              <Button disabled>{t('teachers.profile.bookTitle')}</Button>
-            </CardContent>
-          </Card>
+          <BookingPanel teacher={teacher} />
         </div>
       </div>
     </BrowseFrame>
