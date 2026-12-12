@@ -257,6 +257,11 @@ export const deleteUser = internalMutation({
       .withIndex('by_user', (q) => q.eq('userId', user._id))
       .unique();
     if (profile) await ctx.db.delete(profile._id);
+    const uploads = await ctx.db
+      .query('uploads')
+      .withIndex('by_user_createdAt', (q) => q.eq('userId', user._id))
+      .collect();
+    for (const row of uploads) await ctx.db.delete(row._id);
     const audit = await ctx.db.query('auditLog').order('desc').take(500);
     for (const row of audit) {
       if (

@@ -12,7 +12,9 @@
     "codegen": "node scripts/convex.mjs dev --once",
     "lint": "oxlint -c ../../.oxlintrc.json .",
     "typecheck": "tsc -p convex/tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed": "node scripts/seed.mjs seed",
+    "seed:clear": "node scripts/seed.mjs clear"
   },
   "dependencies": {
     "@videdoo/shared": "workspace:*",
@@ -21,6 +23,7 @@
   },
   "devDependencies": {
     "@edge-runtime/vm": "^5.0.0",
+    "@faker-js/faker": "^10.6.0",
     "@types/node": "^26.6.12",
     "@videdoo/config": "workspace:*",
     "convex-test": "^0.0.76",
