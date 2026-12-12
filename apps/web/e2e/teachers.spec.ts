@@ -201,7 +201,7 @@ test.describe('teachers', () => {
     await expect(page.getByTestId('teacher-prices')).toContainText('25-minute lesson');
     await expect(page.getByTestId('teacher-prices')).toContainText('8 credits');
     await expect(page.getByTestId('teacher-prices')).toContainText('15 credits');
-    await expect(page.getByText('Booking opens soon')).toBeVisible();
+    await expect(page.getByTestId('booking-panel')).toBeVisible();
     const profilePath = new URL(page.url()).pathname;
 
     const visitor = await browser.newContext({ baseURL: baseURL!, colorScheme: 'light' });

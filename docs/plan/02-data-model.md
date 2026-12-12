@@ -43,7 +43,7 @@ All times are stored as UTC epoch milliseconds (`number`). Money is stored as **
 
 ## Availability
 
-**availabilityRules**: `teacherId`, `weekday` (0–6, teacher's zone), `startMinute`, `endMinute` (minutes from midnight local). Index `by_teacher`.
+**availabilityRules**: `teacherId` (the teacher's user id, as in lessons and packages), `weekday` (0–6, teacher's zone), `startMinute`, `endMinute` (minutes from midnight local). Index `by_teacher`.
 
 **availabilityExceptions**: `teacherId`, `startsAt`, `endsAt`, `kind`: `"unavailable" | "extra"`. Index `by_teacher_startsAt`.
 
@@ -56,8 +56,9 @@ Free slots are computed (not stored): expand rules in the teacher's zone for the
 - `kind`: `"trial" | "single" | "package"`, `packageId?`
 - `durationMin`: `25 | 50`, `startsAt`, `endsAt`
 - `priceCents` (gross, snapshotted), `commissionRateBp` (basis points, snapshotted at booking), `campaignId?`
-- `status`: see [03](03-lesson-lifecycle.md) state machine
+- `status`: see [03](03-lesson-lifecycle.md) state machine (a declined or expired request is `declined` or `expired`, refunded in the same mutation)
 - `requestNote?` (student's note with the booking, contact filter applied; decision G4), `learningSnapshot?` (the student's learning entry for the lesson's language at booking)
+- `language`, `proposal?` (`by`, `startsAt`, `endsAt`, `createdAt`, `expiresAt`: one pending change of time)
 - `requestExpiresAt?`, `acceptedAt?`, `cancelledAt?`, `cancelReason?`, `cancelledBy?`
 - `endedAt?` (when the room closed: end + grace at most; decision G1)
 - `attendance`: `{ teacherJoinedAt?, studentJoinedAt?, teacherConnectedMs, studentConnectedMs, bothConnectedMs }`
@@ -127,7 +128,7 @@ See [04](04-credits-and-ledger.md).
 
 **notebooks**: `teacherId`, `studentId`, `docId` (prosemirror-sync document id), `createdAt`, `updatedAt`. Index `by_pair`, `by_student`, `by_teacher`.
 
-**notifications**: `userId`, `type`, `data`, `readAt?`, `createdAt`. Index `by_user_createdAt`.
+**notifications**: `userId`, `kind`, `lessonId?`, `packageId?`, `data?` (`name?`, `startsAt?`, `days?`), `readAt?`, `createdAt`. Index `by_user_createdAt`. Created in M4 (in-app only); the bell and e-mail come in M5.
 
 **auditLog**: `actorId`, `action`, `target`, `data`, `createdAt` (admin actions and money adjustments).
 

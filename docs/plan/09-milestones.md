@@ -50,6 +50,8 @@ Container check: e2e apply → admin approve → profile visible in search.
 
 ## M4. Availability and booking
 
+**Status: done in the container. See [docs/progress/M4.md](../progress/M4.md).**
+
 - Availability editor (weekly rules + exceptions, time zone aware), `freeSlots` (pure function in shared, heavily tested incl. DST for student zones).
 - Booking: trial/single, request-and-accept + instant toggle, escrow hold, request expiry job, accept/decline/propose time, student cancel (>24 h), teacher cancel, reschedule.
 - Packages: buy, book from package, expiry job with re-pricing.

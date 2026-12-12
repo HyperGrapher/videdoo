@@ -7,8 +7,9 @@ What has been built, per milestone, and what is left. The plan is in [docs/plan]
 | [M0. Monorepo skeleton](M0.md) | Done | Merged into `dev`; PR to `master` open |
 | [M1. Auth, users, roles, i18n](M1.md) | Done in the container; needs a manual look in a real browser | |
 | [M2. Ledger and wallet](M2.md) | Done in the container | Merged into `master` (PR #3) |
-| [M3. Teacher application, approval, profiles, search](M3.md) | Done in the container; needs the R2 CORS rule for real uploads | Pull request open |
-| M4. Availability and booking | Next | |
+| [M3. Teacher application, approval, profiles, search](M3.md) | Done in the container; needs the R2 CORS rule for real uploads | Merged into `master` (PR #4) |
+| [M4. Availability and booking](M4.md) | Done in the container | Pull request open |
+| M5. Messaging and notifications | Next | |
 
 ## Working agreement
 
