@@ -1,7 +1,6 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router';
-import { I18nextProvider } from 'react-i18next';
-import { ThemeProvider, themeInitScript } from '@videdoo/ui/theme';
-import { i18n } from '~/lib/i18n';
+import { themeInitScript } from '@videdoo/ui/theme';
+import { Providers } from '~/components/providers';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRoute({
@@ -28,11 +27,9 @@ function RootComponent() {
         <HeadContent />
       </head>
       <body>
-        <I18nextProvider i18n={i18n}>
-          <ThemeProvider>
-            <Outlet />
-          </ThemeProvider>
-        </I18nextProvider>
+        <Providers>
+          <Outlet />
+        </Providers>
         <Scripts />
       </body>
     </html>

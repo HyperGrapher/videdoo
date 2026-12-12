@@ -1,70 +1,61 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppShell, studentNavItems } from '@videdoo/ui/app-shell';
+import { Show } from '@clerk/tanstack-react-start';
+import { buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
-import { HealthCard } from '~/components/health-card';
-import { i18n, isLanguage, readStoredLanguage, storeLanguage } from '~/lib/i18n';
+import { PublicFrame } from '~/components/public-frame';
+import { RouterLink } from '~/components/router-link';
 
-export const Route = createFileRoute('/')({ component: Home });
+export const Route = createFileRoute('/')({ component: Landing });
 
-const languages = [
-  { value: 'tr', label: 'Türkçe' },
-  { value: 'en', label: 'English' },
-];
-
-function PlaceholderCard({ n }: { n: number }) {
+function Landing() {
   const { t } = useTranslation('common');
+  const steps = [1, 2, 3] as const;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          {t('hello.placeholderTitle')} {n}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="text-sm text-muted-foreground">
-        {t('hello.placeholderBody')}
-      </CardContent>
-    </Card>
-  );
-}
-
-function Home() {
-  const { t, i18n: instance } = useTranslation('common');
-
-  // Apply the saved language after hydration so server and client first render match.
-  useEffect(() => {
-    const stored = readStoredLanguage();
-    if (stored && stored !== i18n.language) void i18n.changeLanguage(stored);
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = instance.language;
-  }, [instance.language]);
-
-  return (
-    <AppShell
-      navItems={studentNavItems(t)}
-      activeNavId="home"
-      language={instance.language}
-      languages={languages}
-      onLanguageChange={(language) => {
-        if (!isLanguage(language)) return;
-        storeLanguage(language);
-        void i18n.changeLanguage(language);
-      }}
-      rightRail={
-        <>
-          <PlaceholderCard n={4} />
-          <PlaceholderCard n={5} />
-        </>
-      }
-    >
-      <h1 className="text-2xl font-semibold tracking-tight">{t('hello.title')}</h1>
-      <HealthCard />
-      <PlaceholderCard n={1} />
-      <PlaceholderCard n={2} />
-      <PlaceholderCard n={3} />
-    </AppShell>
+    <PublicFrame>
+      <div className="mx-auto flex max-w-3xl flex-col gap-10 py-12">
+        <section className="flex flex-col items-start gap-4">
+          <h1 className="text-4xl font-semibold tracking-tight text-balance">
+            {t('landing.title')}
+          </h1>
+          <p className="max-w-xl text-lg text-muted-foreground">{t('landing.subtitle')}</p>
+          <div className="flex gap-2">
+            <Show when="signed-out">
+              <RouterLink href="/sign-up" className={buttonVariants({ size: 'lg' })}>
+                {t('landing.signUp')}
+              </RouterLink>
+              <RouterLink
+                href="/sign-in"
+                className={buttonVariants({ size: 'lg', variant: 'outline' })}
+              >
+                {t('landing.signIn')}
+              </RouterLink>
+            </Show>
+            <Show when="signed-in">
+              <RouterLink href="/app" className={buttonVariants({ size: 'lg' })}>
+                {t('landing.openApp')}
+              </RouterLink>
+            </Show>
+          </div>
+        </section>
+        <section aria-labelledby="how-it-works" className="flex flex-col gap-4">
+          <h2 id="how-it-works" className="text-xl font-semibold">
+            {t('landing.stepsTitle')}
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {steps.map((n) => (
+              <Card key={n}>
+                <CardHeader>
+                  <CardTitle>{t(`landing.step${n}Title`)}</CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm text-muted-foreground">
+                  {t(`landing.step${n}Body`)}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
+      </div>
+    </PublicFrame>
   );
 }
