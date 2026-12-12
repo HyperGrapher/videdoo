@@ -1,0 +1,23 @@
+{
+  "name": "@videdoo/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./desktop-bridge": "./src/desktop-bridge.ts"
+  },
+  "scripts": {
+    "lint": "oxlint -c ../../.oxlintrc.json .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@videdoo/config": "workspace:*",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

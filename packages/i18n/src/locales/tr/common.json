@@ -1,0 +1,54 @@
+{
+  "app": {
+    "name": "videdoo"
+  },
+  "nav": {
+    "home": "Ana sayfa",
+    "findTeachers": "Öğretmen bul",
+    "myLessons": "Derslerim",
+    "myTeachers": "Öğretmenlerim",
+    "notebook": "Defter",
+    "messages": "Mesajlar",
+    "wallet": "Cüzdan",
+    "settings": "Ayarlar",
+    "primary": "Ana gezinme",
+    "mobile": "Ana bölümler",
+    "open": "Menüyü aç",
+    "close": "Menüyü kapat"
+  },
+  "shell": {
+    "skipToContent": "İçeriğe geç",
+    "search": "Ara",
+    "searchPlaceholder": "Öğretmen ara",
+    "notifications": "Bildirimler",
+    "account": "Hesap menüsü",
+    "language": "Dil",
+    "theme": "Tema",
+    "rightRail": "Yan paneller"
+  },
+  "theme": {
+    "light": "Açık",
+    "dark": "Koyu",
+    "system": "Sistem"
+  },
+  "hello": {
+    "title": "videdoo'ya hoş geldin",
+    "backend": "Arka uç",
+    "backendOk": "Convex'e ulaşılıyor",
+    "backendLoading": "Arka uç kontrol ediliyor…",
+    "placeholderTitle": "Örnek kart",
+    "placeholderBody": "Bu kart, bir sonraki dersin gibi bir akış öğesinin yerini tutar.",
+    "backendError": "Arka uca ulaşılamadı",
+    "backendNotConfigured": "VITE_CONVEX_URL tanımlı değil. Depo kökündeki .env.local dosyasına ekleyip yeniden başlat."
+  },
+  "desktop": {
+    "title": "Öğretmen stüdyosu",
+    "about": "Bu uygulama hakkında",
+    "version": "Sürüm",
+    "loading": "Yükleniyor…"
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "body": "Bu sayfa mevcut değil."
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@videdoo/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "oxlint -c ../../.oxlintrc.json .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "i18next": "^27.2.12",
+    "react-i18next": "^18.0.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@videdoo/config": "workspace:*",
+    "react": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

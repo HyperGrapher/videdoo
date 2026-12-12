@@ -1,0 +1,4 @@
+@import '@videdoo/ui/globals.css';
+
+/* Tailwind does not scan workspace packages on its own. */
+@source '../../../packages/ui/src';

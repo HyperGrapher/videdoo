@@ -1,0 +1,17 @@
+node_modules
+dist
+out
+.output
+.turbo
+.nitro
+.tanstack
+.vinxi
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+playwright-report
+test-results
+release
+coverage
+.DS_Store

@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+packages/backend/convex/_generated
+packages/ui/src/components/ui
+routeTree.gen.ts
+dist
+out
+.output
+docs
+mockups

@@ -1,0 +1,1 @@
+{ "extends": "@videdoo/config/tsconfig/react.json", "include": ["src"] }

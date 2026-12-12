@@ -1,0 +1,54 @@
+{
+  "app": {
+    "name": "videdoo"
+  },
+  "nav": {
+    "home": "Home",
+    "findTeachers": "Find teachers",
+    "myLessons": "My lessons",
+    "myTeachers": "My teachers",
+    "notebook": "Notebook",
+    "messages": "Messages",
+    "wallet": "Wallet",
+    "settings": "Settings",
+    "primary": "Main navigation",
+    "mobile": "Main sections",
+    "open": "Open menu",
+    "close": "Close menu"
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "search": "Search",
+    "searchPlaceholder": "Search teachers",
+    "notifications": "Notifications",
+    "account": "Account menu",
+    "language": "Language",
+    "theme": "Theme",
+    "rightRail": "Side panels"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "hello": {
+    "title": "Welcome to videdoo",
+    "backend": "Backend",
+    "backendOk": "Convex is reachable",
+    "backendLoading": "Checking the backend…",
+    "placeholderTitle": "Placeholder card",
+    "placeholderBody": "This card stands in for a feed item such as your next lesson.",
+    "backendError": "Could not reach the backend",
+    "backendNotConfigured": "VITE_CONVEX_URL is not set. Add it to .env.local at the repository root and restart."
+  },
+  "desktop": {
+    "title": "Teacher studio",
+    "about": "About this app",
+    "version": "Version",
+    "loading": "Loading…"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page does not exist."
+  }
+}
