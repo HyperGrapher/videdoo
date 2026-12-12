@@ -427,6 +427,53 @@ describe('adminApplications', () => {
     });
   });
 
+  it('does not approve a suspended applicant', async () => {
+    const { t, ada, admin } = await setup();
+    await fillApplication(ada, 'community');
+    await ada.mutation(api.teacherApplications.submit, {});
+    const [row] = await admin.query(api.adminApplications.list, { status: 'submitted' });
+    await t.run(async (ctx) => {
+      const account = await ctx.db
+        .query('users')
+        .filter((q) => q.eq(q.field('email'), applicant.email))
+        .unique();
+      await ctx.db.patch(account!._id, { status: 'suspended' });
+    });
+    expect(
+      await code(
+        admin.mutation(api.adminApplications.approve, {
+          applicationId: row!._id as Id<'teacherApplications'>,
+        }),
+      ),
+    ).toBe('APPLICANT_INACTIVE');
+    expect(await t.run((ctx) => ctx.db.query('teacherProfiles').collect())).toHaveLength(0);
+  });
+
+  it('hides a teacher whose account is suspended from search and the profile page', async () => {
+    const { t, ada, admin } = await approved();
+    const priced = { lesson25: 800 };
+    await ada.mutation(api.teachers.updatePricing, {
+      prices: priced,
+      packageDiscounts: {},
+      offersTrial: false,
+    });
+    const found = await t.query(api.teachers.search, {});
+    expect(found.total).toBe(1);
+    const profileId = found.items[0]!._id;
+    expect(await t.query(api.teachers.get, { teacherId: profileId })).not.toBeNull();
+
+    await t.run(async (ctx) => {
+      const owner = await ctx.db
+        .query('users')
+        .filter((q) => q.eq(q.field('email'), applicant.email))
+        .unique();
+      await ctx.db.patch(owner!._id, { status: 'suspended' });
+    });
+    expect(await t.query(api.teachers.search, {})).toEqual({ items: [], total: 0 });
+    expect(await t.query(api.teachers.get, { teacherId: profileId })).toBeNull();
+    void admin;
+  });
+
   it('cannot approve or reject the same application twice', async () => {
     const { admin } = await approved();
     const [row] = await admin.query(api.adminApplications.list, { status: 'approved' });

@@ -107,6 +107,7 @@ export const approve = mutation({
     const application = assertSubmitted(await ctx.db.get(applicationId));
     const user = await ctx.db.get(application.userId);
     if (!user) throw new ConvexError({ code: 'NOT_FOUND' });
+    if (user.status !== 'active') throw new ConvexError({ code: 'APPLICANT_INACTIVE' });
 
     const { type, teachingLanguages, headline, about, specialties, photoKey, introVideoKey } =
       application;

@@ -48,7 +48,14 @@ export const search = query({
           .order('desc')
           .take(200);
 
+    // A suspended or missing account is not listed.
+    const owners = new Map<string, Doc<'users'> | null>();
+    for (const profile of rows) {
+      owners.set(profile.userId, await ctx.db.get(profile.userId));
+    }
+
     const matches = rows.filter((profile) => {
+      if (owners.get(profile.userId)?.status !== 'active') return false;
       if (args.language && !profile.teachingLanguages.some((l) => l.code === args.language))
         return false;
       if (args.type && profile.type !== args.type) return false;
@@ -79,7 +86,7 @@ export const search = query({
     const items = await Promise.all(
       matches
         .slice(0, MAX_RESULTS)
-        .map(async (profile) => toPublicCard(profile, await ctx.db.get(profile.userId), config)),
+        .map(async (profile) => toPublicCard(profile, owners.get(profile.userId) ?? null, config)),
     );
     return { items, total: matches.length };
   },
@@ -92,8 +99,10 @@ export const get = query({
     const id = ctx.db.normalizeId('teacherProfiles', teacherId);
     const profile = id ? await ctx.db.get(id) : null;
     if (!profile || !profile.listed) return null;
+    const owner = await ctx.db.get(profile.userId);
+    if (owner?.status !== 'active') return null;
     const config = r2Config();
-    const card = await toPublicCard(profile, await ctx.db.get(profile.userId), config);
+    const card = await toPublicCard(profile, owner, config);
     const policy = await getPolicy(ctx);
     return {
       ...card,
