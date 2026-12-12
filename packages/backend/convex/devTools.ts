@@ -32,8 +32,14 @@ export const makeTeacher = internalMutation({
     headline: v.string(),
     lesson25Cents: v.number(),
     lesson50Cents: v.number(),
+    /** Open all day, every day (a schedule for tests); otherwise no availability is set. */
+    alwaysAvailable: v.optional(v.boolean()),
+    instantBooking: v.optional(v.boolean()),
+    trial25Cents: v.optional(v.number()),
+    minNoticeMinutes: v.optional(v.number()),
   },
-  handler: async (ctx, { clerkId, headline, lesson25Cents, lesson50Cents }) => {
+  handler: async (ctx, args) => {
+    const { clerkId, headline, lesson25Cents, lesson50Cents } = args;
     const user = await ctx.db
       .query('users')
       .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
@@ -57,12 +63,16 @@ export const makeTeacher = internalMutation({
       photoKey: `seed/${user._id}/photo.png`,
       specialties: ['conversation'],
       timeZone: user.timeZone,
-      minNoticeMinutes: 120,
+      minNoticeMinutes: args.minNoticeMinutes ?? 120,
       bufferMinutes: 10,
-      instantBooking: false,
-      prices: { lesson25: lesson25Cents, lesson50: lesson50Cents },
+      instantBooking: args.instantBooking ?? false,
+      prices: {
+        lesson25: lesson25Cents,
+        lesson50: lesson50Cents,
+        ...(args.trial25Cents !== undefined ? { trial25: args.trial25Cents } : {}),
+      },
       packageDiscounts: { pack5: 5, pack10: 10 },
-      offersTrial: false,
+      offersTrial: args.trial25Cents !== undefined,
       visible: true,
       listed: true,
       stats: {
@@ -80,6 +90,21 @@ export const makeTeacher = internalMutation({
     if (!user.roles.includes('teacher')) {
       await ctx.db.patch(user._id, { roles: [...user.roles, 'teacher'] });
     }
+    const oldRules = await ctx.db
+      .query('availabilityRules')
+      .withIndex('by_teacher', (q) => q.eq('teacherId', user._id))
+      .collect();
+    for (const rule of oldRules) await ctx.db.delete(rule._id);
+    if (args.alwaysAvailable) {
+      for (let weekday = 0; weekday < 7; weekday++) {
+        await ctx.db.insert('availabilityRules', {
+          teacherId: user._id,
+          weekday,
+          startMinute: 0,
+          endMinute: 1440,
+        });
+      }
+    }
     return true;
   },
 });
@@ -91,6 +116,64 @@ export const makeTeacher = internalMutation({
 async function purgeWalletLedger(ctx: MutationCtx, userId: Id<'users'>) {
   const walletKeys = [accountKeys.studentWallet(userId), accountKeys.teacherWallet(userId)];
   const transactionIds = new Set<Id<'ledgerTransactions'>>();
+
+  // The user's lessons and packages (as student or teacher), their escrow and package accounts.
+  const lessons = [
+    ...(await ctx.db
+      .query('lessons')
+      .withIndex('by_student_startsAt', (q) => q.eq('studentId', userId))
+      .collect()),
+    ...(await ctx.db
+      .query('lessons')
+      .withIndex('by_teacher_startsAt', (q) => q.eq('teacherId', userId))
+      .collect()),
+  ];
+  const packages = [
+    ...(await ctx.db
+      .query('packages')
+      .withIndex('by_student', (q) => q.eq('studentId', userId))
+      .collect()),
+    ...(await ctx.db
+      .query('packages')
+      .withIndex('by_teacher', (q) => q.eq('teacherId', userId))
+      .collect()),
+  ];
+  for (const lesson of lessons) {
+    const rows = await ctx.db
+      .query('ledgerTransactions')
+      .withIndex('by_lesson', (q) => q.eq('lessonId', lesson._id))
+      .collect();
+    for (const row of rows) transactionIds.add(row._id);
+    walletKeys.push(accountKeys.escrow(lesson._id), accountKeys.holdback(lesson._id));
+  }
+  for (const pkg of packages) {
+    const rows = await ctx.db
+      .query('ledgerTransactions')
+      .withIndex('by_package', (q) => q.eq('packageId', pkg._id))
+      .collect();
+    for (const row of rows) transactionIds.add(row._id);
+    walletKeys.push(accountKeys.package(pkg._id));
+  }
+  for (const lesson of lessons) await ctx.db.delete(lesson._id);
+  for (const pkg of packages) await ctx.db.delete(pkg._id);
+  const notices = await ctx.db
+    .query('notifications')
+    .withIndex('by_user_createdAt', (q) => q.eq('userId', userId))
+    .collect();
+  for (const row of notices) await ctx.db.delete(row._id);
+  for (const table of ['availabilityRules', 'availabilityExceptions'] as const) {
+    const rows =
+      table === 'availabilityRules'
+        ? await ctx.db
+            .query('availabilityRules')
+            .withIndex('by_teacher', (q) => q.eq('teacherId', userId))
+            .collect()
+        : await ctx.db
+            .query('availabilityExceptions')
+            .withIndex('by_teacher_startsAt', (q) => q.eq('teacherId', userId))
+            .collect();
+    for (const row of rows) await ctx.db.delete(row._id);
+  }
   for (const key of walletKeys) {
     const entries = await ctx.db
       .query('ledgerEntries')

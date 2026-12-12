@@ -1,8 +1,14 @@
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 import {
+  bookingKindValidator,
+  commissionRatesValidator,
+  lessonStatusValidator,
+  notificationKindValidator,
+  packageStatusValidator,
   displayCurrencyValidator,
   applicationStatusValidator,
+  learnableLanguageValidator,
   learningEntryValidator,
   ledgerAccountKindValidator,
   ledgerTransactionTypeValidator,
@@ -72,11 +78,16 @@ export default defineSchema({
     /** Unique: posting the same key again returns the first transaction. */
     idempotencyKey: v.string(),
     actorId: v.optional(v.id('users')),
+    lessonId: v.optional(v.id('lessons')),
+    packageId: v.optional(v.id('packages')),
     reason: v.optional(v.string()),
     /** Id at the outside provider (later payments and payouts). */
     externalRef: v.optional(v.string()),
     createdAt: v.number(),
-  }).index('by_idempotencyKey', ['idempotencyKey']),
+  })
+    .index('by_idempotencyKey', ['idempotencyKey'])
+    .index('by_lesson', ['lessonId'])
+    .index('by_package', ['packageId']),
 
   ledgerEntries: defineTable({
     transactionId: v.id('ledgerTransactions'),
@@ -156,6 +167,126 @@ export default defineSchema({
     .index('by_user', ['userId'])
     .index('by_listed', ['listed', 'registeredAt'])
     .searchIndex('search_text', { searchField: 'searchText', filterFields: ['listed'] }),
+
+  // Availability (plan/02). teacherId is the teacher's user id; times are UTC ms, rules are in the
+  // teacher's zone (teacherProfiles.timeZone).
+  availabilityRules: defineTable({
+    teacherId: v.id('users'),
+    /** 0 = Sunday … 6 = Saturday. */
+    weekday: v.number(),
+    /** Minutes from local midnight. */
+    startMinute: v.number(),
+    endMinute: v.number(),
+  }).index('by_teacher', ['teacherId']),
+
+  availabilityExceptions: defineTable({
+    teacherId: v.id('users'),
+    startsAt: v.number(),
+    endsAt: v.number(),
+    kind: v.union(v.literal('unavailable'), v.literal('extra')),
+  }).index('by_teacher_startsAt', ['teacherId', 'startsAt']),
+
+  // Lessons and packages (plan/02, plan/03). Money moves only through lib/ledger.ts in the same
+  // mutation that changes the status.
+  lessons: defineTable({
+    teacherId: v.id('users'),
+    studentId: v.id('users'),
+    teacherProfileId: v.id('teacherProfiles'),
+    language: learnableLanguageValidator,
+    kind: bookingKindValidator,
+    packageId: v.optional(v.id('packages')),
+    durationMin: v.number(),
+    startsAt: v.number(),
+    endsAt: v.number(),
+    /** Gross price held in escrow, snapshotted at booking. */
+    priceCents: v.number(),
+    commissionRateBp: v.number(),
+    campaignId: v.optional(v.id('commissionCampaigns')),
+    status: lessonStatusValidator,
+    /** The student's note with the booking, contact details removed (decision G4). */
+    requestNote: v.optional(v.string()),
+    learningSnapshot: v.optional(learningEntryValidator),
+    requestExpiresAt: v.optional(v.number()),
+    acceptedAt: v.optional(v.number()),
+    cancelledAt: v.optional(v.number()),
+    cancelledBy: v.optional(v.union(v.literal('student'), v.literal('teacher'))),
+    cancelReason: v.optional(v.string()),
+    /** A new time proposed by one side and waiting for the other (plan/03 "Reschedule"). */
+    proposal: v.optional(
+      v.object({
+        by: v.union(v.literal('student'), v.literal('teacher')),
+        startsAt: v.number(),
+        endsAt: v.number(),
+        createdAt: v.number(),
+        expiresAt: v.number(),
+      }),
+    ),
+    createdAt: v.number(),
+  })
+    .index('by_teacher_startsAt', ['teacherId', 'startsAt'])
+    .index('by_student_startsAt', ['studentId', 'startsAt'])
+    .index('by_status_requestExpiresAt', ['status', 'requestExpiresAt'])
+    .index('by_package', ['packageId']),
+
+  packages: defineTable({
+    studentId: v.id('users'),
+    teacherId: v.id('users'),
+    durationMin: v.number(),
+    size: v.number(),
+    /** What the student paid, after the discount. */
+    totalPriceCents: v.number(),
+    /** What is left in the package account (not in a lesson's escrow). */
+    remainingCents: v.number(),
+    /** totalPriceCents / size, rounded down; for display. Lessons take `packageLessonCents`. */
+    unitPriceCents: v.number(),
+    /** The teacher's single price at purchase, for re-pricing on expiry. */
+    singlePriceCents: v.number(),
+    commissionRateBp: v.number(),
+    campaignId: v.optional(v.id('commissionCampaigns')),
+    /** Lessons booked from the package and not given back. */
+    lessonsUsed: v.number(),
+    purchasedAt: v.number(),
+    expiresAt: v.number(),
+    extendedUntil: v.optional(v.number()),
+    /** Days-before-expiry reminders already sent. */
+    remindedDays: v.array(v.number()),
+    status: packageStatusValidator,
+  })
+    .index('by_student', ['studentId'])
+    .index('by_teacher', ['teacherId'])
+    .index('by_status_expiresAt', ['status', 'expiresAt']),
+
+  /** Created in the admin panel; the rate in force is snapshotted on each lesson and package. */
+  commissionCampaigns: defineTable({
+    name: v.string(),
+    startsAt: v.number(),
+    endsAt: v.number(),
+    eligibility: v.object({
+      teacherRegisteredWithinDays: v.optional(v.number()),
+      studentRegisteredWithinDays: v.optional(v.number()),
+    }),
+    rates: commissionRatesValidator,
+    active: v.boolean(),
+    createdAt: v.number(),
+  }).index('by_active_startsAt', ['active', 'startsAt']),
+
+  /** In-app notifications (the bell and e-mail arrive with M5). */
+  notifications: defineTable({
+    userId: v.id('users'),
+    kind: notificationKindValidator,
+    lessonId: v.optional(v.id('lessons')),
+    packageId: v.optional(v.id('packages')),
+    /** What the message needs to name: the other person, the lesson time, days left. */
+    data: v.optional(
+      v.object({
+        name: v.optional(v.string()),
+        startsAt: v.optional(v.number()),
+        days: v.optional(v.number()),
+      }),
+    ),
+    createdAt: v.number(),
+    readAt: v.optional(v.number()),
+  }).index('by_user_createdAt', ['userId', 'createdAt']),
 
   /** Admin actions and money adjustments (plan/08: every admin action writes a row). */
   auditLog: defineTable({

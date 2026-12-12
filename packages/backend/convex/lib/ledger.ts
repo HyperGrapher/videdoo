@@ -34,6 +34,8 @@ export interface PostTransactionInput {
   idempotencyKey: string;
   entries: LedgerEntryInput[];
   actorId?: Id<'users'>;
+  lessonId?: Id<'lessons'>;
+  packageId?: Id<'packages'>;
   reason?: string;
   externalRef?: string;
 }
@@ -123,6 +125,8 @@ export async function postTransaction(
     type,
     idempotencyKey,
     actorId: input.actorId,
+    lessonId: input.lessonId,
+    packageId: input.packageId,
     reason: input.reason,
     externalRef: input.externalRef,
     createdAt: now,

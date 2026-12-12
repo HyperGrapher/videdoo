@@ -1,5 +1,9 @@
 import { v, type Infer } from 'convex/values';
 import type {
+  BookingKind,
+  LessonStatus,
+  NotificationKind,
+  PackageStatus,
   DisplayCurrency,
   LearnableLanguage,
   LearningLevel,
@@ -85,7 +89,7 @@ export const ledgerAccountKindValidator = v.union(
  * The settings document's overrides (plan/02 "settings"). Each group is replaced as a whole, so the
  * admin editor in M14 writes complete groups; what is missing uses the defaults in packages/shared.
  */
-const commissionRatesValidator = v.object({
+export const commissionRatesValidator = v.object({
   trial: v.number(),
   single: v.number(),
   pack5: v.number(),
@@ -168,6 +172,46 @@ export const settingsValuesValidator = v.object({
   maxPackageDiscountPct: v.optional(v.number()),
 });
 
+export const bookingKindValidator = v.union(
+  v.literal('trial'),
+  v.literal('single'),
+  v.literal('package'),
+);
+export const lessonStatusValidator = v.union(
+  v.literal('requested'),
+  v.literal('confirmed'),
+  v.literal('declined'),
+  v.literal('expired'),
+  v.literal('cancelled_by_student'),
+  v.literal('cancelled_by_teacher'),
+  v.literal('live'),
+  v.literal('awaiting_confirmation'),
+  v.literal('completed'),
+  v.literal('no_show_student'),
+  v.literal('no_show_teacher'),
+  v.literal('in_issue'),
+  v.literal('resolved'),
+);
+export const packageStatusValidator = v.union(
+  v.literal('active'),
+  v.literal('used'),
+  v.literal('expired'),
+);
+export const notificationKindValidator = v.union(
+  v.literal('lesson_requested'),
+  v.literal('lesson_booked'),
+  v.literal('lesson_accepted'),
+  v.literal('lesson_declined'),
+  v.literal('lesson_expired'),
+  v.literal('lesson_cancelled'),
+  v.literal('lesson_time_proposed'),
+  v.literal('lesson_rescheduled'),
+  v.literal('lesson_proposal_declined'),
+  v.literal('lesson_reminder'),
+  v.literal('package_expiring'),
+  v.literal('package_expired'),
+);
+
 export const learningEntryValidator = v.object({
   language: learnableLanguageValidator,
   level: levelValidator,
@@ -194,7 +238,15 @@ const _same: [
   Same<Infer<typeof spokenLevelValidator>, SpokenLevel>,
   Same<Infer<typeof lessonPricesValidator>, LessonPrices>,
   Same<Infer<typeof packageDiscountsValidator>, PackageDiscounts>,
+  Same<Infer<typeof bookingKindValidator>, BookingKind>,
+  Same<Infer<typeof lessonStatusValidator>, LessonStatus>,
+  Same<Infer<typeof packageStatusValidator>, PackageStatus>,
+  Same<Infer<typeof notificationKindValidator>, NotificationKind>,
 ] = [
+  true,
+  true,
+  true,
+  true,
   true,
   true,
   true,

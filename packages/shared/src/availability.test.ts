@@ -295,6 +295,55 @@ describe('freeSlots', () => {
     expect(out.every((slot) => slot.endsAt <= utc('2026-03-29T02:00:00Z'))).toBe(true);
   });
 
+  it('keeps the same half-hour grid however the range is cut', () => {
+    const open = {
+      ...base,
+      timeZone: 'Europe/Istanbul',
+      rules: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, startMinute: 0, endMinute: 1440 })),
+      fromMs: utc('2026-06-01T00:00:00Z'),
+      toMs: utc('2026-06-04T00:00:00Z'),
+    };
+    const whole = freeSlots(open).map((slot) => slot.startsAt);
+    for (const offset of [0, 7, 15, 29, 31]) {
+      const cut = freeSlots({ ...open, fromMs: open.fromMs + offset * MINUTE_MS }).map(
+        (slot) => slot.startsAt,
+      );
+      expect(cut.every((startsAt) => whole.includes(startsAt))).toBe(true);
+      expect(cut.length).toBeGreaterThan(100);
+    }
+    expect(whole.every((startsAt) => startsAt % (30 * MINUTE_MS) === 0)).toBe(true);
+  });
+
+  it('puts slots on the local half hour in a zone with a 45-minute offset', () => {
+    // Kathmandu is UTC+5:45; local 09:00 is 03:15 UTC.
+    const out = freeSlots({
+      ...base,
+      timeZone: 'Asia/Kathmandu',
+      rules: [{ weekday: 1, startMinute: 9 * 60, endMinute: 11 * 60 }],
+      durationMin: 25,
+    });
+    expect(out.map((slot) => new Date(slot.startsAt).toISOString().slice(11, 16))).toEqual([
+      '03:15',
+      '03:45',
+      '04:15',
+      '04:45',
+    ]);
+  });
+
+  it('rounds the first slot of an odd window up to the next half hour', () => {
+    const out = freeSlots({
+      ...base,
+      rules: [{ weekday: 1, startMinute: 9 * 60 + 10, endMinute: 11 * 60 }],
+      durationMin: 25,
+      bufferMinutes: 0,
+    });
+    expect(out.map((slot) => new Date(slot.startsAt).toISOString().slice(11, 16))).toEqual([
+      '09:30',
+      '10:00',
+      '10:30',
+    ]);
+  });
+
   it('is a pure function of its input', () => {
     expect(freeSlots(base)).toEqual(freeSlots(base));
   });
@@ -330,7 +379,7 @@ describe('freeSlots', () => {
 });
 
 describe('isSlotFree', () => {
-  const rest: Omit<FreeSlotsInput, 'fromMs' | 'toMs'> = base;
+  const rest: Omit<FreeSlotsInput, 'fromMs' | 'toMs' | 'durationMin'> = base;
   it('checks one slot against the same rules', () => {
     const slot = { startsAt: utc('2026-06-01T10:00:00Z'), endsAt: utc('2026-06-01T10:50:00Z') };
     expect(isSlotFree(rest, slot)).toBe(true);

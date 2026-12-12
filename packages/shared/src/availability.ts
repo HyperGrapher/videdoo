@@ -8,7 +8,7 @@ export const MINUTE_MS = 60_000;
 export const HOUR_MS = 60 * MINUTE_MS;
 export const DAY_MS = 24 * HOUR_MS;
 
-/** Slots start on multiples of this many minutes from the start of an availability window. */
+/** Slots start on multiples of this many minutes of the teacher's local clock (:00 and :30). */
 export const SLOT_STEP_MINUTES = 30;
 
 export interface AvailabilityRule {
@@ -197,8 +197,8 @@ export interface Slot {
 /**
  * Start times a student can book (plan/02): the weekly rules plus "extra" exceptions, minus
  * "unavailable" exceptions, minus existing lessons with the buffer on both sides, and nothing that
- * starts inside the minimum notice. A slot is `durationMin` long and starts every
- * `SLOT_STEP_MINUTES` from the start of its availability window.
+ * starts inside the minimum notice. A slot is `durationMin` long and starts on the half hour of
+ * the teacher's own clock (`SLOT_STEP_MINUTES`).
  */
 export function freeSlots(input: FreeSlotsInput): Slot[] {
   const { rules, exceptions, busy, timeZone, fromMs, toMs, durationMin, now } = input;
@@ -224,10 +224,17 @@ export function freeSlots(input: FreeSlotsInput): Slot[] {
 
   const length = durationMin * MINUTE_MS;
   const step = SLOT_STEP_MINUTES * MINUTE_MS;
+  // The grid is the teacher's own clock: starts at :00 and :30 local time, whatever the range asked
+  // for and however the windows merge. (Zones with a 45-minute offset keep their local :00 and :30.)
+  const gridShiftMs =
+    (((-zoneOffsetMinutes(fromMs, timeZone) % SLOT_STEP_MINUTES) + SLOT_STEP_MINUTES) %
+      SLOT_STEP_MINUTES) *
+    MINUTE_MS;
   const slots: Slot[] = [];
   for (const window of subtractIntervals(open, closed)) {
-    for (let startsAt = window.startsAt; startsAt + length <= window.endsAt; startsAt += step) {
-      if (startsAt < earliest || startsAt >= toMs) continue;
+    const from = Math.max(window.startsAt, earliest);
+    let startsAt = Math.ceil((from - gridShiftMs) / step) * step + gridShiftMs;
+    for (; startsAt + length <= window.endsAt && startsAt < toMs; startsAt += step) {
       slots.push({ startsAt, endsAt: startsAt + length });
     }
   }
@@ -235,7 +242,10 @@ export function freeSlots(input: FreeSlotsInput): Slot[] {
 }
 
 /** Whether one slot is still free (the check `lessons.book` makes inside its mutation). */
-export function isSlotFree(input: Omit<FreeSlotsInput, 'fromMs' | 'toMs'>, slot: Slot): boolean {
+export function isSlotFree(
+  input: Omit<FreeSlotsInput, 'fromMs' | 'toMs' | 'durationMin'>,
+  slot: Slot,
+): boolean {
   return freeSlots({
     ...input,
     fromMs: slot.startsAt,

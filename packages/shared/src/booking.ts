@@ -42,6 +42,22 @@ export const OCCUPYING_STATUSES: readonly LessonStatus[] = [
   'in_issue',
 ];
 
+export const NOTIFICATION_KINDS = [
+  'lesson_requested',
+  'lesson_booked',
+  'lesson_accepted',
+  'lesson_declined',
+  'lesson_expired',
+  'lesson_cancelled',
+  'lesson_time_proposed',
+  'lesson_rescheduled',
+  'lesson_proposal_declined',
+  'lesson_reminder',
+  'package_expiring',
+  'package_expired',
+] as const;
+export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
+
 export const PACKAGE_STATUSES = ['active', 'used', 'expired'] as const;
 export type PackageStatus = (typeof PACKAGE_STATUSES)[number];
 
