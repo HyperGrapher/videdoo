@@ -5,8 +5,15 @@ import type {
   LearningLevel,
   LedgerAccountKind,
   LedgerTransactionType,
+  LessonPrices,
+  PackageDiscounts,
   PolicyOverrides,
   Role,
+  Specialty,
+  TeacherType,
+  ApplicationStatus,
+  SpokenLevel,
+  TeachingLevel,
   ThemeChoice,
   UiLanguage,
   UserStatus,
@@ -87,6 +94,53 @@ const commissionRatesValidator = v.object({
   pack20: v.number(),
 });
 const priceLimitValidator = v.object({ min: v.number(), max: v.number() });
+export const teacherTypeValidator = v.union(v.literal('professional'), v.literal('community'));
+export const specialtyValidator = v.union(
+  v.literal('conversation'),
+  v.literal('business'),
+  v.literal('exam'),
+  v.literal('grammar'),
+  v.literal('beginners'),
+);
+export const applicationStatusValidator = v.union(
+  v.literal('draft'),
+  v.literal('submitted'),
+  v.literal('approved'),
+  v.literal('rejected'),
+);
+export const teachingLevelValidator = v.union(v.literal('native'), v.literal('C2'));
+export const spokenLevelValidator = v.union(
+  v.literal('A1'),
+  v.literal('A2'),
+  v.literal('B1'),
+  v.literal('B2'),
+  v.literal('C1'),
+  v.literal('C2'),
+  v.literal('native'),
+);
+export const teachingLanguageValidator = v.object({
+  code: learnableLanguageValidator,
+  level: teachingLevelValidator,
+});
+export const spokenLanguageValidator = v.object({
+  code: learnableLanguageValidator,
+  level: spokenLevelValidator,
+});
+/** Prices in credit cents; a missing price means "not offered". */
+export const lessonPricesValidator = v.object({
+  trial25: v.optional(v.number()),
+  trial50: v.optional(v.number()),
+  lesson25: v.optional(v.number()),
+  lesson50: v.optional(v.number()),
+});
+/** Discount per package size, in whole percent. */
+export const packageDiscountsValidator = v.object({
+  pack5: v.optional(v.number()),
+  pack10: v.optional(v.number()),
+  pack15: v.optional(v.number()),
+  pack20: v.optional(v.number()),
+});
+
 export const settingsValuesValidator = v.object({
   commissionBp: v.optional(commissionRatesValidator),
   holdbackBp: v.optional(v.number()),
@@ -96,6 +150,7 @@ export const settingsValuesValidator = v.object({
   payoutMinCents: v.optional(v.number()),
   topUpPacksCredits: v.optional(v.array(v.number())),
   currencyRates: v.optional(v.object({ EUR: v.number(), USD: v.number(), TRY: v.number() })),
+  maxPackageDiscountPct: v.optional(v.number()),
 });
 
 export const learningEntryValidator = v.object({
@@ -117,5 +172,30 @@ const _same: [
   Same<Infer<typeof ledgerTransactionTypeValidator>, LedgerTransactionType>,
   Same<Infer<typeof ledgerAccountKindValidator>, LedgerAccountKind>,
   Same<Infer<typeof settingsValuesValidator>, PolicyOverrides>,
-] = [true, true, true, true, true, true, true, true, true, true];
+  Same<Infer<typeof teacherTypeValidator>, TeacherType>,
+  Same<Infer<typeof specialtyValidator>, Specialty>,
+  Same<Infer<typeof applicationStatusValidator>, ApplicationStatus>,
+  Same<Infer<typeof teachingLevelValidator>, TeachingLevel>,
+  Same<Infer<typeof spokenLevelValidator>, SpokenLevel>,
+  Same<Infer<typeof lessonPricesValidator>, LessonPrices>,
+  Same<Infer<typeof packageDiscountsValidator>, PackageDiscounts>,
+] = [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+];
 void _same;

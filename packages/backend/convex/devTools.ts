@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 import { accountKeys } from '@videdoo/shared';
 import type { Id } from './_generated/dataModel';
 import { internalMutation, type MutationCtx } from './_generated/server';
+import { presign, r2Config, uploadUrl } from './lib/r2';
 import { roleValidator } from './lib/validators';
 
 // Internal functions: not callable from the browser, only with a deploy key
@@ -72,7 +73,48 @@ export const deleteUser = internalMutation({
       .unique();
     if (!user) return false;
     await purgeWalletLedger(ctx, user._id);
+    // Teacher application, profile and audit rows of test accounts. The uploaded files in R2 are
+    // not removed here.
+    const application = await ctx.db
+      .query('teacherApplications')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .unique();
+    if (application) await ctx.db.delete(application._id);
+    const profile = await ctx.db
+      .query('teacherProfiles')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .unique();
+    if (profile) await ctx.db.delete(profile._id);
+    const audit = await ctx.db.query('auditLog').order('desc').take(500);
+    for (const row of audit) {
+      if (
+        row.actorId === user._id ||
+        (row.data as { userId?: string } | undefined)?.userId === user._id
+      ) {
+        await ctx.db.delete(row._id);
+      }
+    }
     await ctx.db.delete(user._id);
     return true;
+  },
+});
+
+/**
+ * Signed URLs for a throwaway object under `probe/`, to check the R2 configuration end to end
+ * (e2e and `convex run devTools:r2Probe`). Returns null when R2 is not configured.
+ */
+export const r2Probe = internalMutation({
+  args: { name: v.string(), size: v.number() },
+  handler: async (_ctx, { name, size }) => {
+    const config = r2Config();
+    if (!config) return null;
+    const key = `probe/${name}`;
+    const put = await uploadUrl(config, key, 'text/plain', size);
+    return {
+      key,
+      put,
+      get: await presign(config, key, { method: 'GET', expiresSeconds: 300 }),
+      delete: await presign(config, key, { method: 'DELETE', expiresSeconds: 300 }),
+    };
   },
 });

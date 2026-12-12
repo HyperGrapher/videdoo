@@ -9,15 +9,20 @@
  */
 
 import type * as admin from "../admin.js";
+import type * as adminApplications from "../adminApplications.js";
 import type * as devTools from "../devTools.js";
 import type * as health from "../health.js";
 import type * as ledger from "../ledger.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_ledger from "../lib/ledger.js";
 import type * as lib_policy from "../lib/policy.js";
+import type * as lib_r2 from "../lib/r2.js";
+import type * as lib_teachers from "../lib/teachers.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as settings from "../settings.js";
 import type * as teacher from "../teacher.js";
+import type * as teacherApplications from "../teacherApplications.js";
+import type * as teachers from "../teachers.js";
 import type * as users from "../users.js";
 import type * as wallet from "../wallet.js";
 
@@ -29,15 +34,20 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
+  adminApplications: typeof adminApplications;
   devTools: typeof devTools;
   health: typeof health;
   ledger: typeof ledger;
   "lib/auth": typeof lib_auth;
   "lib/ledger": typeof lib_ledger;
   "lib/policy": typeof lib_policy;
+  "lib/r2": typeof lib_r2;
+  "lib/teachers": typeof lib_teachers;
   "lib/validators": typeof lib_validators;
   settings: typeof settings;
   teacher: typeof teacher;
+  teacherApplications: typeof teacherApplications;
+  teachers: typeof teachers;
   users: typeof users;
   wallet: typeof wallet;
 }>;

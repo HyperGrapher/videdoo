@@ -2,11 +2,18 @@ import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 import {
   displayCurrencyValidator,
+  applicationStatusValidator,
   learningEntryValidator,
   ledgerAccountKindValidator,
   ledgerTransactionTypeValidator,
+  lessonPricesValidator,
+  packageDiscountsValidator,
   roleValidator,
   settingsValuesValidator,
+  specialtyValidator,
+  spokenLanguageValidator,
+  teacherTypeValidator,
+  teachingLanguageValidator,
   themeValidator,
   uiLanguageValidator,
   userStatusValidator,
@@ -80,4 +87,83 @@ export default defineSchema({
   })
     .index('by_account_createdAt', ['accountKey', 'createdAt'])
     .index('by_transaction', ['transactionId']),
+
+  // Teachers (plan/02). Files are R2 object keys; the bucket stays private (plan/01).
+  teacherApplications: defineTable({
+    userId: v.id('users'),
+    type: v.optional(teacherTypeValidator),
+    teachingLanguages: v.optional(v.array(teachingLanguageValidator)),
+    spokenLanguages: v.optional(v.array(spokenLanguageValidator)),
+    headline: v.optional(v.string()),
+    about: v.optional(v.string()),
+    specialties: v.optional(v.array(specialtyValidator)),
+    photoKey: v.optional(v.string()),
+    introVideoKey: v.optional(v.string()),
+    /** Professional teachers only; the admin checks them by hand (decision A6). */
+    credentialKeys: v.optional(v.array(v.string())),
+    /** Filled by the desktop app's tech check (a later milestone). */
+    techCheck: v.optional(
+      v.object({ passedAt: v.number(), uploadMbps: v.number(), turnOk: v.boolean() }),
+    ),
+    status: applicationStatusValidator,
+    reviewNote: v.optional(v.string()),
+    reviewedBy: v.optional(v.id('users')),
+    submittedAt: v.optional(v.number()),
+    reviewedAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_user', ['userId'])
+    .index('by_status', ['status', 'submittedAt']),
+
+  /** Created when the admin approves an application. */
+  teacherProfiles: defineTable({
+    userId: v.id('users'),
+    type: teacherTypeValidator,
+    teachingLanguages: v.array(teachingLanguageValidator),
+    spokenLanguages: v.array(spokenLanguageValidator),
+    headline: v.string(),
+    about: v.string(),
+    /** headline + about, for the text search. */
+    searchText: v.string(),
+    introVideoKey: v.string(),
+    photoKey: v.string(),
+    specialties: v.array(specialtyValidator),
+    timeZone: v.string(),
+    minNoticeMinutes: v.number(),
+    bufferMinutes: v.number(),
+    instantBooking: v.boolean(),
+    prices: lessonPricesValidator,
+    packageDiscounts: packageDiscountsValidator,
+    offersTrial: v.boolean(),
+    /** False when hidden by the admin or by the reliability rules. */
+    visible: v.boolean(),
+    /** visible and at least one regular lesson price set: only these appear in search. */
+    listed: v.boolean(),
+    stats: v.object({
+      lessonsTaught: v.number(),
+      students: v.number(),
+      ratingAvg: v.number(),
+      ratingCount: v.number(),
+      attendanceRate: v.number(),
+      cancellationRate: v.number(),
+      onTimeUploadRate: v.number(),
+      responseMinutesMedian: v.number(),
+    }),
+    /** For the new-teacher commission campaigns. */
+    registeredAt: v.number(),
+  })
+    .index('by_user', ['userId'])
+    .index('by_listed', ['listed', 'registeredAt'])
+    .searchIndex('search_text', { searchField: 'searchText', filterFields: ['listed'] }),
+
+  /** Admin actions and money adjustments (plan/08: every admin action writes a row). */
+  auditLog: defineTable({
+    actorId: v.id('users'),
+    action: v.string(),
+    /** e.g. `teacherApplications:<id>`. */
+    target: v.string(),
+    data: v.optional(v.any()),
+    createdAt: v.number(),
+  }).index('by_createdAt', ['createdAt']),
 });
