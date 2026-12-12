@@ -2,17 +2,31 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import tailwindcss from '@tailwindcss/vite';
 import viteReact from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
-export default defineConfig({
-  // One .env.local at the monorepo root (only VITE_ variables reach the browser).
-  envDir: fileURLToPath(new URL('../..', import.meta.url)),
-  server: { port: 3000 },
-  resolve: { tsconfigPaths: true },
-  plugins: [
-    tailwindcss(),
-    tanstackStart(),
-    // React's Vite plugin must come after Start's.
-    viteReact(),
-  ],
+// One .env.local at the monorepo root (only VITE_ variables reach the browser).
+const envDir = fileURLToPath(new URL('../..', import.meta.url));
+
+/** What Clerk's server code reads from process.env: the secret key (never sent to the browser) and the publishable key. */
+const SERVER_ENV = ['CLERK_SECRET_KEY', 'VITE_CLERK_PUBLISHABLE_KEY'];
+
+export default defineConfig(({ mode }) => {
+  // Vite loads the root .env.local but only exposes VITE_ variables. Clerk's server code reads
+  // its keys from process.env, so copy them over (a real environment variable wins).
+  const env = loadEnv(mode, envDir, '');
+  for (const name of SERVER_ENV) {
+    if (env[name] && !process.env[name]) process.env[name] = env[name];
+  }
+
+  return {
+    envDir,
+    server: { port: 3000 },
+    resolve: { tsconfigPaths: true },
+    plugins: [
+      tailwindcss(),
+      tanstackStart(),
+      // React's Vite plugin must come after Start's.
+      viteReact(),
+    ],
+  };
 });

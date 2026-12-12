@@ -28,7 +28,7 @@ Progress per milestone, with differences from the plan and what is unverified: d
 ## Environment files
 
 - One `.env.local` at the monorepo root (copy `.env.example`). Vite (web and desktop renderer) reads it through `envDir`, and `pnpm dev` / `pnpm --filter @videdoo/backend codegen` pass it to the Convex CLI with `--env-file`, so run both from anywhere and they use the same deployment.
-- Only `VITE_` variables reach the browser or the renderer. Without the file (Claude Code Web, CI), the Convex CLI uses `CONVEX_DEPLOY_KEY` from the environment.
+- Only `VITE_` variables reach the browser or the renderer. `apps/web/vite.config.ts` also copies `CLERK_SECRET_KEY` and `VITE_CLERK_PUBLISHABLE_KEY` from the root file into `process.env` for the web server (Clerk's server code reads them there); add any new server-side variable the web server needs to `SERVER_ENV` in that file. Without the file (Claude Code Web, CI), the Convex CLI uses `CONVEX_DEPLOY_KEY` from the environment.
 
 ## Rules
 
