@@ -17,9 +17,11 @@ import { WalletBadge } from './wallet-badge';
  */
 export function AppFrame({
   area,
+  contentWidth,
   children,
 }: {
   area: Role;
+  contentWidth?: 'narrow' | 'wide';
   children: (user: Parameters<Parameters<typeof RequireUser>[0]['children']>[0]) => React.ReactNode;
 }) {
   const { t, i18n } = useTranslation('common');
@@ -40,6 +42,7 @@ export function AppFrame({
             .sort((a, b) => b.href.length - a.href.length)[0]?.id ?? 'home';
         return (
           <AppShell
+            contentWidth={contentWidth}
             navItems={items}
             activeNavId={active}
             language={i18n.language}

@@ -32,6 +32,8 @@ export interface AppShellProps {
   topBarExtra?: React.ReactNode;
   /** Side panels for the right rail (hidden below 1280 px). No panels, no empty landmark. */
   rightRail?: React.ReactNode;
+  /** 'narrow' (680 px) suits feeds and forms; 'wide' (1024 px) suits pages with their own columns. */
+  contentWidth?: 'narrow' | 'wide';
   /** The page: a stack of cards. */
   children: React.ReactNode;
 }
@@ -58,6 +60,7 @@ export function AppShell({
   onSignOut,
   topBarExtra,
   rightRail,
+  contentWidth = 'narrow',
   children,
 }: AppShellProps) {
   const { t } = useTranslation('common');
@@ -139,7 +142,14 @@ export function AppShell({
       </Sheet>
 
       <div className="pt-14">
-        <div className="grid lg:grid-cols-[4.5rem_minmax(0,1fr)] xl:grid-cols-[17.5rem_minmax(0,1fr)_20rem]">
+        <div
+          className={cn(
+            'grid lg:grid-cols-[4.5rem_minmax(0,1fr)]',
+            rightRail
+              ? 'xl:grid-cols-[17.5rem_minmax(0,1fr)_20rem]'
+              : 'xl:grid-cols-[17.5rem_minmax(0,1fr)]',
+          )}
+        >
           <nav
             aria-label={t('nav.primary')}
             className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto p-2 lg:block"
@@ -157,7 +167,14 @@ export function AppShell({
             tabIndex={-1}
             className="min-w-0 px-3 py-4 pb-24 outline-none sm:px-4 md:pb-8"
           >
-            <div className="mx-auto flex w-full max-w-[680px] flex-col gap-4">{children}</div>
+            <div
+              className={cn(
+                'mx-auto flex w-full flex-col gap-4',
+                contentWidth === 'wide' ? 'max-w-5xl' : 'max-w-[680px]',
+              )}
+            >
+              {children}
+            </div>
           </main>
 
           {rightRail ? (
