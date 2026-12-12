@@ -1,12 +1,4 @@
-# First prompt for Claude Code Web (milestone M0)
-
-Use this when the new app repository is ready: a root `README.md` plus the `docs/` folder copied from `videdoo-research-docs` (copy `mockups/` too if you want the page mockups available). Before you start the session, set the variables from [01, Environments](01-monorepo-and-stack.md#environments) section 2 in the Claude Code Web environment settings. For M0 only `VITE_CONVEX_URL` and `CONVEX_DEPLOY_KEY` are needed; the Convex dashboard variables matter from M1 on.
-
-If the environment's network access is limited, allow the Convex cloud domain and the npm and Playwright download hosts, or the agent can't run Convex or the browser tests.
-
-Paste everything inside the block below as the first message.
-
-```text
+# Initial Prompt
 You're building videdoo, a 1-on-1 live language lesson marketplace. Students use a web app; teachers teach from a Windows Electron app. The whole plan is in docs/. Today's job is milestone M0 only: the monorepo skeleton. Don't build anything from M1 or later.
 
 1. Read first, in this order
@@ -56,5 +48,5 @@ If mockups/ exists, look at mockups/index.html and mockups/assets/styles.css for
 - Commit in small steps with clear messages, and run pnpm lint && pnpm typecheck && pnpm test before each commit.
 - When the container check passes, open one pull request for M0 into main. In the PR description, list what was built, how to run it, anything you couldn't check here, and the manual Windows check from M0 for me (install the CI artifact, open the app, see the dark window).
 - Stop after M0. Tell me what's next (M1) but don't start it.
-```
+
 
