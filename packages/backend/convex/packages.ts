@@ -35,6 +35,8 @@ export const buy = mutation({
       .withIndex('by_user', (q) => q.eq('userId', teacherId))
       .unique();
     if (!profile || !profile.visible) throw lessonError('TEACHER_UNAVAILABLE');
+    const teacher = await ctx.db.get(teacherId);
+    if (teacher?.status !== 'active') throw lessonError('TEACHER_UNAVAILABLE');
     const discount = profile.packageDiscounts[`pack${size as PackageSize}`];
     const single = lessonPriceFor(profile.prices, 'single', durationMin);
     if (discount === undefined || single === undefined) throw lessonError('NOT_OFFERED');
@@ -102,7 +104,20 @@ export const listMine = query({
     for (const pkg of rows) {
       const teacher = await ctx.db.get(pkg.teacherId);
       out.push({
-        ...pkg,
+        // Only what the pages show: not the platform's cut (commissionRateBp, campaignId).
+        _id: pkg._id,
+        _creationTime: pkg._creationTime,
+        teacherId: pkg.teacherId,
+        durationMin: pkg.durationMin,
+        size: pkg.size,
+        totalPriceCents: pkg.totalPriceCents,
+        remainingCents: pkg.remainingCents,
+        unitPriceCents: pkg.unitPriceCents,
+        lessonsUsed: pkg.lessonsUsed,
+        purchasedAt: pkg.purchasedAt,
+        expiresAt: pkg.expiresAt,
+        extendedUntil: pkg.extendedUntil,
+        status: pkg.status,
         teacherName: teacher?.displayName ?? '',
         lessonsLeft: pkg.size - pkg.lessonsUsed,
         expiry: effectiveExpiry(pkg),

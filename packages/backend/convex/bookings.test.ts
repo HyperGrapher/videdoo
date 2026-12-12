@@ -236,6 +236,26 @@ describe('lessons.book', () => {
   });
 });
 
+describe('a person who both teaches and learns', () => {
+  it('cannot be booked to teach during a lesson they take as a student', async () => {
+    const s = await setup({ extraTeacher: true });
+    await s.topUp('teacher2', 25);
+    // Theo takes a lesson with the teacher at START ...
+    await s.book({}, 'teacher2', 'teacher');
+    // ... so a student cannot book Theo at the same time.
+    expect(await code(s.book({}, 'student', 'teacher2'))).toBe('SLOT_TAKEN');
+    // The next free time is fine.
+    await s.book({ startsAt: START + 2 * HOUR_MS }, 'student', 'teacher2');
+  });
+
+  it('cannot take a lesson as a student while teaching one', async () => {
+    const s = await setup({ extraTeacher: true });
+    await s.topUp('teacher2', 25);
+    await s.book({}, 'student', 'teacher2'); // Theo teaches at START
+    expect(await code(s.book({}, 'teacher2', 'teacher'))).toBe('STUDENT_BUSY');
+  });
+});
+
 describe('trial lessons', () => {
   it('needs a teacher who offers one', async () => {
     const s = await setup();
@@ -609,6 +629,21 @@ describe('packages', () => {
     expect((await s.integrity()).unbalancedTransactions).toEqual([]);
   });
 
+  it('cannot be bought from a suspended teacher', async () => {
+    const s = await setup();
+    await s.topUp('student', 100, 'key-student-100-0002');
+    await s.t.run(async (ctx) => ctx.db.patch(s.ids.teacher, { status: 'suspended' }));
+    expect(
+      await code(
+        s.as.student.mutation(api.packages.buy, {
+          teacherId: s.ids.teacher,
+          durationMin: 50,
+          size: 10,
+        }),
+      ),
+    ).toBe('TEACHER_UNAVAILABLE');
+  });
+
   it('refuses a package the wallet cannot pay, an unoffered size, and the wrong duration', async () => {
     const s = await setup();
     expect(
@@ -791,6 +826,8 @@ describe('packages', () => {
     expect(await code(s.as.other.mutation(api.packages.extend, { packageId }))).toBe('FORBIDDEN');
     expect(await code(s.book({ kind: 'package', packageId, startsAt: late }))).toBe('no error');
     const [mine] = await s.as.student.query(api.packages.listMine, {});
+    expect(mine).not.toHaveProperty('commissionRateBp');
+    expect(mine).not.toHaveProperty('campaignId');
     expect(mine!.expiry).toBeCloseTo(Date.parse('2027-03-01T08:00:00Z'), -3);
     expect(mine!.canExtend).toBe(false);
   });
@@ -1041,6 +1078,11 @@ describe('lists', () => {
     const teaching = await s.as.teacher.query(api.lessons.listTeaching, {});
     expect(teaching[0]).toMatchObject({ studentName: 'Ela Student', requestNote: 'Hello' });
     expect(await code(s.as.student.query(api.lessons.listTeaching, {}))).toBe('FORBIDDEN');
+    // The platform's cut is not sent to the browser.
+    for (const row of [mine[0]!, teaching[0]!]) {
+      expect(row).not.toHaveProperty('commissionRateBp');
+      expect(row).not.toHaveProperty('campaignId');
+    }
     expect(await s.as.other.query(api.lessons.listMine, {})).toEqual([]);
 
     const teachers = await s.as.student.query(api.lessons.myTeachers, {});
