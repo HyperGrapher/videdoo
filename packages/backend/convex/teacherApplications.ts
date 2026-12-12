@@ -23,6 +23,9 @@ import {
 
 const MAX_ABOUT_CHARS = 3000;
 
+/** Signed upload URLs one user may ask for in 24 hours. */
+export const UPLOADS_PER_DAY = 20;
+
 const purposeValidator = v.union(
   v.literal('photo'),
   v.literal('introVideo'),
@@ -116,8 +119,16 @@ export const createUploadUrl = mutation({
     const config = r2Config();
     if (!config) throw new ConvexError({ code: 'R2_NOT_CONFIGURED' });
 
+    const since = Date.now() - 24 * 60 * 60 * 1000;
+    const recent = await ctx.db
+      .query('uploads')
+      .withIndex('by_user_createdAt', (q) => q.eq('userId', user._id).gt('createdAt', since))
+      .take(UPLOADS_PER_DAY);
+    if (recent.length >= UPLOADS_PER_DAY) throw new ConvexError({ code: 'UPLOAD_LIMIT' });
+
     const key = `${applicationKeyPrefix(user._id, purpose)}${crypto.randomUUID()}-${safeName(fileName)}.${fileExtension(contentType)}`;
     const upload = await uploadUrl(config, key, contentType, size);
+    await ctx.db.insert('uploads', { userId: user._id, key, purpose, createdAt: Date.now() });
     return { key, ...upload };
   },
 });
@@ -167,7 +178,28 @@ export const saveDraft = mutation({
     if (args.credentialKeys?.some((key) => !owns(key, 'credential')))
       invalidDraft('credentialKeys');
 
+    // ... and ones we really issued a URL for (the format check alone would also accept a key
+    // that was never uploaded through this server).
+    const keys: [string, UploadPurpose][] = [];
+    if (args.photoKey !== undefined) keys.push([args.photoKey, 'photo']);
+    if (args.introVideoKey !== undefined) keys.push([args.introVideoKey, 'introVideo']);
+    for (const key of args.credentialKeys ?? []) keys.push([key, 'credential']);
+    const rows = [];
+    for (const [key, purpose] of keys) {
+      const row = await ctx.db
+        .query('uploads')
+        .withIndex('by_key', (q) => q.eq('key', key))
+        .unique();
+      if (!row || row.userId !== user._id || row.purpose !== purpose) {
+        invalidDraft(purpose === 'credential' ? 'credentialKeys' : `${purpose}Key`);
+      }
+      rows.push(row);
+    }
+
     const now = Date.now();
+    for (const row of rows) {
+      if (row.attachedAt === undefined) await ctx.db.patch(row._id, { attachedAt: now });
+    }
     // Editing a rejected application makes it a draft again; the reviewer's note stays visible.
     const patch = { ...args, status: 'draft' as const, updatedAt: now };
     if (existing) {

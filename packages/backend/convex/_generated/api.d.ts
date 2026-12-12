@@ -32,6 +32,7 @@ import type * as settings from "../settings.js";
 import type * as teacher from "../teacher.js";
 import type * as teacherApplications from "../teacherApplications.js";
 import type * as teachers from "../teachers.js";
+import type * as uploads from "../uploads.js";
 import type * as users from "../users.js";
 import type * as wallet from "../wallet.js";
 
@@ -66,6 +67,7 @@ declare const fullApi: ApiFromModules<{
   teacher: typeof teacher;
   teacherApplications: typeof teacherApplications;
   teachers: typeof teachers;
+  uploads: typeof uploads;
   users: typeof users;
   wallet: typeof wallet;
 }>;

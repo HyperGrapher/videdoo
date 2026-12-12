@@ -373,6 +373,7 @@
       "tooBig": "This file is too large.",
       "notConfigured": "File uploads are not set up yet. Try again later.",
       "locked": "This application can not be edited right now.",
+      "limit": "You have uploaded many files today. Try again tomorrow.",
       "existing": "A file is uploaded."
     },
     "errors": {

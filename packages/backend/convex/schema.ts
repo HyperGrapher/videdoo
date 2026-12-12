@@ -100,6 +100,19 @@ export default defineSchema({
     .index('by_transaction', ['transactionId']),
 
   // Teachers (plan/02). Files are R2 object keys; the bucket stays private (plan/01).
+  // One row per signed upload URL we issued: caps uploads per user and lets a daily job delete
+  // files that were never attached to an application.
+  uploads: defineTable({
+    userId: v.id('users'),
+    key: v.string(),
+    purpose: v.union(v.literal('photo'), v.literal('introVideo'), v.literal('credential')),
+    createdAt: v.number(),
+    attachedAt: v.optional(v.number()),
+  })
+    .index('by_user_createdAt', ['userId', 'createdAt'])
+    .index('by_key', ['key'])
+    .index('by_attached_createdAt', ['attachedAt', 'createdAt']),
+
   teacherApplications: defineTable({
     userId: v.id('users'),
     type: v.optional(teacherTypeValidator),

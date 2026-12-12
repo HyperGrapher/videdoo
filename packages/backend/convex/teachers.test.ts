@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { convexTest } from 'convex-test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { api } from './_generated/api';
+import { api, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { r2Config, uploadUrl } from './lib/r2';
 import schema from './schema';
@@ -184,7 +184,7 @@ describe('teacherApplications', () => {
     await bob.mutation(api.users.syncMe, syncArgs);
     const bobsPhoto = await keyFor(bob, 'photo');
     const own = await keyFor(ada, 'photo');
-    const [, adaId, , file] = own.split('/');
+    const [, adaId, , file = ''] = own.split('/');
     const bobId = bobsPhoto.split('/')[1];
     const bad = [
       `teacher-applications/${adaId}/photo/../../${bobId}/photo/${bobsPhoto.split('/')[3]}`,
@@ -204,6 +204,87 @@ describe('teacherApplications', () => {
     }
     // The key the server issued is still accepted.
     await ada.mutation(api.teacherApplications.saveDraft, { photoKey: own });
+  });
+
+  it('refuses a well-formed key that this server never issued', async () => {
+    const { ada } = await setup();
+    const own = await keyFor(ada, 'photo');
+    const [prefix, userId, purpose] = own.split('/');
+    const forged = `${prefix}/${userId}/${purpose}/${crypto.randomUUID()}-forged.jpg`;
+    expect(await code(ada.mutation(api.teacherApplications.saveDraft, { photoKey: forged }))).toBe(
+      'INVALID_DRAFT',
+    );
+  });
+
+  it('allows 20 upload URLs a day and a new day starts the count again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-12T10:00:00Z'));
+      const { ada } = await setup();
+      for (let i = 0; i < 20; i += 1) await keyFor(ada, 'photo');
+      expect(await code(keyFor(ada, 'photo'))).toBe('UPLOAD_LIMIT');
+      vi.setSystemTime(new Date('2026-12-13T10:01:00Z'));
+      await keyFor(ada, 'photo');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('marks saved files as attached and deletes only the old unattached ones', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      vi.setSystemTime(new Date('2026-12-12T10:00:00Z'));
+      const { t, ada } = await setup();
+      const kept = await keyFor(ada, 'photo');
+      const dropped = await keyFor(ada, 'introVideo');
+      await ada.mutation(api.teacherApplications.saveDraft, { photoKey: kept });
+
+      // Not old enough yet.
+      expect(await t.action(internal.uploads.cleanupOrphans, {})).toEqual({
+        deleted: 0,
+        failed: 0,
+      });
+
+      vi.setSystemTime(new Date('2026-12-14T10:00:00Z'));
+      expect(await t.action(internal.uploads.cleanupOrphans, {})).toEqual({
+        deleted: 1,
+        failed: 0,
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+      expect(init.method).toBe('DELETE');
+      expect(url).toContain(dropped);
+
+      const rows = await t.run((ctx) => ctx.db.query('uploads').collect());
+      expect(rows.map((row) => row.key)).toEqual([kept]);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps a row when R2 refuses the delete, so the next run tries again', async () => {
+    const { t, ada } = await setup();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 500 })),
+    );
+    try {
+      vi.setSystemTime(new Date('2026-12-12T10:00:00Z'));
+      await keyFor(ada, 'photo');
+      vi.setSystemTime(new Date('2026-12-14T10:00:00Z'));
+      expect(await t.action(internal.uploads.cleanupOrphans, {})).toEqual({
+        deleted: 0,
+        failed: 1,
+      });
+      expect(await t.run((ctx) => ctx.db.query('uploads').collect())).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('keeps list sizes within the limits', async () => {

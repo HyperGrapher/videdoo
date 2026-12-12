@@ -89,11 +89,13 @@ export function FileUpload({
             ? 'apply.upload.notConfigured'
             : code === 'APPLICATION_LOCKED'
               ? 'apply.upload.locked'
-              : code === 'INVALID_UPLOAD'
-                ? reason === 'size'
-                  ? 'apply.upload.tooBig'
-                  : 'apply.upload.wrongType'
-                : 'apply.upload.failed',
+              : code === 'UPLOAD_LIMIT'
+                ? 'apply.upload.limit'
+                : code === 'INVALID_UPLOAD'
+                  ? reason === 'size'
+                    ? 'apply.upload.tooBig'
+                    : 'apply.upload.wrongType'
+                  : 'apply.upload.failed',
         ),
       });
     }
