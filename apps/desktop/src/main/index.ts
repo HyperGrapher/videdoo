@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { BrowserWindow, app, ipcMain, session, shell } from 'electron';
 import { IPC, appVersionSchema, type AppVersion } from '@videdoo/shared/desktop-bridge';
 import { buildCsp } from './csp';
-import { isAppUrl, isSafeExternalUrl } from './security';
+import { denyAllPermissions, guardNavigation, isSafeExternalUrl } from './security';
 
 const devServerUrl = process.env['ELECTRON_RENDERER_URL'];
 const rendererFile = join(__dirname, '../renderer/index.html');
@@ -34,9 +34,7 @@ function createWindow(): BrowserWindow {
   win.once('ready-to-show', () => win.show());
 
   // Block every navigation away from our own page and never open new windows.
-  win.webContents.on('will-navigate', (event, url) => {
-    if (!isAppUrl(url, urls)) event.preventDefault();
-  });
+  guardNavigation(win.webContents, urls);
   win.webContents.on('will-attach-webview', (event) => event.preventDefault());
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (isSafeExternalUrl(url)) void shell.openExternal(url);
@@ -72,10 +70,8 @@ if (!app.requestSingleInstanceLock()) {
       });
     }
 
-    // Deny every permission request until a milestone needs one (camera and microphone come with the studio).
-    session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) =>
-      callback(false),
-    );
+    // Deny every permission request and check until a milestone needs one (camera and microphone come with the studio).
+    denyAllPermissions(session.defaultSession);
 
     ipcMain.handle(IPC.version, () => getVersion());
     createWindow();

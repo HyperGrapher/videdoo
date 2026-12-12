@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildCsp } from './csp';
-import { isAppUrl, isSafeExternalUrl } from './security';
+import { denyAllPermissions, guardNavigation, isAppUrl, isSafeExternalUrl } from './security';
 
 const prod = { rendererFileUrl: 'file:///opt/videdoo/resources/app.asar/out/renderer/index.html' };
 const dev = { ...prod, devServerUrl: 'http://localhost:5173' };
@@ -45,5 +45,47 @@ describe('buildCsp', () => {
 
   it('is looser only in dev', () => {
     expect(buildCsp({ dev: true })).toContain("'unsafe-inline'");
+  });
+});
+
+describe('guardNavigation', () => {
+  function setup() {
+    const listeners = new Map<string, (event: { preventDefault(): void }, url: string) => void>();
+    guardNavigation({ on: (name, listener) => listeners.set(name, listener) }, dev);
+    return listeners;
+  }
+
+  it('guards both navigation and redirects', () => {
+    expect([...setup().keys()].sort()).toEqual(['will-navigate', 'will-redirect']);
+  });
+
+  it.each(['will-navigate', 'will-redirect'])(
+    '%s: blocks other sites and allows our page',
+    (name) => {
+      const listener = setup().get(name)!;
+      const blocked = { preventDefault: vi.fn() };
+      listener(blocked, 'https://evil.example/');
+      expect(blocked.preventDefault).toHaveBeenCalledOnce();
+
+      const allowed = { preventDefault: vi.fn() };
+      listener(allowed, 'http://localhost:5173/studio');
+      expect(allowed.preventDefault).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe('denyAllPermissions', () => {
+  it('denies requests and checks', () => {
+    const setPermissionRequestHandler = vi.fn();
+    const setPermissionCheckHandler = vi.fn();
+    denyAllPermissions({ setPermissionRequestHandler, setPermissionCheckHandler });
+
+    const request = setPermissionRequestHandler.mock.calls[0]![0] as (...args: unknown[]) => void;
+    const callback = vi.fn();
+    request({}, 'media', callback);
+    expect(callback).toHaveBeenCalledWith(false);
+
+    const check = setPermissionCheckHandler.mock.calls[0]![0] as () => boolean;
+    expect(check()).toBe(false);
   });
 });
