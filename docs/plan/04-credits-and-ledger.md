@@ -78,6 +78,8 @@ Example: single 50-min lesson at 20 credits (2000), commission 21%.
 | `payout_paid` | `payout` −5000, `clearing:simulated` +5000 |
 | `admin_adjust` | any accounts, with `reason` and `actorId` |
 
+**Implementation notes (M2).** `postTransaction` in `packages/backend/convex/lib/ledger.ts` is the only writer. Wallets, packages, escrow, holdback, payout and `platform:revenue` can never go below zero; only `clearing:*` and `platform:promo` can. The browser sends one key per top-up attempt (ledger key `topup:<userId>:<key>`). `npx convex run ledger:verify` re-adds the ledger and reports anything that does not balance.
+
 ### Missed recording deadline (5% cut)
 
 - At escrow release, **5% of the lesson's gross price** goes to `holdback:<lessonId>` instead of the teacher wallet.
