@@ -89,7 +89,7 @@ See [04](04-credits-and-ledger.md).
 
 **ledgerAccounts**: `key` (e.g. `student:<id>:wallet`), `ownerId?`, `kind`, `balanceCents` (cached), `updatedAt`. Index `by_key`, `by_owner`.
 
-**ledgerTransactions**: `type`, `idempotencyKey` (unique), `lessonId?`, `packageId?`, `payoutId?`, `actorId?`, `reason?`, `externalRef?`, `createdAt`. Index `by_idempotencyKey`, `by_lesson`.
+**ledgerTransactions**: `type`, `idempotencyKey` (unique), `lessonId?`, `packageId?`, `payoutId?`, `actorId?`, `reason?`, `externalRef?`, `createdAt`. Index `by_idempotencyKey`, `by_lesson`. (M2 has `type`, `idempotencyKey`, `actorId?`, `reason?`, `externalRef?`, `createdAt`; the lesson, package and payout references and `by_lesson` come with those tables.)
 
 **ledgerEntries**: `transactionId`, `accountKey`, `amountCents` (+/-), `createdAt`. Index `by_account_createdAt`, `by_transaction`.
 

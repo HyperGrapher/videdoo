@@ -55,7 +55,7 @@ export function studentNavItems(t: Translate): NavItem[] {
       icon: MessageCircleIcon,
       tab: true,
     },
-    { id: 'wallet', label: t('nav.wallet'), href: '/app#wallet', icon: WalletIcon, tab: true },
+    { id: 'wallet', label: t('nav.wallet'), href: '/app/wallet', icon: WalletIcon, tab: true },
     { id: 'settings', label: t('nav.settings'), href: '/app/settings', icon: SettingsIcon },
   ];
 }

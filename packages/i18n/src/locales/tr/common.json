@@ -154,5 +154,51 @@
   },
   "form": {
     "required": "Bu alan zorunlu"
+  },
+  "wallet": {
+    "title": "Cüzdan",
+    "loading": "Yükleniyor…",
+    "balance": "Bakiye",
+    "balanceLabel": "Cüzdan bakiyesi: {{amount}}",
+    "credits_one": "{{amount}} kredi",
+    "credits_other": "{{amount}} kredi",
+    "approx": "Yaklaşık {{amount}}",
+    "openWallet": "Cüzdanı aç",
+    "addCredits": "Kredi ekle",
+    "addCreditsBody": "Bir paket seç. Bu sürümde ödemeler simüle edilir, gerçek para hareketi olmaz.",
+    "topUpDone": "Cüzdanına {{amount}} eklendi.",
+    "history": {
+      "title": "Geçmiş",
+      "empty": "Henüz işlem yok.",
+      "loadMore": "Daha fazla göster"
+    },
+    "types": {
+      "topup": "Kredi yükleme",
+      "escrow_hold": "Ders rezerve edildi",
+      "escrow_release": "Ders tamamlandı",
+      "holdback_release": "Bekletilen tutar serbest bırakıldı",
+      "holdback_penalty": "Bekletilen tutar platformda kaldı",
+      "escrow_refund": "İade",
+      "package_purchase": "Paket satın alındı",
+      "package_book": "Paketten ders rezerve edildi",
+      "package_expire": "Paketin süresi doldu",
+      "issue_split": "Sorun çözümü",
+      "payout_request": "Ödeme talebi",
+      "payout_paid": "Ödeme yapıldı",
+      "admin_adjust": "Destek düzeltmesi"
+    },
+    "checkout": {
+      "title": "Ödeme",
+      "summary": "Siparişin",
+      "simulated": "Bu bir simüle ödemedir. Gerçek para çekilmez.",
+      "credits": "Kredi",
+      "price": "Fiyat",
+      "pay": "{{price}} öde",
+      "paying": "İşleniyor…",
+      "failed": "Ödeme başarısız oldu. Hesabından para çekilmedi. Tekrar dene.",
+      "cancel": "Cüzdana dön",
+      "otherPacks": "Diğer paketler",
+      "devFailure": "Başarısız ödemeyi simüle et (yalnızca geliştirme)"
+    }
   }
 }

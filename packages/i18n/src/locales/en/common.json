@@ -154,5 +154,51 @@
   },
   "form": {
     "required": "This field is required"
+  },
+  "wallet": {
+    "title": "Wallet",
+    "loading": "Loading…",
+    "balance": "Balance",
+    "balanceLabel": "Wallet balance: {{amount}}",
+    "credits_one": "{{amount}} credit",
+    "credits_other": "{{amount}} credits",
+    "approx": "About {{amount}}",
+    "openWallet": "Open wallet",
+    "addCredits": "Add credits",
+    "addCreditsBody": "Choose a pack. Payments are simulated in this version, so no real money moves.",
+    "topUpDone": "Added {{amount}} to your wallet.",
+    "history": {
+      "title": "History",
+      "empty": "No transactions yet.",
+      "loadMore": "Show more"
+    },
+    "types": {
+      "topup": "Top-up",
+      "escrow_hold": "Lesson booked",
+      "escrow_release": "Lesson completed",
+      "holdback_release": "Holdback released",
+      "holdback_penalty": "Holdback kept by the platform",
+      "escrow_refund": "Refund",
+      "package_purchase": "Package purchased",
+      "package_book": "Package lesson booked",
+      "package_expire": "Package expired",
+      "issue_split": "Issue resolution",
+      "payout_request": "Payout requested",
+      "payout_paid": "Payout paid",
+      "admin_adjust": "Adjustment by support"
+    },
+    "checkout": {
+      "title": "Checkout",
+      "summary": "Your order",
+      "simulated": "This is a simulated payment. No real money is charged.",
+      "credits": "Credits",
+      "price": "Price",
+      "pay": "Pay {{price}}",
+      "paying": "Processing…",
+      "failed": "The payment failed. Nothing was charged. Try again.",
+      "cancel": "Back to wallet",
+      "otherPacks": "Other packs",
+      "devFailure": "Simulate a failed payment (development only)"
+    }
   }
 }

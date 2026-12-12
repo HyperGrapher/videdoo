@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components
 import { applyLanguage, isLanguage, languageOptions } from '~/lib/language';
 import { RouterLink } from './router-link';
 import { RequireUser } from './guards';
+import { WalletBadge } from './wallet-badge';
 
 function RailPlaceholders() {
   const { t } = useTranslation('common');
@@ -51,8 +52,12 @@ export function AppFrame({
     <RequireUser>
       {(user) => {
         const items = navItemsFor(area, t);
+        // The longest page link that is the path or a parent of it (/app/wallet/top-up is "Wallet").
         const active =
-          items.find((item) => !item.href.includes('#') && item.href === pathname)?.id ?? 'home';
+          items
+            .filter((item) => !item.href.includes('#'))
+            .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
+            .sort((a, b) => b.href.length - a.href.length)[0]?.id ?? 'home';
         return (
           <AppShell
             navItems={items}
@@ -67,6 +72,9 @@ export function AppFrame({
             linkComponent={RouterLink}
             userName={user.displayName}
             onSignOut={() => void signOut({ redirectUrl: '/' })}
+            topBarExtra={
+              area === 'student' && user.roles.includes('student') ? <WalletBadge /> : undefined
+            }
             rightRail={<RailPlaceholders />}
           >
             {children(user)}

@@ -30,6 +30,8 @@ Container check: e2e with Clerk test mode (or mocked identity in convex-test); T
 
 ## M2. Ledger and wallet
 
+_Status: done. See [progress/M2.md](../progress/M2.md)._
+
 - `packages/shared/money.ts` (split, rounding), `currency.ts` (EUR/USD/TRY display), `policy.ts` (defaults), `settings` document.
 - Ledger tables and a single `postTransaction` helper enforcing zero-sum, idempotency and no negative wallets.
 - Simulated top-up page, wallet page with history, display-currency formatting.
