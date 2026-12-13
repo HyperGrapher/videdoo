@@ -36,6 +36,7 @@ import type * as lib_schedule from "../lib/schedule.js";
 import type * as lib_teachers from "../lib/teachers.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as messages from "../messages.js";
+import type * as notes from "../notes.js";
 import type * as notifications from "../notifications.js";
 import type * as packages from "../packages.js";
 import type * as seed from "../seed.js";
@@ -85,6 +86,7 @@ declare const fullApi: ApiFromModules<{
   "lib/teachers": typeof lib_teachers;
   "lib/validators": typeof lib_validators;
   messages: typeof messages;
+  notes: typeof notes;
   notifications: typeof notifications;
   packages: typeof packages;
   seed: typeof seed;
@@ -126,4 +128,6 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  prosemirrorSync: import("@convex-dev/prosemirror-sync/_generated/component.js").ComponentApi<"prosemirrorSync">;
+};
