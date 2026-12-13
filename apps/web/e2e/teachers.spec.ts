@@ -1,8 +1,8 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Browser, Page } from '@playwright/test';
 import { convexRun } from './support/clerk-users';
 import { hasAuthEnv } from './support/env';
 import { authTest as test, chooseTheme, expect, signInAs } from './support/fixtures';
+import { noAxeViolations } from './support/axe';
 
 // 1x1 transparent PNG.
 const PNG = Buffer.from(
@@ -34,15 +34,6 @@ async function mockR2(page: Page) {
     }
     return route.fulfill({ status: 200, headers: cors, body: '' });
   });
-}
-
-async function noAxeViolations(page: Page) {
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
-  ).toEqual([]);
 }
 
 /** A second browser session, signed in as the admin (the role is granted on the server). */

@@ -1,0 +1,62 @@
+import { create } from 'zustand';
+import type { QualityLevel } from '@videdoo/shared';
+import type { LinkState } from './peer';
+import type { DeviceFailure } from './devices';
+
+/**
+ * Client-only call state, one store for the call feature (server data stays in Convex queries).
+ * The student room and the studio both read it; `reset()` clears it when the room is left.
+ */
+export interface CallState {
+  link: LinkState;
+  quality: QualityLevel;
+  rttMs: number | null;
+  lossRatio: number | null;
+  videoTier: number;
+  /** My own Audio only switch. */
+  audioOnly: boolean;
+  /** The other side's switch (the connection runs without video either way). */
+  remoteAudioOnly: boolean;
+  suggestAudioOnly: boolean;
+  micOn: boolean;
+  cameraOn: boolean;
+  micFailure: DeviceFailure | null;
+  cameraFailure: DeviceFailure | null;
+  /** Data channel round trip, from ping and reply. */
+  channelRttMs: number | null;
+  messagesReceived: number;
+  videoFramesDecoded: number;
+  audioPacketsReceived: number;
+  joined: boolean;
+  /** The studio says it is recording (shown to the student). */
+  recording: boolean;
+  set: (patch: Partial<Omit<CallState, 'set' | 'reset'>>) => void;
+  reset: () => void;
+}
+
+const initial: Omit<CallState, 'set' | 'reset'> = {
+  link: 'idle',
+  quality: 'good',
+  rttMs: null,
+  lossRatio: null,
+  videoTier: 0,
+  audioOnly: false,
+  remoteAudioOnly: false,
+  suggestAudioOnly: false,
+  micOn: true,
+  cameraOn: true,
+  micFailure: null,
+  cameraFailure: null,
+  channelRttMs: null,
+  messagesReceived: 0,
+  videoFramesDecoded: 0,
+  audioPacketsReceived: 0,
+  joined: false,
+  recording: false,
+};
+
+export const useCallStore = create<CallState>((set) => ({
+  ...initial,
+  set: (patch) => set(patch),
+  reset: () => set({ ...initial }),
+}));

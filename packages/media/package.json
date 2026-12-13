@@ -12,7 +12,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@videdoo/shared": "workspace:*"
+    "@videdoo/shared": "workspace:*",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@videdoo/config": "workspace:*",

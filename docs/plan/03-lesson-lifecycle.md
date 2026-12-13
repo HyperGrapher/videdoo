@@ -72,10 +72,11 @@ Money only moves through these transitions.
 
 ## Attendance and verification
 
+- The first person to join (`lessons.joinRoom`, from 10 min before the start) moves the lesson from `confirmed` to `live`; a job scheduled at that moment closes the room at end + grace (`lessons.closeRoom`), and a sweep every 5 minutes (`lessons.closeDueRooms`) catches any that did not run. Closing moves the lesson to `awaiting_confirmation` and sets `endedAt`, `verified` and `autoConfirmAt`; a confirmed lesson nobody joined is closed the same way, unverified. Money does not move at this step.
 - The student room and the teacher studio call `attendance.ping(lessonId)` when the WebRTC connection becomes `connected` and every 30 s while connected, and `attendance.leave` on disconnect.
 - A server function folds pings into `attendance` totals (`bothConnectedMs` counts only intervals where both pinged).
 - `verified = bothConnectedMs >= 0.5 × slot length`. Audio-only time counts as connected (decision G2).
-- Time after `endsAt` (the grace) doesn't count toward the slot length, so running over never affects verification.
+- Time before `startsAt` and after `endsAt` (the early join and the grace) doesn't count toward attendance, so neither affects verification. A ping after a gap of more than 75 s (2.5 pings) starts a new stretch instead of crediting the gap.
 
 ## No-shows
 

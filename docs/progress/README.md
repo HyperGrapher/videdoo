@@ -9,8 +9,9 @@ What has been built, per milestone, and what is left. The plan is in [docs/plan]
 | [M2. Ledger and wallet](M2.md) | Done in the container | Merged into `master` (PR #3) |
 | [M3. Teacher application, approval, profiles, search](M3.md) | Done in the container; needs the R2 CORS rule for real uploads | Merged into `master` (PR #4) |
 | [M4. Availability and booking](M4.md) | Done in the container | Merged into `master` (PR #5) |
-| [M5. Messaging and notifications](M5.md) | Done in the container | Pull request open |
-| M6. Call core (browser only) | Next | |
+| [M5. Messaging and notifications](M5.md) | Done in the container | Merged into `master` (PR #7) |
+| [M6. Call core (browser only)](M6.md) | Done in the container | Pull request open |
+| M7. Program feed and studio UI | Next | |
 
 ## Working agreement
 

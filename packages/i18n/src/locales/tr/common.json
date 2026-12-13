@@ -668,7 +668,8 @@
       "ALREADY_EXTENDED": "Bu paket zaten bir kez uzatıldı.",
       "FORBIDDEN": "Bunu yapmaya yetkiniz yok.",
       "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
-    }
+    },
+    "joinRoom": "Derse katıl"
   },
   "myTeachers": {
     "title": "Öğretmenlerim",
@@ -853,6 +854,115 @@
       "RATE_LIMIT": "Çok hızlı mesaj gönderiyorsunuz. Biraz bekleyip tekrar deneyin.",
       "INVALID_MESSAGE": "Mesaj boş ya da çok uzun.",
       "generic": "Mesaj gönderilemedi. Tekrar deneyin."
+    }
+  },
+  "call": {
+    "roomTitle": "{{name}} ile ders",
+    "studioTitle": "Stüdyo: {{name}} ile ders",
+    "studioNote": "Öğretmen stüdyosunun tarayıcı önizlemesi. Asıl stüdyo Windows uygulamasıdır.",
+    "startsIn": "Başlamasına {{time}}",
+    "roomOpens": "Oda, dersten {{minutes}} dakika önce açılır.",
+    "roomClosed": "Bu dersin odası kapalı.",
+    "ended": "Ders bitti",
+    "endedBody": "Teşekkürler. Dersi derslerinizde bulabilirsiniz.",
+    "backToLessons": "Derslerime dön",
+    "loadFailed": "Bu ders açılamadı.",
+    "join": "Derse katıl",
+    "joining": "Katılıyor…",
+    "joinFrom": "{{time}} saatinden itibaren katılabilirsiniz.",
+    "joinFailed": "Derse katılınamadı. Tekrar deneyin.",
+    "waitingForOther": "{{name}} katılsın diye bekleniyor…",
+    "connecting": "Bağlanıyor…",
+    "reconnecting": "Yeniden bağlanıyor…",
+    "connectionLost": "Bağlantı koptu. Yeniden katıl'ı deneyin.",
+    "deviceCheck": {
+      "title": "Kamera ve mikrofonunuzu kontrol edin",
+      "body": "Bunlar olmadan da katılabilirsiniz. Öğretmeniniz yalnızca açık olanı görür ve duyar.",
+      "camera": "Kamera",
+      "microphone": "Mikrofon",
+      "level": "Mikrofon seviyesi",
+      "defaultDevice": "Varsayılan",
+      "noCamera": "Kamerasız devam et",
+      "noMicrophone": "Mikrofonsuz devam et",
+      "retry": "Tekrar dene",
+      "cameraOff": "Kamera yok. Görüntüsüz katılacaksınız.",
+      "micOff": "Mikrofon yok. Sessiz katılacaksınız.",
+      "failures": {
+        "denied": "Erişim engellendi. Tarayıcının adres çubuğundan izin verin.",
+        "not_found": "Aygıt bulunamadı.",
+        "in_use": "Aygıtı başka bir uygulama kullanıyor.",
+        "unsupported": "Bu tarayıcı aygıtı kullanamıyor.",
+        "unknown": "Aygıt başlatılamadı."
+      }
+    },
+    "controls": {
+      "label": "Görüşme kontrolleri",
+      "mute": "Mikrofonu kapat",
+      "unmute": "Mikrofonu aç",
+      "cameraOff": "Kamerayı kapat",
+      "cameraOn": "Kamerayı aç",
+      "audioOnly": "Yalnızca ses",
+      "audioOnlyOff": "Görüntüyü geri aç",
+      "rejoin": "Yeniden katıl",
+      "leave": "Dersten ayrıl",
+      "shareScreen": "Ekranı paylaş",
+      "stopShare": "Paylaşımı durdur"
+    },
+    "audioOnlyActive": "Yalnızca ses: görüntü durduruldu. Slaytlar ve ders sohbeti çalışmaya devam eder.",
+    "timer": {
+      "left": "Kalan süre {{clock}}",
+      "over": "Fazla süre +{{clock}}",
+      "notice5": "5 dakika kaldı",
+      "notice1": "1 dakika kaldı",
+      "soundOn": "Süre uyarılarının sesi açık",
+      "soundOff": "Süre uyarılarının sesi kapalı"
+    },
+    "quality": {
+      "label": "Bağlantı: {{level}}",
+      "good": "iyi",
+      "weak": "zayıf",
+      "bad": "kötü",
+      "tip": "İnterneti kullanan diğer uygulamaları veya sekmeleri kapatın.",
+      "suggest": "Bağlantınız kötü. Yalnızca ses'i deneyin."
+    },
+    "recording": "Kayıt",
+    "selfView": "Siz",
+    "remoteVideo": "{{name}} görüntüsü",
+    "remoteVideoOff": "Görüntü yok",
+    "studioFeed": "Yayın (öğrencinin gördüğü)",
+    "details": {
+      "title": "Bağlantı ayrıntıları",
+      "link": "Bağlantı",
+      "rtt": "Gidiş dönüş süresi",
+      "loss": "Paket kaybı",
+      "framesIn": "Alınan görüntü kareleri",
+      "audioIn": "Alınan ses paketleri",
+      "channelRtt": "Veri kanalı gidiş dönüş süresi",
+      "messages": "Alınan veri kanalı iletileri",
+      "tier": "Görüntü kalitesi adımı",
+      "none": "–"
+    },
+    "link": {
+      "idle": "başlamadı",
+      "connecting": "bağlanıyor",
+      "connected": "bağlı",
+      "reconnecting": "yeniden bağlanıyor",
+      "failed": "başarısız",
+      "closed": "kapandı"
+    },
+    "end": {
+      "button": "Dersi bitir",
+      "title": "Ders henüz bitmedi",
+      "body": "Hâlâ süre var. Dersi şimdi bitirmek istiyor musunuz?",
+      "confirm": "Dersi bitir",
+      "cancel": "Devam et"
+    },
+    "errors": {
+      "ROOM_NOT_OPEN": "Oda henüz açılmadı.",
+      "ROOM_CLOSED": "Bu dersin odası kapalı.",
+      "FORBIDDEN": "Bu ders size ait değil.",
+      "NOT_FOUND": "Bu ders yok.",
+      "UNKNOWN": "Bir şeyler ters gitti. Tekrar deneyin."
     }
   }
 }

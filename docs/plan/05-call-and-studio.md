@@ -10,6 +10,19 @@ Everything in this doc lives in `packages/media` (browser code) and `packages/ui
 - **Reconnect:** on `iceConnectionState` `disconnected` for more than 5 s, the impolite side does an ICE restart. Show "Reconnecting…" on both sides. The recording keeps running (it records the program feed, not the network).
 - **Transceivers (fixed):** teacher sends 1 video (program feed) + 1 audio (program mix); student sends 1 video (camera) + 1 audio (mic). Always negotiate all four, even with no devices (`recvonly`/silent tracks), and attach devices later with `replaceTrack()`.
 
+## As built (M6)
+
+What the code does where it adds to or differs from the text above:
+
+- **The student answers on the offer's transceivers.** The teacher creates the four (two per direction) and offers; a browser does not reuse transceivers a page added with `addTransceiver` for an incoming offer (found in the e2e run: the student's tracks were never sent). So the student adds none, takes the offer's, sets them to `sendrecv` before answering, and attaches its tracks with `replaceTrack`. The student never offers (perfect negotiation is kept for the glare rules, but the fixed transceivers never need a renegotiation from that side).
+- **Sessions.** Each connection has a random session id carried in every signal (`s`, and `t` for the session it answers). Signals of a dead session are dropped, an offer from a new session replaces the connection, and the student sends a `ready` signal when it arrives, so a reload or Rejoin on either side recovers. The data channel is negotiated (`id: 0`), so neither side has to create it first.
+- **Audio only works from either side.** The `quality` message can come from the teacher too, and the side that receives it stops its own video as well, so both directions stop. A rejoin keeps the switch.
+- **The quality monitor** samples every 2 s; three weak or bad samples in a row (about 6 s) lower the video one step, three good ones raise it. Steps: 2.5 Mbit/s, 1.2 Mbit/s, 600 kbit/s at 1.5× smaller and 24 fps, 300 kbit/s at 2× smaller (360p) and 15 fps. Bad for 20 s suggests audio only.
+- **Rejoin** is always on the controls; the link reports `failed` (with a banner) after 15 s without recovery.
+- **The call numbers** are a `call` group in the settings (`roomOpenMin` 10, `endGraceMin` 5, `signalsAfterEndMin` 15, `verifiedShareBp` 5000, `pingIntervalSec` 30, `timerNoticeMin` 5 and 1), defaults in `packages/shared/src/policy.ts`.
+- **ICE servers:** `turn.credentials` calls Cloudflare's `generate-ice-servers` with a TTL to an hour after the signaling window. Without `CF_TURN_KEY_ID` and `CF_TURN_API_TOKEN`, or when the call fails, it answers with public STUN and `turn: false`.
+- **Where the code is:** `packages/media` (peer, quality, devices, clock, call store), `apps/web/src/call` (the hook, the room and the device check), routes `/lesson/:id` and `/studio/:id`. The call UI moves to `packages/ui` when the Electron studio needs it (M7+).
+
 ## Data channel protocol
 
 One ordered, reliable channel `"lesson"`, JSON messages with a `type` and `v` (version):

@@ -44,8 +44,25 @@ export interface BookingPolicy {
   packageReminderDays: number[];
 }
 
+/** The call: when the room opens and closes, and what counts as a verified lesson (plan/03, plan/05). */
+export interface CallPolicy {
+  /** The room opens this many minutes before the start. */
+  roomOpenMin: number;
+  /** The call may run this long past the end, never past the teacher's buffer (decision G1). */
+  endGraceMin: number;
+  /** Signals are accepted until this many minutes after the end. */
+  signalsAfterEndMin: number;
+  /** Share of the slot both sides must be connected for a verified lesson, in basis points. */
+  verifiedShareBp: number;
+  /** Seconds between attendance pings while connected. */
+  pingIntervalSec: number;
+  /** Notices before the end, in minutes (decision G1). */
+  timerNoticeMin: number[];
+}
+
 export interface PolicySettings {
   booking: BookingPolicy;
+  call: CallPolicy;
   /** Platform commission per booking kind, in basis points. */
   commissionBp: CommissionRatesBp;
   /** Share of the lesson price held back until the recording is settled. */
@@ -76,8 +93,18 @@ export const DEFAULT_BOOKING_POLICY: BookingPolicy = {
   packageReminderDays: [30, 7],
 };
 
+export const DEFAULT_CALL_POLICY: CallPolicy = {
+  roomOpenMin: 10,
+  endGraceMin: 5,
+  signalsAfterEndMin: 15,
+  verifiedShareBp: 5000,
+  pingIntervalSec: 30,
+  timerNoticeMin: [5, 1],
+};
+
 export const DEFAULT_POLICY: PolicySettings = {
   booking: DEFAULT_BOOKING_POLICY,
+  call: DEFAULT_CALL_POLICY,
   commissionBp: { trial: 0, single: 2100, pack5: 1900, pack10: 1700, pack15: 1500, pack20: 1500 },
   holdbackBp: DEFAULT_HOLDBACK_BP,
   priceLimitsCents: {

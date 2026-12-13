@@ -5,16 +5,18 @@ import { useMutation } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import {
   DEFAULT_BOOKING_POLICY,
+  DEFAULT_CALL_POLICY,
   canProposeTime,
   canStudentCancel,
   canTeacherCancel,
 } from '@videdoo/shared';
 import { Badge } from '@videdoo/ui/components/ui/badge';
-import { Button } from '@videdoo/ui/components/ui/button';
+import { Button, buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent } from '@videdoo/ui/components/ui/card';
 import { Field, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { Input } from '@videdoo/ui/components/ui/input';
@@ -77,6 +79,13 @@ export function LessonCard({ lesson, viewer }: { lesson: LessonRow; viewer: View
     viewer === 'student' ? canStudentCancel(lesson, now, policy) : canTeacherCancel(lesson, now);
   const studentCannotCancelYet =
     viewer === 'student' && lesson.status === 'confirmed' && !canCancel && lesson.startsAt > now;
+  // The room opens 10 minutes before the start and closes after the end plus the grace. Teachers
+  // teach from the Windows app; the browser studio is for development.
+  const canJoinRoom =
+    (lesson.status === 'confirmed' || lesson.status === 'live') &&
+    now >= lesson.startsAt - DEFAULT_CALL_POLICY.roomOpenMin * 60_000 &&
+    now < lesson.endsAt + DEFAULT_CALL_POLICY.endGraceMin * 60_000 &&
+    (viewer === 'student' || import.meta.env.DEV);
   const canMove =
     canProposeTime(lesson, now, policy) && (viewer === 'teacher' || lesson.status === 'confirmed');
 
@@ -232,6 +241,18 @@ export function LessonCard({ lesson, viewer }: { lesson: LessonRow; viewer: View
                 {lesson.status === 'requested' ? t('lessons.withdraw') : t('lessons.cancel')}
               </Button>
             ) : null}
+          </div>
+        ) : null}
+        {canJoinRoom ? (
+          <div>
+            <Link
+              to={viewer === 'teacher' ? '/studio/$lessonId' : '/lesson/$lessonId'}
+              params={{ lessonId: lesson._id }}
+              className={buttonVariants({ size: 'sm' })}
+              data-testid="join-room"
+            >
+              {t('lessons.joinRoom')}
+            </Link>
           </div>
         ) : null}
         {studentCannotCancelYet && mode === 'idle' ? (

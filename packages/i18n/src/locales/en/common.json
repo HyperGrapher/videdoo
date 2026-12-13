@@ -668,7 +668,8 @@
       "ALREADY_EXTENDED": "This package was already extended once.",
       "FORBIDDEN": "You are not allowed to do that.",
       "UNKNOWN": "Something went wrong. Please try again."
-    }
+    },
+    "joinRoom": "Join lesson"
   },
   "myTeachers": {
     "title": "My teachers",
@@ -853,6 +854,115 @@
       "RATE_LIMIT": "You are sending messages too fast. Wait a moment and try again.",
       "INVALID_MESSAGE": "The message is empty or too long.",
       "generic": "The message could not be sent. Try again."
+    }
+  },
+  "call": {
+    "roomTitle": "Lesson with {{name}}",
+    "studioTitle": "Studio: lesson with {{name}}",
+    "studioNote": "Browser preview of the teacher studio. The Windows app is the real studio.",
+    "startsIn": "Starts in {{time}}",
+    "roomOpens": "The room opens {{minutes}} minutes before the lesson.",
+    "roomClosed": "The room for this lesson is closed.",
+    "ended": "The lesson has ended",
+    "endedBody": "Thank you. You will find it under your lessons.",
+    "backToLessons": "Back to my lessons",
+    "loadFailed": "We could not open this lesson.",
+    "join": "Join lesson",
+    "joining": "Joining…",
+    "joinFrom": "You can join from {{time}}.",
+    "joinFailed": "Could not join the lesson. Try again.",
+    "waitingForOther": "Waiting for {{name}} to join…",
+    "connecting": "Connecting…",
+    "reconnecting": "Reconnecting…",
+    "connectionLost": "The connection was lost. Try Rejoin.",
+    "deviceCheck": {
+      "title": "Check your camera and microphone",
+      "body": "You can join without them. Your teacher sees and hears only what is turned on.",
+      "camera": "Camera",
+      "microphone": "Microphone",
+      "level": "Microphone level",
+      "defaultDevice": "Default",
+      "noCamera": "Continue without camera",
+      "noMicrophone": "Continue without microphone",
+      "retry": "Try again",
+      "cameraOff": "No camera. You will join without video.",
+      "micOff": "No microphone. You will join without sound.",
+      "failures": {
+        "denied": "Access was blocked. Allow it in your browser's address bar.",
+        "not_found": "No device was found.",
+        "in_use": "Another app is using the device.",
+        "unsupported": "This browser cannot use the device.",
+        "unknown": "The device could not be started."
+      }
+    },
+    "controls": {
+      "label": "Call controls",
+      "mute": "Mute microphone",
+      "unmute": "Unmute microphone",
+      "cameraOff": "Turn camera off",
+      "cameraOn": "Turn camera on",
+      "audioOnly": "Audio only",
+      "audioOnlyOff": "Turn video back on",
+      "rejoin": "Rejoin",
+      "leave": "Leave lesson",
+      "shareScreen": "Share screen",
+      "stopShare": "Stop sharing"
+    },
+    "audioOnlyActive": "Audio only: video is paused. Slides and the lesson chat keep working.",
+    "timer": {
+      "left": "Time left {{clock}}",
+      "over": "Over time +{{clock}}",
+      "notice5": "5 minutes left",
+      "notice1": "1 minute left",
+      "soundOn": "Sound for time notices is on",
+      "soundOff": "Sound for time notices is off"
+    },
+    "quality": {
+      "label": "Connection: {{level}}",
+      "good": "good",
+      "weak": "weak",
+      "bad": "poor",
+      "tip": "Close other apps or tabs that use the internet.",
+      "suggest": "Your connection is poor. Try Audio only."
+    },
+    "recording": "Recording",
+    "selfView": "You",
+    "remoteVideo": "{{name}}'s video",
+    "remoteVideoOff": "No video",
+    "studioFeed": "Program feed (what the student sees)",
+    "details": {
+      "title": "Connection details",
+      "link": "Link",
+      "rtt": "Round trip",
+      "loss": "Packet loss",
+      "framesIn": "Video frames received",
+      "audioIn": "Audio packets received",
+      "channelRtt": "Data channel round trip",
+      "messages": "Data channel messages received",
+      "tier": "Video quality step",
+      "none": "–"
+    },
+    "link": {
+      "idle": "not started",
+      "connecting": "connecting",
+      "connected": "connected",
+      "reconnecting": "reconnecting",
+      "failed": "failed",
+      "closed": "closed"
+    },
+    "end": {
+      "button": "End lesson",
+      "title": "The lesson is not over yet",
+      "body": "There is still time left. Do you want to end the lesson now?",
+      "confirm": "End lesson",
+      "cancel": "Keep going"
+    },
+    "errors": {
+      "ROOM_NOT_OPEN": "The room is not open yet.",
+      "ROOM_CLOSED": "The room for this lesson is closed.",
+      "FORBIDDEN": "This lesson is not yours.",
+      "NOT_FOUND": "This lesson does not exist.",
+      "UNKNOWN": "Something went wrong. Try again."
     }
   }
 }

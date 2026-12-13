@@ -1,5 +1,6 @@
 export * from './availability';
 export * from './booking';
+export * from './call';
 export * from './currency';
 export * from './desktop-bridge';
 export * from './health';
@@ -8,6 +9,7 @@ export * from './ledger';
 export * from './messaging';
 export * from './money';
 export * from './policy';
+export * from './schemas/data-channel';
 export * from './schemas/messaging';
 export * from './schemas/search';
 export * from './schemas/teacher-search';
