@@ -770,3 +770,146 @@ describe('issues', () => {
     ).toBe('RECORDING_EXISTS');
   });
 });
+
+describe('teacher stats, reliability and ranking', () => {
+  async function bookMany(s: Awaited<ReturnType<typeof setup>>, count: number) {
+    const ids: Id<'lessons'>[] = [];
+    for (let i = 0; i < count; i += 1) {
+      ids.push(await s.bookLesson(START + i * 2 * HOUR_MS, 25));
+    }
+    return ids;
+  }
+  const profileOf = async (s: Awaited<ReturnType<typeof setup>>) =>
+    await s.t.run(
+      async (ctx) =>
+        (await ctx.db
+          .query('teacherProfiles')
+          .withIndex('by_user', (q) => q.eq('userId', s.ids.teacher))
+          .unique())!,
+    );
+  const inSearch = async (s: Awaited<ReturnType<typeof setup>>) =>
+    (await s.t.query(api.teachers.search, {})).items.map((item) => item.userId);
+
+  it('hides a teacher with five absences in 90 days, keeps existing students booking, and lists them again when the numbers recover', async () => {
+    const s = await setup();
+    const lessons = await bookMany(s, 5);
+    expect(await inSearch(s)).toEqual([s.ids.teacher]);
+    await s.t.run(async (ctx) => {
+      for (const id of lessons) {
+        await ctx.db.patch(id, { status: 'no_show_teacher', teacherAbsent: true });
+      }
+    });
+    expect(await s.t.mutation(internal.teacherStats.refreshAll, {})).toBe(1);
+    const hidden = await profileOf(s);
+    expect(hidden).toMatchObject({
+      hiddenByReliability: true,
+      listed: false,
+      reliability: { bookings: 5, absences: 5, failing: ['absences'] },
+    });
+    expect(await inSearch(s)).toEqual([]);
+    // Not hidden from the people who already know the teacher.
+    await expect(s.bookLesson(START + 20 * HOUR_MS, 25)).resolves.toBeTruthy();
+
+    // One absence falls out of the 90 days: back in search at the next daily run.
+    await s.t.run(async (ctx) =>
+      ctx.db.patch(lessons[0]!, {
+        startsAt: NOW - 100 * 24 * HOUR_MS,
+        endsAt: NOW - 100 * 24 * HOUR_MS + 25 * MINUTE_MS,
+      }),
+    );
+    await s.t.mutation(internal.teacherStats.refreshAll, {});
+    expect(await profileOf(s)).toMatchObject({ hiddenByReliability: false, listed: true });
+    expect(await inSearch(s)).toEqual([s.ids.teacher]);
+  });
+
+  it('hides at a 20% cancellation rate but does not judge a teacher with fewer than 5 bookings', async () => {
+    const s = await setup();
+    const lessons = await bookMany(s, 4);
+    await s.t.run(async (ctx) => ctx.db.patch(lessons[0]!, { status: 'cancelled_by_teacher' }));
+    await s.t.mutation(internal.teacherStats.refreshAll, {});
+    expect(await profileOf(s)).toMatchObject({ hiddenByReliability: false, listed: true });
+
+    await s.bookLesson(START + 30 * HOUR_MS, 25);
+    await s.t.mutation(internal.teacherStats.refreshAll, {});
+    expect(await profileOf(s)).toMatchObject({
+      hiddenByReliability: true,
+      reliability: { bookings: 5, cancellations: 1, failing: ['cancellations'] },
+    });
+  });
+
+  it('hides a teacher who moves confirmed lessons at short notice too often', async () => {
+    const s = await setup();
+    const lessons = await bookMany(s, 5);
+    await s.t.run(async (ctx) => {
+      await ctx.db.patch(lessons[0]!, { teacherShortReschedules: 1 });
+      await ctx.db.patch(lessons[1]!, { teacherShortReschedules: 1 });
+    });
+    await s.t.mutation(internal.teacherStats.refreshAll, {});
+    expect(await profileOf(s)).toMatchObject({
+      hiddenByReliability: true,
+      reliability: { shortReschedules: 2, failing: ['reschedules'] },
+    });
+  });
+
+  it('keeps the public numbers: lessons taught, students, rating, attendance and uploads', async () => {
+    const s = await setup();
+    const lessonId = await s.heldLesson({ verified: true });
+    await s.as.student.mutation(api.lessons.confirm, { lessonId, stars: 5 });
+    await s.t.mutation(internal.teacherStats.refreshAll, {});
+    expect((await profileOf(s)).stats).toMatchObject({
+      lessonsTaught: 1,
+      students: 1,
+      ratingAvg: 5,
+      ratingCount: 1,
+      attendanceRate: 1,
+      cancellationRate: 0,
+    });
+  });
+
+  it('orders "recommended" by the ranking score, and keeps text match order for a search text', async () => {
+    const s = await setup();
+    const olga = { subject: 'user_olga', email: 'olga@example.com', name: 'Olga Teacher' };
+    await s.t.withIdentity(olga).mutation(api.users.syncMe, syncArgs);
+    await s.t.mutation(internal.devTools.makeTeacher, {
+      clerkId: olga.subject,
+      headline: 'Experienced Turkish teacher for adults',
+      lesson25Cents: 1000,
+      lesson50Cents: 2000,
+      alwaysAvailable: true,
+      instantBooking: true,
+    });
+    const olgaId = await s.t.run(
+      async (ctx) =>
+        (await ctx.db
+          .query('users')
+          .filter((q) => q.eq(q.field('clerkId'), olga.subject))
+          .unique())!._id,
+    );
+    const stats = async (userId: Id<'users'>, patch: Record<string, number>) =>
+      await s.t.run(async (ctx) => {
+        const row = await ctx.db
+          .query('teacherProfiles')
+          .withIndex('by_user', (q) => q.eq('userId', userId))
+          .unique();
+        await ctx.db.patch(row!._id, {
+          registeredAt: NOW - 200 * 24 * HOUR_MS,
+          stats: { ...row!.stats, ...patch },
+        });
+      });
+    await stats(olgaId, {
+      ratingAvg: 4.9,
+      ratingCount: 40,
+      lessonsTaught: 40,
+      onTimeUploadRate: 1,
+    });
+    await stats(s.ids.teacher, {
+      ratingAvg: 5,
+      ratingCount: 1,
+      lessonsTaught: 1,
+      onTimeUploadRate: 0.5,
+    });
+    expect(await inSearch(s)).toEqual([olgaId, s.ids.teacher]);
+    await stats(olgaId, { ratingAvg: 3, ratingCount: 40 });
+    expect(await inSearch(s)).toEqual([s.ids.teacher, olgaId]);
+  });
+});

@@ -1,5 +1,11 @@
 import { ConvexError, v } from 'convex/values';
-import { compact, priceLimitsFor, validatePricing, type LessonPrices } from '@videdoo/shared';
+import {
+  compact,
+  priceLimitsFor,
+  rankingScore,
+  validatePricing,
+  type LessonPrices,
+} from '@videdoo/shared';
 import type { Doc } from './_generated/dataModel';
 import { mutation, query } from './_generated/server';
 import { requireRole } from './lib/auth';
@@ -19,8 +25,9 @@ const MAX_RESULTS = 60;
 /**
  * Public teacher search (no sign-in needed). Filters run in memory: the launch size is about 50
  * teachers, so a few hundred rows at most. Availability filters arrive with availability (M4) and
- * the ranking score with the reliability stats (M13); until then "recommended" is newest first,
- * or best text match when a search text is given.
+ * "recommended" is the ranking score (rating, on-time uploads, new-teacher boost) when there is no
+ * search text, and the best text match when there is one. Teachers hidden by the reliability
+ * check are not `listed`, so they never get here.
  */
 export const search = query({
   args: {
@@ -75,7 +82,19 @@ export const search = query({
     });
 
     const sort = args.sort ?? 'recommended';
-    if (sort !== 'recommended') {
+    if (sort === 'recommended' && !text) {
+      const now = Date.now();
+      const score = (profile: Doc<'teacherProfiles'>) =>
+        rankingScore({
+          ratingAvg: profile.stats.ratingAvg,
+          ratingCount: profile.stats.ratingCount,
+          onTimeUploadRate:
+            profile.stats.lessonsTaught === 0 ? null : profile.stats.onTimeUploadRate,
+          registeredAt: profile.registeredAt,
+          now,
+        });
+      matches.sort((a, b) => score(b) - score(a) || b.registeredAt - a.registeredAt);
+    } else if (sort !== 'recommended') {
       const direction = sort === 'priceAsc' ? 1 : -1;
       matches.sort(
         (a, b) => direction * ((fromPriceCents(a.prices) ?? 0) - (fromPriceCents(b.prices) ?? 0)),
