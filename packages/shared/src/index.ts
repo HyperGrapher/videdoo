@@ -19,3 +19,4 @@ export * from './time';
 export * from './user';
 export * from './strokes';
 export * from './slides';
+export * from './ink';
