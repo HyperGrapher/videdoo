@@ -11,8 +11,9 @@ What has been built, per milestone, and what is left. The plan is in [docs/plan]
 | [M4. Availability and booking](M4.md) | Done in the container | Merged into `master` (PR #5) |
 | [M5. Messaging and notifications](M5.md) | Done in the container | Merged into `master` (PR #7) |
 | [M6. Call core (browser only)](M6.md) | Done in the container | Merged into `master` (PR #8) |
-| [M7. Program feed and studio UI](M7.md) | Done in the container | Pull request open |
-| M8. Shared notes | Next | |
+| [M7. Program feed and studio UI](M7.md) | Done in the container | Merged into `master` (PR #10) |
+| [M8. Shared notes and the notebook](M8.md) | Done in the container | Pull request open |
+| M9. Electron shell | Next | |
 
 ## Working agreement
 
