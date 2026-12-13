@@ -103,6 +103,8 @@ Container check: Playwright with fake devices verifies the outgoing track render
 
 ## M8. Shared notes
 
+**Status: done in the container. See [docs/progress/M8.md](../progress/M8.md).**
+
 - `@convex-dev/prosemirror-sync` + Tiptap editor component in `packages/ui`; one doc per lesson; access rules; read-only after 24 h; panels in student room and studio; notes and saved chat on the lesson page afterwards.
 - Pair **notebook** (second doc per teacher–student pair) with the Vocabulary/Corrections/Homework template, Notebook tab, "Add to notebook" from chat and notes, `/app/notebooks` and `/teach/students`.
 

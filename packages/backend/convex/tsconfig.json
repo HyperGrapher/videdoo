@@ -4,7 +4,11 @@
     "allowJs": true,
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["vite/client", "node"],
-    "paths": { "@videdoo/shared": ["../../shared/src/index.ts"] }
+    "paths": {
+      "@videdoo/shared": ["../../shared/src/index.ts"],
+      // The prosemirror-sync test helper imports it from inside the package folder.
+      "convex-test": ["../node_modules/convex-test"]
+    }
   },
   "include": ["./**/*"],
   "exclude": ["./_generated"]

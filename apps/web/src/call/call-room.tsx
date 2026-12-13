@@ -18,6 +18,7 @@ import {
 import { Badge } from '@videdoo/ui/components/ui/badge';
 import { Button } from '@videdoo/ui/components/ui/button';
 import { errorCode } from '~/lib/errors';
+import { LessonRecord } from '~/notes/lesson-record';
 import { ConnectionDetails } from './connection-details';
 import { DeviceCheck } from './device-check';
 import { useCallTimer } from './use-call-timer';
@@ -119,14 +120,17 @@ export function RoomView({
   if (ended) {
     return (
       <main
-        className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-4 p-6"
+        className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 p-6"
         data-testid="call-ended"
       >
-        <h1 className="text-2xl font-semibold">{t('call.ended')}</h1>
-        <p className="text-muted-foreground">{t('call.endedBody')}</p>
-        <Link to={back} className="text-primary underline underline-offset-4">
-          {t('call.backToLessons')}
-        </Link>
+        <div className="flex flex-col gap-2">
+          <h1 className="text-2xl font-semibold">{t('call.ended')}</h1>
+          <p className="text-muted-foreground">{t('call.endedBody')}</p>
+          <Link to={back} className="text-primary underline underline-offset-4">
+            {t('call.backToLessons')}
+          </Link>
+        </div>
+        <LessonRecord lessonId={lessonId} />
       </main>
     );
   }

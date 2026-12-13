@@ -18,8 +18,12 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@convex-dev/prosemirror-sync": "^0.3.0",
     "@fontsource-variable/geist": "^5.3.1",
     "@hookform/resolvers": "^7.0.14",
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
     "@videdoo/shared": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

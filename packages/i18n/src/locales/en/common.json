@@ -1030,7 +1030,9 @@
       "tabs": {
         "label": "Studio panels",
         "slides": "Slides",
-        "chat": "Chat"
+        "chat": "Chat",
+        "notes": "Notes",
+        "notebook": "Notebook"
       },
       "hotkeys": "Keys 1 to 6 switch the layout. P lets the student draw. Left and right arrows change the page."
     },
@@ -1090,7 +1092,71 @@
         "RATE_LIMIT": "You are sending too fast. Wait a moment.",
         "CONTACT_ONLY": "Your message contained only contact details.",
         "UNKNOWN": "The message could not be sent."
+      },
+      "addToNotebook": {
+        "label": "Add to notebook",
+        "vocabulary": "Vocabulary",
+        "corrections": "Corrections",
+        "homework": "Homework",
+        "menu": "Add this message to the notebook"
       }
+    }
+  },
+  "notes": {
+    "loading": "Loading the notes…",
+    "locked": "These notes are read-only now: they could be edited until 24 hours after the lesson.",
+    "editableUntil": "You can edit these notes until {{time}}.",
+    "lessonLabel": "Lesson notes",
+    "notebookLabel": "Notebook",
+    "toolbar": {
+      "label": "Text formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "heading": "Heading",
+      "bullets": "Bulleted list",
+      "numbers": "Numbered list",
+      "checklist": "Checklist",
+      "table": "Insert a table"
+    },
+    "addSelection": {
+      "label": "Add the selected text to the notebook",
+      "vocabulary": "To vocabulary",
+      "corrections": "To corrections",
+      "done": "Added to the notebook.",
+      "failed": "That could not be added to the notebook."
+    },
+    "chat": {
+      "saved": "Chat during the lesson",
+      "none": "Nobody wrote in the chat."
+    },
+    "page": {
+      "title": "Notes and chat"
+    },
+    "errors": {
+      "FORBIDDEN": "You cannot add to this notebook.",
+      "NOTEBOOK_SHAPE": "Nothing was added: the notebook's sections were changed. Type it into the notebook by hand."
+    }
+  },
+  "notebooks": {
+    "title": "Notebooks",
+    "intro": "One notebook for each teacher, shared with them: vocabulary, corrections and homework. It is open in every lesson and any time in between.",
+    "empty": "Your notebooks appear after your first confirmed lesson.",
+    "open": "Open notebook",
+    "lessons_one": "{{count}} lesson",
+    "lessons_other": "{{count}} lessons",
+    "last": "Last lesson {{time}}",
+    "with": "Notebook with {{name}}",
+    "back": "All notebooks",
+    "pastLessons": "Lessons together",
+    "noLessons": "No lessons yet.",
+    "learning": "Learning profile",
+    "levelFor": "{{language}}, level {{level}}",
+    "noProfile": "No learning profile in the last booking.",
+    "notFound": "This notebook is not available.",
+    "students": {
+      "title": "Students",
+      "intro": "The students you teach, with their shared notebook.",
+      "empty": "Students appear after their first confirmed lesson with you."
     }
   }
 }

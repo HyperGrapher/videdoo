@@ -309,6 +309,7 @@ test.describe('studio and room', () => {
       await rig.teacher.getByTestId('tab-chat').click();
       await rig.teacher.getByTestId('chat-input').fill('still here?');
       await rig.teacher.getByTestId('chat-send').click();
+      await rig.student.getByTestId('tab-chat').click();
       await expect(rig.student.getByTestId('chat-message').last()).toContainText('still here?');
     } finally {
       await closeRig(rig);
@@ -322,6 +323,8 @@ test.describe('studio and room', () => {
     const rig = await startLesson(browser, baseURL!);
     const link = `${baseURL}/teachers`;
     try {
+      // The student's panel opens on the notes; the chat is one tab over.
+      await rig.student.getByTestId('tab-chat').click();
       await rig.teacher.getByTestId('tab-chat').click();
       await rig.teacher.getByTestId('chat-input').fill(`Open ${link} please`);
       await rig.teacher.getByTestId('chat-send').click();
@@ -346,6 +349,7 @@ test.describe('studio and room', () => {
       await rig.student.reload();
       await expect(rig.student.getByTestId('join-lesson')).toBeEnabled({ timeout: 20_000 });
       await rig.student.getByTestId('join-lesson').click();
+      await rig.student.getByTestId('tab-chat').click();
       await expect(rig.student.getByTestId('chat-message')).toHaveCount(3, { timeout: 20_000 });
       await expect(rig.student.getByTestId('chat-message').first()).toContainText('Open');
     } finally {
@@ -496,6 +500,7 @@ test.describe('studio and room', () => {
       await rig.teacher.getByTestId('tab-chat').click();
       await rig.teacher.getByTestId('chat-input').fill('hello');
       await rig.teacher.getByTestId('chat-send').click();
+      await rig.student.getByTestId('tab-chat').click();
       await expect(rig.student.getByTestId('chat-message')).toHaveCount(1);
       await expectFramesFlowing(rig.student);
       for (const scheme of ['light', 'dark'] as const) {

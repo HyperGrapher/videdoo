@@ -125,6 +125,8 @@ Decision L2. Teachers on other platforms keep a shared Google Doc or Notion page
 - **Add to notebook:** a button on any chat message and on a text selection in lesson notes appends it to the Vocabulary or Corrections section.
 - Outside lessons: on the web, `/app/notebooks/:teacherId` for students and `/teach/students/:studentId` for teachers.
 
+**As built (M8).** `packages/shared/src/notes.ts` holds the extensions and the notebook template; `convex/notes.ts` has the access rules and "add to notebook". Documents are created on first open (not at booking) and the notebook has no table of its own. See [progress/M8](../progress/M8.md) for the rest.
+
 ## Lesson chat
 
 Decision L3. Chat messages go over the data channel for speed and are saved to Convex (`lessonChat`) by the sender. After the lesson they're shown on the lesson page with clickable links, next to the lesson notes. The contact filter from messaging applies to lesson chat too, so off-platform contact details are stripped the same way.
