@@ -51,9 +51,10 @@ test.describe('wallet', () => {
     await expect(history).toContainText('Top-up');
     await expect(history).toContainText('+25 credits');
 
-    // The balance is on the home page too.
+    // The balance is on the home page too (the wallet card in the side column; the rolling
+    // number keeps a screen-reader copy of the text, so match with toContainText).
     await page.goto('/app');
-    await expect(balance(page)).toHaveText('25 credits');
+    await expect(page.getByTestId('home-wallet-balance')).toContainText('25 credits');
   });
 
   test('a double click on Pay adds the credits once', async ({ page }) => {

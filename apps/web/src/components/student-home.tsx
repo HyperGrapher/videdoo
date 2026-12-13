@@ -438,11 +438,13 @@ export function WalletRailCard({ lessons }: { lessons: StudentLesson[] | undefin
     >
       <Loadable loading={summary === undefined} skeleton={<SkeletonRow />}>
         <div className="flex flex-col gap-1" data-testid="home-wallet">
-          <MoneyText
-            cents={summary?.balanceCents ?? 0}
-            animate
-            className="text-2xl font-semibold"
-          />
+          <p data-testid="home-wallet-balance">
+            <MoneyText
+              cents={summary?.balanceCents ?? 0}
+              animate
+              className="text-2xl font-semibold"
+            />
+          </p>
           <p className="text-caption text-muted-foreground">
             {t('wallet.approx', { amount: money.inCurrency(summary?.balanceCents ?? 0) })}
           </p>
