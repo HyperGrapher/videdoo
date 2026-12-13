@@ -10,6 +10,7 @@ import {
   recordingResultSchema,
   screenSourceSchema,
   updateStatusSchema,
+  uploadItemSchema,
   uploadProbeResultSchema,
   type DesktopBridge,
 } from '@videdoo/shared/desktop-bridge';
@@ -90,6 +91,11 @@ const desktopBridge: DesktopBridge = {
     finalize: async (handle) =>
       recordingResultSchema.parse(await ipcRenderer.invoke(IPC.recordingFinalize, handle)),
     diskSpace: async () => diskSpaceSchema.parse(await ipcRenderer.invoke(IPC.recordingDiskSpace)),
+  },
+  uploads: {
+    list: async () => z.array(uploadItemSchema).parse(await ipcRenderer.invoke(IPC.uploadsList)),
+    onProgress: (callback) =>
+      subscribe(IPC.uploadsChanged, (raw) => z.array(uploadItemSchema).parse(raw), callback),
   },
   openExternal: async (url) => {
     await ipcRenderer.invoke(IPC.openExternal, url);

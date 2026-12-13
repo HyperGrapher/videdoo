@@ -132,6 +132,8 @@ function recordingKey(lessonId: string, endsAt: number): string {
 
 export interface UploadStart {
   state: 'upload' | 'ready';
+  /** The upload deadline (UTC ms), for the app's "upload by" text. */
+  dueAt?: number;
   uploadId?: string;
   partSizeBytes?: number;
   partCount?: number;
@@ -153,12 +155,13 @@ export const startUpload = action({
     const config = r2Config();
     if (!config) throw new ConvexError({ code: 'R2_NOT_CONFIGURED' });
     const { row, endsAt } = await ctx.runQuery(internal.recordings.loadUpload, { lessonId });
-    if (row.status === 'ready') return { state: 'ready' };
+    if (row.status === 'ready') return { state: 'ready', dueAt: row.dueAt };
     if (row.status === 'deleted') throw lessonError('WRONG_STATUS');
 
     if (row.uploadId && row.bytesTotal === bytesTotal && row.partSizeBytes && row.r2Key) {
       return {
         state: 'upload',
+        dueAt: row.dueAt,
         uploadId: row.uploadId,
         partSizeBytes: row.partSizeBytes,
         partCount: partCount(bytesTotal, row.partSizeBytes),
@@ -190,6 +193,7 @@ export const startUpload = action({
       }
       return {
         state: 'upload',
+        dueAt: winner.dueAt,
         uploadId: winner.uploadId,
         partSizeBytes: winner.partSizeBytes,
         partCount: partCount(winner.bytesTotal, winner.partSizeBytes),
@@ -198,6 +202,7 @@ export const startUpload = action({
     }
     return {
       state: 'upload',
+      dueAt: row.dueAt,
       uploadId,
       partSizeBytes,
       partCount: partCount(bytesTotal, partSizeBytes),

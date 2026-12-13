@@ -4,6 +4,7 @@ import {
   recordingChunkSchema,
   recordingHandleSchema,
   recordingOpenRequestSchema,
+  type UploadItem,
   desktopSettingsSchema,
   screenChoiceSchema,
   upcomingLessonSchema,
@@ -64,6 +65,9 @@ export interface IpcServices {
       headers: Record<string, string>;
       bytes: number;
     }): Promise<UploadProbeResult>;
+  };
+  uploads: {
+    list(): UploadItem[];
   };
   recording: {
     open(lessonId: string): Promise<RecordingHandle>;
@@ -130,6 +134,7 @@ export function registerIpc(
     services.recording.finalize(recordingHandleSchema.parse(raw)),
   );
   handle(IPC.recordingDiskSpace, () => services.recording.diskSpace());
+  handle(IPC.uploadsList, () => services.uploads.list());
   handle(IPC.openExternal, (raw) => {
     if (typeof raw !== 'string' || !services.openExternal(raw)) {
       throw new Error('link not allowed');

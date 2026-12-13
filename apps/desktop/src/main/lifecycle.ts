@@ -6,6 +6,10 @@ export interface LifecycleDeps {
   notifyStillRunning(): void;
   /** Asks the teacher; true means "leave anyway". */
   confirmLeaveLesson(): Promise<boolean>;
+  /** True while a recording is still being uploaded. */
+  hasPendingUpload(): boolean;
+  /** Asks the teacher, with the upload's progress and deadline; true means "quit anyway". */
+  confirmLeaveUpload(): Promise<boolean>;
   quit(): void;
 }
 
@@ -18,7 +22,8 @@ interface CloseEvent {
  * - closing the window hides it; the app keeps running in the tray,
  * - Quit during a live lesson asks first,
  * - once a quit is agreed, closing the window really closes it.
- * Quit with an upload pending comes with M11 (it asks the same way).
+ * - Quit with a recording still uploading asks too (M11): the upload stops and continues the next
+ *   time the app starts.
  */
 export class Lifecycle {
   private lessonActive = false;
@@ -63,6 +68,7 @@ export class Lifecycle {
   async requestQuit(): Promise<boolean> {
     if (this.quitting) return true;
     if (this.lessonActive && !(await this.deps.confirmLeaveLesson())) return false;
+    if (this.deps.hasPendingUpload() && !(await this.deps.confirmLeaveUpload())) return false;
     this.quitting = true;
     this.deps.quit();
     return true;

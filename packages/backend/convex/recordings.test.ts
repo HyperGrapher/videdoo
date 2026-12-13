@@ -248,7 +248,12 @@ describe('recordings.startUpload / signParts / progress', () => {
       lessonId: s.lessonId,
       bytesTotal: FILE_BYTES,
     });
-    expect(first).toMatchObject({ state: 'upload', uploadId: 'upload-1', partCount: 3 });
+    expect(first).toMatchObject({
+      state: 'upload',
+      uploadId: 'upload-1',
+      partCount: 3,
+      dueAt: END + 24 * HOUR_MS,
+    });
     expect(first.partSizeBytes).toBe(PART_BYTES);
     expect(first.r2Key).toBe(`recordings/2026/06/${s.lessonId}.mp4`);
     expect(await s.row()).toMatchObject({ status: 'uploading', bytesUploaded: 0 });
@@ -402,7 +407,7 @@ describe('recordings.completeUpload', () => {
         lessonId: s.lessonId,
         bytesTotal: FILE_BYTES,
       }),
-    ).toEqual({ state: 'ready' });
+    ).toEqual({ state: 'ready', dueAt: END + 24 * HOUR_MS });
   });
 
   it('pays the holdback to the teacher when the recording is ready on time', async () => {

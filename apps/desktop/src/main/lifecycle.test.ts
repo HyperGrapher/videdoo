@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Lifecycle } from './lifecycle';
 
-function setup(confirm = true) {
+function setup(confirm = true, upload?: { pending: boolean; confirm: boolean }) {
   const deps = {
     hideWindow: vi.fn(),
     notifyStillRunning: vi.fn(),
     confirmLeaveLesson: vi.fn(async () => confirm),
+    hasPendingUpload: vi.fn(() => upload?.pending ?? false),
+    confirmLeaveUpload: vi.fn(async () => upload?.confirm ?? true),
     quit: vi.fn(),
   };
   return { life: new Lifecycle(deps), deps };
@@ -73,5 +75,34 @@ describe('Lifecycle', () => {
     lifecycle.onBeforeQuit(close);
     expect(close.preventDefault).not.toHaveBeenCalled();
     expect(deps.hideWindow).not.toHaveBeenCalled();
+  });
+
+  it('asks before quitting while a recording uploads, and stays when the teacher says no', async () => {
+    const { life, deps } = setup(true, { pending: true, confirm: false });
+    expect(await life.requestQuit()).toBe(false);
+    expect(deps.confirmLeaveUpload).toHaveBeenCalledTimes(1);
+    expect(deps.quit).not.toHaveBeenCalled();
+    expect(life.isQuitting).toBe(false);
+  });
+
+  it('quits when the teacher agrees to leave the upload', async () => {
+    const { life, deps } = setup(true, { pending: true, confirm: true });
+    expect(await life.requestQuit()).toBe(true);
+    expect(deps.quit).toHaveBeenCalledTimes(1);
+    expect(life.isQuitting).toBe(true);
+  });
+
+  it('asks about the lesson first and the upload second, never twice for one quit', async () => {
+    const { life, deps } = setup(false, { pending: true, confirm: true });
+    life.setLessonActive(true);
+    expect(await life.requestQuit()).toBe(false);
+    expect(deps.confirmLeaveLesson).toHaveBeenCalledTimes(1);
+    expect(deps.confirmLeaveUpload).not.toHaveBeenCalled();
+  });
+
+  it('does not ask about an upload when nothing is uploading', async () => {
+    const { life, deps } = setup(true, { pending: false, confirm: false });
+    expect(await life.requestQuit()).toBe(true);
+    expect(deps.confirmLeaveUpload).not.toHaveBeenCalled();
   });
 });

@@ -71,13 +71,25 @@
       "noLesson": "No lessons coming up",
       "signedOut": "Not signed in",
       "signOut": "Sign out",
-      "quit": "Quit"
+      "quit": "Quit",
+      "uploading_one": "Uploading a recording: {{percent}}%",
+      "uploading_other": "Uploading {{count}} recordings: {{percent}}%",
+      "uploadingDue_one": "Uploading a recording: {{percent}}%, due {{time}}",
+      "uploadingDue_other": "Uploading {{count}} recordings: {{percent}}%, due {{time}}"
     },
     "notify": {
       "reminderTitle": "Lesson with {{name}} starts soon",
       "reminderBody": "It starts at {{time}}. Click to open the studio.",
       "stillRunningTitle": "videdoo is still running",
-      "stillRunningBody": "It stays in the tray so you get lesson reminders. Quit it from the tray icon."
+      "stillRunningBody": "It stays in the tray so you get lesson reminders. Quit it from the tray icon.",
+      "uploadStartedTitle": "Uploading your lesson recording",
+      "uploadStartedBody": "Keep videdoo running, it can stay in the tray. The recording is due by {{time}}.",
+      "uploadDoneTitle": "Recording uploaded",
+      "uploadDoneBody": "Your student can watch it now.",
+      "uploadDoneLateBody": "It arrived after the deadline, so the 5% holdback was not paid out.",
+      "uploadFailedTitle": "A recording could not be uploaded",
+      "uploadFailedBody": "Open videdoo to see what is wrong.",
+      "stillRunningUploadBody": "Your recording keeps uploading from the tray. Quit from the tray icon when it is done."
     },
     "quit": {
       "title": "You are in a lesson",
@@ -204,6 +216,37 @@
       "title": "Something went wrong",
       "body": "The app hit an unexpected error. Reload to try again. If it keeps happening, tell support what you were doing.",
       "reload": "Reload"
+    },
+    "quitUpload": {
+      "title": "A recording is still uploading",
+      "message_one": "{{percent}}% of your recording is uploaded and it is due by {{time}}. If you quit now, the upload pauses and goes on the next time videdoo starts.",
+      "message_other": "{{count}} recordings are still uploading ({{percent}}%), the first due by {{time}}. If you quit now, the uploads pause and go on the next time videdoo starts.",
+      "leave": "Quit anyway",
+      "stay": "Keep uploading"
+    },
+    "uploads": {
+      "title": "Recording uploads",
+      "lesson": "Lesson with {{name}}",
+      "lessonUnknown": "Lesson recording",
+      "percent": "{{percent}}%",
+      "due": "Due {{time}}",
+      "late": "Uploaded after the deadline",
+      "state": {
+        "queued": "Waiting for its turn",
+        "uploading": "Uploading",
+        "paused": "Paused during your lesson",
+        "waiting": "Trying again soon",
+        "done": "Uploaded",
+        "failed": "Needs attention"
+      },
+      "error": {
+        "signed-out": "Sign in again and it goes on.",
+        "network": "No connection to the server. It tries again by itself.",
+        "file-missing": "The recording file is no longer on this computer.",
+        "FORBIDDEN": "This recording does not belong to your account.",
+        "WRONG_STATUS": "The recording was already deleted.",
+        "other": "Something went wrong ({{code}})."
+      }
     }
   },
   "notFound": {

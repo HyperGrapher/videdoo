@@ -34,6 +34,7 @@ function setup() {
       finalize: vi.fn(async () => ({ path: '/r/lesson.mp4', bytes: 10, durationSec: 2 })),
       diskSpace: vi.fn(async () => ({ freeBytes: 5 })),
     },
+    uploads: { list: vi.fn(() => []) },
     openExternal: vi.fn(() => true),
   } satisfies IpcServices;
   registerIpc(ipc, services, trusted);

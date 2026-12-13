@@ -143,6 +143,43 @@ export const diskSpaceSchema = z.object({
 });
 export type DiskSpace = z.infer<typeof diskSpaceSchema>;
 
+/** Recording upload (plan/07 "Client side"): the same numbers for the uploader and its tests. */
+export const UPLOAD = {
+  /** Parts sent at the same time. */
+  parallel: 3,
+  /** How often the server is told how far the upload is. */
+  progressEveryMs: 5000,
+  /** A finished upload's local file is kept this long (plan/07: 7 days). */
+  keepLocalDays: 7,
+  /** After a network or sign-in problem the queue tries again this often. */
+  retryEveryMs: 60_000,
+} as const;
+
+/**
+ * Where a recording's upload stands:
+ * - queued: waiting its turn; uploading: parts are going out;
+ * - paused: a lesson is running, so the line is left free;
+ * - waiting: the network or the sign-in failed, it tries again by itself;
+ * - done: the recording is ready on the server; failed: it needs help (a code says why).
+ */
+export const uploadStateSchema = z.enum(['queued', 'uploading', 'paused', 'waiting', 'done', 'failed']);
+export type UploadState = z.infer<typeof uploadStateSchema>;
+
+export const uploadItemSchema = z.object({
+  lessonId: z.string().min(1).max(100),
+  state: uploadStateSchema,
+  bytesTotal: z.number().int().min(0),
+  bytesUploaded: z.number().int().min(0),
+  /** When the recording is due (UTC ms), once the server has said. */
+  dueAt: z.number().nullable(),
+  /** True when it became ready after the deadline. */
+  late: z.boolean(),
+  /** A short code for `failed` and `waiting`: `file-missing`, `signed-out`, `network`, a server code. */
+  error: z.string().nullable(),
+  doneAt: z.number().nullable(),
+});
+export type UploadItem = z.infer<typeof uploadItemSchema>;
+
 /** IPC channel names, shared by main and preload so they cannot drift apart. */
 export const IPC = {
   version: 'desktop:version',
@@ -167,12 +204,14 @@ export const IPC = {
   recordingWrite: 'desktop:recording:write',
   recordingFinalize: 'desktop:recording:finalize',
   recordingDiskSpace: 'desktop:recording:disk-space',
+  uploadsList: 'desktop:uploads:list',
+  uploadsChanged: 'desktop:uploads:changed',
 } as const;
 
 /**
  * API that the preload script exposes as `window.desktopBridge`.
  * The renderer never imports Node or Electron; it uses only this (see plan/06).
- * Recording is here (M10); uploads come with M11.
+ * Recording is M10, the upload of finished recordings M11.
  */
 export interface DesktopBridge {
   version(): Promise<AppVersion>;
@@ -224,6 +263,12 @@ export interface DesktopBridge {
     finalize(handle: RecordingHandle): Promise<RecordingResult>;
     /** Free space where recordings are kept (plan/07: warn under 2 GB). */
     diskSpace(): Promise<DiskSpace>;
+  };
+  uploads: {
+    /** Every recording the app is uploading or has uploaded in the last days, soonest due first. */
+    list(): Promise<UploadItem[]>;
+    /** Called with the whole list whenever anything in it changes (progress, state). */
+    onProgress(callback: (items: UploadItem[]) => void): () => void;
   };
   /** Opens a page of the web app (profile, availability, wallet, ...) in the system browser. */
   openExternal(url: string): Promise<void>;

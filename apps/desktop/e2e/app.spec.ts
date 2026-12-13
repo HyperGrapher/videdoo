@@ -42,6 +42,7 @@ test('exposes window.desktopBridge and its version() call works', async () => {
     'updates',
     'techCheck',
     'recording',
+    'uploads',
     'openExternal',
   ]);
 
@@ -185,6 +186,15 @@ test('recording: the studio writes pieces through the bridge and finalize leaves
     const summary = await summarizeRecording(new FilePathSource(finalPath));
     expect(summary.durationSec).toBeCloseTo(6, 1);
     expect(summary.audio?.codec).toBe('opus');
+
+    // The finished file went into the upload queue. Nobody is signed in, so it waits for that.
+    await expect
+      .poll(async () => {
+        const list = await page.evaluate(() => window.desktopBridge!.uploads.list());
+        const item = list.find((entry) => entry.lessonId === lessonId);
+        return item ? { state: item.state, error: item.error, bytes: item.bytesTotal } : null;
+      })
+      .toEqual({ state: 'waiting', error: 'signed-out', bytes: size });
   } finally {
     if (finalPath) await rm(dirname(finalPath), { recursive: true, force: true });
   }

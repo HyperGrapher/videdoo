@@ -71,13 +71,25 @@
       "noLesson": "Yaklaşan ders yok",
       "signedOut": "Giriş yapılmadı",
       "signOut": "Çıkış yap",
-      "quit": "Kapat"
+      "quit": "Kapat",
+      "uploading_one": "Kayıt yükleniyor: %{{percent}}",
+      "uploading_other": "{{count}} kayıt yükleniyor: %{{percent}}",
+      "uploadingDue_one": "Kayıt yükleniyor: %{{percent}}, son saat {{time}}",
+      "uploadingDue_other": "{{count}} kayıt yükleniyor: %{{percent}}, ilk son saat {{time}}"
     },
     "notify": {
       "reminderTitle": "{{name}} ile dersin yakında başlıyor",
       "reminderBody": "Saat {{time}}'de başlıyor. Stüdyoyu açmak için tıkla.",
       "stillRunningTitle": "videdoo çalışmaya devam ediyor",
-      "stillRunningBody": "Ders hatırlatmalarını alabilmen için tepsisinde duruyor. Tepsi simgesinden kapatabilirsin."
+      "stillRunningBody": "Ders hatırlatmalarını alabilmen için tepsisinde duruyor. Tepsi simgesinden kapatabilirsin.",
+      "uploadStartedTitle": "Ders kaydınız yükleniyor",
+      "uploadStartedBody": "videdoo açık kalsın, tepsideyken de çalışır. Kaydın son yükleme saati {{time}}.",
+      "uploadDoneTitle": "Kayıt yüklendi",
+      "uploadDoneBody": "Öğrenciniz artık izleyebilir.",
+      "uploadDoneLateBody": "Süreden sonra yüklendi, bu yüzden %5 teminat ödenmedi.",
+      "uploadFailedTitle": "Bir kayıt yüklenemedi",
+      "uploadFailedBody": "Nedenini görmek için videdoo'yu açın.",
+      "stillRunningUploadBody": "Kaydınız tepsiden yüklenmeye devam ediyor. Bitince tepsi simgesinden çıkabilirsiniz."
     },
     "quit": {
       "title": "Bir dersin içindesin",
@@ -204,6 +216,37 @@
       "title": "Bir şeyler ters gitti",
       "body": "Uygulamada beklenmeyen bir hata oluştu. Yeniden yükleyerek tekrar deneyin. Sürerse ne yaptığınızı destek ekibine bildirin.",
       "reload": "Yeniden yükle"
+    },
+    "quitUpload": {
+      "title": "Bir kayıt hâlâ yükleniyor",
+      "message_one": "Kaydınızın %{{percent}} kadarı yüklendi, son yükleme saati {{time}}. Şimdi çıkarsanız yükleme durur ve videdoo bir sonraki açılışında devam eder.",
+      "message_other": "{{count}} kayıt hâlâ yükleniyor (%{{percent}}), ilkinin son saati {{time}}. Şimdi çıkarsanız yüklemeler durur ve videdoo bir sonraki açılışında devam eder.",
+      "leave": "Yine de çık",
+      "stay": "Yüklemeye devam et"
+    },
+    "uploads": {
+      "title": "Kayıt yüklemeleri",
+      "lesson": "{{name}} ile ders",
+      "lessonUnknown": "Ders kaydı",
+      "percent": "%{{percent}}",
+      "due": "Son saat {{time}}",
+      "late": "Süreden sonra yüklendi",
+      "state": {
+        "queued": "Sırasını bekliyor",
+        "uploading": "Yükleniyor",
+        "paused": "Dersiniz sürerken duraklatıldı",
+        "waiting": "Birazdan yeniden denenecek",
+        "done": "Yüklendi",
+        "failed": "İlgilenmeniz gerekiyor"
+      },
+      "error": {
+        "signed-out": "Yeniden giriş yapın, devam eder.",
+        "network": "Sunucuya bağlanılamıyor. Kendiliğinden yeniden dener.",
+        "file-missing": "Kayıt dosyası artık bu bilgisayarda yok.",
+        "FORBIDDEN": "Bu kayıt hesabınıza ait değil.",
+        "WRONG_STATUS": "Kayıt zaten silinmiş.",
+        "other": "Bir şey ters gitti ({{code}})."
+      }
     }
   },
   "notFound": {

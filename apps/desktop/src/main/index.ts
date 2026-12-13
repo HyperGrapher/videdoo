@@ -11,6 +11,7 @@ import {
   dialog,
   ipcMain,
   nativeImage,
+  powerSaveBlocker,
   safeStorage,
   session,
   shell,
@@ -18,8 +19,14 @@ import {
 import { autoUpdater } from 'electron-updater';
 import { ConvexHttpClient } from 'convex/browser';
 import { api } from '@videdoo/backend/api';
+import type { Id } from '@videdoo/backend/dataModel';
 import { createI18n, type Language } from '@videdoo/i18n';
-import { IPC, appVersionSchema, type AppVersion } from '@videdoo/shared/desktop-bridge';
+import {
+  IPC,
+  appVersionSchema,
+  type AppVersion,
+  type UploadItem,
+} from '@videdoo/shared/desktop-bridge';
 import trayIcon from '../../resources/tray.png?asset';
 import { AuthService } from './auth';
 import { readConfig } from './config';
@@ -36,6 +43,16 @@ import { guardNavigation, isAppUrl, isSafeExternalUrl, restrictPermissions } fro
 import { HIDDEN_ARG, SettingsStore, applyLoginItem } from './settings';
 import { buildTrayMenu, trayTooltip } from './tray';
 import { UpdateService } from './updater';
+import { noticesFor, summarizeUploads } from './upload-notices';
+import { ApiError, Uploader, type UploaderApi } from './uploader';
+import {
+  JsonQueueStore,
+  fileSizeOf,
+  putPartWithFetch,
+  queueFile,
+  readFilePart,
+  removeLessonFolder,
+} from './uploader-io';
 
 const config = readConfig({
   VITE_CONVEX_URL: import.meta.env.VITE_CONVEX_URL,
@@ -52,6 +69,11 @@ const t = (key: string, options?: Record<string, unknown>): string =>
   (options ? i18n.t(key, options) : i18n.t(key)) as string;
 
 const timeFormat = new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' });
+const deadlineFormat = new Intl.DateTimeFormat(language, {
+  weekday: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 
 function getVersion(): AppVersion {
   return appVersionSchema.parse({ version: app.getVersion(), platform: process.platform });
@@ -145,13 +167,154 @@ const settings = (): SettingsStore =>
 
 const picker = new ScreenPicker(desktopCapturer);
 
+// --- recording uploads (M11) ----------------------------------------------------------------------
+
+/** A Convex client that acts as the signed-in teacher: the app's own sign-in gives it a token. */
+const uploadClient = new ConvexHttpClient(config.convexUrl || 'https://unset.invalid');
+async function signedInClient(): Promise<ConvexHttpClient> {
+  const token = await authService.getToken();
+  if (!token) throw new ApiError('UNAUTHENTICATED');
+  uploadClient.setAuth(token.token);
+  return uploadClient;
+}
+
+const uploadApi: UploaderApi = {
+  start: async (lessonId, bytesTotal) =>
+    (await signedInClient()).action(api.recordings.startUpload, {
+      lessonId: lessonId as Id<'lessons'>,
+      bytesTotal,
+    }),
+  sign: async (lessonId, partNumbers) =>
+    (await signedInClient()).action(api.recordings.signParts, {
+      lessonId: lessonId as Id<'lessons'>,
+      partNumbers,
+    }),
+  progress: async (lessonId, bytesUploaded) => {
+    await (
+      await signedInClient()
+    ).mutation(api.recordings.progress, { lessonId: lessonId as Id<'lessons'>, bytesUploaded });
+  },
+  complete: async (lessonId, parts, durationSec) =>
+    (await signedInClient()).action(api.recordings.completeUpload, {
+      lessonId: lessonId as Id<'lessons'>,
+      parts,
+      ...(durationSec > 0 ? { durationSec } : {}),
+    }),
+  abort: async (lessonId) => {
+    await (
+      await signedInClient()
+    ).action(api.recordings.abortUpload, {
+      lessonId: lessonId as Id<'lessons'>,
+    });
+  },
+};
+
+let sleepBlocker: number | null = null;
+let lastUploads = new Map<string, UploadItem>();
+const announcedUploads = new Set<string>();
+
+const uploader = new Uploader({
+  api: uploadApi,
+  readPart: readFilePart,
+  putPart: (url, body, signal) => putPartWithFetch(url, body, signal),
+  fileSize: fileSizeOf,
+  removeLocal: (_lessonId, filePath) => removeLessonFolder(filePath),
+  store: new JsonQueueStore(queueFile(app.getPath('userData'))),
+  now: () => Date.now(),
+  inLesson: () => lifecycle.inLesson,
+  keepAwake: {
+    start: () => {
+      sleepBlocker ??= powerSaveBlocker.start('prevent-app-suspension');
+    },
+    stop: () => {
+      if (sleepBlocker !== null) powerSaveBlocker.stop(sleepBlocker);
+      sleepBlocker = null;
+    },
+  },
+  onChange: (items) => {
+    send(IPC.uploadsChanged, items);
+    refreshTray();
+    for (const notice of noticesFor(lastUploads, items, announcedUploads)) showUploadNotice(notice);
+    lastUploads = new Map(items.map((item) => [item.lessonId, item]));
+  },
+});
+
+function showUploadNotice(notice: ReturnType<typeof noticesFor>[number]): void {
+  const note =
+    notice.kind === 'started'
+      ? new Notification({
+          title: t('desktop.notify.uploadStartedTitle'),
+          body: t('desktop.notify.uploadStartedBody', { time: timeFormat.format(notice.dueAt) }),
+        })
+      : notice.kind === 'done'
+        ? new Notification({
+            title: t('desktop.notify.uploadDoneTitle'),
+            body: t(
+              notice.late ? 'desktop.notify.uploadDoneLateBody' : 'desktop.notify.uploadDoneBody',
+            ),
+          })
+        : new Notification({
+            title: t('desktop.notify.uploadFailedTitle'),
+            body: t('desktop.notify.uploadFailedBody'),
+          });
+  if (notice.kind === 'failed') note.on('click', showWindow);
+  note.show();
+}
+
+/** Recordings on disk that are not in the queue (a crash, an older run): put them in it. */
+async function restoreRecordings(): Promise<void> {
+  for (const lessonId of await recordings.unfinished()) {
+    const result = await recordings.recover(lessonId).catch(() => null);
+    if (result) {
+      uploader.enqueue({
+        lessonId,
+        filePath: result.path,
+        bytesTotal: result.bytes,
+        durationSec: result.durationSec,
+      });
+    }
+  }
+  for (const file of await recordings.finalized()) {
+    if (!uploader.has(file.lessonId)) {
+      uploader.enqueue({
+        lessonId: file.lessonId,
+        filePath: file.path,
+        bytesTotal: file.bytes,
+        durationSec: 0,
+      });
+    }
+  }
+}
+
 const lifecycle = new Lifecycle({
   hideWindow: () => win?.hide(),
   notifyStillRunning: () => {
     new Notification({
       title: t('desktop.notify.stillRunningTitle'),
-      body: t('desktop.notify.stillRunningBody'),
+      body: t(
+        summarizeUploads(uploader.list())
+          ? 'desktop.notify.stillRunningUploadBody'
+          : 'desktop.notify.stillRunningBody',
+      ),
     }).show();
+  },
+  hasPendingUpload: () => summarizeUploads(uploader.list()) !== null,
+  confirmLeaveUpload: async () => {
+    const summary = summarizeUploads(uploader.list());
+    if (!summary) return true;
+    const { response } = await dialog.showMessageBox({
+      type: 'warning',
+      buttons: [t('desktop.quitUpload.leave'), t('desktop.quitUpload.stay')],
+      defaultId: 1,
+      cancelId: 1,
+      title: t('desktop.quitUpload.title'),
+      message: t('desktop.quitUpload.message', {
+        count: summary.count,
+        percent: summary.percent,
+        time: summary.dueAt ? deadlineFormat.format(summary.dueAt) : '-',
+      }),
+    });
+    return response === 0;
   },
   confirmLeaveLesson: async () => {
     const { response } = await dialog.showMessageBox({
@@ -199,6 +362,7 @@ function refreshTray(): void {
   const input = {
     signedIn: authService.status().signedIn,
     next: reminders.upcoming.find((lesson) => lesson.endsAt > Date.now()) ?? null,
+    uploading: summarizeUploads(uploader.list()),
     t,
     formatTime: (ms: number) =>
       new Intl.DateTimeFormat(language, {
@@ -313,7 +477,12 @@ if (!app.requestSingleInstanceLock()) {
             reminders.update(lessons);
             refreshTray();
           },
-          setActive: (active) => lifecycle.setLessonActive(active),
+          setActive: (active) => {
+            lifecycle.setLessonActive(active);
+            // The line is left to the call during a lesson; the upload goes on afterwards.
+            if (active) uploader.pause();
+            else uploader.kick();
+          },
         },
         settings: {
           get: () => settings().current,
@@ -341,9 +510,20 @@ if (!app.requestSingleInstanceLock()) {
         recording: {
           open: (lessonId) => recordings.open(lessonId),
           write: (handle, bytes, position) => recordings.write(handle, bytes, position),
-          finalize: (handle) => recordings.finalize(handle),
+          finalize: async (handle) => {
+            const result = await recordings.finalize(handle);
+            // The finished file goes into the upload queue; it starts once the lesson is over.
+            uploader.enqueue({
+              lessonId: handle.lessonId,
+              filePath: result.path,
+              bytesTotal: result.bytes,
+              durationSec: result.durationSec,
+            });
+            return result;
+          },
           diskSpace: () => recordings.diskSpace(),
         },
+        uploads: { list: () => uploader.list() },
         openExternal: (url) => {
           if (!isSafeExternalUrl(url)) return false;
           void shell.openExternal(url);
@@ -356,6 +536,8 @@ if (!app.requestSingleInstanceLock()) {
     authService.onChange((status) => {
       send(IPC.authChanged, status);
       refreshTray();
+      // Uploads that waited for a sign-in go on.
+      if (status.signedIn) uploader.retryNow();
     });
     updates.onChange((status) => send(IPC.updateChanged, status));
 
@@ -366,8 +548,18 @@ if (!app.requestSingleInstanceLock()) {
     win = createWindow();
     app.on('activate', showWindow);
     app.on('before-quit', (event) => lifecycle.onBeforeQuit(event));
-    app.on('will-quit', () => void recordings.closeAll());
+    app.on('will-quit', () => {
+      void uploader.shutdown();
+      void recordings.closeAll();
+    });
     updates.start();
+
+    // Uploads that were in the queue, or recordings a crash left behind, continue.
+    await uploader.load();
+    await restoreRecordings();
+    uploader.retryNow();
+    void uploader.sweepLocal();
+    setInterval(() => void uploader.sweepLocal(), 60 * 60_000).unref();
 
     if (pendingLink) {
       const link = pendingLink;
