@@ -1136,7 +1136,8 @@
     },
     "errors": {
       "FORBIDDEN": "Bu deftere ekleme yapamazsınız.",
-      "NOTEBOOK_SHAPE": "Hiçbir şey eklenmedi: defterin bölümleri değiştirilmiş. Elle yazın."
+      "NOTEBOOK_SHAPE": "Hiçbir şey eklenmedi: defterin bölümleri değiştirilmiş. Elle yazın.",
+      "TEXT_TOO_LONG": "Bu metin eklenemeyecek kadar uzun. Daha azını seçin."
     }
   },
   "notebooks": {

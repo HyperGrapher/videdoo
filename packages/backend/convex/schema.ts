@@ -289,6 +289,7 @@ export default defineSchema({
     .index('by_teacher_startsAt', ['teacherId', 'startsAt'])
     .index('by_status_endsAt', ['status', 'endsAt'])
     .index('by_student_startsAt', ['studentId', 'startsAt'])
+    .index('by_student_teacher', ['studentId', 'teacherId'])
     .index('by_status_requestExpiresAt', ['status', 'requestExpiresAt'])
     .index('by_package', ['packageId']),
 

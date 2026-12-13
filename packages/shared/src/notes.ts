@@ -136,6 +136,9 @@ export function notebookTemplate(language: string): JSONContent {
   };
 }
 
+/** The most text "add to notebook" accepts (longer is cut by the editor; the notebook keeps 500). */
+export const NOTEBOOK_ADD_ARG_MAX_CHARS = 2000;
+
 /** Longest text one "add to notebook" can append. */
 export const NOTEBOOK_ADD_MAX_CHARS = 500;
 

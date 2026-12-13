@@ -1,6 +1,10 @@
 import { api } from '@videdoo/backend/api';
 import type { Id } from '@videdoo/backend/dataModel';
-import { notebookTemplate, type NotebookSection } from '@videdoo/shared';
+import {
+  NOTEBOOK_ADD_ARG_MAX_CHARS,
+  notebookTemplate,
+  type NotebookSection,
+} from '@videdoo/shared';
 import { NotesEditor } from '@videdoo/ui/components/notes-editor';
 import { useMutation, useQuery } from 'convex/react';
 import { useCallback, useMemo, useState } from 'react';
@@ -16,7 +20,7 @@ function useAddToNotebook(lessonId: Id<'lessons'>) {
   const addText = useCallback(
     async (section: NotebookSection, text: string) => {
       try {
-        await add({ lessonId, section, text });
+        await add({ lessonId, section, text: text.slice(0, NOTEBOOK_ADD_ARG_MAX_CHARS) });
         setStatus({ ok: true, text: t('notes.addSelection.done') });
       } catch (failure) {
         const code = errorCode(failure);

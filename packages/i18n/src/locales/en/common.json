@@ -1136,7 +1136,8 @@
     },
     "errors": {
       "FORBIDDEN": "You cannot add to this notebook.",
-      "NOTEBOOK_SHAPE": "Nothing was added: the notebook's sections were changed. Type it into the notebook by hand."
+      "NOTEBOOK_SHAPE": "Nothing was added: the notebook's sections were changed. Type it into the notebook by hand.",
+      "TEXT_TOO_LONG": "That text is too long to add. Select less."
     }
   },
   "notebooks": {
