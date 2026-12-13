@@ -468,6 +468,30 @@ export default defineSchema({
   })
     .index('by_tokenHash', ['tokenHash'])
     .index('by_user', ['userId']),
+  /**
+   * The recording of one lesson (plan/07). M10 creates the row when the studio records its first
+   * frame and stores `startedAt`; upload, deadline and playback fields come with M11 and M12.
+   */
+  recordings: defineTable({
+    lessonId: v.id('lessons'),
+    teacherId: v.id('users'),
+    studentId: v.id('users'),
+    status: v.union(
+      v.literal('pending'),
+      v.literal('uploading'),
+      v.literal('ready'),
+      v.literal('missed'),
+      v.literal('deleted'),
+    ),
+    /** Wall-clock time of the first recorded frame; turns chat times into video offsets (G5). */
+    startedAt: v.optional(v.number()),
+    /** Lesson end + 24 h (plan/07); M11 sets it again when the lesson really ends. */
+    dueAt: v.number(),
+    late: v.boolean(),
+  })
+    .index('by_lesson', ['lessonId'])
+    .index('by_status_dueAt', ['status', 'dueAt'])
+    .index('by_teacher_status', ['teacherId', 'status']),
   auditLog: defineTable({
     actorId: v.id('users'),
     action: v.string(),

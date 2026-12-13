@@ -41,6 +41,7 @@ import type * as messages from "../messages.js";
 import type * as notes from "../notes.js";
 import type * as notifications from "../notifications.js";
 import type * as packages from "../packages.js";
+import type * as recordings from "../recordings.js";
 import type * as seed from "../seed.js";
 import type * as settings from "../settings.js";
 import type * as signals from "../signals.js";
@@ -94,6 +95,7 @@ declare const fullApi: ApiFromModules<{
   notes: typeof notes;
   notifications: typeof notifications;
   packages: typeof packages;
+  recordings: typeof recordings;
   seed: typeof seed;
   settings: typeof settings;
   signals: typeof signals;
