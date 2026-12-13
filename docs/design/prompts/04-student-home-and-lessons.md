@@ -1,0 +1,14 @@
+# Phase D4: student home, lessons and the lesson page after the lesson
+
+```
+Read CLAUDE.md, docs/plan/08-web-app.md, docs/plan/07-recording-upload-playback.md, docs/progress/README.md, docs/progress/D3.md and docs/design/overhaul-spec.md first (sections 8.1, 8.5 and 8.6 are this phase). Open mockups/student-dashboard.html and mockups/lesson-review.html in the browser or read them: they are the content reference. Work on `dev`, one commit per item, run `pnpm lint && pnpm typecheck && pnpm test` before each commit, and write docs/progress/D4.md. Don't change behaviour beyond what is listed: reuse the existing queries and mutations, and if something in the spec needs data no query returns, leave it out and list it in D4.md.
+
+Use the patterns from packages/ui (PageHeader, SectionCard, AttentionItem, StatTile, PersonRow, StatusBadge, CountdownChip, MoneyText, EmptyState, skeletons, motion wrappers).
+
+1. Student home /app with the dashboard layout (spec 8.1): greeting header with date and time zone; first-run cards (learning profile prompt; "Book your first trial" with three teacher suggestions when the student has never had a lesson); next lesson hero with countdown, Join (enabled from 10 minutes before, as today's rule) and Test camera and mic; Needs your attention list built on the client from existing data, sorted by deadline; Upcoming lessons (5 rows, All lessons link). Right rail: wallet, packages, my teachers, learning profile, calendar feed.
+2. Remove HealthCard and NotificationsCard from the home page. Move the backend check to Settings → About as a small service status line (keep data-testid="health-result" there) and update app.spec.ts.
+3. Lessons /app/lessons (spec 8.5): tabs Upcoming · Requests · Past · Cancelled with counts, day groups with sticky headers, compact lesson rows with primary action and overflow menu (Reschedule, Cancel, Report a problem, Message teacher, Add to calendar). Cancel and reschedule use ConfirmDialog with the refund or fee in the title, calling the same mutations as today. Packages move to the rail.
+4. Lesson page after the lesson (spec 8.6): render the finished lesson inside the student shell with the dashboard layout: header with breadcrumb and status, recording card (chat marks on the timeline, download, delete with ConfirmDialog, processing and expired states), notes card with the edit-window countdown, rail with the confirm-and-rate card and the clickable lesson chat. The live room stays full screen and isn't touched in this phase.
+5. Micro-interactions from spec 4.3 for these pages: card enter stagger, countdown tones, Join glow when it becomes active, star hover, confirm success check then collapse.
+6. Loading skeletons and empty/error states for every card. Update the affected e2e specs (app, completion, playback, booking where they read these pages) and keep the axe checks passing in both themes. Strings in tr and en.
+```
