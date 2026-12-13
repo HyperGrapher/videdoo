@@ -11,6 +11,7 @@ export * from './ledger';
 export * from './messaging';
 export * from './money';
 export * from './policy';
+export * from './policy-check';
 export * from './schemas/data-channel';
 export * from './schemas/messaging';
 export * from './schemas/search';

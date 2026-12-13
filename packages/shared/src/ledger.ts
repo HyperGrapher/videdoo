@@ -16,6 +16,7 @@ export const LEDGER_TRANSACTION_TYPES = [
   'issue_split',
   'payout_request',
   'payout_paid',
+  'payout_reject',
   'admin_adjust',
 ] as const;
 export type LedgerTransactionType = (typeof LEDGER_TRANSACTION_TYPES)[number];

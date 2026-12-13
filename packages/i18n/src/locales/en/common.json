@@ -1004,7 +1004,9 @@
       "lesson_no_show": "The lesson on {{time}} was marked as missed. {{name}} reported it.",
       "issue_opened": "{{name}} reported a problem with the lesson on {{time}}. Please answer within 3 days.",
       "issue_updated": "{{name}} answered the problem with the lesson on {{time}} with a new proposal.",
-      "issue_resolved": "The problem with the lesson on {{time}} is settled."
+      "issue_resolved": "The problem with the lesson on {{time}} is settled.",
+      "payout_paid": "Your payout request was paid.",
+      "payout_rejected": "Your payout request was rejected. The credits are back in your wallet."
     }
   },
   "email": {
@@ -1036,7 +1038,9 @@
       "lesson_no_show": "A lesson was marked as missed",
       "issue_opened": "A problem was reported with a lesson",
       "issue_updated": "There is a new proposal for your lesson problem",
-      "issue_resolved": "Your lesson problem is settled"
+      "issue_resolved": "Your lesson problem is settled",
+      "payout_paid": "Your payout was paid",
+      "payout_rejected": "Your payout request was rejected"
     }
   },
   "messages": {

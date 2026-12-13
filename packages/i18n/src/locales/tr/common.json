@@ -1004,7 +1004,9 @@
       "lesson_no_show": "{{time}} tarihli ders gelinmedi olarak işaretlendi. Bildiren: {{name}}.",
       "issue_opened": "{{name}}, {{time}} tarihli dersle ilgili bir sorun bildirdi. Lütfen 3 gün içinde yanıtlayın.",
       "issue_updated": "{{name}}, {{time}} tarihli dersle ilgili sorunu yeni bir teklifle yanıtladı.",
-      "issue_resolved": "{{time}} tarihli dersle ilgili sorun çözüldü."
+      "issue_resolved": "{{time}} tarihli dersle ilgili sorun çözüldü.",
+      "payout_paid": "Ödeme talebiniz ödendi.",
+      "payout_rejected": "Ödeme talebiniz reddedildi. Kredileriniz cüzdanınıza geri döndü."
     }
   },
   "email": {
@@ -1036,7 +1038,9 @@
       "lesson_no_show": "Bir ders gelinmedi olarak işaretlendi",
       "issue_opened": "Bir ders için sorun bildirildi",
       "issue_updated": "Ders sorununuz için yeni bir teklif var",
-      "issue_resolved": "Ders sorununuz çözüldü"
+      "issue_resolved": "Ders sorununuz çözüldü",
+      "payout_paid": "Ödemeniz yapıldı",
+      "payout_rejected": "Ödeme talebiniz reddedildi"
     }
   },
   "messages": {

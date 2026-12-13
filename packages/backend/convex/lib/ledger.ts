@@ -36,6 +36,7 @@ export interface PostTransactionInput {
   actorId?: Id<'users'>;
   lessonId?: Id<'lessons'>;
   packageId?: Id<'packages'>;
+  payoutId?: Id<'payouts'>;
   reason?: string;
   externalRef?: string;
 }
@@ -127,6 +128,7 @@ export async function postTransaction(
     actorId: input.actorId,
     lessonId: input.lessonId,
     packageId: input.packageId,
+    payoutId: input.payoutId,
     reason: input.reason,
     externalRef: input.externalRef,
     createdAt: now,

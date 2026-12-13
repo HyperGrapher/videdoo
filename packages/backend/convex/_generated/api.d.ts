@@ -11,6 +11,9 @@
 import type * as admin from "../admin.js";
 import type * as adminApplications from "../adminApplications.js";
 import type * as adminCampaigns from "../adminCampaigns.js";
+import type * as adminLedger from "../adminLedger.js";
+import type * as adminLessons from "../adminLessons.js";
+import type * as adminUsers from "../adminUsers.js";
 import type * as attendance from "../attendance.js";
 import type * as availability from "../availability.js";
 import type * as calendar from "../calendar.js";
@@ -49,6 +52,7 @@ import type * as messages from "../messages.js";
 import type * as notes from "../notes.js";
 import type * as notifications from "../notifications.js";
 import type * as packages from "../packages.js";
+import type * as payouts from "../payouts.js";
 import type * as recordings from "../recordings.js";
 import type * as reviews from "../reviews.js";
 import type * as seed from "../seed.js";
@@ -75,6 +79,9 @@ declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   adminApplications: typeof adminApplications;
   adminCampaigns: typeof adminCampaigns;
+  adminLedger: typeof adminLedger;
+  adminLessons: typeof adminLessons;
+  adminUsers: typeof adminUsers;
   attendance: typeof attendance;
   availability: typeof availability;
   calendar: typeof calendar;
@@ -113,6 +120,7 @@ declare const fullApi: ApiFromModules<{
   notes: typeof notes;
   notifications: typeof notifications;
   packages: typeof packages;
+  payouts: typeof payouts;
   recordings: typeof recordings;
   reviews: typeof reviews;
   seed: typeof seed;

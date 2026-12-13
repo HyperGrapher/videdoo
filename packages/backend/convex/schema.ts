@@ -90,6 +90,7 @@ export default defineSchema({
     actorId: v.optional(v.id('users')),
     lessonId: v.optional(v.id('lessons')),
     packageId: v.optional(v.id('packages')),
+    payoutId: v.optional(v.id('payouts')),
     reason: v.optional(v.string()),
     /** Id at the outside provider (later payments and payouts). */
     externalRef: v.optional(v.string()),
@@ -97,7 +98,28 @@ export default defineSchema({
   })
     .index('by_idempotencyKey', ['idempotencyKey'])
     .index('by_lesson', ['lessonId'])
-    .index('by_package', ['packageId']),
+    .index('by_package', ['packageId'])
+    .index('by_payout', ['payoutId']),
+
+  /** A teacher's request to cash out (plan/04 "Payouts"); the credits sit in `payout:<id>` meanwhile. */
+  payouts: defineTable({
+    teacherId: v.id('users'),
+    amountCents: v.number(),
+    method: v.literal('simulated'),
+    status: v.union(v.literal('requested'), v.literal('paid'), v.literal('rejected')),
+    /** The browser's own key for this request, so a double click makes one payout. */
+    requestKey: v.string(),
+    requestedAt: v.number(),
+    paidAt: v.optional(v.number()),
+    paidBy: v.optional(v.id('users')),
+    /** The outside reference of a real payout later; free text in the simulation. */
+    externalRef: v.optional(v.string()),
+    rejectedAt: v.optional(v.number()),
+    rejectedBy: v.optional(v.id('users')),
+    rejectReason: v.optional(v.string()),
+  })
+    .index('by_status_requestedAt', ['status', 'requestedAt'])
+    .index('by_teacher_requestedAt', ['teacherId', 'requestedAt']),
 
   ledgerEntries: defineTable({
     transactionId: v.id('ledgerTransactions'),
