@@ -18,3 +18,4 @@ export * from './teacher';
 export * from './time';
 export * from './user';
 export * from './strokes';
+export * from './slides';

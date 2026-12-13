@@ -112,13 +112,43 @@ export default defineSchema({
   uploads: defineTable({
     userId: v.id('users'),
     key: v.string(),
-    purpose: v.union(v.literal('photo'), v.literal('introVideo'), v.literal('credential')),
+    purpose: v.union(
+      v.literal('photo'),
+      v.literal('introVideo'),
+      v.literal('credential'),
+      v.literal('slideDeck'),
+    ),
     createdAt: v.number(),
     attachedAt: v.optional(v.number()),
   })
     .index('by_user_createdAt', ['userId', 'createdAt'])
     .index('by_key', ['key'])
     .index('by_attached_createdAt', ['attachedAt', 'createdAt']),
+
+  // The teacher's slide library (plan/05 "Slides"): one row per uploaded PDF or image.
+  slideDecks: defineTable({
+    teacherId: v.id('users'),
+    title: v.string(),
+    kind: v.union(v.literal('pdf'), v.literal('image')),
+    key: v.string(),
+    contentType: v.string(),
+    size: v.number(),
+    pageCount: v.number(),
+    createdAt: v.number(),
+  }).index('by_teacher_createdAt', ['teacherId', 'createdAt']),
+
+  // Lesson chat (decision L3): saved by the sender, so it survives a dropped call.
+  lessonChat: defineTable({
+    lessonId: v.id('lessons'),
+    authorId: v.id('users'),
+    /** The sender's message id: a retry never saves it twice. */
+    clientId: v.string(),
+    text: v.string(),
+    blockedContent: v.boolean(),
+    at: v.number(),
+  })
+    .index('by_lesson_at', ['lessonId', 'at'])
+    .index('by_lesson_client', ['lessonId', 'clientId']),
 
   teacherApplications: defineTable({
     userId: v.id('users'),
