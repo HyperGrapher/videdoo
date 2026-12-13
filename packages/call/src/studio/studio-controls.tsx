@@ -3,6 +3,7 @@ import { Camera, Eraser, Monitor, PenLine } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@videdoo/ui/components/ui/button';
 import { InkToolbar } from '../slides/ink-toolbar';
+import { RecordingStatus } from './recording-status';
 import type { Studio } from './use-studio';
 
 /** Layout presets, sources, camera settings, the student pen switch and the teacher's ink. */
@@ -33,6 +34,7 @@ export function StudioControls({ studio }: { studio: Studio }) {
 
   return (
     <div className="flex flex-col gap-3" data-testid="studio-controls">
+      <RecordingStatus />
       <div
         role="toolbar"
         aria-label={t('call.studio.layout.label')}

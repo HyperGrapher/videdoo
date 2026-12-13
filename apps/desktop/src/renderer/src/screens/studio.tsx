@@ -22,11 +22,14 @@ function backLink({ className, children }: BackLinkProps) {
 export function StudioScreen({ lessonId }: { lessonId: string }) {
   const { t } = useTranslation('common');
   const joined = useCallStore((state) => state.joined);
-  // Quitting asks first from the moment the teacher is in the call until they leave.
+  const saving = useCallStore((state) => state.recordingStatus === 'finalizing');
+  // Quitting asks first from the moment the teacher is in the call until they leave, and while the
+  // recording is being joined into its file.
+  const active = joined || saving;
   useEffect(() => {
-    bridge.lessons.setActive(joined);
+    bridge.lessons.setActive(active);
     return () => bridge.lessons.setActive(false);
-  }, [joined]);
+  }, [active]);
 
   return (
     <CallHostProvider backLink={backLink} pickScreen={pickScreen}>

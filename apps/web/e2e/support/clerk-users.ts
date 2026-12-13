@@ -51,7 +51,7 @@ export async function createClerkUser(key: E2eUserKey): Promise<string> {
   return ((await response.json()) as { id: string }).id;
 }
 
-const QUERIES = new Set(['ledger:verify', 'devTools:lessonInfo']);
+const QUERIES = new Set(['ledger:verify', 'devTools:lessonInfo', 'devTools:recordingInfo']);
 
 let client: ConvexHttpClient | undefined;
 

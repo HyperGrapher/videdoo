@@ -6,6 +6,61 @@ import {
   type UpdateStatus,
 } from '@videdoo/shared/desktop-bridge';
 
+/**
+ * A recording kept in memory: what the real bridge writes to `recordings/<lessonId>/` on disk.
+ * `files` holds what `finalize` produced, for tests to read.
+ */
+export function createMemoryRecording(): {
+  api: DesktopBridge['recording'];
+  parts: Map<string, Uint8Array[]>;
+  files: Map<string, Uint8Array>;
+} {
+  const parts = new Map<string, Uint8Array[]>();
+  const files = new Map<string, Uint8Array>();
+  const handles = new Map<string, string>();
+  let counter = 0;
+  const api: DesktopBridge['recording'] = {
+    open: async (lessonId) => {
+      counter += 1;
+      const id = `mock-${counter}`;
+      handles.set(id, lessonId);
+      parts.set(id, []);
+      return { id, lessonId };
+    },
+    writeChunk: async (handle, bytes, position) => {
+      const chunks = parts.get(handle.id);
+      if (!chunks) throw new Error('not open');
+      let size = 0;
+      for (const chunk of chunks) size += chunk.byteLength;
+      if (position !== size) throw new Error(`write at ${position}, expected ${size}`);
+      chunks.push(bytes.slice());
+    },
+    finalize: async (handle) => {
+      const chunks = parts.get(handle.id) ?? [];
+      const size = chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
+      const whole = new Uint8Array(size);
+      let at = 0;
+      for (const chunk of chunks) {
+        whole.set(chunk, at);
+        at += chunk.byteLength;
+      }
+      const { BufferSource, BufferTarget } = await import('mediabunny');
+      const { joinToFastStart } = await import('./remux');
+      const target = new BufferTarget();
+      const result = await joinToFastStart([new BufferSource(whole)], target);
+      const file = new Uint8Array(target.buffer!);
+      files.set(handle.lessonId, file);
+      return {
+        path: `memory://${handle.lessonId}/lesson.mp4`,
+        bytes: file.byteLength,
+        durationSec: result.durationSec,
+      };
+    },
+    diskSpace: async () => ({ freeBytes: 50_000_000_000 }),
+  };
+  return { api, parts, files };
+}
+
 type Listener<T> = (value: T) => void;
 
 function emitter<T>() {
@@ -74,6 +129,7 @@ export function createMockBridge(overrides: Partial<DesktopBridge> = {}): Deskto
       },
     },
     techCheck: { uploadProbe: async () => ({ ok: true, seconds: 1 }) },
+    recording: createMemoryRecording().api,
     openExternal: async () => undefined,
     ...overrides,
   };

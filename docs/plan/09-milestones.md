@@ -123,6 +123,8 @@ Container check: Linux build compiles; unit tests for main-process modules with 
 
 ## M10. Recording
 
+**Status: done in the container (Windows checks pending). See [docs/progress/M10.md](../progress/M10.md).**
+
 - WebCodecs + Mediabunny fragmented MP4 in a Worker; chunks written through `desktopBridge.recording`; finalize to fast-start MP4; disk space check; recording indicator for the student; `recordings.startedAt` set at the first frame (decision G5).
 
 Container check: in Chromium with fake devices and the mock bridge (writes to memory/OPFS), record 60 s, finalize, verify the MP4 parses (Mediabunny input) with expected duration and tracks. Windows check: 60-min recording with window minimized; file plays in VLC and Chrome; A/V in sync.

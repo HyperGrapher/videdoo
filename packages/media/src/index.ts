@@ -12,3 +12,5 @@ export * from './deck';
 export * from './layouts';
 export * from './stroke-input';
 export * from './stroke-render';
+export * from './recorder';
+export type * from './recorder-protocol';

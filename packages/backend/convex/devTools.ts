@@ -426,6 +426,23 @@ export const lessonInfo = internalQuery({
   },
 });
 
+/** What a recording test needs to check: the row `markStarted` wrote. */
+export const recordingInfo = internalQuery({
+  args: { lessonId: v.string() },
+  handler: async (ctx, { lessonId: rawId }) => {
+    assertDevTools();
+    const lessonId = ctx.db.normalizeId('lessons', rawId);
+    if (!lessonId) return null;
+    const row = await ctx.db
+      .query('recordings')
+      .withIndex('by_lesson', (q) => q.eq('lessonId', lessonId))
+      .unique();
+    return row
+      ? { status: row.status, startedAt: row.startedAt ?? null, dueAt: row.dueAt, late: row.late }
+      : null;
+  },
+});
+
 /** Moves a test lesson in time so the room timer and the close can be tried without waiting. */
 export const shiftTestLesson = internalMutation({
   args: {

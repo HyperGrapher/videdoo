@@ -10,6 +10,15 @@
 - Stop: at the end of the call or when the teacher presses End. Then `finalize` remuxes into a normal MP4 with the `moov` box at the start (fast start) → `recordings/<lessonId>/lesson.mp4`. Keep the fragments until the final file is checked (duration > 0, playable header).
 - Disk check before the lesson: at least 2 GB free (config), warn otherwise.
 
+### As built (M10)
+
+Details and what is unverified: [progress/M10.md](../progress/M10.md).
+
+- **Where:** `packages/media/src/recorder.ts` + `recorder.worker.ts` (encode and mux), `packages/call/src/studio/use-recording.ts` (when to start and stop), `apps/desktop/src/main/recordings.ts` (files, join, check), `packages/media/src/remux.ts` (the join, no DOM). The browser studio has no bridge and does not record.
+- **Codecs:** the Worker asks the browser what it can encode: H.264 (`avc`), then VP9, then AV1; AAC, then Opus.
+- **Files:** `recordings/<lessonId>/recording.part.mp4` (more parts are numbered `recording.part.2.mp4`, …). `finalize` joins every part, and an earlier `lesson.mp4`, into a new `lesson.mp4` with the metadata at the start (the packets are copied, not decoded), checks it and removes the parts. Free space is `fs.statfs`; the studio warns below 2 GB before the lesson.
+- **`startedAt`:** `recordings.markStarted` (teacher, room open, first call wins) creates the `recordings` row with `dueAt = endsAt + 24 h`.
+
 ## Upload (desktop main process)
 
 ### Server side (Convex actions, `packages/backend/convex/recordings.ts`)

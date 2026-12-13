@@ -1182,7 +1182,21 @@
         "notes": "Notlar",
         "notebook": "Defter"
       },
-      "hotkeys": "1 ile 6 arası tuşlar yerleşimi değiştirir. P öğrencinin çizmesine izin verir. Sol ve sağ oklar sayfayı değiştirir."
+      "hotkeys": "1 ile 6 arası tuşlar yerleşimi değiştirir. P öğrencinin çizmesine izin verir. Sol ve sağ oklar sayfayı değiştirir.",
+      "recording": {
+        "starting": "Kayıt başlıyor…",
+        "running": "Kayıt {{clock}}",
+        "finalizing": "Kayıt kaydediliyor…",
+        "saved": "Kayıt bu bilgisayara kaydedildi ({{minutes}} dk). Şimdi yüklenecek.",
+        "failed": "Kayıt durdu: {{reason}} Ders devam ediyor.",
+        "diskLow": "Diskte yalnızca {{free}} GB boş yer var. Bir dersin kaydı için en az {{needed}} GB gerekir; başlamadan önce yer açın.",
+        "errors": {
+          "NO_VIDEO_ENCODER": "Bu bilgisayar video kodlayamıyor.",
+          "NO_AUDIO_ENCODER": "Bu bilgisayar ses kodlayamıyor.",
+          "WRITE_FAILED": "Kayıt diske yazılamadı (disk dolu olabilir mi?).",
+          "UNKNOWN": "Bir şeyler ters gitti."
+        }
+      }
     },
     "slides": {
       "library": "Slayt kitaplığı",

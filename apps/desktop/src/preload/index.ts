@@ -5,6 +5,9 @@ import {
   authStatusSchema,
   authTokenSchema,
   desktopSettingsSchema,
+  diskSpaceSchema,
+  recordingHandleSchema,
+  recordingResultSchema,
   screenSourceSchema,
   updateStatusSchema,
   uploadProbeResultSchema,
@@ -77,6 +80,16 @@ const desktopBridge: DesktopBridge = {
   techCheck: {
     uploadProbe: async (request) =>
       uploadProbeResultSchema.parse(await ipcRenderer.invoke(IPC.uploadProbe, request)),
+  },
+  recording: {
+    open: async (lessonId) =>
+      recordingHandleSchema.parse(await ipcRenderer.invoke(IPC.recordingOpen, { lessonId })),
+    writeChunk: async (handle, bytes, position) => {
+      await ipcRenderer.invoke(IPC.recordingWrite, { handle, bytes, position });
+    },
+    finalize: async (handle) =>
+      recordingResultSchema.parse(await ipcRenderer.invoke(IPC.recordingFinalize, handle)),
+    diskSpace: async () => diskSpaceSchema.parse(await ipcRenderer.invoke(IPC.recordingDiskSpace)),
   },
   openExternal: async (url) => {
     await ipcRenderer.invoke(IPC.openExternal, url);

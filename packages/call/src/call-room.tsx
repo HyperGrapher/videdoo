@@ -23,6 +23,7 @@ import { ConnectionDetails } from './connection-details';
 import { DeviceCheck } from './device-check';
 import { useCallTimer } from './use-call-timer';
 import type { LocalDevices, OutgoingTracks, useLessonCall } from './use-lesson-call';
+import { RecordingStatus } from './studio/recording-status';
 import { VideoTile } from './video-tile';
 
 const ENDED_STATUSES = new Set([
@@ -50,6 +51,8 @@ export interface RoomViewProps {
   stage?: (remote: RemoteTile) => React.ReactNode;
   /** Beside the stage on wide screens (the studio's slides and chat). */
   sidebar?: React.ReactNode;
+  /** Above the device check, before joining (the studio's low disk space warning). */
+  joinNotice?: React.ReactNode;
   /** Below the controls (the student's chat). */
   below?: React.ReactNode;
 }
@@ -69,6 +72,7 @@ export function RoomView({
   stage,
   sidebar,
   below,
+  joinNotice,
 }: RoomViewProps) {
   const { t, i18n } = useTranslation('common');
   const { room, clock } = call;
@@ -127,6 +131,7 @@ export function RoomView({
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold">{t('call.ended')}</h1>
           <p className="text-muted-foreground">{t('call.endedBody')}</p>
+          {role === 'teacher' ? <RecordingStatus /> : null}
           {backLink({
             to: back,
             className: 'text-primary underline underline-offset-4',
@@ -211,6 +216,7 @@ export function RoomView({
             </p>
           </div>
         ) : null}
+        {joinNotice}
         <DeviceCheck
           canJoin={canJoin}
           joining={joining}

@@ -1,4 +1,6 @@
 import type { Browser, BrowserContext, Page } from '@playwright/test';
+import { joinToFastStart, summarizeRecording } from '@videdoo/media/remux';
+import { BufferSource, BufferTarget } from 'mediabunny';
 import { convexRun } from './support/clerk-users';
 import { authTest as test, expect, signInAs } from './support/fixtures';
 import { noAxeViolations } from './support/axe';
@@ -39,6 +41,75 @@ async function forceIceState(page: Page, state: 'disconnected' | null) {
     }
     pc.dispatchEvent(new Event('iceconnectionstatechange'));
   }, state);
+}
+
+type RecordingWindow = typeof window & {
+  __rec: {
+    lessonId: string;
+    chunks: { position: number; bytes: Uint8Array }[];
+    finalized: boolean;
+    opened: number;
+  };
+};
+
+/**
+ * Stands in for the desktop app's bridge (plan/06): the studio records through
+ * `window.desktopBridge.recording`, and this keeps the pieces in memory, in order, where the real
+ * bridge writes them to `recordings/<lessonId>/` on disk. Only the recording calls are needed.
+ */
+function installRecordingBridge() {
+  const w = window as unknown as RecordingWindow & { desktopBridge: unknown };
+  w.__rec = { lessonId: '', chunks: [], finalized: false, opened: 0 };
+  w.desktopBridge = {
+    recording: {
+      open: async (lessonId: string) => {
+        w.__rec.lessonId = lessonId;
+        w.__rec.opened += 1;
+        return { id: 'test-handle', lessonId };
+      },
+      writeChunk: async (_handle: unknown, bytes: Uint8Array, position: number) => {
+        const size = w.__rec.chunks.reduce((sum, chunk) => sum + chunk.bytes.byteLength, 0);
+        if (position !== size) throw new Error(`write at ${position}, expected ${size}`);
+        w.__rec.chunks.push({ position, bytes: bytes.slice() });
+      },
+      finalize: async () => {
+        w.__rec.finalized = true;
+        const bytes = w.__rec.chunks.reduce((sum, chunk) => sum + chunk.bytes.byteLength, 0);
+        return { path: 'memory://lesson.mp4', bytes, durationSec: 0 };
+      },
+      diskSpace: async () => ({ freeBytes: 50_000_000_000 }),
+    },
+  };
+}
+
+/** Everything the page has "written", as one file (moved out of the page in slices). */
+async function recordedFile(page: Page): Promise<Uint8Array> {
+  const total = await page.evaluate(() =>
+    (window as unknown as RecordingWindow).__rec.chunks.reduce(
+      (sum, chunk) => sum + chunk.bytes.byteLength,
+      0,
+    ),
+  );
+  const out = new Uint8Array(total);
+  const slice = 4 * 1024 * 1024;
+  for (let at = 0; at < total; at += slice) {
+    const base64 = await page.evaluate(
+      async ([from, length]) => {
+        const all = (window as unknown as RecordingWindow).__rec.chunks;
+        const bytes = new Uint8Array(all.reduce((sum, chunk) => sum + chunk.bytes.byteLength, 0));
+        for (const chunk of all) bytes.set(chunk.bytes, chunk.position);
+        const part = bytes.subarray(from, from + length);
+        let binary = '';
+        for (let i = 0; i < part.length; i += 0x8000) {
+          binary += String.fromCharCode(...part.subarray(i, i + 0x8000));
+        }
+        return btoa(binary);
+      },
+      [at, slice] as const,
+    );
+    out.set(Buffer.from(base64, 'base64'), at);
+  }
+  return out;
 }
 
 interface Rig {
@@ -562,5 +633,76 @@ test.describe('call', () => {
     await page.goto('/lesson/jd7000000000000000000000000');
     await expect(page).toHaveURL(/\/sign-in/);
     await context.close();
+  });
+});
+
+test.describe('recording (container check, plan/09 M10)', () => {
+  test.setTimeout(240_000);
+
+  test('records 60 seconds of the lesson, finalizes it, and the file parses with video and audio', async ({
+    browser,
+    baseURL,
+  }) => {
+    const rig = await openRig(browser, baseURL!, { durationMin: 25 });
+    try {
+      await rig.teacherContext.addInitScript(installRecordingBridge);
+      await joinBoth(rig);
+      await expectConnected(rig.teacher);
+      await expectConnected(rig.student);
+
+      // It starts by itself when the call connects, and the student is told.
+      const status = rig.teacher.getByTestId('recording-status');
+      await expect(status).toHaveAttribute('data-status', 'recording', { timeout: 30_000 });
+      await expect(rig.student.getByText('Recording', { exact: true })).toBeVisible({
+        timeout: 15_000,
+      });
+      // The first frame's time reached the server (decision G5).
+      await expect
+        .poll(
+          async () =>
+            (
+              (await convexRun('devTools:recordingInfo', { lessonId: rig.lessonId })) as {
+                startedAt: number | null;
+              } | null
+            )?.startedAt ?? null,
+          { timeout: 15_000 },
+        )
+        .not.toBeNull();
+
+      // 60 seconds of lesson, with the layout changed once so the picture is not one still frame.
+      await rig.teacher.getByTestId('layout-side_by_side').click();
+      await rig.teacher.waitForTimeout(60_000);
+
+      await rig.teacher.getByTestId('end-lesson').click();
+      await rig.teacher.getByTestId('confirm-end').click();
+      await expect(rig.teacher.getByTestId('call-ended')).toBeVisible();
+      await expect(status).toHaveAttribute('data-status', 'saved', { timeout: 30_000 });
+      expect(
+        await rig.teacher.evaluate(() => (window as unknown as RecordingWindow).__rec.finalized),
+      ).toBe(true);
+
+      // What reached the "disk" is a fragmented MP4 that joins into a fast-start file.
+      const fragmented = await recordedFile(rig.teacher);
+      const target = new BufferTarget();
+      const joined = await joinToFastStart([new BufferSource(fragmented)], target);
+      const file = new Uint8Array(target.buffer!);
+      const summary = await summarizeRecording(new BufferSource(file));
+
+      expect(summary.video).toMatchObject({ width: 1280, height: 720 });
+      expect(['avc', 'vp9', 'av1']).toContain(summary.video?.codec);
+      expect(['aac', 'opus']).toContain(summary.audio?.codec);
+      expect(summary.audio?.channels).toBeGreaterThanOrEqual(1);
+      // About a minute: the studio was recording from the connection until End lesson.
+      expect(summary.durationSec).toBeGreaterThan(55);
+      expect(summary.durationSec).toBeLessThan(110);
+      expect(joined.durationSec).toBeCloseTo(summary.durationSec, 0);
+      expect(summary.video!.packets).toBeGreaterThan(55 * 10);
+      expect(summary.audio!.packets).toBeGreaterThan(55 * 20);
+      // The two tracks end together: a container-level check that audio and picture are in step.
+      expect(Math.abs(summary.video!.endSec - summary.audio!.endSec)).toBeLessThan(1);
+      expect(file.byteLength).toBeGreaterThan(200_000);
+    } finally {
+      await closeRig(rig);
+    }
   });
 });

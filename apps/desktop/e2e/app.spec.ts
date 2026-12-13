@@ -1,4 +1,8 @@
-import { join } from 'node:path';
+import { open, rm, stat } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fragmentedOpus } from '@videdoo/media/test-fixtures';
+import { layoutOf, readTopLevelBoxes, summarizeRecording } from '@videdoo/media/remux';
+import { FilePathSource } from 'mediabunny';
 import { _electron as electron, expect, test, type ElectronApplication } from '@playwright/test';
 
 const appDir = join(__dirname, '..');
@@ -37,6 +41,7 @@ test('exposes window.desktopBridge and its version() call works', async () => {
     'settings',
     'updates',
     'techCheck',
+    'recording',
     'openExternal',
   ]);
 
@@ -125,4 +130,73 @@ test('window.open is denied', async () => {
   await page.evaluate(() => window.open('about:blank'));
   await page.waitForTimeout(500);
   expect(app.windows()).toHaveLength(1);
+});
+
+test('recording: the studio writes pieces through the bridge and finalize leaves a fast-start MP4', async () => {
+  const page = await app.firstWindow();
+  const lessonId = `e2erec${Date.now()}`;
+  const bytes = await fragmentedOpus(6);
+  const base64 = Buffer.from(bytes).toString('base64');
+  let finalPath = '';
+  try {
+    const result = await page.evaluate(
+      async ([id, data]) => {
+        const recording = window.desktopBridge!.recording;
+        const space = await recording.diskSpace();
+        const raw = Uint8Array.from(atob(data!), (c) => c.charCodeAt(0));
+        const handle = await recording.open(id!);
+        // The studio writes a piece every couple of seconds; here, five pieces in order.
+        const piece = Math.ceil(raw.byteLength / 5);
+        for (let at = 0; at < raw.byteLength; at += piece) {
+          await recording.writeChunk(handle, raw.slice(at, at + piece), at);
+        }
+        // A hole in the file is refused.
+        const hole = await recording
+          .writeChunk(handle, new Uint8Array(4), raw.byteLength + 100)
+          .then(
+            () => 'accepted',
+            () => 'refused',
+          );
+        return { space, hole, done: await recording.finalize(handle) };
+      },
+      [lessonId, base64],
+    );
+    finalPath = result.done.path;
+
+    expect(result.space.freeBytes === null || result.space.freeBytes > 0).toBe(true);
+    expect(result.hole).toBe('refused');
+    expect(result.done.durationSec).toBeCloseTo(6, 1);
+    expect(finalPath.endsWith(join(lessonId, 'lesson.mp4'))).toBe(true);
+    const { size } = await stat(finalPath);
+    expect(result.done.bytes).toBe(size);
+
+    // On disk: the metadata is at the start and the file is not fragmented any more.
+    const file = await open(finalPath, 'r');
+    try {
+      const boxes = await readTopLevelBoxes(async (position, length) => {
+        const buffer = new Uint8Array(length);
+        const { bytesRead } = await file.read(buffer, 0, length, position);
+        return buffer.subarray(0, bytesRead);
+      }, size);
+      expect(layoutOf(boxes)).toEqual({ fastStart: true, fragmented: false });
+    } finally {
+      await file.close();
+    }
+    const summary = await summarizeRecording(new FilePathSource(finalPath));
+    expect(summary.durationSec).toBeCloseTo(6, 1);
+    expect(summary.audio?.codec).toBe('opus');
+  } finally {
+    if (finalPath) await rm(dirname(finalPath), { recursive: true, force: true });
+  }
+});
+
+test('recording: lesson ids that point out of the folder are refused', async () => {
+  const page = await app.firstWindow();
+  const outcome = await page.evaluate(() =>
+    window.desktopBridge!.recording.open('../outside').then(
+      () => 'opened',
+      () => 'refused',
+    ),
+  );
+  expect(outcome).toBe('refused');
 });
