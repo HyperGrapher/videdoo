@@ -359,14 +359,23 @@ export const lessonInfo = internalQuery({
 
 /** Moves a test lesson in time so the room timer and the close can be tried without waiting. */
 export const shiftTestLesson = internalMutation({
-  args: { lessonId: v.string(), startsInMin: v.number() },
-  handler: async (ctx, { lessonId: rawId, startsInMin }) => {
+  args: {
+    lessonId: v.string(),
+    startsInMin: v.number(),
+    /** For tests of the pages after a lesson (notes, saved chat): pretend the lesson ended. */
+    status: v.optional(v.union(v.literal('awaiting_confirmation'), v.literal('completed'))),
+  },
+  handler: async (ctx, { lessonId: rawId, startsInMin, status }) => {
     assertDevTools();
     const lessonId = ctx.db.normalizeId('lessons', rawId);
     const lesson = lessonId ? await ctx.db.get(lessonId) : null;
     if (!lessonId || !lesson) return false;
     const startsAt = Date.now() + startsInMin * 60_000;
-    await ctx.db.patch(lessonId, { startsAt, endsAt: startsAt + lesson.durationMin * 60_000 });
+    await ctx.db.patch(lessonId, {
+      startsAt,
+      endsAt: startsAt + lesson.durationMin * 60_000,
+      ...(status ? { status } : {}),
+    });
     return true;
   },
 });

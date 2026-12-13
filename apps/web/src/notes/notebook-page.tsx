@@ -65,3 +65,16 @@ export function NotebookPage({ otherUserId, backHref }: { otherUserId: string; b
     </>
   );
 }
+
+/** What a notebook route shows when the person has no access (or there is no such notebook). */
+export function NotebookUnavailable({ backHref }: { backHref: string }) {
+  const { t } = useTranslation('common');
+  return (
+    <div className="flex flex-col gap-2" data-testid="notebook-unavailable">
+      <p role="alert">{t('notebooks.notFound')}</p>
+      <RouterLink href={backHref} className="text-sm underline underline-offset-4">
+        {t('notebooks.back')}
+      </RouterLink>
+    </div>
+  );
+}

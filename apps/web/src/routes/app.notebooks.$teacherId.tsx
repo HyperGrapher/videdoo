@@ -1,7 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { NotebookPage } from '~/notes/notebook-page';
+import { NotebookPage, NotebookUnavailable } from '~/notes/notebook-page';
 
-export const Route = createFileRoute('/app/notebooks/$teacherId')({ component: StudentNotebook });
+export const Route = createFileRoute('/app/notebooks/$teacherId')({
+  component: StudentNotebook,
+  errorComponent: () => <NotebookUnavailable backHref="/app/notebooks" />,
+});
 
 function StudentNotebook() {
   const { teacherId } = Route.useParams();
