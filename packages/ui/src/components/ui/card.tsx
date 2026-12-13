@@ -9,10 +9,16 @@ function Card({
   className,
   size = "default",
   interactive = false,
+  as: Component = "div",
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm"; interactive?: boolean }) {
+}: React.HTMLAttributes<HTMLElement> & {
+  size?: "default" | "sm"
+  interactive?: boolean
+  /** The element: a `section` for a titled part of a page, an `li` or `article` in lists. */
+  as?: "div" | "section" | "article" | "li"
+}) {
   return (
-    <div
+    <Component
       data-slot="card"
       data-size={size}
       data-interactive={interactive || undefined}

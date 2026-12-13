@@ -31,6 +31,7 @@
   --color-destructive-soft: var(--destructive-soft);
   --color-destructive-soft-foreground: var(--destructive-soft-foreground);
   --color-live: var(--live);
+  --color-scrim: var(--scrim);
   --color-student-ink: var(--student-ink);
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -71,6 +72,16 @@
 
 /* Type scale (spec §3.2): text-display … text-caption; text-overline is a utility below. */
 @theme {
+  /* Skeleton sweep (spec §4.3): 1.4 s; the reduced-motion rule below stops it. */
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
   --text-display: 2.5rem;
   --text-display--line-height: 2.75rem;
   --text-display--font-weight: 650;
@@ -174,6 +185,8 @@
   --destructive-soft: oklch(0.936 0.032 17);
   --destructive-soft-foreground: oklch(0.444 0.177 26);
   --live: oklch(0.637 0.237 25);
+  /* Behind dialogs and sheets. */
+  --scrim: oklch(0.21 0.034 264.665 / 0.3);
   --student-ink: oklch(0.546 0.245 262.881);
 
   --elevation-xs: 0 1px 2px oklch(0 0 0 / 5%);
@@ -232,6 +245,7 @@
   --destructive-soft: oklch(0.258 0.092 26);
   --destructive-soft-foreground: oklch(0.808 0.114 19);
   --live: oklch(0.637 0.237 25);
+  --scrim: oklch(0 0 0 / 0.6);
   --student-ink: oklch(0.623 0.214 259.815);
 
   /* Shadows barely show on dark: a top inner highlight plus a deeper shadow carry the elevation. */

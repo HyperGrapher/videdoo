@@ -1,10 +1,14 @@
-import { useRouter, type ErrorComponentProps } from '@tanstack/react-router';
+import { Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@videdoo/ui/components/ui/button';
+import { buttonVariants } from '@videdoo/ui/components/ui/button';
+import { ErrorState } from '@videdoo/ui/patterns';
 import { reportError } from '~/lib/error-tracking';
 
-/** Shown when a route throws while rendering (instead of the router's unstyled default). */
+/**
+ * Shown when a route throws while rendering (spec §11): the page-size error state with Reload and
+ * Go home. The error still goes to error tracking.
+ */
 export function RouteError({ error, reset }: ErrorComponentProps) {
   const { t } = useTranslation('common');
   const router = useRouter();
@@ -13,23 +17,27 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
     reportError(error);
   }, [error]);
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[680px] flex-col justify-center gap-3 px-4">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('routeError.title')}</h1>
-      <p className="text-muted-foreground">{t('routeError.body')}</p>
-      {import.meta.env.DEV ? (
-        <pre className="overflow-x-auto rounded-md border bg-muted p-3 text-xs">
-          {error instanceof Error ? error.message : String(error)}
-        </pre>
-      ) : null}
-      <Button
-        className="w-fit"
-        onClick={() => {
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-4">
+      <ErrorState
+        size="page"
+        title={t('routeError.title')}
+        body={t('routeError.body')}
+        retryLabel={t('patterns.reload')}
+        onRetry={() => {
           reset();
           void router.invalidate();
         }}
-      >
-        {t('routeError.retry')}
-      </Button>
+        action={
+          <Link to="/" className={buttonVariants({ variant: 'outline' })}>
+            {t('patterns.goHome')}
+          </Link>
+        }
+      />
+      {import.meta.env.DEV ? (
+        <pre className="max-w-xl overflow-x-auto rounded-md border bg-muted p-3 text-xs">
+          {error instanceof Error ? error.message : String(error)}
+        </pre>
+      ) : null}
     </main>
   );
 }

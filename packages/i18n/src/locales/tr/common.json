@@ -1433,8 +1433,7 @@
   },
   "routeError": {
     "title": "Bir şeyler ters gitti",
-    "body": "Bu sayfa gösterilemedi. Tekrar deneyin. Sürerse destek ekibiyle iletişime geçin.",
-    "retry": "Tekrar dene"
+    "body": "Bu sayfa gösterilemedi. Tekrar deneyin. Sürerse destek ekibiyle iletişime geçin."
   },
   "record": {
     "heading": "Kayıt",
@@ -1829,5 +1828,54 @@
   },
   "toast": {
     "close": "Kapat"
+  },
+  "dialog": {
+    "close": "Kapat"
+  },
+  "patterns": {
+    "loading": "Yükleniyor",
+    "retry": "Tekrar dene",
+    "reload": "Yeniden yükle",
+    "goHome": "Ana sayfaya dön",
+    "clear": "Temizle",
+    "seeAll": "Tümünü gör",
+    "approx": "≈ {{amount}}",
+    "yourTime": "Senin saatinle {{time}}",
+    "theirTime": "{{name}} için {{time}}",
+    "moreAvatars": "{{count}} kişi daha",
+    "rating": "5 üzerinden {{value}}",
+    "ratingInput": "Puan",
+    "stars_one": "{{count}} yıldız",
+    "stars_other": "{{count}} yıldız",
+    "stepOf": "Adım {{current}} / {{total}}",
+    "stepDone": "tamamlandı",
+    "trend": {
+      "up": "Arttı",
+      "down": "Azaldı",
+      "flat": "Değişmedi"
+    },
+    "countdown": {
+      "days_one": "{{count}} gün",
+      "days_other": "{{count}} gün",
+      "hoursMinutes": "{{hours}} sa {{minutes}} dk",
+      "minutes_one": "{{count}} dk",
+      "minutes_other": "{{count}} dk",
+      "seconds": "{{count}} sn",
+      "left": "{{time}} kaldı",
+      "over": "Süre doldu",
+      "fiveMinutes": "5 dakika kaldı",
+      "oneMinute": "1 dakika kaldı"
+    },
+    "recordingStatus": {
+      "pending": "Henüz yüklenmedi",
+      "uploading": "Yükleniyor",
+      "ready": "Hazır",
+      "missed": "Kaçırıldı",
+      "deleted": "Silindi"
+    },
+    "confirm": {
+      "cancel": "Vazgeç",
+      "working": "İşleniyor…"
+    }
   }
 }

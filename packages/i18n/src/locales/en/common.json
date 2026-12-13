@@ -1433,8 +1433,7 @@
   },
   "routeError": {
     "title": "Something went wrong",
-    "body": "This page could not be shown. Try again. If it keeps happening, contact support.",
-    "retry": "Try again"
+    "body": "This page could not be shown. Try again. If it keeps happening, contact support."
   },
   "record": {
     "heading": "Recording",
@@ -1829,5 +1828,54 @@
   },
   "toast": {
     "close": "Close"
+  },
+  "dialog": {
+    "close": "Close"
+  },
+  "patterns": {
+    "loading": "Loading",
+    "retry": "Try again",
+    "reload": "Reload",
+    "goHome": "Go home",
+    "clear": "Clear",
+    "seeAll": "See all",
+    "approx": "≈ {{amount}}",
+    "yourTime": "{{time}} your time",
+    "theirTime": "{{time}} for {{name}}",
+    "moreAvatars": "{{count}} more",
+    "rating": "{{value}} out of 5",
+    "ratingInput": "Rating",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "stepOf": "Step {{current}} of {{total}}",
+    "stepDone": "done",
+    "trend": {
+      "up": "Up",
+      "down": "Down",
+      "flat": "No change"
+    },
+    "countdown": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "seconds": "{{count}} s",
+      "left": "{{time}} left",
+      "over": "Time is up",
+      "fiveMinutes": "5 minutes left",
+      "oneMinute": "1 minute left"
+    },
+    "recordingStatus": {
+      "pending": "Not uploaded yet",
+      "uploading": "Uploading",
+      "ready": "Ready",
+      "missed": "Missed",
+      "deleted": "Deleted"
+    },
+    "confirm": {
+      "cancel": "Cancel",
+      "working": "Working…"
+    }
   }
 }

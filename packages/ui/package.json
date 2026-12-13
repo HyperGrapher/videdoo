@@ -10,7 +10,8 @@
     "./components/*": "./src/components/*.tsx",
     "./theme": "./src/theme/index.ts",
     "./app-shell": "./src/app-shell/index.ts",
-    "./motion": "./src/motion/index.ts"
+    "./motion": "./src/motion/index.ts",
+    "./patterns": "./src/patterns/index.ts"
   },
   "scripts": {
     "lint": "oxlint -c ../../.oxlintrc.json .",
