@@ -1,0 +1,12 @@
+# Deploy with `npx wrangler deploy` from this folder (see docs/progress/M12.md).
+# Set the secret with `npx wrangler secret put MEDIA_TOKEN_SECRET`, the same value as on Convex.
+name = "videdoo-media"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Add the media domain as a custom domain or route in the Cloudflare dashboard, then put it in
+# R2_PUBLIC_MEDIA_BASE on Convex (for example https://media.example.com).
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "REPLACE_WITH_R2_BUCKET"
