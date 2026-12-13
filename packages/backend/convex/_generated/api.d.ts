@@ -8,50 +8,54 @@
  * @module
  */
 
-import type * as admin from '../admin.js';
-import type * as adminApplications from '../adminApplications.js';
-import type * as adminCampaigns from '../adminCampaigns.js';
-import type * as attendance from '../attendance.js';
-import type * as availability from '../availability.js';
-import type * as calendar from '../calendar.js';
-import type * as calls from '../calls.js';
-import type * as crons from '../crons.js';
-import type * as devTools from '../devTools.js';
-import type * as emails from '../emails.js';
-import type * as health from '../health.js';
-import type * as http from '../http.js';
-import type * as ledger from '../ledger.js';
-import type * as lessonChat from '../lessonChat.js';
-import type * as lessons from '../lessons.js';
-import type * as lib_auth from '../lib/auth.js';
-import type * as lib_calendar from '../lib/calendar.js';
-import type * as lib_callOps from '../lib/callOps.js';
-import type * as lib_email from '../lib/email.js';
-import type * as lib_ledger from '../lib/ledger.js';
-import type * as lib_lessonOps from '../lib/lessonOps.js';
-import type * as lib_notify from '../lib/notify.js';
-import type * as lib_policy from '../lib/policy.js';
-import type * as lib_r2 from '../lib/r2.js';
-import type * as lib_schedule from '../lib/schedule.js';
-import type * as lib_teachers from '../lib/teachers.js';
-import type * as lib_validators from '../lib/validators.js';
-import type * as messages from '../messages.js';
-import type * as notes from '../notes.js';
-import type * as notifications from '../notifications.js';
-import type * as packages from '../packages.js';
-import type * as seed from '../seed.js';
-import type * as settings from '../settings.js';
-import type * as signals from '../signals.js';
-import type * as slides from '../slides.js';
-import type * as teacher from '../teacher.js';
-import type * as teacherApplications from '../teacherApplications.js';
-import type * as teachers from '../teachers.js';
-import type * as turn from '../turn.js';
-import type * as uploads from '../uploads.js';
-import type * as users from '../users.js';
-import type * as wallet from '../wallet.js';
+import type * as admin from "../admin.js";
+import type * as adminApplications from "../adminApplications.js";
+import type * as adminCampaigns from "../adminCampaigns.js";
+import type * as attendance from "../attendance.js";
+import type * as availability from "../availability.js";
+import type * as calendar from "../calendar.js";
+import type * as calls from "../calls.js";
+import type * as crons from "../crons.js";
+import type * as devTools from "../devTools.js";
+import type * as emails from "../emails.js";
+import type * as health from "../health.js";
+import type * as http from "../http.js";
+import type * as ledger from "../ledger.js";
+import type * as lessonChat from "../lessonChat.js";
+import type * as lessons from "../lessons.js";
+import type * as lib_auth from "../lib/auth.js";
+import type * as lib_calendar from "../lib/calendar.js";
+import type * as lib_callOps from "../lib/callOps.js";
+import type * as lib_email from "../lib/email.js";
+import type * as lib_ledger from "../lib/ledger.js";
+import type * as lib_lessonOps from "../lib/lessonOps.js";
+import type * as lib_notify from "../lib/notify.js";
+import type * as lib_policy from "../lib/policy.js";
+import type * as lib_r2 from "../lib/r2.js";
+import type * as lib_schedule from "../lib/schedule.js";
+import type * as lib_teachers from "../lib/teachers.js";
+import type * as lib_validators from "../lib/validators.js";
+import type * as messages from "../messages.js";
+import type * as notes from "../notes.js";
+import type * as notifications from "../notifications.js";
+import type * as packages from "../packages.js";
+import type * as seed from "../seed.js";
+import type * as settings from "../settings.js";
+import type * as signals from "../signals.js";
+import type * as slides from "../slides.js";
+import type * as teacher from "../teacher.js";
+import type * as teacherApplications from "../teacherApplications.js";
+import type * as teachers from "../teachers.js";
+import type * as turn from "../turn.js";
+import type * as uploads from "../uploads.js";
+import type * as users from "../users.js";
+import type * as wallet from "../wallet.js";
 
-import type { ApiFromModules, FilterApi, FunctionReference } from 'convex/server';
+import type {
+  ApiFromModules,
+  FilterApi,
+  FunctionReference,
+} from "convex/server";
 
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
@@ -69,18 +73,18 @@ declare const fullApi: ApiFromModules<{
   ledger: typeof ledger;
   lessonChat: typeof lessonChat;
   lessons: typeof lessons;
-  'lib/auth': typeof lib_auth;
-  'lib/calendar': typeof lib_calendar;
-  'lib/callOps': typeof lib_callOps;
-  'lib/email': typeof lib_email;
-  'lib/ledger': typeof lib_ledger;
-  'lib/lessonOps': typeof lib_lessonOps;
-  'lib/notify': typeof lib_notify;
-  'lib/policy': typeof lib_policy;
-  'lib/r2': typeof lib_r2;
-  'lib/schedule': typeof lib_schedule;
-  'lib/teachers': typeof lib_teachers;
-  'lib/validators': typeof lib_validators;
+  "lib/auth": typeof lib_auth;
+  "lib/calendar": typeof lib_calendar;
+  "lib/callOps": typeof lib_callOps;
+  "lib/email": typeof lib_email;
+  "lib/ledger": typeof lib_ledger;
+  "lib/lessonOps": typeof lib_lessonOps;
+  "lib/notify": typeof lib_notify;
+  "lib/policy": typeof lib_policy;
+  "lib/r2": typeof lib_r2;
+  "lib/schedule": typeof lib_schedule;
+  "lib/teachers": typeof lib_teachers;
+  "lib/validators": typeof lib_validators;
   messages: typeof messages;
   notes: typeof notes;
   notifications: typeof notifications;
@@ -106,7 +110,10 @@ declare const fullApi: ApiFromModules<{
  * const myFunctionReference = api.myModule.myFunction;
  * ```
  */
-export declare const api: FilterApi<typeof fullApi, FunctionReference<any, 'public'>>;
+export declare const api: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "public">
+>;
 
 /**
  * A utility for referencing Convex functions in your app's internal API.
@@ -116,8 +123,11 @@ export declare const api: FilterApi<typeof fullApi, FunctionReference<any, 'publ
  * const myFunctionReference = internal.myModule.myFunction;
  * ```
  */
-export declare const internal: FilterApi<typeof fullApi, FunctionReference<any, 'internal'>>;
+export declare const internal: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "internal">
+>;
 
 export declare const components: {
-  prosemirrorSync: import('@convex-dev/prosemirror-sync/_generated/component.js').ComponentApi<'prosemirrorSync'>;
+  prosemirrorSync: import("@convex-dev/prosemirror-sync/_generated/component.js").ComponentApi<"prosemirrorSync">;
 };
