@@ -964,6 +964,13 @@
       "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
     }
   },
+  "recordingBanner": {
+    "title": "Ders kayıtlarınızı yükleyin",
+    "due": "{{name}} ile dersin kaydının son yükleme saati {{time}}.",
+    "missed": "{{name}} ile dersin kaydının son yükleme saati {{time}} idi ve geçti. Yine de videdoo uygulamasından yükleyebilirsiniz; %5 teminat kaybedilir.",
+    "progress": "(%{{percent}} yüklendi)",
+    "hint": "videdoo uygulaması kayıtları kendiliğinden yükler. Yükleme bitene kadar açık tutun (tepside durabilir)."
+  },
   "notifications": {
     "title": "Bildirimler",
     "markRead": "Hepsini okundu yap",

@@ -964,6 +964,13 @@
       "UNKNOWN": "Something went wrong. Please try again."
     }
   },
+  "recordingBanner": {
+    "title": "Upload your lesson recordings",
+    "due": "The recording of your lesson with {{name}} is due by {{time}}.",
+    "missed": "The recording of your lesson with {{name}} was due by {{time}} and is late. You can still upload it from the videdoo app; the 5% holdback is lost.",
+    "progress": "({{percent}}% uploaded)",
+    "hint": "The videdoo app uploads recordings by itself. Keep it running (it can stay in the tray) until the upload is done."
+  },
   "notifications": {
     "title": "Notifications",
     "markRead": "Mark all as read",

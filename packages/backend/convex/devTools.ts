@@ -443,6 +443,40 @@ export const recordingInfo = internalQuery({
   },
 });
 
+/**
+ * A lesson the teacher held and its recording row, for tests of the upload banner and the
+ * deadline job: the lesson is over and the recording is due `dueInMin` minutes from now.
+ */
+export const seedRecording = internalMutation({
+  args: { lessonId: v.string(), dueInMin: v.number() },
+  handler: async (ctx, { lessonId: rawId, dueInMin }) => {
+    assertDevTools();
+    const lessonId = ctx.db.normalizeId('lessons', rawId);
+    if (!lessonId) return null;
+    const lesson = await ctx.db.get(lessonId);
+    if (!lesson) return null;
+    const now = Date.now();
+    await ctx.db.patch(lessonId, { status: 'awaiting_confirmation', endedAt: now });
+    const existing = await ctx.db
+      .query('recordings')
+      .withIndex('by_lesson', (q) => q.eq('lessonId', lessonId))
+      .unique();
+    const dueAt = now + dueInMin * 60_000;
+    if (existing) {
+      await ctx.db.patch(existing._id, { dueAt, status: 'pending' });
+      return existing._id;
+    }
+    return await ctx.db.insert('recordings', {
+      lessonId,
+      teacherId: lesson.teacherId,
+      studentId: lesson.studentId,
+      status: 'pending',
+      dueAt,
+      late: false,
+    });
+  },
+});
+
 /** Moves a test lesson in time so the room timer and the close can be tried without waiting. */
 export const shiftTestLesson = internalMutation({
   args: {
