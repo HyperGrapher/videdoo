@@ -538,6 +538,85 @@ export const seedRecording = internalMutation({
   },
 });
 
+/**
+ * A lesson that is over with a ready recording (for the playback tests): the file is not in R2, the
+ * tests serve it themselves. `startedAt` is the wall-clock time of the first recorded frame.
+ */
+export const seedReadyRecording = internalMutation({
+  args: {
+    lessonId: v.string(),
+    startedAt: v.number(),
+    durationSec: v.number(),
+    /** Days until the recording expires (default 7, the retention). */
+    expiresInDays: v.optional(v.number()),
+  },
+  handler: async (ctx, { lessonId: rawId, startedAt, durationSec, expiresInDays }) => {
+    assertDevTools();
+    const lessonId = ctx.db.normalizeId('lessons', rawId);
+    const lesson = lessonId ? await ctx.db.get(lessonId) : null;
+    if (!lessonId || !lesson) return null;
+    const now = Date.now();
+    await ctx.db.patch(lessonId, { status: 'awaiting_confirmation', endedAt: now });
+    const fields = {
+      status: 'ready' as const,
+      startedAt,
+      durationSec,
+      late: false,
+      dueAt: now + 24 * 60 * 60_000,
+      r2Key: `recordings/2026/12/${lessonId}.mp4`,
+      bytesTotal: 1000,
+      bytesUploaded: 1000,
+      uploadedAt: now,
+      expiresAt: now + (expiresInDays ?? 7) * 24 * 60 * 60_000,
+    };
+    const existing = await ctx.db
+      .query('recordings')
+      .withIndex('by_lesson', (q) => q.eq('lessonId', lessonId))
+      .unique();
+    if (existing) {
+      await ctx.db.patch(existing._id, fields);
+      return existing._id;
+    }
+    return await ctx.db.insert('recordings', {
+      lessonId,
+      teacherId: lesson.teacherId,
+      studentId: lesson.studentId,
+      ...fields,
+    });
+  },
+});
+
+/** Saved chat messages with chosen times, so tests can check their place in a recording. */
+export const seedChat = internalMutation({
+  args: {
+    lessonId: v.string(),
+    messages: v.array(
+      v.object({
+        author: v.union(v.literal('teacher'), v.literal('student')),
+        text: v.string(),
+        at: v.number(),
+      }),
+    ),
+  },
+  handler: async (ctx, { lessonId: rawId, messages }) => {
+    assertDevTools();
+    const lessonId = ctx.db.normalizeId('lessons', rawId);
+    const lesson = lessonId ? await ctx.db.get(lessonId) : null;
+    if (!lessonId || !lesson) return 0;
+    for (const [index, message] of messages.entries()) {
+      await ctx.db.insert('lessonChat', {
+        lessonId,
+        authorId: message.author === 'teacher' ? lesson.teacherId : lesson.studentId,
+        clientId: `seed-${index}-${message.at}`,
+        text: message.text,
+        blockedContent: false,
+        at: message.at,
+      });
+    }
+    return messages.length;
+  },
+});
+
 /** Moves a test lesson in time so the room timer and the close can be tried without waiting. */
 export const shiftTestLesson = internalMutation({
   args: {

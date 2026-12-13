@@ -236,6 +236,9 @@ importers:
       '@videdoo/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@videdoo/media-worker':
+        specifier: workspace:*
+        version: link:../media-worker
       '@vitejs/plugin-react':
         specifier: ^6.3.1
         version: 6.3.1(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0))

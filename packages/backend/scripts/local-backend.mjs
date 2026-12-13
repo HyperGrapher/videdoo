@@ -115,6 +115,10 @@ function deploymentSettings() {
     CLERK_JWT_ISSUER_DOMAIN: clerkIssuer(),
     DEV_TOOLS: 'on',
     APP_URL: 'http://localhost:4173',
+    // Recordings are played through the media Worker's signed links; the playback test serves
+    // them itself under this address with this secret (apps/web/e2e/playback.spec.ts).
+    R2_PUBLIC_MEDIA_BASE: 'http://media.e2e.test',
+    MEDIA_TOKEN_SECRET: 'e2e-only-media-secret-for-the-throwaway-backend',
     ...r2,
     // No RESEND_API_KEY and no CF_TURN_*: e-mail is skipped and calls use public STUN.
   };
