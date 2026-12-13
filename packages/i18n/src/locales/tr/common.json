@@ -1433,8 +1433,7 @@
   },
   "routeError": {
     "title": "Bir şeyler ters gitti",
-    "body": "Bu sayfa gösterilemedi. Tekrar deneyin. Sürerse destek ekibiyle iletişime geçin.",
-    "retry": "Tekrar dene"
+    "body": "Bu sayfa gösterilemedi. Tekrar deneyin. Sürerse destek ekibiyle iletişime geçin."
   },
   "record": {
     "heading": "Kayıt",

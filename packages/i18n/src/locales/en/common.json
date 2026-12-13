@@ -1433,8 +1433,7 @@
   },
   "routeError": {
     "title": "Something went wrong",
-    "body": "This page could not be shown. Try again. If it keeps happening, contact support.",
-    "retry": "Try again"
+    "body": "This page could not be shown. Try again. If it keeps happening, contact support."
   },
   "record": {
     "heading": "Recording",
