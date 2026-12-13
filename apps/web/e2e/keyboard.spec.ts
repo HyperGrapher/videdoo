@@ -56,6 +56,8 @@ test.describe('keyboard only', () => {
       for (const path of ['/', '/sign-in', '/sign-up', '/teachers']) {
         await page.goto(path);
         await expect(page.locator('main')).toBeVisible();
+        // The list comes from Convex after the first paint: wait for the card before walking.
+        if (path === '/teachers') await expect(page.getByText('Ada Admin').first()).toBeVisible();
         const stops = await tabThrough(page);
         if (path === '/teachers') {
           expect(stops.some((stop) => stop.where.includes('Ada Admin'))).toBe(true);
