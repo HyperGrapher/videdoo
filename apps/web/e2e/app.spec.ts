@@ -14,12 +14,13 @@ test.describe('student', () => {
     await convexRun('devTools:deleteUser', { clerkId: process.env['E2E_STUDENT_ID'] });
   });
 
-  test('signs in, lands on /app and sees the greeting, the Convex result and the nav', async ({
+  test('signs in, lands on /app and sees the greeting and the nav; Settings shows the service status', async ({
     page,
   }) => {
     await signInAs(page, 'student');
-    await expect(page.getByRole('heading', { level: 1, name: /^Hello, / })).toBeVisible();
-    await expect(page.getByTestId('health-result')).toContainText('Convex is reachable');
+    await expect(page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), / })).toBeVisible();
+    // The backend check moved from the home page to Settings → About (design spec §8.1).
+    await expect(page.getByTestId('health-result')).toHaveCount(0);
     // Top tabs (design spec §6.1): Settings, Wallet and Messages are not tabs any more.
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
     await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
@@ -35,7 +36,10 @@ test.describe('student', () => {
     await page.getByRole('button', { name: 'Account menu' }).click();
     await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeVisible();
     await expect(page.getByTestId('account-balance-row')).toContainText('Wallet');
-    await page.keyboard.press('Escape');
+    await page.getByRole('menuitem', { name: 'Settings' }).click();
+    await expect(page.getByTestId('settings-about').getByTestId('health-result')).toContainText(
+      'Convex is reachable',
+    );
   });
 
   test('has no teacher or admin access, enforced by the server', async ({ page }) => {
@@ -113,9 +117,15 @@ test.describe('student', () => {
   });
 
   test.describe('layout', () => {
-    test('no empty side-panel landmark while the right rail has no panels', async ({ page }) => {
+    test('home has the side panels; a page without a rail has no empty landmark', async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
       await signInAs(page, 'student');
+      const rail = page.getByRole('complementary', { name: 'Side panels' });
+      await expect(rail.getByRole('heading', { name: 'Wallet' })).toBeVisible();
+      await expect(rail.getByRole('heading', { name: 'My teachers' })).toBeVisible();
+      await page.goto('/app/settings');
       await expect(page.getByRole('main')).toBeVisible();
       await expect(page.getByRole('complementary')).toHaveCount(0);
     });

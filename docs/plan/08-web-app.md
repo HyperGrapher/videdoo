@@ -23,10 +23,10 @@ TanStack Start app in `apps/web`. All UI text through i18next (`tr`, `en`). Time
 | Route | Content |
 |---|---|
 | `/app/welcome` | After sign-up: learning profile (language(s), self-rated level A1–C2 or "Not sure", goals), skippable (decision G4) |
-| `/app` | Upcoming lessons, pending requests, packages, wallet balance |
+| `/app` | Dashboard (design spec §8.1): greeting with date and time zone; first-run cards (learning profile, first trial with three teachers); next lesson today or tomorrow with countdown, Join from 10 minutes before and a device check; Needs your attention (confirm, teacher proposals, open requests, problems, recordings, packages ending within 14 days), sorted by deadline; next five lessons. Rail: wallet with the amount held for booked lessons, packages, my teachers, learning profile, calendar feed. Service status is in Settings → About |
 | `/app/book/:teacherId` | Pick duration, kind (trial/single/package), slot (in own time zone, teacher's zone named), optional note to the teacher, confirm with balance check |
-| `/app/lessons` | Upcoming / past; per lesson: status, actions (cancel/reschedule/issue), notes, recording |
-| `/lesson/:id` | Lesson room (doc 05) and, after the lesson, notes + saved chat + recording + confirm/rate/issue |
+| `/app/lessons` | Tabs Upcoming · Requests · Past · Cancelled with counts (`?tab=`; without it, the first tab that has lessons), day groups with sticky headers, compact rows with one primary action (Join, Confirm and rate, Open) and a menu (Reschedule, Cancel, Report a problem, Message teacher, Add to calendar); cancel and reschedule in dialogs, the refund in the cancel title. Teacher time proposals and the teacher-absence report stay in the row. Rail: packages, wallet, calendar feed |
+| `/lesson/:id` | Lesson room (doc 05). A lesson already over when the page opens is shown in the student shell (design spec §8.6): breadcrumb, status, Message teacher; recording (chat marks on the timeline, download, delete) and notes (edit-window countdown); confirm and rate or the problem report, and the saved chat, in the rail. A lesson that ends during the call keeps the room's ended view |
 | `/app/wallet` | Balance, top-up (simulated), transaction history, packages and expiry |
 | `/app/messages` | Conversations (`?c=` opens one); teachers use `/teach/messages` |
 | `/app/teachers` | **My teachers**: each teacher taught by, with Book again, package balance and expiry, next lesson, notebook link, Message |

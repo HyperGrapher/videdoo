@@ -18,7 +18,19 @@ type Viewer = 'student' | 'teacher';
  * What happens to a lesson after it starts (M13): reporting that the other side did not come,
  * confirming and rating it, reporting a problem, and answering one.
  */
-export function LessonCompletion({ lesson, viewer }: { lesson: LessonRow; viewer: Viewer }) {
+export function LessonCompletion({
+  lesson,
+  viewer,
+  only,
+}: {
+  lesson: LessonRow;
+  viewer: Viewer;
+  /**
+   * `absence`: only the "did not come" report (the student's lesson rows); `after`: everything
+   * but that (the student's lesson page). Default: all (the teacher's lesson cards).
+   */
+  only?: 'absence' | 'after';
+}) {
   const { t } = useTranslation('common');
   const now = useNow();
   const [error, setError] = useState<string | null>(null);
@@ -35,10 +47,23 @@ export function LessonCompletion({ lesson, viewer }: { lesson: LessonRow; viewer
   };
   const id = lesson._id as Id<'lessons'>;
   const waitsForAbsence =
+    only !== 'after' &&
     (lesson.status === 'confirmed' || lesson.status === 'live') &&
     now >= absenceReportableFrom(lesson.startsAt, DEFAULT_COMPLETION_POLICY) &&
     now < lesson.endsAt + 60 * 60_000;
 
+  if (only === 'absence') {
+    return waitsForAbsence ? (
+      <>
+        <AbsenceButton lessonId={id} viewer={viewer} run={run} />
+        {error ? (
+          <p className="text-sm text-destructive" role="alert" data-testid="completion-error">
+            {error}
+          </p>
+        ) : null}
+      </>
+    ) : null;
+  }
   return (
     <>
       {waitsForAbsence ? <AbsenceButton lessonId={id} viewer={viewer} run={run} /> : null}

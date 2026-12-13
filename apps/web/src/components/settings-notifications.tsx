@@ -64,7 +64,7 @@ export function CalendarFeedCard() {
   const outlook = `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=videdoo`;
 
   return (
-    <Card data-testid="calendar-card">
+    <Card id="calendar" className="scroll-mt-20" data-testid="calendar-card">
       <CardHeader>
         <CardTitle>
           <h2>{t('settings.calendar.title')}</h2>

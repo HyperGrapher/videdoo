@@ -30,8 +30,8 @@ Spec: [design/overhaul-spec.md](../design/overhaul-spec.md). One phase per sessi
 | [D1. Foundation and top navbar](D1.md) | Done in the container | Tokens, Motion, primitives, top navbar shell, account menu, phone Menu sheet, page layouts, decision U3 |
 | [D2. Role modes](D2.md) | Done in the container | Mode switch pill and menu rows, /home and last mode, /teach/settings, mode toasts, messages chips, toast primitive |
 | [D3. Shared patterns](D3.md) | Done in the container | Primitives, motion wrappers, pattern components, skeletons and the loading rule, error and not-found pages |
-| D4. Student home and lessons | Next | [prompt](../design/prompts/04-student-home-and-lessons.md) |
-| D5. Discovery and booking | Not started | [prompt](../design/prompts/05-discovery-and-booking.md) |
+| [D4. Student home and lessons](D4.md) | Done in the container; PR #21 (merge once CI passes) | Student dashboard, Lessons tabs and rows, finished lesson page, attention list, recording marks, health check moved to Settings |
+| D5. Discovery and booking | Next: start from [NEXT-SESSION.md](NEXT-SESSION.md) | [prompt](../design/prompts/05-discovery-and-booking.md) |
 | D6. Student pages | Not started | [prompt](../design/prompts/06-student-pages.md) |
 | D7. Teacher dashboard, requests, lessons | Not started | [prompt](../design/prompts/07-teacher-dashboard-requests-lessons.md) |
 | D8. Teacher pages | Not started | [prompt](../design/prompts/08-teacher-pages.md) |

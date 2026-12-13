@@ -890,3 +890,34 @@ describe('retention', () => {
     expect((await s.row()).status).toBe('ready');
   });
 });
+
+describe('recordings.mineRecent', () => {
+  it('lists the student’s recent recordings with their state and the end of a ready one', async () => {
+    const s = await setup();
+    const expiresAt = END + 8 * 24 * HOUR_MS;
+    await s.t.run(async (ctx) => {
+      for (const row of await ctx.db.query('recordings').collect()) await ctx.db.delete(row._id);
+      const lesson = (await ctx.db.get(s.lessonId))!;
+      await ctx.db.insert('recordings', {
+        lessonId: s.lessonId,
+        teacherId: lesson.teacherId,
+        studentId: lesson.studentId,
+        status: 'ready',
+        dueAt: END + 24 * HOUR_MS,
+        late: false,
+        expiresAt,
+      });
+    });
+    // Before the lesson it is not recent yet; a day after it, it is listed.
+    expect(await s.as.student.query(api.recordings.mineRecent, {})).toEqual([]);
+    vi.setSystemTime(END + 24 * HOUR_MS);
+    expect(await s.as.student.query(api.recordings.mineRecent, {})).toEqual([
+      { lessonId: s.lessonId, state: 'ready', expiresAt },
+    ]);
+    // Past its 7 days it reads as expired, without a date.
+    vi.setSystemTime(expiresAt + MINUTE_MS);
+    expect(await s.as.student.query(api.recordings.mineRecent, {})).toEqual([
+      { lessonId: s.lessonId, state: 'expired', expiresAt: null },
+    ]);
+  });
+});

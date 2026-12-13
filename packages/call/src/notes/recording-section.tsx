@@ -1,15 +1,6 @@
 import { api } from '@videdoo/backend/api';
 import type { Id } from '@videdoo/backend/dataModel';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@videdoo/ui/components/ui/alert-dialog';
+import { ConfirmDialog, StatusBadge } from '@videdoo/ui/patterns';
 import { Button } from '@videdoo/ui/components/ui/button';
 import { useMutation, useQuery } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
@@ -29,10 +20,16 @@ export function RecordingSection({
   lessonId,
   recording,
   videoRef,
+  marks,
+  bare = false,
 }: {
   lessonId: Id<'lessons'>;
   recording: RecordingView | undefined;
   videoRef: RefObject<HTMLVideoElement | null>;
+  /** Chat times in the video, in seconds. */
+  marks?: number[];
+  /** Inside a card that has its own heading: no heading of its own. */
+  bare?: boolean;
 }) {
   const { t } = useTranslation('common');
   const formatDate = useDateTime();
@@ -58,7 +55,6 @@ export function RecordingSection({
   })();
 
   const onDelete = async () => {
-    setConfirming(false);
     setError(null);
     try {
       await requestDelete({ lessonId });
@@ -75,11 +71,12 @@ export function RecordingSection({
       className="flex flex-col gap-2"
       data-testid="recording-section"
     >
-      <h2 id="record-video" className="text-lg font-semibold">
+      <h2 id="record-video" className={bare ? 'sr-only' : 'text-lg font-semibold'}>
         {t('record.heading')}
       </h2>
-      <p className="text-sm text-muted-foreground" data-testid="recording-state">
-        {status}
+      <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        {recording ? <StatusBadge kind="recording" status={recording.state} /> : null}
+        <span data-testid="recording-state">{status}</span>
       </p>
       {recording?.state === 'ready' && recording.url ? (
         <RecordingPlayer
@@ -88,6 +85,7 @@ export function RecordingSection({
           viewerName={me?.displayName ?? ''}
           durationSec={recording.durationSec}
           videoRef={videoRef}
+          marks={marks}
         />
       ) : null}
       {recording?.state === 'ready' && !recording.url ? (
@@ -99,8 +97,9 @@ export function RecordingSection({
         <div>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="sm"
+            className="text-destructive"
             onClick={() => setConfirming(true)}
             data-testid="recording-delete"
           >
@@ -113,23 +112,16 @@ export function RecordingSection({
           {error}
         </p>
       ) : null}
-      <AlertDialog open={confirming} onOpenChange={setConfirming}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('record.delete.title')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('record.delete.body')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('record.delete.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              data-testid="recording-delete-confirm"
-              onClick={() => void onDelete()}
-            >
-              {t('record.delete.confirm')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={t('record.delete.title')}
+        description={t('record.delete.body')}
+        confirmLabel={t('record.delete.confirm')}
+        cancelLabel={t('record.delete.cancel')}
+        confirmTestId="recording-delete-confirm"
+        onConfirm={onDelete}
+      />
     </section>
   );
 }

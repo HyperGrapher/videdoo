@@ -74,6 +74,17 @@
 @theme {
   /* Skeleton sweep (spec §4.3): 1.4 s; the reduced-motion rule below stops it. */
   --animate-shimmer: shimmer 1.4s linear infinite;
+  /* The Join button once the room opens (spec §8.1); stopped by the reduced-motion rule. */
+  --animate-glow: glow 2s ease-in-out infinite;
+  @keyframes glow {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 color-mix(in oklch, var(--brand) 45%, transparent);
+    }
+    50% {
+      box-shadow: 0 0 0 6px color-mix(in oklch, var(--brand) 0%, transparent);
+    }
+  }
   @keyframes shimmer {
     from {
       background-position: 100% 0;

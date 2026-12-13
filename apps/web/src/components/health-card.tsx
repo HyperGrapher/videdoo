@@ -33,6 +33,20 @@ function HealthStatus() {
   );
 }
 
+/** The backend check as one line (Settings → About, design spec §8.1 and §8.11). */
+export function ServiceStatus() {
+  const { t } = useTranslation('common');
+  return getConvexClient() ? (
+    <HealthStatus />
+  ) : (
+    <output className="flex items-center gap-2 text-sm" data-testid="health-missing-url">
+      <XCircleIcon aria-hidden="true" className="size-4 text-destructive" />
+      {t('hello.backendNotConfigured')}
+    </output>
+  );
+}
+
+/** The same check as a card (the teacher home until its own phase). */
 export function HealthCard() {
   const { t } = useTranslation('common');
   return (

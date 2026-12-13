@@ -9,6 +9,7 @@ import { NotesEditor } from '@videdoo/ui/components/notes-editor';
 import { useMutation, useQuery } from 'convex/react';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CountdownChip } from '@videdoo/ui/patterns';
 import { errorCode } from '../lib/errors';
 import { useDateTime } from '../lib/use-date-time';
 
@@ -66,8 +67,9 @@ export function LessonNotesPanel({ lessonId }: { lessonId: Id<'lessons'> }) {
         testId="lesson-notes"
       />
       {info.editable ? (
-        <p className="text-xs text-muted-foreground">
-          {t('notes.editableUntil', { time: formatDateTime(info.lockedAt) })}
+        <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <CountdownChip until={info.lockedAt} label={(time) => t('notes.editableFor', { time })} />
+          <span>{t('notes.editableUntil', { time: formatDateTime(info.lockedAt) })}</span>
         </p>
       ) : null}
       <Status status={status} />

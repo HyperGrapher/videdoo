@@ -39,6 +39,7 @@ import { postTransaction } from './lib/ledger';
 import { completeLesson, refundTeacherAbsence } from './lib/completion';
 import { saveRating } from './lib/ratings';
 import { ensureRecording } from './lib/recordingOps';
+import { publicReadUrl, r2Config } from './lib/r2';
 import {
   assertPackageCovers,
   endLessonWithRefund,
@@ -642,6 +643,20 @@ async function withNames(ctx: QueryCtx, lessons: Doc<'lessons'>[]) {
     if (!names.has(id)) names.set(id, (await ctx.db.get(id))?.displayName ?? '');
     return names.get(id)!;
   };
+  // The teacher's profile photo for the lesson rows (design spec §8.1, §8.5); one link per teacher.
+  const config = r2Config();
+  const photos = new Map<Id<'teacherProfiles'>, Promise<string | null>>();
+  const photoOf = (id: Id<'teacherProfiles'>) => {
+    if (!photos.has(id)) {
+      photos.set(
+        id,
+        ctx.db
+          .get(id)
+          .then((profile) => (profile ? publicReadUrl(config, profile.photoKey) : null)),
+      );
+    }
+    return photos.get(id)!;
+  };
   return await Promise.all(
     lessons.map(async (lesson) => ({
       // Only what the pages show: not the platform's cut (commissionRateBp, campaignId).
@@ -671,6 +686,7 @@ async function withNames(ctx: QueryCtx, lessons: Doc<'lessons'>[]) {
       createdAt: lesson.createdAt,
       teacherName: await nameOf(lesson.teacherId),
       studentName: await nameOf(lesson.studentId),
+      teacherPhotoUrl: await photoOf(lesson.teacherProfileId),
     })),
   );
 }
@@ -729,6 +745,7 @@ export const myTeachers = query({
       .withIndex('by_student', (q) => q.eq('studentId', user._id))
       .collect();
 
+    const config = r2Config();
     const out = [];
     for (const [teacherId, rows] of byTeacher) {
       const profile = await ctx.db
@@ -744,6 +761,7 @@ export const myTeachers = query({
         teacherId,
         profileId: profile._id,
         displayName: teacher.displayName,
+        photoUrl: await publicReadUrl(config, profile.photoKey),
         headline: profile.headline,
         lessonCount: rows.length,
         nextLessonAt: upcoming[0]?.startsAt ?? null,

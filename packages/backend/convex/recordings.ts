@@ -455,6 +455,43 @@ export const myPending = query({
   },
 });
 
+/** How far back `mineRecent` looks: a recording is kept 7 days after the upload, which is due a day after the lesson. */
+const RECENT_DAYS = 14;
+
+/**
+ * The student's recordings of recent lessons (design spec §8.1 and §8.5): the state the lesson
+ * page would show and, while ready, until when. Used for "Recording ready" on the home page and
+ * the recording chip on past lessons.
+ */
+export const mineRecent = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireRole(ctx, 'student');
+    const now = Date.now();
+    const lessons = await ctx.db
+      .query('lessons')
+      .withIndex('by_student_startsAt', (q) =>
+        q
+          .eq('studentId', user._id)
+          .gte('startsAt', now - RECENT_DAYS * 24 * HOUR_MS)
+          .lte('startsAt', now),
+      )
+      .take(100);
+    const out = [];
+    for (const lesson of lessons) {
+      const row = await recordingOf(ctx, lesson._id);
+      if (!row) continue;
+      const state = viewOf(row, now);
+      out.push({
+        lessonId: lesson._id,
+        state,
+        expiresAt: state === 'ready' ? (row.expiresAt ?? null) : null,
+      });
+    }
+    return out;
+  },
+});
+
 /** The teacher's on-time upload record (plan/04), for the reliability score in M13. */
 export const onTimeStats = internalQuery({
   args: { teacherId: v.id('users') },
