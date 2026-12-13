@@ -1,6 +1,7 @@
 import { ConvexError, v } from 'convex/values';
 import { accountKeys } from '@videdoo/shared';
 import type { Id } from './_generated/dataModel';
+import { createDesktopLink } from './desktopAuth';
 import { attendanceOf } from './lib/callOps';
 import {
   internalAction,
@@ -434,6 +435,23 @@ export const deleteUser = internalMutation({
     }
     await ctx.db.delete(user._id);
     return true;
+  },
+});
+
+/**
+ * The one-time code the web sign-in page would make for this account, so e2e tests can start the
+ * desktop app's sign-in without a browser (`videdoo://auth?code=…`).
+ */
+export const desktopLinkFor = internalMutation({
+  args: { clerkId: v.string(), challenge: v.string() },
+  handler: async (ctx, { clerkId, challenge }) => {
+    assertDevTools();
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+      .unique();
+    if (!user) return null;
+    return await createDesktopLink(ctx, user, challenge);
   },
 });
 
