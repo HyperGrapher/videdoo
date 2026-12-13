@@ -1,5 +1,5 @@
 import { v } from 'convex/values';
-import { HOUR_MS } from '@videdoo/shared';
+import { HOUR_MS, MINUTE_MS } from '@videdoo/shared';
 import { internalMutation, mutation, query } from './_generated/server';
 import { internal } from './_generated/api';
 import { requireUser } from './lib/auth';
@@ -9,6 +9,8 @@ import { signalTypeValidator } from './lib/validators';
 
 const MAX_PAYLOAD_CHARS = 20_000;
 const MAX_SIGNALS_PER_READ = 300;
+/** One handshake is about 30 signals (offer, answer, ICE candidates); a rejoin adds some. */
+export const SIGNALS_PER_MINUTE = 120;
 
 /**
  * Call signaling through Convex (plan/05 "Connection"). Only the lesson's teacher and student can
@@ -31,10 +33,23 @@ export const send = mutation({
     const { window } = await windowOf(ctx, lesson);
     if (now < window.opensAt) throw lessonError('ROOM_NOT_OPEN');
     if (now > window.signalsUntil) throw lessonError('ROOM_CLOSED');
+    const toUserId = side === 'teacher' ? lesson.studentId : lesson.teacherId;
+    // Only the two people of a lesson can write here; this keeps one of them from filling the
+    // table (and the other person's reads) with signals.
+    const recent = await ctx.db
+      .query('signals')
+      .withIndex('by_lesson_to_createdAt', (q) =>
+        q
+          .eq('lessonId', lessonId)
+          .eq('toUserId', toUserId)
+          .gte('createdAt', now - MINUTE_MS),
+      )
+      .take(SIGNALS_PER_MINUTE);
+    if (recent.length >= SIGNALS_PER_MINUTE) throw lessonError('RATE_LIMIT');
     await ctx.db.insert('signals', {
       lessonId,
       fromUserId: user._id,
-      toUserId: side === 'teacher' ? lesson.studentId : lesson.teacherId,
+      toUserId,
       peer: peer ?? 'main',
       type,
       payload,

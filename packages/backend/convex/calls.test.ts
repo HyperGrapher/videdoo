@@ -5,6 +5,8 @@ import { HOUR_MS, MINUTE_MS } from '@videdoo/shared';
 import { api, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import schema from './schema';
+import { EVENTS_PER_MINUTE } from './attendance';
+import { SIGNALS_PER_MINUTE } from './signals';
 import {
   FALLBACK_ICE_SERVERS,
   TURN_EARLY_MS,
@@ -273,6 +275,64 @@ describe('signals', () => {
     expect(await s.t.mutation(internal.signals.cleanup, {})).toBe(1);
     const left = await s.t.run(async (ctx) => await ctx.db.query('signals').collect());
     expect(left.map((row) => row.payload)).toEqual(['new']);
+  });
+});
+
+describe('rate limits in the room', () => {
+  const send = (s: Awaited<ReturnType<typeof setup>>, who: 'teacher' | 'student') =>
+    s.as[who].mutation(api.signals.send, { lessonId: s.lessonId, type: 'candidate', payload: 'c' });
+
+  it('limits the signals one person can send in a minute, for that person only', async () => {
+    const s = await setup();
+    at(START - 5 * MINUTE_MS);
+    for (let i = 0; i < SIGNALS_PER_MINUTE; i++) await send(s, 'teacher');
+    expect(await code(send(s, 'teacher'))).toBe('RATE_LIMIT');
+    // The other person has their own allowance, and what was sent stays readable.
+    await send(s, 'student');
+    expect(await s.as.student.query(api.signals.forMe, { lessonId: s.lessonId })).toHaveLength(
+      SIGNALS_PER_MINUTE,
+    );
+    // A minute later the teacher can send again.
+    at(START - 5 * MINUTE_MS + MINUTE_MS + 1);
+    await send(s, 'teacher');
+  });
+
+  it('drops connection events over the limit instead of storing them', async () => {
+    const s = await setup();
+    at(START);
+    await s.as.teacher.mutation(api.lessons.joinRoom, { lessonId: s.lessonId });
+    await s.as.student.mutation(api.lessons.joinRoom, { lessonId: s.lessonId });
+    for (let i = 0; i < EVENTS_PER_MINUTE + 20; i++) {
+      await s.as.teacher.mutation(api.attendance.logEvent, {
+        lessonId: s.lessonId,
+        type: 'ice_disconnected',
+      });
+    }
+    const mine = async (who: 'teacher' | 'student') =>
+      await s.t.run(async (ctx) => {
+        const user = await ctx.db
+          .query('users')
+          .withIndex('by_clerkId', (q) => q.eq('clerkId', people[who].subject))
+          .unique();
+        return (
+          await ctx.db
+            .query('attendanceEvents')
+            .withIndex('by_lesson', (q) => q.eq('lessonId', s.lessonId))
+            .collect()
+        ).filter((event) => event.userId === user!._id).length;
+      });
+    expect(await mine('teacher')).toBe(EVENTS_PER_MINUTE);
+    await s.as.student.mutation(api.attendance.logEvent, {
+      lessonId: s.lessonId,
+      type: 'ice_disconnected',
+    });
+    expect(await mine('student')).toBe(2);
+    at(START + MINUTE_MS + 1);
+    await s.as.teacher.mutation(api.attendance.logEvent, {
+      lessonId: s.lessonId,
+      type: 'ice_connected',
+    });
+    expect(await mine('teacher')).toBe(EVENTS_PER_MINUTE + 1);
   });
 });
 
