@@ -273,9 +273,11 @@ describe('teacherApplications', () => {
       vi.fn(async () => new Response(null, { status: 500 })),
     );
     try {
-      vi.setSystemTime(new Date('2026-12-12T10:00:00Z'));
+      // Two days after the upload, whatever the clock says today (the upload row takes its time
+      // from the real clock, so fixed dates would stop working once they are less than a day away).
+      const uploadedAt = Date.now();
       await keyFor(ada, 'photo');
-      vi.setSystemTime(new Date('2026-12-14T10:00:00Z'));
+      vi.setSystemTime(uploadedAt + 2 * 24 * 60 * 60 * 1000);
       expect(await t.action(internal.uploads.cleanupOrphans, {})).toEqual({
         deleted: 0,
         failed: 1,
