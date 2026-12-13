@@ -15,9 +15,15 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as BecomeATeacherRouteImport } from './routes/become-a-teacher'
 import { Route as TeachRouteImport } from './routes/teach'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminCampaignsRouteImport } from './routes/admin.campaigns'
 import { Route as AdminIssuesRouteImport } from './routes/admin.issues'
+import { Route as AdminLedgerRouteImport } from './routes/admin.ledger'
+import { Route as AdminLessonsRouteImport } from './routes/admin.lessons'
+import { Route as AdminPayoutsRouteImport } from './routes/admin.payouts'
 import { Route as AdminReviewsRouteImport } from './routes/admin.reviews'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppLessonsRouteImport } from './routes/app.lessons'
 import { Route as AppMessagesRouteImport } from './routes/app.messages'
@@ -31,6 +37,7 @@ import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as StudioLessonIdRouteImport } from './routes/studio.$lessonId'
 import { Route as TeachIndexRouteImport } from './routes/teach.index'
 import { Route as TeachAvailabilityRouteImport } from './routes/teach.availability'
+import { Route as TeachEarningsRouteImport } from './routes/teach.earnings'
 import { Route as TeachLessonsRouteImport } from './routes/teach.lessons'
 import { Route as TeachMessagesRouteImport } from './routes/teach.messages'
 import { Route as TeachPricingRouteImport } from './routes/teach.pricing'
@@ -78,6 +85,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAuditRoute = AdminAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCampaignsRoute = AdminCampaignsRouteImport.update({
   id: '/campaigns',
   path: '/campaigns',
@@ -88,9 +100,34 @@ const AdminIssuesRoute = AdminIssuesRouteImport.update({
   path: '/issues',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminLedgerRoute = AdminLedgerRouteImport.update({
+  id: '/ledger',
+  path: '/ledger',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLessonsRoute = AdminLessonsRouteImport.update({
+  id: '/lessons',
+  path: '/lessons',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPayoutsRoute = AdminPayoutsRouteImport.update({
+  id: '/payouts',
+  path: '/payouts',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminReviewsRoute = AdminReviewsRouteImport.update({
   id: '/reviews',
   path: '/reviews',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => AdminRoute,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -156,6 +193,11 @@ const TeachIndexRoute = TeachIndexRouteImport.update({
 const TeachAvailabilityRoute = TeachAvailabilityRouteImport.update({
   id: '/availability',
   path: '/availability',
+  getParentRoute: () => TeachRoute,
+} as any)
+const TeachEarningsRoute = TeachEarningsRouteImport.update({
+  id: '/earnings',
+  path: '/earnings',
   getParentRoute: () => TeachRoute,
 } as any)
 const TeachLessonsRoute = TeachLessonsRouteImport.update({
@@ -246,9 +288,15 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteWithChildren
   '/become-a-teacher': typeof BecomeATeacherRoute
   '/teach': typeof TeachRouteWithChildren
+  '/admin/audit': typeof AdminAuditRoute
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/issues': typeof AdminIssuesRoute
+  '/admin/ledger': typeof AdminLedgerRoute
+  '/admin/lessons': typeof AdminLessonsRoute
+  '/admin/payouts': typeof AdminPayoutsRoute
   '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/app/lessons': typeof AppLessonsRoute
   '/app/messages': typeof AppMessagesRoute
   '/app/settings': typeof AppSettingsRoute
@@ -260,6 +308,7 @@ export interface FileRoutesByFullPath {
   '/sign-up/$': typeof SignUpSplatRoute
   '/studio/$lessonId': typeof StudioLessonIdRoute
   '/teach/availability': typeof TeachAvailabilityRoute
+  '/teach/earnings': typeof TeachEarningsRoute
   '/teach/lessons': typeof TeachLessonsRoute
   '/teach/messages': typeof TeachMessagesRoute
   '/teach/pricing': typeof TeachPricingRoute
@@ -283,9 +332,15 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/become-a-teacher': typeof BecomeATeacherRoute
+  '/admin/audit': typeof AdminAuditRoute
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/issues': typeof AdminIssuesRoute
+  '/admin/ledger': typeof AdminLedgerRoute
+  '/admin/lessons': typeof AdminLessonsRoute
+  '/admin/payouts': typeof AdminPayoutsRoute
   '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/app/lessons': typeof AppLessonsRoute
   '/app/messages': typeof AppMessagesRoute
   '/app/settings': typeof AppSettingsRoute
@@ -297,6 +352,7 @@ export interface FileRoutesByTo {
   '/sign-up/$': typeof SignUpSplatRoute
   '/studio/$lessonId': typeof StudioLessonIdRoute
   '/teach/availability': typeof TeachAvailabilityRoute
+  '/teach/earnings': typeof TeachEarningsRoute
   '/teach/lessons': typeof TeachLessonsRoute
   '/teach/messages': typeof TeachMessagesRoute
   '/teach/pricing': typeof TeachPricingRoute
@@ -324,9 +380,15 @@ export interface FileRoutesById {
   '/app': typeof AppRouteWithChildren
   '/become-a-teacher': typeof BecomeATeacherRoute
   '/teach': typeof TeachRouteWithChildren
+  '/admin/audit': typeof AdminAuditRoute
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/issues': typeof AdminIssuesRoute
+  '/admin/ledger': typeof AdminLedgerRoute
+  '/admin/lessons': typeof AdminLessonsRoute
+  '/admin/payouts': typeof AdminPayoutsRoute
   '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/app/lessons': typeof AppLessonsRoute
   '/app/messages': typeof AppMessagesRoute
   '/app/settings': typeof AppSettingsRoute
@@ -338,6 +400,7 @@ export interface FileRoutesById {
   '/sign-up/$': typeof SignUpSplatRoute
   '/studio/$lessonId': typeof StudioLessonIdRoute
   '/teach/availability': typeof TeachAvailabilityRoute
+  '/teach/earnings': typeof TeachEarningsRoute
   '/teach/lessons': typeof TeachLessonsRoute
   '/teach/messages': typeof TeachMessagesRoute
   '/teach/pricing': typeof TeachPricingRoute
@@ -366,9 +429,15 @@ export interface FileRouteTypes {
     | '/app'
     | '/become-a-teacher'
     | '/teach'
+    | '/admin/audit'
     | '/admin/campaigns'
     | '/admin/issues'
+    | '/admin/ledger'
+    | '/admin/lessons'
+    | '/admin/payouts'
     | '/admin/reviews'
+    | '/admin/settings'
+    | '/admin/users'
     | '/app/lessons'
     | '/app/messages'
     | '/app/settings'
@@ -380,6 +449,7 @@ export interface FileRouteTypes {
     | '/sign-up/$'
     | '/studio/$lessonId'
     | '/teach/availability'
+    | '/teach/earnings'
     | '/teach/lessons'
     | '/teach/messages'
     | '/teach/pricing'
@@ -403,9 +473,15 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/become-a-teacher'
+    | '/admin/audit'
     | '/admin/campaigns'
     | '/admin/issues'
+    | '/admin/ledger'
+    | '/admin/lessons'
+    | '/admin/payouts'
     | '/admin/reviews'
+    | '/admin/settings'
+    | '/admin/users'
     | '/app/lessons'
     | '/app/messages'
     | '/app/settings'
@@ -417,6 +493,7 @@ export interface FileRouteTypes {
     | '/sign-up/$'
     | '/studio/$lessonId'
     | '/teach/availability'
+    | '/teach/earnings'
     | '/teach/lessons'
     | '/teach/messages'
     | '/teach/pricing'
@@ -443,9 +520,15 @@ export interface FileRouteTypes {
     | '/app'
     | '/become-a-teacher'
     | '/teach'
+    | '/admin/audit'
     | '/admin/campaigns'
     | '/admin/issues'
+    | '/admin/ledger'
+    | '/admin/lessons'
+    | '/admin/payouts'
     | '/admin/reviews'
+    | '/admin/settings'
+    | '/admin/users'
     | '/app/lessons'
     | '/app/messages'
     | '/app/settings'
@@ -457,6 +540,7 @@ export interface FileRouteTypes {
     | '/sign-up/$'
     | '/studio/$lessonId'
     | '/teach/availability'
+    | '/teach/earnings'
     | '/teach/lessons'
     | '/teach/messages'
     | '/teach/pricing'
@@ -538,6 +622,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/audit': {
+      id: '/admin/audit'
+      path: '/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof AdminAuditRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/campaigns': {
       id: '/admin/campaigns'
       path: '/campaigns'
@@ -552,11 +643,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIssuesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/ledger': {
+      id: '/admin/ledger'
+      path: '/ledger'
+      fullPath: '/admin/ledger'
+      preLoaderRoute: typeof AdminLedgerRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/lessons': {
+      id: '/admin/lessons'
+      path: '/lessons'
+      fullPath: '/admin/lessons'
+      preLoaderRoute: typeof AdminLessonsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/payouts': {
+      id: '/admin/payouts'
+      path: '/payouts'
+      fullPath: '/admin/payouts'
+      preLoaderRoute: typeof AdminPayoutsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/reviews': {
       id: '/admin/reviews'
       path: '/reviews'
       fullPath: '/admin/reviews'
       preLoaderRoute: typeof AdminReviewsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof AdminRoute
     }
     '/app/': {
@@ -648,6 +774,13 @@ declare module '@tanstack/react-router' {
       path: '/availability'
       fullPath: '/teach/availability'
       preLoaderRoute: typeof TeachAvailabilityRouteImport
+      parentRoute: typeof TeachRoute
+    }
+    '/teach/earnings': {
+      id: '/teach/earnings'
+      path: '/earnings'
+      fullPath: '/teach/earnings'
+      preLoaderRoute: typeof TeachEarningsRouteImport
       parentRoute: typeof TeachRoute
     }
     '/teach/lessons': {
@@ -766,18 +899,30 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminAuditRoute: typeof AdminAuditRoute
   AdminCampaignsRoute: typeof AdminCampaignsRoute
   AdminIssuesRoute: typeof AdminIssuesRoute
+  AdminLedgerRoute: typeof AdminLedgerRoute
+  AdminLessonsRoute: typeof AdminLessonsRoute
+  AdminPayoutsRoute: typeof AdminPayoutsRoute
   AdminReviewsRoute: typeof AdminReviewsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminApplicationsApplicationIdRoute: typeof AdminApplicationsApplicationIdRoute
   AdminApplicationsIndexRoute: typeof AdminApplicationsIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAuditRoute: AdminAuditRoute,
   AdminCampaignsRoute: AdminCampaignsRoute,
   AdminIssuesRoute: AdminIssuesRoute,
+  AdminLedgerRoute: AdminLedgerRoute,
+  AdminLessonsRoute: AdminLessonsRoute,
+  AdminPayoutsRoute: AdminPayoutsRoute,
   AdminReviewsRoute: AdminReviewsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminApplicationsApplicationIdRoute: AdminApplicationsApplicationIdRoute,
   AdminApplicationsIndexRoute: AdminApplicationsIndexRoute,
@@ -815,6 +960,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface TeachRouteChildren {
   TeachAvailabilityRoute: typeof TeachAvailabilityRoute
+  TeachEarningsRoute: typeof TeachEarningsRoute
   TeachLessonsRoute: typeof TeachLessonsRoute
   TeachMessagesRoute: typeof TeachMessagesRoute
   TeachPricingRoute: typeof TeachPricingRoute
@@ -827,6 +973,7 @@ interface TeachRouteChildren {
 
 const TeachRouteChildren: TeachRouteChildren = {
   TeachAvailabilityRoute: TeachAvailabilityRoute,
+  TeachEarningsRoute: TeachEarningsRoute,
   TeachLessonsRoute: TeachLessonsRoute,
   TeachMessagesRoute: TeachMessagesRoute,
   TeachPricingRoute: TeachPricingRoute,

@@ -30,7 +30,9 @@
     "users": "Kullanıcılar",
     "pricing": "Fiyatlar",
     "availability": "Müsaitlik",
-    "reviews": "Değerlendirmeler"
+    "reviews": "Değerlendirmeler",
+    "platformSettings": "Platform ayarları",
+    "audit": "Denetim kaydı"
   },
   "shell": {
     "skipToContent": "İçeriğe geç",
@@ -389,7 +391,8 @@
       "issue_split": "Sorun çözümü",
       "payout_request": "Ödeme talebi",
       "payout_paid": "Ödeme yapıldı",
-      "admin_adjust": "Destek düzeltmesi"
+      "admin_adjust": "Destek düzeltmesi",
+      "payout_reject": "Ödeme talebi reddedildi"
     },
     "checkout": {
       "title": "Ödeme",
@@ -1584,5 +1587,205 @@
     },
     "hide": "Gizle",
     "show": "Yeniden göster"
+  },
+  "earnings": {
+    "title": "Kazançlar",
+    "intro": "Kazandıklarınız, bekletilen tutar ve ödeme talepleriniz. Bu sürümde krediler simülasyondur.",
+    "balance": "Kullanılabilir",
+    "balanceHint": "Ödeme olarak talep edebilirsiniz.",
+    "heldBack": "Bekletilen",
+    "heldBackHint": "Her dersin yükleme süresi dolunca serbest bırakılır.",
+    "requested": "Talep edilen ödeme",
+    "requestedHint": "Ekibin yanıtı bekleniyor.",
+    "paid": "Ödenen",
+    "paidHint": "Ödendi olarak işaretlenen taleplerin toplamı.",
+    "requestTitle": "Ödeme talep et",
+    "amount": "Tutar (kredi)",
+    "amountHint": "Tam kredi, {{min}} ile {{max}} arasında.",
+    "belowMinimum": "{{min}} kredi ve üzeri için ödeme talep edebilirsiniz. Şu an kullanılabilir: {{balance}}.",
+    "submit": "Ödeme talep et",
+    "requestSent": "Ödeme talep edildi. Krediler bakiyenizden ayrıldı ve ekibin yanıtını bekliyor.",
+    "payoutsTitle": "Ödeme talepleri",
+    "noPayouts": "Henüz ödeme talep etmediniz.",
+    "status": {
+      "requested": "Talep edildi",
+      "paid": "Ödendi",
+      "rejected": "Reddedildi"
+    },
+    "movementsTitle": "Son hareketler",
+    "noMovements": "Henüz bir şey yok.",
+    "errors": {
+      "required": "Bir tutar girin.",
+      "whole": "Tam kredi girin.",
+      "min": "En az {{min}} kredi gerekir.",
+      "max": "Kullanılabilir {{max}} krediniz var.",
+      "INVALID_AMOUNT": "Tam sayı olarak kredi girin.",
+      "BELOW_MINIMUM": "En düşük ödeme {{min}} kredidir.",
+      "INSUFFICIENT_FUNDS": "Bu kadar kullanılabilir krediniz yok."
+    }
+  },
+  "adminPayouts": {
+    "title": "Ödemeler",
+    "intro": "Öğretmenlerin talepleri. Ödemeyi uygulama dışında yapın, sonra ödendi olarak işaretleyin. Reddedilen talep, kredileri öğretmene geri verir.",
+    "tabs": {
+      "requested": "Bekleyen",
+      "paid": "Ödenen",
+      "rejected": "Reddedilen"
+    },
+    "empty": "Burada bir şey yok.",
+    "requestedAt": "Talep: {{time}}",
+    "paidAt": "ödeme: {{time}}",
+    "markPaid": "Ödendi olarak işaretle",
+    "reject": "Reddet",
+    "reference": "Ödeme referansı (isteğe bağlı)",
+    "reason": "Öğretmene gösterilecek neden",
+    "confirmPaid": "Ödendiyi onayla",
+    "confirmReject": "Reddi onayla",
+    "cancel": "Vazgeç",
+    "errors": {
+      "WRONG_STATUS": "Bu talep zaten sonuçlandırılmış.",
+      "REASON_REQUIRED": "Bir neden yazın.",
+      "NOT_FOUND": "Bu talep yok."
+    }
+  },
+  "adminLedger": {
+    "title": "Defter",
+    "intro": "Herhangi bir hesabı bulun ve hareketlerini görün. Düzeltmeler yalnızca cüzdanlarda yapılır ve denetim kaydına yazılır.",
+    "booksOk": "Defter dengeli: her işlemin toplamı sıfır.",
+    "booksBroken": "Defter dengeli değil. Kayıtları kontrol edin.",
+    "search": "Hesap bul",
+    "searchHint": "Kişi adı veya e-postası, hesap anahtarı ya da ders, paket veya ödeme kimliği.",
+    "searchButton": "Ara",
+    "noResults": "Hesap bulunamadı.",
+    "noAccount": "Bu hesabın henüz hareketi yok.",
+    "movements": "Hareketler",
+    "noMovements": "Hareket yok.",
+    "adjustTitle": "Bu cüzdanı düzelt",
+    "adjustAmount": "Kredi (eksi değer kredi düşer)",
+    "adjustHint": "Ondalık için nokta kullanın, örneğin 5 veya -2.50.",
+    "adjustReason": "Neden (denetim kaydında tutulur)",
+    "adjustSubmit": "Düzeltmeyi işle",
+    "adjusted": "Düzeltme işlendi.",
+    "errors": {
+      "INVALID_AMOUNT": "Sıfırdan farklı bir tutar girin.",
+      "REASON_REQUIRED": "En az 5 karakterlik bir neden yazın.",
+      "INSUFFICIENT_FUNDS": "Cüzdan sıfırın altına inemez.",
+      "INVALID_ACCOUNT": "Yalnızca cüzdanlar düzeltilebilir."
+    }
+  },
+  "adminLessons": {
+    "title": "Dersler",
+    "intro": "Bir ders bulun; katılımını, kaydını, sohbetini ve tüm para hareketlerini görün.",
+    "status": "Durum",
+    "allStatuses": "Tüm durumlar",
+    "person": "Öğretmen veya öğrenci",
+    "empty": "Ders bulunamadı.",
+    "notFound": "Ders bulunamadı.",
+    "yes": "Evet",
+    "no": "Hayır",
+    "late": "geç",
+    "money": "Para",
+    "noMoney": "Bu ders için para hareketi olmadı.",
+    "events": "Katılım olayları",
+    "chat": "Ders sohbeti",
+    "noChat": "Mesaj yok.",
+    "attendanceValue": "öğretmen {{teacher}} dk, öğrenci {{student}} dk, birlikte {{both}} dk",
+    "fields": {
+      "status": "Durum",
+      "startsAt": "Başlangıç",
+      "price": "Fiyat",
+      "commission": "Komisyon",
+      "verified": "Doğrulandı",
+      "attendance": "Katılım",
+      "escrow": "Emanette",
+      "holdback": "Bekletilen",
+      "recording": "Kayıt",
+      "issue": "Sorun"
+    }
+  },
+  "adminUsers": {
+    "title": "Kullanıcılar ve bildirimler",
+    "intro": "Hesapları askıya alın, öğretmenleri aramadan gizleyin ve bildirimleri yönetin.",
+    "tabs": {
+      "users": "Kullanıcılar",
+      "reports": "Bildirimler"
+    },
+    "search": "Ad veya e-posta",
+    "empty": "Kullanıcı bulunamadı.",
+    "roles": {
+      "student": "Öğrenci",
+      "teacher": "Öğretmen",
+      "admin": "Yönetici"
+    },
+    "suspended": "Askıda",
+    "hidden": "Aramadan gizli",
+    "hiddenByReliability": "Güvenilirlik kontrolüyle gizli",
+    "suspend": "Askıya al",
+    "unsuspend": "Askıyı kaldır",
+    "hideTeacher": "Aramadan gizle",
+    "showTeacher": "Aramada göster",
+    "reason": "Neden (denetim kaydında tutulur)",
+    "confirm": "Onayla",
+    "cancel": "Vazgeç",
+    "reportsIntro": "Açık bildirimler, en eskiden başlayarak. Değerlendirmeler şurada yönetilir:",
+    "noReports": "Açık bildirim yok.",
+    "reportLine": "{{reporter}}, {{target}} kişisini bildirdi",
+    "contexts": {
+      "message": "Bir mesaj",
+      "review": "Bir değerlendirme",
+      "lesson": "Bir ders"
+    },
+    "actioned": "İşlem yapıldı",
+    "dismissed": "Reddet",
+    "reportStatus": {
+      "open": "Açık",
+      "actioned": "İşlem yapıldı",
+      "dismissed": "Reddedildi"
+    },
+    "errors": {
+      "FORBIDDEN": "Yönetici hesabı askıya alınamaz.",
+      "REASON_REQUIRED": "Bir neden yazın.",
+      "NOT_FOUND": "Bulunamadı."
+    }
+  },
+  "adminSettings": {
+    "title": "Platform ayarları",
+    "intro": "Rezervasyonu, görüşmeyi, ders tamamlamayı, komisyonları ve ödemeleri yöneten sayılar. Yalnızca değiştirilen gruplar saklanır; diğerleri yerleşik varsayılanları izler.",
+    "groups": {
+      "booking": "Rezervasyon",
+      "call": "Görüşmeler",
+      "completion": "Tamamlama ve sorunlar",
+      "reliability": "Güvenilirlik",
+      "commissionBp": "Komisyon (baz puan)",
+      "holdbackBp": "Bekletme (baz puan)",
+      "priceLimitsCents": "Fiyat sınırları (kredi senti)",
+      "payoutMinCents": "En düşük ödeme (kredi senti)",
+      "topUpPacksCredits": "Kredi yükleme paketleri (kredi)",
+      "currencyRates": "Para birimi oranları",
+      "maxPackageDiscountPct": "En yüksek paket indirimi (yüzde)"
+    },
+    "changed": "(değiştirildi)",
+    "default": "Varsayılan: {{value}}",
+    "save": "Ayarları kaydet",
+    "resetAll": "Tüm varsayılanları doldur",
+    "saved": "Ayarlar kaydedildi.",
+    "problems": {
+      "not_a_number": "Bir sayı girin.",
+      "not_whole": "Tam sayı olmalı.",
+      "negative": "Eksi olamaz.",
+      "too_large": "Çok büyük.",
+      "order": "Değerler yanlış sırada.",
+      "list": "Listeyi kontrol edin.",
+      "rate": "Sıfırdan büyük olmalı."
+    },
+    "errors": {
+      "INVALID_SETTINGS": "Bazı değerler geçerli değil. İşaretli alanları düzeltin."
+    }
+  },
+  "adminAudit": {
+    "title": "Denetim kaydı",
+    "intro": "Her yönetici işlemi, en yeniden başlayarak.",
+    "filter": "İşleme göre süz",
+    "empty": "Kayıt yok."
   }
 }

@@ -34,10 +34,10 @@ export function checkPolicy(policy: PolicySettings): PolicyProblem[] {
     if (!Number.isInteger(number)) return add(path, 'not_whole');
     if (number < 0) return add(path, 'negative');
     const leaf = path.split('.').pop() ?? '';
-    if ((/Bp$/.test(leaf) || path.startsWith('commissionBp.')) && number > 10_000) {
+    if ((leaf.endsWith('Bp') || path.startsWith('commissionBp.')) && number > 10_000) {
       add(path, 'too_large');
     }
-    if (/Pct$/.test(leaf) && number > 100) add(path, 'too_large');
+    if (leaf.endsWith('Pct') && number > 100) add(path, 'too_large');
   });
 
   for (const type of ['professional', 'community'] as const) {
