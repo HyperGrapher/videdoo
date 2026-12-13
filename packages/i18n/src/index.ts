@@ -24,3 +24,18 @@ export function createI18n(language: Language = 'en'): i18n {
   });
   return instance;
 }
+
+/** Cookie that carries the chosen language to the server, so the first HTML is in that language. */
+export const LANGUAGE_COOKIE = 'videdoo-language';
+
+/** The language in a `Cookie` header (or `document.cookie`), or null when it is missing or unknown. */
+export function languageFromCookie(cookieHeader: string | null | undefined): Language | null {
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(';')) {
+    const [name, ...rest] = part.trim().split('=');
+    if (name !== LANGUAGE_COOKIE) continue;
+    const value = rest.join('=').trim();
+    return (supportedLanguages as readonly string[]).includes(value) ? (value as Language) : null;
+  }
+  return null;
+}
