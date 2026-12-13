@@ -34,6 +34,9 @@ export interface CallState {
   layout: string;
   screenShare: boolean;
   studentPen: boolean;
+  /** The studio's own program feed: frames drawn and ink strokes in it (shown in the details). */
+  programFrames: number;
+  programInk: number;
   set: (patch: Partial<Omit<CallState, 'set' | 'reset'>>) => void;
   reset: () => void;
 }
@@ -60,6 +63,8 @@ const initial: Omit<CallState, 'set' | 'reset'> = {
   layout: 'face_only',
   screenShare: false,
   studentPen: false,
+  programFrames: 0,
+  programInk: 0,
 };
 
 export const useCallStore = create<CallState>((set) => ({

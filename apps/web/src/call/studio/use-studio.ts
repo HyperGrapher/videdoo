@@ -153,7 +153,13 @@ export function useStudio(call: Call, lessonId: Id<'lessons'>, selfName: string)
     setScreenOn(false);
     setCamera2On(false);
     setHasCamera(false);
-    store.getState().set({ screenShare: false, studentPen: false, layout: 'face_only' });
+    store.getState().set({
+      screenShare: false,
+      studentPen: false,
+      layout: 'face_only',
+      programFrames: 0,
+      programInk: 0,
+    });
   }, [store]);
 
   const joined = call.joined;
@@ -168,6 +174,17 @@ export function useStudio(call: Call, lessonId: Id<'lessons'>, selfName: string)
   useEffect(() => {
     programRef.current?.setStudentAudio(studentStream);
   }, [studentStream]);
+
+  // The numbers of the program feed, for the connection details (and for checking the feed by hand).
+  useEffect(() => {
+    if (!compositor) return;
+    const timer = setInterval(() => {
+      void compositor.stats().then((stats) => {
+        store.getState().set({ programFrames: stats.framesDrawn, programInk: stats.inkStrokes });
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [compositor, store]);
 
   // --- Layout, sources and camera settings ---
   const setLayout = useCallback(

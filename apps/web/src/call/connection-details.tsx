@@ -15,6 +15,12 @@ export function ConnectionDetails() {
     [t('call.details.channelRtt'), s.channelRttMs === null ? none : `${s.channelRttMs} ms`],
     [t('call.details.messages'), String(s.messagesReceived)],
     [t('call.details.tier'), String(s.videoTier)],
+    ...(s.programFrames > 0
+      ? ([
+          [t('call.details.programFrames'), String(s.programFrames)],
+          [t('call.details.programInk'), String(s.programInk)],
+        ] as [string, string][])
+      : []),
   ];
   return (
     <details className="rounded-lg border p-3 text-sm" data-testid="connection-details">

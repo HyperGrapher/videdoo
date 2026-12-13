@@ -941,7 +941,9 @@
       "channelRtt": "Data channel round trip",
       "messages": "Data channel messages received",
       "tier": "Video quality step",
-      "none": "–"
+      "none": "–",
+      "programFrames": "Program feed frames",
+      "programInk": "Ink in the program feed"
     },
     "link": {
       "idle": "not started",

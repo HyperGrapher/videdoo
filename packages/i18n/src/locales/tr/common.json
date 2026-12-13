@@ -941,7 +941,9 @@
       "channelRtt": "Veri kanalı gidiş dönüş süresi",
       "messages": "Alınan veri kanalı iletileri",
       "tier": "Görüntü kalitesi adımı",
-      "none": "–"
+      "none": "–",
+      "programFrames": "Program görüntüsü kareleri",
+      "programInk": "Program görüntüsündeki çizimler"
     },
     "link": {
       "idle": "başlamadı",
