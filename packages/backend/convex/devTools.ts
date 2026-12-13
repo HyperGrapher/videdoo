@@ -12,6 +12,13 @@ import {
 import { sendViaResend } from './emails';
 import { renderEmail } from './lib/email';
 import { presign, r2Config, uploadUrl } from './lib/r2';
+import {
+  abortMultipartUpload,
+  completeMultipartUpload,
+  createMultipartUpload,
+  headObjectSize,
+  presignUploadPart,
+} from './lib/r2Multipart';
 import { roleValidator } from './lib/validators';
 import { newFeedToken } from './users';
 
@@ -423,6 +430,60 @@ export const lessonInfo = internalQuery({
       attendance: (await attendanceOf(ctx, lesson)) ?? null,
       events: events.map((event) => ({ userId: event.userId, type: event.type, at: event.at })),
     };
+  },
+});
+
+/**
+ * A real multipart upload against the deployment's R2 bucket with the same code the recording
+ * upload uses: start, two presigned `UploadPart` PUTs (5 MiB and a short last part), complete,
+ * check the size, abort a second upload, delete the object. For `npx convex run` by hand.
+ */
+export const r2MultipartProbe = internalAction({
+  args: {},
+  handler: async () => {
+    assertDevTools();
+    const config = r2Config();
+    if (!config) return { ok: false, step: 'R2 is not configured' };
+    const key = `recordings/probe/${Date.now()}.bin`;
+    const first = new Uint8Array(5 * 1024 * 1024).fill(7);
+    const last = new Uint8Array(1000).fill(9);
+    let step = 'create';
+    try {
+      const uploadId = await createMultipartUpload(config, key);
+      const parts: { n: number; etag: string }[] = [];
+      for (const [index, body] of [first, last].entries()) {
+        step = `part ${index + 1}`;
+        const url = await presignUploadPart(config, key, uploadId, index + 1);
+        const response = await fetch(url, { method: 'PUT', body });
+        if (!response.ok) return { ok: false, step, status: response.status };
+        const etag = response.headers.get('etag');
+        if (!etag) return { ok: false, step: `${step}: no ETag header` };
+        parts.push({ n: index + 1, etag });
+      }
+      step = 'complete';
+      await completeMultipartUpload(config, key, uploadId, parts);
+      step = 'head';
+      const size = await headObjectSize(config, key);
+      // A second upload that is abandoned: abort must work too.
+      step = 'abort';
+      const other = await createMultipartUpload(config, `${key}.abandoned`);
+      await abortMultipartUpload(config, `${key}.abandoned`, other);
+      step = 'delete';
+      const del = await fetch(
+        await presign(config, key, { method: 'DELETE', expiresSeconds: 60 }),
+        {
+          method: 'DELETE',
+        },
+      );
+      return {
+        ok: size === first.length + last.length && del.ok,
+        size,
+        expected: first.length + last.length,
+        deleted: del.ok,
+      };
+    } catch (error) {
+      return { ok: false, step, message: String(error).slice(0, 200) };
+    }
   },
 });
 

@@ -131,6 +131,8 @@ Container check: in Chromium with fake devices and the mock bridge (writes to me
 
 ## M11. Upload and deadline
 
+**Status: done in the container (Windows checks pending). See [docs/progress/M11.md](../progress/M11.md).**
+
 - Convex `startUpload/signParts/progress/completeUpload/abortUpload` with the R2 S3 API.
 - Main-process uploader with persisted queue, 16 MiB parts, 3 parallel, resume, retries, pause during lessons, power-save blocker.
 - Quit dialog with progress and deadline; first-close notification.

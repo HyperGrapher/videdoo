@@ -36,7 +36,7 @@ export async function putPartWithFetch(
   if (!response.ok) throw new PartHttpError(response.status);
   const etag = response.headers.get('etag');
   if (!etag)
-    throw new Error('R2 did not return an ETag (check the bucket CORS: ExposeHeaders ETag)');
+    throw new Error('R2 did not return an ETag for the part');
   return { etag };
 }
 
