@@ -1,5 +1,6 @@
 import { api } from '@videdoo/backend/api';
 import type { Id } from '@videdoo/backend/dataModel';
+import type { DataChannelMessage } from '@videdoo/shared';
 import {
   LessonPeer,
   applyVideoTier,
@@ -19,6 +20,14 @@ export interface LocalDevices {
   mic: MediaStream | null;
   camera: MediaStream | null;
 }
+
+/** Tracks to send instead of the raw camera and microphone (the studio sends its program feed). */
+export interface OutgoingTracks {
+  video: MediaStreamTrack | null;
+  audio: MediaStreamTrack | null;
+}
+
+type MessageListener = (message: DataChannelMessage) => void;
 
 const PING_EVERY_MS = 5_000;
 
@@ -45,6 +54,7 @@ export function useLessonCall(lessonId: Id<'lessons'>) {
   const devicesRef = useRef<LocalDevices>({ mic: null, camera: null });
   const screenRef = useRef<MediaStream | null>(null);
   const joinedRef = useRef(false);
+  const listeners = useRef(new Set<MessageListener>());
   const store = useCallStore;
 
   // The offset is read once, from the first answer, so the timer agrees on both screens.
@@ -82,7 +92,10 @@ export function useLessonCall(lessonId: Id<'lessons'>) {
   useEffect(() => () => leave(), [leave]);
 
   const join = useCallback(
-    async (devices: LocalDevices): Promise<{ ok: true } | { ok: false; code: string }> => {
+    async (
+      devices: LocalDevices,
+      outgoing?: OutgoingTracks,
+    ): Promise<{ ok: true } | { ok: false; code: string }> => {
       if (!room) return { ok: false, code: 'NOT_FOUND' };
       try {
         await joinRoom({ lessonId });
@@ -101,14 +114,22 @@ export function useLessonCall(lessonId: Id<'lessons'>) {
           },
           handlers: {
             onLinkState: (link) => store.getState().set({ link }),
+            onChannelOpen: () =>
+              store.setState((state) => ({ channelOpens: state.channelOpens + 1 })),
             onEvent: (event) => record(event),
             onMessage: (message) => {
+              for (const listener of listeners.current) listener(message);
               const state = store.getState();
               store.setState({ messagesReceived: state.messagesReceived + 1 });
               if (message.type === 'ping' && message.reply) {
                 store.setState({ channelRttMs: Math.max(0, Date.now() - message.at) });
               } else if (message.type === 'state') {
-                store.setState({ recording: message.recording });
+                store.setState({
+                  recording: message.recording,
+                  layout: message.layout,
+                  screenShare: message.screenShare,
+                  studentPen: message.studentPen,
+                });
               }
             },
             onRemoteAudioOnly: (on) => store.getState().set({ remoteAudioOnly: on }),
@@ -117,8 +138,8 @@ export function useLessonCall(lessonId: Id<'lessons'>) {
         });
         peerRef.current = peer;
         await peer.setLocalTracks({
-          video: devices.camera?.getVideoTracks()[0] ?? null,
-          audio: devices.mic?.getAudioTracks()[0] ?? null,
+          video: outgoing ? outgoing.video : (devices.camera?.getVideoTracks()[0] ?? null),
+          audio: outgoing ? outgoing.audio : (devices.mic?.getAudioTracks()[0] ?? null),
         });
         store.getState().set({
           joined: true,
@@ -174,20 +195,21 @@ export function useLessonCall(lessonId: Id<'lessons'>) {
     const sendPing = () => peer.send({ type: 'ping', at: Date.now() });
     sendPing();
     const timer = setInterval(sendPing, PING_EVERY_MS);
-    if (peer.role === 'teacher') {
-      peer.send({
-        type: 'state',
-        layout: 'face',
-        screenShare: false,
-        recording: false,
-        studentPen: false,
-      });
-    }
     return () => {
       monitor.stop();
       clearInterval(timer);
     };
   }, [link, store]);
+
+  // The studio tells the room its state whenever the data channel opens, so a student who joins
+  // late or rejoins sees the layout and the pen switch at once.
+  const channelOpens = useCallStore((s) => s.channelOpens);
+  useEffect(() => {
+    const peer = peerRef.current;
+    if (channelOpens === 0 || !peer || peer.role !== 'teacher') return;
+    const { layout, screenShare, recording, studentPen } = store.getState();
+    peer.send({ type: 'state', layout, screenShare, recording, studentPen });
+  }, [channelOpens, store]);
 
   const setAudioOnly = useCallback(
     (on: boolean) => {
@@ -249,6 +271,23 @@ export function useLessonCall(lessonId: Id<'lessons'>) {
 
   const endLesson = useMutation(api.lessons.endLesson);
 
+  /** Every data channel message the other side sends (slides, strokes, chat, state). */
+  const subscribe = useCallback((listener: MessageListener) => {
+    listeners.current.add(listener);
+    return () => {
+      listeners.current.delete(listener);
+    };
+  }, []);
+
+  const send = useCallback(
+    (message: Parameters<LessonPeer['send']>[0]) => peerRef.current?.send(message) ?? false,
+    [],
+  );
+
+  const setOutgoing = useCallback(async (tracks: Partial<OutgoingTracks>) => {
+    await peerRef.current?.setLocalTracks(tracks);
+  }, []);
+
   return useMemo(
     () => ({
       room,
@@ -266,6 +305,9 @@ export function useLessonCall(lessonId: Id<'lessons'>) {
       endLesson,
       remoteStream,
       localStream,
+      subscribe,
+      send,
+      setOutgoing,
     }),
     [
       room,
@@ -283,6 +325,9 @@ export function useLessonCall(lessonId: Id<'lessons'>) {
       endLesson,
       remoteStream,
       localStream,
+      subscribe,
+      send,
+      setOutgoing,
     ],
   );
 }

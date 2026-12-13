@@ -19,8 +19,14 @@ export default defineConfig(({ mode }) => {
     if (env[name] && !process.env[name]) process.env[name] = env[name];
   }
 
+  // TEST_UI=true (set it in Vercel's environment variables, or in .env.local) shows the testing
+  // buttons; they are always on in `vite dev`. The server refuses them unless the Convex
+  // deployment has TEST_UI=true too.
+  const testUi = mode === 'development' || (process.env.TEST_UI ?? env.TEST_UI) === 'true';
+
   return {
     envDir,
+    define: { __TEST_UI__: JSON.stringify(testUi) },
     server: { port: 3000 },
     resolve: { tsconfigPaths: true },
     plugins: [

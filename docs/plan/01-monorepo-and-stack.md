@@ -109,6 +109,7 @@ Environment variables (names only; never commit values). Each Convex deployment 
 | `CF_TURN_KEY_ID`, `CF_TURN_API_TOKEN` | Cloudflare Realtime TURN key; a Convex action turns them into short-lived ICE credentials | M6 |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | R2 S3 API token scoped to the bucket of this environment, used to presign uploads and multipart parts | M3 (teacher photo, intro video, credentials), M10 |
 | `R2_PUBLIC_MEDIA_BASE` | Base URL of the playback Worker (see below), no trailing slash | M12 |
+| `TEST_UI` | `true` shows the testing buttons ("Start now" on a lesson card: confirms the lesson and moves it to start in 1 minute, and lets the browser studio open for teachers). Set it in the web host (read at build time by `apps/web/vite.config.ts`, always on in `vite dev`) and on the Convex deployment (`lessons.startNowForTesting` refuses without it, or without `DEV_TOOLS=on`). Never on production | M7+ |
 | `DEV_TOOLS` | `on` enables the functions in `convex/devTools.ts` (grant roles, delete users and their ledger rows, R2 probe). Set it on the **dev** deployment only, and never on production; without it every handler throws `DISABLED`. The e2e tests and CI need it on the deployment they use | M1 |
 | `MEDIA_TOKEN_SECRET` | Random secret (32+ bytes) that Convex uses to sign playback tokens and the Worker uses to check them. Same value in both places | M12 |
 

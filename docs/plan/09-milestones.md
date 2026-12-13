@@ -89,6 +89,8 @@ Container check: Playwright with two browser contexts and fake media devices con
 
 ## M7. Program feed and studio UI
 
+**Status: done in the container. See [docs/progress/M7.md](../progress/M7.md).**
+
 - Compositor in a Worker (OffscreenCanvas), sources: slides (pdf.js), webcam, second camera, screen share, placeholder; layout presets + hotkeys; crop/rotate/contrast for cameras.
 - WebAudio mix (mic, system audio, student audio for recording).
 - Slide library (upload PDFs), slide sync over the data channel, annotation (perfect-freehand) with strokes over the data channel, rendered on the student's slide view.

@@ -594,6 +594,7 @@
   },
   "lessons": {
     "title": "{{name}} ile {{language}}",
+    "titleLinked": "<name>{{name}}</name> ile {{language}}",
     "kind": {
       "trial": "Deneme",
       "single": "Tek ders",
@@ -669,6 +670,8 @@
       "FORBIDDEN": "Bunu yapmaya yetkiniz yok.",
       "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
     },
+    "startNow": "1 dakika sonra başlat (test)",
+    "startNowHint": "Yalnızca test için. Öğretmenin yanıtını ve rezerve edilen saati atlar.",
     "joinRoom": "Derse katıl"
   },
   "myTeachers": {
@@ -941,7 +944,9 @@
       "channelRtt": "Veri kanalı gidiş dönüş süresi",
       "messages": "Alınan veri kanalı iletileri",
       "tier": "Görüntü kalitesi adımı",
-      "none": "–"
+      "none": "–",
+      "programFrames": "Program görüntüsü kareleri",
+      "programInk": "Program görüntüsündeki çizimler"
     },
     "link": {
       "idle": "başlamadı",
@@ -964,6 +969,128 @@
       "FORBIDDEN": "Bu ders size ait değil.",
       "NOT_FOUND": "Bu ders yok.",
       "UNKNOWN": "Bir şeyler ters gitti. Tekrar deneyin."
+    },
+    "ink": {
+      "label": "Çizim araçları",
+      "pen": "Kalem",
+      "highlighter": "Fosforlu kalem",
+      "eraser": "Silgi",
+      "thin": "İnce",
+      "thick": "Kalın",
+      "color": "Renk",
+      "undo": "Geri al",
+      "colors": {
+        "red": "Kırmızı",
+        "green": "Yeşil",
+        "black": "Siyah",
+        "orange": "Turuncu",
+        "purple": "Mor"
+      }
+    },
+    "studio": {
+      "program": "Ders görüntüsü",
+      "programNote": "Öğrencinin gördüğü görüntü budur.",
+      "studentCamera": "Öğrenci",
+      "layout": {
+        "label": "Yerleşim",
+        "slides_face": "Slayt ve yüz",
+        "screen_face": "Ekran ve yüz",
+        "notebook_face": "Defter ve yüz",
+        "face_only": "Yalnızca yüz",
+        "side_by_side": "Yan yana",
+        "screen_only": "Yalnızca ekran"
+      },
+      "sources": {
+        "label": "Görüntü kaynakları",
+        "camera2": "İkinci kamera",
+        "startCamera2": "İkinci kamera ekle",
+        "stopCamera2": "İkinci kamerayı kaldır",
+        "share": "Ekranı paylaş",
+        "stopShare": "Paylaşımı durdur",
+        "shareFailed": "Ekran paylaşımı başlatılamadı."
+      },
+      "camera": {
+        "label": "Kamera ayarları",
+        "crop": "Kırp",
+        "rotate": "Döndür",
+        "contrast": "Kontrast",
+        "reset": "Sıfırla",
+        "target": "Kamera",
+        "main": "Ana kamera",
+        "second": "İkinci kamera"
+      },
+      "pen": {
+        "switch": "Öğrenci çizebilsin",
+        "on": "Öğrenci slayt üzerinde çizebilir.",
+        "off": "Öğrenci çizemez.",
+        "hidden": "Ekran paylaşılırken öğrenci çizemez."
+      },
+      "clearPage": "Sayfayı temizle",
+      "clearStudentInk": "Öğrenci çizimlerini temizle",
+      "tabs": {
+        "label": "Stüdyo panelleri",
+        "slides": "Slaytlar",
+        "chat": "Sohbet"
+      },
+      "hotkeys": "1 ile 6 arası tuşlar yerleşimi değiştirir. P öğrencinin çizmesine izin verir. Sol ve sağ oklar sayfayı değiştirir."
+    },
+    "slides": {
+      "library": "Slayt kitaplığı",
+      "upload": "Slayt yükle",
+      "uploadHint": "25 MB'a kadar PDF veya 10 MB'a kadar PNG, JPEG ya da WebP görsel.",
+      "uploading": "Yükleniyor…",
+      "uploadFailed": "Yükleme başarısız oldu. Tekrar deneyin.",
+      "empty": "Henüz slayt yok. Bir PDF yükleyin veya tahta açın.",
+      "open": "Aç",
+      "close": "Kapat",
+      "opened": "Şu an açık",
+      "rename": "Yeniden adlandır",
+      "delete": "Sil",
+      "confirmDelete": "Bu slayt dosyası silinsin mi?",
+      "pages": "{{count}} sayfa",
+      "page": "Sayfa {{page}} / {{count}}",
+      "previous": "Önceki sayfa",
+      "next": "Sonraki sayfa",
+      "boards": "Tahtalar",
+      "newPage": "Yeni sayfa",
+      "board": {
+        "blank": "Boş tahta",
+        "lined": "Çizgili tahta",
+        "squared": "Kareli tahta"
+      },
+      "waiting": "Öğretmeniniz henüz slayt açmadı.",
+      "failed": "Bu slaytlar gösterilemedi.",
+      "loading": "Slaytlar yükleniyor…",
+      "errors": {
+        "UPLOAD_TOO_LARGE": "Bu dosya çok büyük.",
+        "UPLOAD_TYPE": "Bu dosya türüne izin verilmiyor.",
+        "DAILY_LIMIT": "Bugünkü yükleme sınırına ulaştınız.",
+        "LIBRARY_FULL": "Slayt kitaplığınız dolu.",
+        "TOO_MANY_PAGES": "Bu dosyada çok fazla sayfa var.",
+        "UNKNOWN": "Bir şeyler ters gitti. Tekrar deneyin."
+      }
+    },
+    "studentPen": {
+      "allowed": "Öğretmeniniz çizmenize izin verdi. Çizimleriniz mavi.",
+      "label": "Slayt üzerine çiz",
+      "undo": "Son çiziminizi geri alın"
+    },
+    "chat": {
+      "label": "Ders sohbeti",
+      "log": "Sohbet mesajları",
+      "empty": "Henüz mesaj yok.",
+      "you": "Siz",
+      "blocked": "Mesajınızdaki iletişim bilgileri kaldırıldı. Lütfen görüşmeyi videdoo üzerinde sürdürün.",
+      "input": "Mesaj",
+      "placeholder": "Bir mesaj yazın",
+      "send": "Gönder",
+      "errors": {
+        "ROOM_CLOSED": "Oda kapalı.",
+        "INVALID_MESSAGE": "Bu mesaj gönderilemez.",
+        "RATE_LIMIT": "Çok hızlı gönderiyorsunuz. Biraz bekleyin.",
+        "CONTACT_ONLY": "Mesajınız yalnızca iletişim bilgisi içeriyordu.",
+        "UNKNOWN": "Mesaj gönderilemedi."
+      }
     }
   }
 }

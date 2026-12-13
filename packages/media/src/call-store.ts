@@ -25,11 +25,20 @@ export interface CallState {
   /** Data channel round trip, from ping and reply. */
   channelRttMs: number | null;
   messagesReceived: number;
+  /** How many times the data channel has opened; a new value means a (re)joined connection. */
+  channelOpens: number;
   videoFramesDecoded: number;
   audioPacketsReceived: number;
   joined: boolean;
   /** The studio says it is recording (shown to the student). */
   recording: boolean;
+  /** What the studio's `state` message says: the layout preset, screen share and the student pen. */
+  layout: string;
+  screenShare: boolean;
+  studentPen: boolean;
+  /** The studio's own program feed: frames drawn and ink strokes in it (shown in the details). */
+  programFrames: number;
+  programInk: number;
   set: (patch: Partial<Omit<CallState, 'set' | 'reset'>>) => void;
   reset: () => void;
 }
@@ -49,10 +58,16 @@ const initial: Omit<CallState, 'set' | 'reset'> = {
   cameraFailure: null,
   channelRttMs: null,
   messagesReceived: 0,
+  channelOpens: 0,
   videoFramesDecoded: 0,
   audioPacketsReceived: 0,
   joined: false,
   recording: false,
+  layout: 'face_only',
+  screenShare: false,
+  studentPen: false,
+  programFrames: 0,
+  programInk: 0,
 };
 
 export const useCallStore = create<CallState>((set) => ({

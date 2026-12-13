@@ -147,6 +147,10 @@ test.describe('booking', () => {
 
     await page.goto('/app/lessons');
     await expect(page.getByTestId('lesson-status')).toHaveText('Confirmed');
+    // The teacher's name in the lesson title links to the profile.
+    await page.getByTestId('lesson-card').getByRole('link', { name: 'Ada Admin' }).click();
+    await expect(page.getByTestId('teacher-name')).toHaveText('Ada Admin');
+    await page.goBack();
     // Within 24 hours the student cannot cancel; the page says so. (The first free time is soon.)
     await expect(page.getByTestId('cancel')).toHaveCount(0);
     await expect(page.getByText('cannot be cancelled within 24 hours')).toBeVisible();
@@ -155,6 +159,9 @@ test.describe('booking', () => {
     const mine = page.getByTestId('my-teacher');
     await expect(mine).toContainText('Ada Admin');
     await expect(mine).toContainText('1 lesson');
+    await mine.getByRole('heading', { name: 'Ada Admin' }).getByRole('link').click();
+    await expect(page.getByTestId('teacher-name')).toHaveText('Ada Admin');
+    await page.goBack();
     await mine.getByRole('link', { name: 'Book again' }).click();
     await expect(page.getByTestId('teacher-name')).toHaveText('Ada Admin');
 

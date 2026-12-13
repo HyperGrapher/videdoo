@@ -27,13 +27,18 @@ interface AxeOptions {
   exclude?: string[];
 }
 
-/** Fails with the rule id and selectors of every WCAG 2.2 AA violation on the settled page. */
+/** Fails with the rule id, selector, markup and reason of every WCAG 2.2 AA violation on the settled page. */
 export async function noAxeViolations(page: Page, options: AxeOptions = {}) {
   await settleAnimations(page);
   let builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']);
   for (const selector of options.exclude ?? []) builder = builder.exclude(selector);
   const results = await builder.analyze();
   expect(
-    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
+    results.violations.map(
+      (v) =>
+        `${v.id}: ${v.nodes
+          .map((n) => `${n.target.join(' ')} ${n.html.slice(0, 120)} ${n.any[0]?.message ?? ''}`)
+          .join(' | ')}`,
+    ),
   ).toEqual([]);
 }

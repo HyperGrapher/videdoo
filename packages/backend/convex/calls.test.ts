@@ -70,6 +70,33 @@ async function code(promise: Promise<unknown>): Promise<unknown> {
   return 'no error';
 }
 
+describe('lessons.startNowForTesting', () => {
+  it('is refused unless TEST_UI is on', async () => {
+    const s = await setup();
+    vi.stubEnv('DEV_TOOLS', '');
+    expect(
+      await code(s.as.student.mutation(api.lessons.startNowForTesting, { lessonId: s.lessonId })),
+    ).toBe('FORBIDDEN');
+  });
+
+  it('moves a lesson to now so the room opens, for either person but nobody else', async () => {
+    vi.stubEnv('TEST_UI', 'true');
+    const s = await setup();
+    expect(
+      await code(s.as.other.mutation(api.lessons.startNowForTesting, { lessonId: s.lessonId })),
+    ).toBe('FORBIDDEN');
+    at(NOW);
+    await s.as.teacher.mutation(api.lessons.startNowForTesting, { lessonId: s.lessonId });
+    const moved = await s.lesson();
+    expect(moved.status).toBe('confirmed');
+    // The fake clock keeps ticking, so allow a few milliseconds.
+    expect(moved.startsAt - (NOW + MINUTE_MS)).toBeLessThan(1000);
+    expect(moved.endsAt - moved.startsAt).toBe(50 * MINUTE_MS);
+    await s.as.student.mutation(api.lessons.joinRoom, { lessonId: s.lessonId });
+    expect((await s.lesson()).status).toBe('live');
+  });
+});
+
 describe('lessons.joinRoom', () => {
   it('opens 10 minutes before the start and moves the lesson to live', async () => {
     const s = await setup();

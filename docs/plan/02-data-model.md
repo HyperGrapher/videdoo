@@ -124,9 +124,9 @@ See [04](04-credits-and-ledger.md).
 
 ## Content
 
-**slideDecks**: `teacherId`, `title`, `kind`: `pdf` | `image` | `board`, `r2Key?` (PDF or image), `boardPages?`: array of `{ background: blank | lined | squared, imageR2Key? }`, `pageCount`, `createdAt`. Index `by_teacher`.
+**slideDecks**: `teacherId`, `title`, `kind`: `pdf` | `image`, `key` (R2), `contentType`, `size`, `pageCount`, `createdAt`. Index `by_teacher_createdAt`. Boards (blank, lined, squared) are not stored: a board is the deck id `board:<kind>` and a page count in the data channel (saved boards are later, decision L4).
 
-**lessonChat**: `lessonId`, `senderId`, `clientId` (the data-channel `id`, for de-duplication), `text`, `blockedContent`: bool, `createdAt`. Index `by_lesson_createdAt`. The player turns `createdAt − recordings.startedAt` into a jump link (decision G5).
+**lessonChat**: `lessonId`, `authorId`, `clientId` (the data-channel `id`, for de-duplication), `text`, `blockedContent`: bool, `at`. Indexes `by_lesson_at`, `by_lesson_client`. The player turns `at − recordings.startedAt` into a jump link (decision G5).
 
 **notebooks**: `teacherId`, `studentId`, `docId` (prosemirror-sync document id), `createdAt`, `updatedAt`. Index `by_pair`, `by_student`, `by_teacher`.
 

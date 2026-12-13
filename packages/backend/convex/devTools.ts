@@ -182,9 +182,19 @@ async function purgeWalletLedger(ctx: MutationCtx, userId: Id<'users'>) {
       .withIndex('by_lesson', (q) => q.eq('lessonId', lesson._id))
       .collect();
     for (const row of events) await ctx.db.delete(row._id);
+    const chat = await ctx.db
+      .query('lessonChat')
+      .withIndex('by_lesson_at', (q) => q.eq('lessonId', lesson._id))
+      .collect();
+    for (const row of chat) await ctx.db.delete(row._id);
     await ctx.db.delete(lesson._id);
   }
   for (const pkg of packages) await ctx.db.delete(pkg._id);
+  const decks = await ctx.db
+    .query('slideDecks')
+    .withIndex('by_teacher_createdAt', (q) => q.eq('teacherId', userId))
+    .collect();
+  for (const row of decks) await ctx.db.delete(row._id);
   const notices = await ctx.db
     .query('notifications')
     .withIndex('by_user_createdAt', (q) => q.eq('userId', userId))

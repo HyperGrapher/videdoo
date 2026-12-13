@@ -56,6 +56,11 @@ test.describe('messages', () => {
     await expect(page).toHaveURL(/\/app\/messages\?c=/);
     await expect(thread(page)).toContainText('Conversation with Ada Admin');
     await expect(thread(page)).toContainText('Until your first paid lesson together');
+    // "View profile" opens the teacher's public profile (it links to the profile, not the user).
+    await thread(page).getByRole('link', { name: 'View profile' }).click();
+    await expect(page.getByTestId('teacher-name')).toHaveText('Ada Admin');
+    await page.goBack();
+    await expect(thread(page)).toBeVisible();
 
     await writeMessage(page, 'Hello Ada, I want to practise travel talk');
     await expect(thread(page).getByRole('log')).toContainText('Hello Ada');
