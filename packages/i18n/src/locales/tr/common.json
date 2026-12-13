@@ -345,7 +345,9 @@
       "note": "Takvim uygulamaları değişiklikleri kendi takvimine göre kontrol eder; Google birkaç saat sürebilir. Hızlı bildirim için e-postalar devam eder."
     },
     "teachingTitle": "Öğretme",
-    "teachingBody": "Fiyatların ve haftalık saatlerin kendi sayfalarında."
+    "teachingBody": "Fiyatların ve haftalık saatlerin kendi sayfalarında.",
+    "aboutTitle": "Hakkında",
+    "serviceStatus": "Hizmet durumu"
   },
   "learning": {
     "language": "Dil",

@@ -6,6 +6,7 @@ import { LearningProfileForm } from './learning-profile-form';
 import { PreferencesForm } from './preferences-form';
 import { RouterLink } from './router-link';
 import { CalendarFeedCard, EmailNotificationsCard } from './settings-notifications';
+import { ServiceStatus } from './health-card';
 
 /**
  * The settings page of both modes (design spec §8.11 and §9.9): learning mode shows the learning
@@ -88,6 +89,17 @@ export function SettingsPage({ mode }: { mode: 'student' | 'teacher' }) {
           </CardContent>
         </Card>
       )}
+      <Card data-testid="settings-about">
+        <CardHeader>
+          <CardTitle>
+            <h2>{t('settings.aboutTitle')}</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="text-sm text-muted-foreground">{t('settings.serviceStatus')}</span>
+          <ServiceStatus />
+        </CardContent>
+      </Card>
     </>
   );
 }

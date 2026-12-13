@@ -345,7 +345,9 @@
       "note": "Calendar apps check for changes on their own schedule; Google can take several hours. The e-mails stay the quick notice."
     },
     "teachingTitle": "Teaching",
-    "teachingBody": "Your prices and weekly hours have their own pages."
+    "teachingBody": "Your prices and weekly hours have their own pages.",
+    "aboutTitle": "About",
+    "serviceStatus": "Service status"
   },
   "learning": {
     "language": "Language",

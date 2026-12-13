@@ -14,12 +14,13 @@ test.describe('student', () => {
     await convexRun('devTools:deleteUser', { clerkId: process.env['E2E_STUDENT_ID'] });
   });
 
-  test('signs in, lands on /app and sees the greeting, the Convex result and the nav', async ({
+  test('signs in, lands on /app and sees the greeting and the nav; Settings shows the service status', async ({
     page,
   }) => {
     await signInAs(page, 'student');
     await expect(page.getByRole('heading', { level: 1, name: /^Hello, / })).toBeVisible();
-    await expect(page.getByTestId('health-result')).toContainText('Convex is reachable');
+    // The backend check moved from the home page to Settings → About (design spec §8.1).
+    await expect(page.getByTestId('health-result')).toHaveCount(0);
     // Top tabs (design spec §6.1): Settings, Wallet and Messages are not tabs any more.
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
     await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
@@ -35,7 +36,10 @@ test.describe('student', () => {
     await page.getByRole('button', { name: 'Account menu' }).click();
     await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeVisible();
     await expect(page.getByTestId('account-balance-row')).toContainText('Wallet');
-    await page.keyboard.press('Escape');
+    await page.getByRole('menuitem', { name: 'Settings' }).click();
+    await expect(page.getByTestId('settings-about').getByTestId('health-result')).toContainText(
+      'Convex is reachable',
+    );
   });
 
   test('has no teacher or admin access, enforced by the server', async ({ page }) => {
