@@ -18,7 +18,7 @@ test.describe('student', () => {
     page,
   }) => {
     await signInAs(page, 'student');
-    await expect(page.getByRole('heading', { level: 1, name: /^Hello, / })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), / })).toBeVisible();
     // The backend check moved from the home page to Settings → About (design spec §8.1).
     await expect(page.getByTestId('health-result')).toHaveCount(0);
     // Top tabs (design spec §6.1): Settings, Wallet and Messages are not tabs any more.
@@ -117,9 +117,15 @@ test.describe('student', () => {
   });
 
   test.describe('layout', () => {
-    test('no empty side-panel landmark while the right rail has no panels', async ({ page }) => {
+    test('home has the side panels; a page without a rail has no empty landmark', async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
       await signInAs(page, 'student');
+      const rail = page.getByRole('complementary', { name: 'Side panels' });
+      await expect(rail.getByRole('heading', { name: 'Wallet' })).toBeVisible();
+      await expect(rail.getByRole('heading', { name: 'My teachers' })).toBeVisible();
+      await page.goto('/app/settings');
       await expect(page.getByRole('main')).toBeVisible();
       await expect(page.getByRole('complementary')).toHaveCount(0);
     });

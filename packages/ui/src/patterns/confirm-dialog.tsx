@@ -28,6 +28,7 @@ export function ConfirmDialog({
   tone = 'destructive',
   onConfirm,
   children,
+  confirmTestId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -39,6 +40,8 @@ export function ConfirmDialog({
   tone?: 'destructive' | 'brand';
   onConfirm: () => void | Promise<void>;
   children?: React.ReactNode;
+  /** `data-testid` of the main button. */
+  confirmTestId?: string;
 }) {
   const { t } = useTranslation('common');
   const [pending, setPending] = useState(false);
@@ -77,6 +80,7 @@ export function ConfirmDialog({
             variant={tone === 'destructive' ? 'destructive' : 'brand'}
             disabled={pending}
             aria-busy={pending || undefined}
+            data-testid={confirmTestId}
             onClick={() => void confirm()}
           >
             {pending ? t('patterns.confirm.working') : confirmLabel}

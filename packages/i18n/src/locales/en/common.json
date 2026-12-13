@@ -1879,5 +1879,108 @@
       "cancel": "Cancel",
       "working": "Working…"
     }
+  },
+  "home": {
+    "greeting": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
+    },
+    "today": "{{date}} · times in {{zone}}",
+    "day": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "yesterday": "Yesterday"
+    },
+    "learningPromptBody": "Add the languages you are learning and your level so teachers can prepare.",
+    "skipPrompt": "Hide this suggestion",
+    "firstTrial": {
+      "title": "Book your first trial",
+      "body": "A short, low-cost lesson to meet a teacher before you commit.",
+      "browse": "Browse teachers",
+      "none": "No teachers offer a trial right now. Browse all teachers instead.",
+      "book": "View",
+      "bookWith": "View {{name}}"
+    },
+    "next": {
+      "eyebrow": "Next lesson",
+      "startsIn": "Starts in {{time}}",
+      "testDevices": "Test camera and mic",
+      "joinOpens": "The room opens at {{time}}, 10 minutes before the start."
+    },
+    "attention": {
+      "title": "Needs your attention",
+      "confirm": "Confirm your lesson and rate it",
+      "proposal": "Your teacher proposed a new time",
+      "request": "Waiting for the teacher to answer",
+      "issue": "A problem report is open",
+      "recording": "A recording is ready to watch",
+      "package": "A package ends soon",
+      "packageDetail": "Lessons left, valid until {{date}}",
+      "deadline": {
+        "confirm": "Confirms itself in {{time}}",
+        "proposal": "Answer within {{time}}",
+        "request": "Expires in {{time}}",
+        "issue": "{{time}}",
+        "recording": "Deleted in {{time}}",
+        "package": "Ends in {{time}}"
+      },
+      "action": {
+        "confirm": "Confirm",
+        "proposal": "Review",
+        "request": "View",
+        "issue": "Open",
+        "recording": "Watch",
+        "package": "View"
+      }
+    },
+    "upcoming": {
+      "title": "Upcoming lessons",
+      "zone": "Times in {{zone}}",
+      "all": "All lessons",
+      "emptyTitle": "No lessons booked",
+      "emptyBody": "Book a lesson and it will show here.",
+      "find": "Find a teacher"
+    },
+    "wallet": {
+      "held": "{{credits}} held for booked lessons"
+    },
+    "teachers": {
+      "bookAgainWith": "Book again with {{name}}"
+    },
+    "learning": {
+      "title": "Learning profile",
+      "edit": "Edit",
+      "empty": "No languages yet."
+    },
+    "calendar": {
+      "title": "Calendar",
+      "body": "Add your lessons to Google Calendar, Outlook or Apple Calendar.",
+      "action": "Set up calendar feed"
+    }
+  },
+  "states": {
+    "cardErrorTitle": "This part could not load",
+    "cardErrorBody": "The rest of the page still works. Try again."
+  },
+  "lessonsPage": {
+    "cancel": {
+      "title": "Cancel the lesson? {{refund}}",
+      "titleRequest": "Withdraw the request? {{refund}}",
+      "refundCredits": "{{credits}} come back to your wallet.",
+      "refundPackage": "The lesson goes back to your package.",
+      "done": "Lesson cancelled",
+      "doneRequest": "Request withdrawn"
+    },
+    "reschedule": {
+      "title": "Propose another time",
+      "sent": "Proposal sent to your teacher"
+    },
+    "moreActions": "More actions for {{lesson}}",
+    "menu": {
+      "reschedule": "Reschedule",
+      "message": "Message teacher",
+      "calendar": "Add to calendar"
+    }
   }
 }

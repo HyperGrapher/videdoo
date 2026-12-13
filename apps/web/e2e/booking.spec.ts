@@ -176,7 +176,9 @@ test.describe('booking', () => {
     await expect(teacher.page.getByTestId('lesson-status')).toHaveText('Cancelled by teacher');
     await page.goto('/app');
     await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 50 credits');
-    await expect(page.getByTestId('notifications-card')).toContainText('cancelled the lesson');
+    await page.getByTestId('notifications-bell').click();
+    await expect(page.getByRole('menuitem', { name: /cancelled the lesson/ })).toBeVisible();
+    await page.keyboard.press('Escape');
     await teacher.context.close();
   });
 

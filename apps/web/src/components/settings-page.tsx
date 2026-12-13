@@ -38,7 +38,7 @@ export function SettingsPage({ mode }: { mode: 'student' | 'teacher' }) {
         </CardContent>
       </Card>
       {mode === 'student' ? (
-        <Card>
+        <Card id="learning" className="scroll-mt-20">
           <CardHeader>
             <CardTitle>
               <h2>{t('settings.learningTitle')}</h2>

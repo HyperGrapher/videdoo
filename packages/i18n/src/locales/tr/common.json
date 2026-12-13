@@ -1879,5 +1879,108 @@
       "cancel": "Vazgeç",
       "working": "İşleniyor…"
     }
+  },
+  "home": {
+    "greeting": {
+      "morning": "Günaydın, {{name}}",
+      "afternoon": "İyi günler, {{name}}",
+      "evening": "İyi akşamlar, {{name}}"
+    },
+    "today": "{{date}} · saatler {{zone}} saatine göre",
+    "day": {
+      "today": "Bugün",
+      "tomorrow": "Yarın",
+      "yesterday": "Dün"
+    },
+    "learningPromptBody": "Öğretmenlerin hazırlanabilmesi için öğrendiğin dilleri ve seviyeni ekle.",
+    "skipPrompt": "Bu öneriyi gizle",
+    "firstTrial": {
+      "title": "İlk deneme dersini ayırt",
+      "body": "Karar vermeden önce bir öğretmenle tanışmak için kısa ve uygun fiyatlı bir ders.",
+      "browse": "Öğretmenlere göz at",
+      "none": "Şu anda deneme dersi sunan öğretmen yok. Tüm öğretmenlere göz at.",
+      "book": "Görüntüle",
+      "bookWith": "{{name}} profilini görüntüle"
+    },
+    "next": {
+      "eyebrow": "Sıradaki ders",
+      "startsIn": "{{time}} sonra başlıyor",
+      "testDevices": "Kamera ve mikrofonu dene",
+      "joinOpens": "Oda {{time}} saatinde, başlangıçtan 10 dakika önce açılır."
+    },
+    "attention": {
+      "title": "İlgilenmen gerekenler",
+      "confirm": "Dersini onayla ve puanla",
+      "proposal": "Öğretmenin yeni bir saat önerdi",
+      "request": "Öğretmenin yanıtı bekleniyor",
+      "issue": "Açık bir sorun bildirimi var",
+      "recording": "Bir kayıt izlenmeye hazır",
+      "package": "Bir paketin süresi yakında doluyor",
+      "packageDetail": "Kalan dersler, {{date}} tarihine kadar geçerli",
+      "deadline": {
+        "confirm": "{{time}} sonra kendiliğinden onaylanır",
+        "proposal": "{{time}} içinde yanıtla",
+        "request": "{{time}} sonra sona erer",
+        "issue": "{{time}}",
+        "recording": "{{time}} sonra silinir",
+        "package": "{{time}} sonra biter"
+      },
+      "action": {
+        "confirm": "Onayla",
+        "proposal": "İncele",
+        "request": "Görüntüle",
+        "issue": "Aç",
+        "recording": "İzle",
+        "package": "Görüntüle"
+      }
+    },
+    "upcoming": {
+      "title": "Yaklaşan dersler",
+      "zone": "Saatler {{zone}} saatine göre",
+      "all": "Tüm dersler",
+      "emptyTitle": "Ayrılmış ders yok",
+      "emptyBody": "Bir ders ayırt, burada görünsün.",
+      "find": "Öğretmen bul"
+    },
+    "wallet": {
+      "held": "{{credits}} ayrılmış dersler için bekletiliyor"
+    },
+    "teachers": {
+      "bookAgainWith": "{{name}} ile yeniden ders ayırt"
+    },
+    "learning": {
+      "title": "Öğrenme profili",
+      "edit": "Düzenle",
+      "empty": "Henüz dil eklenmedi."
+    },
+    "calendar": {
+      "title": "Takvim",
+      "body": "Derslerini Google Takvim, Outlook veya Apple Takvim’e ekle.",
+      "action": "Takvim beslemesini kur"
+    }
+  },
+  "states": {
+    "cardErrorTitle": "Bu bölüm yüklenemedi",
+    "cardErrorBody": "Sayfanın geri kalanı çalışıyor. Yeniden dene."
+  },
+  "lessonsPage": {
+    "cancel": {
+      "title": "Ders iptal edilsin mi? {{refund}}",
+      "titleRequest": "İstek geri çekilsin mi? {{refund}}",
+      "refundCredits": "{{credits}} cüzdanına geri döner.",
+      "refundPackage": "Ders paketine geri döner.",
+      "done": "Ders iptal edildi",
+      "doneRequest": "İstek geri çekildi"
+    },
+    "reschedule": {
+      "title": "Başka bir saat öner",
+      "sent": "Öneri öğretmenine gönderildi"
+    },
+    "moreActions": "{{lesson}} için diğer işlemler",
+    "menu": {
+      "reschedule": "Yeniden planla",
+      "message": "Öğretmene mesaj gönder",
+      "calendar": "Takvime ekle"
+    }
   }
 }
