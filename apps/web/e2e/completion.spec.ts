@@ -65,6 +65,8 @@ async function choose(page: Page, id: string, option: string) {
 }
 
 const card = (page: Page) => page.getByTestId('lesson-card').first();
+/** The status on the student's page of a finished lesson. */
+const pageStatus = (page: Page) => page.getByTestId('lesson-page-status');
 
 test.describe('after the lesson', () => {
   test.setTimeout(240_000);
@@ -77,8 +79,8 @@ test.describe('after the lesson', () => {
     page,
   }) => {
     const lessonId = await seedLesson();
-    await signInAs(page, 'student', '/app/lessons');
-    await expect(card(page)).toHaveAttribute('data-status', 'awaiting_confirmation');
+    await signInAs(page, 'student', `/lesson/${lessonId}`);
+    await expect(pageStatus(page)).toHaveAttribute('data-status', 'awaiting_confirmation');
     await expect(page.getByTestId('confirm-panel')).toBeVisible();
     await noAxeViolations(page);
     await chooseTheme(page, 'Dark');
@@ -87,7 +89,7 @@ test.describe('after the lesson', () => {
 
     await page.getByTestId('star-5').check({ force: true });
     await page.getByTestId('confirm-lesson').click();
-    await expect(card(page)).toHaveAttribute('data-status', 'completed');
+    await expect(pageStatus(page)).toHaveAttribute('data-status', 'completed');
     // 20 credits: 420 fee, 100 held back until the recording is in, 1480 to the teacher.
     expect(await money(lessonId)).toMatchObject({
       status: 'completed',
@@ -109,7 +111,7 @@ test.describe('after the lesson', () => {
     baseURL,
   }) => {
     const lessonId = await seedLesson();
-    await signInAs(page, 'student', '/app/lessons');
+    await signInAs(page, 'student', `/lesson/${lessonId}`);
     await page.getByTestId('report-problem').click();
     await expect(page.getByTestId('issue-form')).toBeVisible();
     await noAxeViolations(page);
@@ -117,7 +119,7 @@ test.describe('after the lesson', () => {
       .getByLabel('Note (optional)')
       .fill('The sound kept breaking up. Call me on +90 555 123 45 67');
     await page.getByTestId('issue-submit').click();
-    await expect(card(page)).toHaveAttribute('data-status', 'in_issue');
+    await expect(pageStatus(page)).toHaveAttribute('data-status', 'in_issue');
     await expect(page.getByTestId('issue-proposal')).toContainText(
       'Refund part of the price (50%)',
     );
@@ -143,7 +145,7 @@ test.describe('after the lesson', () => {
       holdback: 50,
       balanced: true,
     });
-    await expect(card(page)).toHaveAttribute('data-status', 'resolved');
+    await expect(pageStatus(page)).toHaveAttribute('data-status', 'resolved');
     await expect(page.getByTestId('issue-resolution')).toContainText('agreed by both');
   });
 
@@ -153,10 +155,10 @@ test.describe('after the lesson', () => {
     baseURL,
   }) => {
     const lessonId = await seedLesson();
-    await signInAs(page, 'student', '/app/lessons');
+    await signInAs(page, 'student', `/lesson/${lessonId}`);
     await page.getByTestId('report-problem').click();
     await page.getByTestId('issue-submit').click();
-    await expect(card(page)).toHaveAttribute('data-status', 'in_issue');
+    await expect(pageStatus(page)).toHaveAttribute('data-status', 'in_issue');
 
     const teacherContext = await browser.newContext({ baseURL });
     const teacher = await teacherContext.newPage();

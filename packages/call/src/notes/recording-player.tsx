@@ -15,6 +15,8 @@ export interface RecordingPlayerProps {
   durationSec: number | null;
   /** The chat's time links drive the video through this. */
   videoRef: RefObject<HTMLVideoElement | null>;
+  /** Seconds in the video where a chat message was sent; drawn as ticks on the timeline. */
+  marks?: number[];
 }
 
 /**
@@ -29,6 +31,7 @@ export function RecordingPlayer({
   viewerName,
   durationSec,
   videoRef,
+  marks = [],
 }: RecordingPlayerProps) {
   const { t } = useTranslation('common');
   const boxRef = useRef<HTMLDivElement>(null);
@@ -110,21 +113,36 @@ export function RecordingPlayer({
           <label htmlFor={seekId} className="sr-only">
             {t('record.player.seek')}
           </label>
-          <input
-            id={seekId}
-            type="range"
-            min={0}
-            max={Math.max(1, Math.floor(shown))}
-            step={1}
-            value={Math.min(Math.floor(position), Math.max(1, Math.floor(shown)))}
-            onChange={(event) => {
-              const el = video();
-              if (el) el.currentTime = Number(event.target.value);
-            }}
-            aria-valuetext={`${formatClock(position * 1000)} / ${formatClock(shown * 1000)}`}
-            className="min-w-24 flex-1 accent-primary"
-            data-testid="player-seek"
-          />
+          <span className="relative flex min-w-24 flex-1 items-center">
+            <input
+              id={seekId}
+              type="range"
+              min={0}
+              max={Math.max(1, Math.floor(shown))}
+              step={1}
+              value={Math.min(Math.floor(position), Math.max(1, Math.floor(shown)))}
+              onChange={(event) => {
+                const el = video();
+                if (el) el.currentTime = Number(event.target.value);
+              }}
+              aria-valuetext={`${formatClock(position * 1000)} / ${formatClock(shown * 1000)}`}
+              className="w-full accent-primary"
+              data-testid="player-seek"
+            />
+            {shown > 0
+              ? marks
+                  .filter((second) => second >= 0 && second <= shown)
+                  .map((second, index) => (
+                    <span
+                      key={`${second}-${index}`}
+                      aria-hidden="true"
+                      data-testid="chat-mark"
+                      className="pointer-events-none absolute -top-1 h-1.5 w-0.5 -translate-x-1/2 rounded-full bg-brand"
+                      style={{ left: `${(second / shown) * 100}%` }}
+                    />
+                  ))
+              : null}
+          </span>
           <span className="text-xs text-muted-foreground tabular-nums" data-testid="player-time">
             {formatClock(position * 1000)} / {formatClock(shown * 1000)}
           </span>

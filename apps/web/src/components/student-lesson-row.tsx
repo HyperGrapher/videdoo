@@ -37,7 +37,9 @@ export function StudentLessonRow({ lesson, now }: { lesson: StudentLesson; now: 
   const policy = money.policy?.booking ?? DEFAULT_BOOKING_POLICY;
   const proposal = lesson.proposal && lesson.proposal.expiresAt > now ? lesson.proposal : null;
   const cannotCancelYet =
-    lesson.status === 'confirmed' && lesson.startsAt > now && !canStudentCancel(lesson, now, policy);
+    lesson.status === 'confirmed' &&
+    lesson.startsAt > now &&
+    !canStudentCancel(lesson, now, policy);
 
   const run = (action: () => Promise<unknown>) => {
     setBusy(true);
@@ -55,7 +57,10 @@ export function StudentLessonRow({ lesson, now }: { lesson: StudentLesson; now: 
     primary = (
       <RouterLink
         href={`/lesson/${lesson._id}`}
-        className={cn(buttonVariants({ variant: 'brand', size: 'sm' }), 'animate-glow motion-reduce:animate-none')}
+        className={cn(
+          buttonVariants({ variant: 'brand', size: 'sm' }),
+          'animate-glow motion-reduce:animate-none',
+        )}
         data-testid="join-room"
       >
         <VideoIcon aria-hidden="true" />
@@ -135,10 +140,13 @@ export function StudentLessonRow({ lesson, now }: { lesson: StudentLesson; now: 
           data-testid="lesson-proposal"
         >
           <p>
-            {t(proposal.by === 'teacher' ? 'lessons.proposalFromOther' : 'lessons.proposalFromYou', {
-              name: lesson.teacherName,
-              time: money.dateTime(proposal.startsAt),
-            })}
+            {t(
+              proposal.by === 'teacher' ? 'lessons.proposalFromOther' : 'lessons.proposalFromYou',
+              {
+                name: lesson.teacherName,
+                time: money.dateTime(proposal.startsAt),
+              },
+            )}
           </p>
           <p className="text-muted-foreground">
             {t('lessons.proposalUntil', { time: money.dateTime(proposal.expiresAt) })}
@@ -168,7 +176,8 @@ export function StudentLessonRow({ lesson, now }: { lesson: StudentLesson; now: 
         </div>
       ) : null}
 
-      {primary || (__TEST_UI__ && (lesson.status === 'requested' || lesson.status === 'confirmed')) ? (
+      {primary ||
+      (__TEST_UI__ && (lesson.status === 'requested' || lesson.status === 'confirmed')) ? (
         <div className="ml-15 flex flex-wrap items-center gap-2">
           {primary}
           {__TEST_UI__ && (lesson.status === 'requested' || lesson.status === 'confirmed') ? (

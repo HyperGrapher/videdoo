@@ -149,7 +149,9 @@ export function CancelLessonDialog({
         setError(null);
         try {
           await cancel({ lessonId: lesson._id as Id<'lessons'>, reason });
-          toast({ title: t(request ? 'lessonsPage.cancel.doneRequest' : 'lessonsPage.cancel.done') });
+          toast({
+            title: t(request ? 'lessonsPage.cancel.doneRequest' : 'lessonsPage.cancel.done'),
+          });
         } catch (failure) {
           const code = errorCode(failure) ?? 'UNKNOWN';
           setError(t(`lessons.errors.${code}`, { defaultValue: t('lessons.errors.UNKNOWN') }));
@@ -283,9 +285,11 @@ export function LessonMenu({ lesson, now }: { lesson: StudentLesson; now: number
   const policy = money.policy?.booking ?? DEFAULT_BOOKING_POLICY;
   const proposalOpen = lesson.proposal !== undefined && lesson.proposal.expiresAt > now;
   const canCancel = canStudentCancel(lesson, now, policy);
-  const canMove = canProposeTime(lesson, now, policy) && lesson.status === 'confirmed' && !proposalOpen;
+  const canMove =
+    canProposeTime(lesson, now, policy) && lesson.status === 'confirmed' && !proposalOpen;
   const canReport = lesson.status === 'awaiting_confirmation';
-  const inCalendar = (lesson.status === 'confirmed' || lesson.status === 'requested') && lesson.endsAt > now;
+  const inCalendar =
+    (lesson.status === 'confirmed' || lesson.status === 'requested') && lesson.endsAt > now;
   const title = text.title(lesson);
 
   return (

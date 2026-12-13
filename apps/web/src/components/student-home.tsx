@@ -45,7 +45,13 @@ import {
   relativeDay,
 } from '~/lib/student-lessons';
 import { RouterLink } from './router-link';
-import { DateBlock, LessonMenu, useLessonText, useTimeRange, useTimeZone } from './student-lesson-parts';
+import {
+  DateBlock,
+  LessonMenu,
+  useLessonText,
+  useTimeRange,
+  useTimeZone,
+} from './student-lesson-parts';
 
 const linkClass = 'font-medium text-brand-soft-foreground underline-offset-4 hover:underline';
 
@@ -81,7 +87,10 @@ export function LearningPrompt() {
         <p className="text-sm text-muted-foreground">{t('home.learningPromptBody')}</p>
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <RouterLink href="/app/welcome" className={buttonVariants({ variant: 'brand', size: 'sm' })}>
+        <RouterLink
+          href="/app/welcome"
+          className={buttonVariants({ variant: 'brand', size: 'sm' })}
+        >
           {t('app.welcomeLink')}
         </RouterLink>
         <Button
@@ -133,7 +142,11 @@ export function FirstTrialCard() {
             {picks.map((teacher) => (
               <li key={teacher._id}>
                 <PersonRow
-                  person={{ id: teacher._id, name: teacher.displayName, imageUrl: teacher.photoUrl }}
+                  person={{
+                    id: teacher._id,
+                    name: teacher.displayName,
+                    imageUrl: teacher.photoUrl,
+                  }}
                   meta={teacher.teachingLanguages.map((entry) => names(entry.code)).join(', ')}
                   trailing={
                     <RouterLink
@@ -204,7 +217,10 @@ export function NextLessonHero({ lesson, now }: { lesson: StudentLesson; now: nu
         {open ? (
           <RouterLink
             href={`/lesson/${lesson._id}`}
-            className={cn(buttonVariants({ variant: 'brand' }), 'animate-glow motion-reduce:animate-none')}
+            className={cn(
+              buttonVariants({ variant: 'brand' }),
+              'animate-glow motion-reduce:animate-none',
+            )}
             data-testid="join-room"
           >
             <VideoIcon aria-hidden="true" />

@@ -1399,7 +1399,8 @@
       "FORBIDDEN": "Bu deftere ekleme yapamazsınız.",
       "NOTEBOOK_SHAPE": "Hiçbir şey eklenmedi: defterin bölümleri değiştirilmiş. Elle yazın.",
       "TEXT_TOO_LONG": "Bu metin eklenemeyecek kadar uzun. Daha azını seçin."
-    }
+    },
+    "editableFor": "{{time}} daha düzenlenebilir"
   },
   "notebooks": {
     "title": "Defterler",
@@ -1996,5 +1997,13 @@
       "cancelled": "İptal edilen ders yok"
     },
     "confirmAndRate": "Onayla ve puanla"
+  },
+  "lessonPage": {
+    "breadcrumb": "Dersler",
+    "confirmTitle": "Ders nasıldı?",
+    "afterTitle": "Puanın",
+    "issueTitle": "Sorun bildirimi",
+    "rail": "Ders",
+    "breadcrumbLabel": "Konum"
   }
 }

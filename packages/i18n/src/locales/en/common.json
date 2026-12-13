@@ -1399,7 +1399,8 @@
       "FORBIDDEN": "You cannot add to this notebook.",
       "NOTEBOOK_SHAPE": "Nothing was added: the notebook's sections were changed. Type it into the notebook by hand.",
       "TEXT_TOO_LONG": "That text is too long to add. Select less."
-    }
+    },
+    "editableFor": "Editable for {{time}}"
   },
   "notebooks": {
     "title": "Notebooks",
@@ -1996,5 +1997,13 @@
       "cancelled": "No cancelled lessons"
     },
     "confirmAndRate": "Confirm and rate"
+  },
+  "lessonPage": {
+    "breadcrumb": "Lessons",
+    "confirmTitle": "How was the lesson?",
+    "afterTitle": "Your rating",
+    "issueTitle": "Problem report",
+    "rail": "Lesson",
+    "breadcrumbLabel": "Breadcrumb"
   }
 }
