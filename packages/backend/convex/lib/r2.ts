@@ -25,7 +25,7 @@ export function r2Config(env: Record<string, string | undefined> = process.env):
   };
 }
 
-function objectUrl(config: R2Config, key: string): URL {
+export function objectUrl(config: R2Config, key: string): URL {
   // `new URL` resolves `..` and `.` segments before signing, which would sign another object.
   if (key.split('/').some((segment) => segment === '' || segment === '.' || segment === '..')) {
     throw new Error('Invalid R2 key');
@@ -43,7 +43,7 @@ export function amzDate(ms: number): string {
 }
 
 export interface PresignOptions {
-  method: 'GET' | 'PUT' | 'DELETE';
+  method: 'GET' | 'PUT' | 'DELETE' | 'POST' | 'HEAD';
   /** Seconds the URL stays valid (at most 7 days). */
   expiresSeconds: number;
   /**
@@ -54,6 +54,8 @@ export interface PresignOptions {
   bucketSeconds?: number;
   /** Headers the caller must send unchanged (Content-Type, Content-Length for uploads). */
   headers?: Record<string, string>;
+  /** Query parameters that are signed with the URL (multipart: `uploadId`, `partNumber`). */
+  query?: Record<string, string>;
   now?: number;
 }
 
@@ -73,6 +75,8 @@ export async function presign(
     region: 'auto',
   });
   const url = objectUrl(config, key);
+  for (const [name, value] of Object.entries(options.query ?? {}))
+    url.searchParams.set(name, value);
   url.searchParams.set('X-Amz-Expires', String(options.expiresSeconds));
   const signed = await client.sign(url, {
     method: options.method,

@@ -454,6 +454,23 @@ describe('closing the room', () => {
     expect(lesson.autoConfirmAt).toBe(END + 72 * HOUR_MS);
   });
 
+  it('gives a held lesson a recording due 24 hours after its end, and none for a no-show', async () => {
+    const held = await setup();
+    await liveWithPings(held, 10);
+    at(END + 5 * MINUTE_MS);
+    await held.t.mutation(internal.lessons.closeDueRooms, {});
+    const rows = await held.t.run(async (ctx) => await ctx.db.query('recordings').collect());
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ status: 'pending', dueAt: END + 24 * HOUR_MS, late: false });
+
+    const noShow = await setup();
+    at(END + 5 * MINUTE_MS);
+    await noShow.t.mutation(internal.lessons.closeDueRooms, {});
+    expect(await noShow.t.run(async (ctx) => await ctx.db.query('recordings').collect())).toEqual(
+      [],
+    );
+  });
+
   it('does not count a lesson both joined only in over-time as verified', async () => {
     const s = await setup();
     at(END + 1 * MINUTE_MS);

@@ -938,7 +938,10 @@
       "lesson_reminder": "Hatırlatma: {{name}} ile dersiniz {{time}} tarihinde.",
       "package_expiring": "Ders paketiniz {{days}} gün sonra bitiyor.",
       "package_expired": "Ders paketiniz sona erdi. Kullanılmayan krediler cüzdanınıza döndü.",
-      "new_message": "{{name}} size mesaj gönderdi."
+      "new_message": "{{name}} size mesaj gönderdi.",
+      "recording_ready": "{{name}} ile dersinizin kaydı izlemeye hazır.",
+      "recording_due": "{{name}} ile dersin kaydını yükleyin: {{hours}} saat kaldı.",
+      "recording_missed": "{{name}} ile dersin kaydı zamanında yüklenmedi. %5 teminat ödenmedi."
     }
   },
   "email": {
@@ -964,7 +967,8 @@
       "lesson_rescheduled": "Ders saati değişti",
       "lesson_reminder": "Hatırlatma: {{name}} ile ders",
       "package_expiring": "Ders paketiniz bitmek üzere",
-      "package_expired": "Ders paketiniz sona erdi"
+      "package_expired": "Ders paketiniz sona erdi",
+      "recording_due": "Ders kaydınızı yükleyin"
     }
   },
   "messages": {

@@ -64,6 +64,7 @@ export function NotificationsBell() {
                   name: row.data?.name ?? '',
                   time: row.data?.startsAt ? money.dateTime(row.data.startsAt) : '',
                   days: row.data?.days ?? 0,
+                  hours: row.data?.hours ?? 0,
                 })}
               </span>
             </DropdownMenuItem>

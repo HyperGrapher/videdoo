@@ -18,6 +18,7 @@ const EMAIL_KINDS = new Set<NotificationKind>([
   'lesson_reminder',
   'package_expiring',
   'package_expired',
+  'recording_due',
 ]);
 
 export function kindSendsEmail(kind: NotificationKind): boolean {
@@ -108,7 +109,7 @@ export function messagesFor(language: 'en' | 'tr') {
 export function notificationText(
   language: 'en' | 'tr',
   kind: NotificationKind,
-  values: { name: string; time: string; days: number },
+  values: { name: string; time: string; days: number; hours?: number },
 ): string {
   return interpolate(MESSAGES[language].notifications.kinds[kind], values);
 }

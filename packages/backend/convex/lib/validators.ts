@@ -249,6 +249,9 @@ export const notificationKindValidator = v.union(
   v.literal('package_expiring'),
   v.literal('package_expired'),
   v.literal('new_message'),
+  v.literal('recording_ready'),
+  v.literal('recording_due'),
+  v.literal('recording_missed'),
 );
 
 export const reportContextValidator = v.union(

@@ -938,7 +938,10 @@
       "lesson_reminder": "Reminder: lesson with {{name}} on {{time}}.",
       "package_expiring": "Your lesson package ends in {{days}} days.",
       "package_expired": "Your lesson package has ended. Unused credits are back in your wallet.",
-      "new_message": "{{name}} sent you a message."
+      "new_message": "{{name}} sent you a message.",
+      "recording_ready": "The recording of your lesson with {{name}} is ready to watch.",
+      "recording_due": "Upload the recording of your lesson with {{name}}: {{hours}} hours left.",
+      "recording_missed": "The recording of your lesson with {{name}} was not uploaded in time. The 5% holdback was not paid out."
     }
   },
   "email": {
@@ -964,7 +967,8 @@
       "lesson_rescheduled": "The lesson time changed",
       "lesson_reminder": "Reminder: lesson with {{name}}",
       "package_expiring": "Your lesson package is about to end",
-      "package_expired": "Your lesson package has ended"
+      "package_expired": "Your lesson package has ended",
+      "recording_due": "Upload your lesson recording"
     }
   },
   "messages": {

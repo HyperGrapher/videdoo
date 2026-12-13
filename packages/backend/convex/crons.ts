@@ -9,6 +9,8 @@ crons.interval('sweep packages', { hours: 1 }, internal.packages.sweep, {});
 crons.interval('delete unattached uploads', { hours: 24 }, internal.uploads.cleanupOrphans);
 
 crons.interval('close finished rooms', { minutes: 5 }, internal.lessons.closeDueRooms);
+// Recordings past their deadline become missed; teachers get the 12 h and 2 h reminders.
+crons.interval('recording deadlines', { minutes: 10 }, internal.recordings.processDeadlines);
 crons.interval('clean call signals', { minutes: 10 }, internal.signals.cleanup);
 
 export default crons;
