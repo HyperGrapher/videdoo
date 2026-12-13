@@ -199,6 +199,11 @@
       "error": "Teknik kontrol çalışamadı. Bağlantını kontrol edip yeniden dene.",
       "savedBefore": "En son {{date}} tarihinde geçti (yükleme {{mbps}} Mbps).",
       "backToApplication": "Başvurama dön"
+    },
+    "crash": {
+      "title": "Bir şeyler ters gitti",
+      "body": "Uygulamada beklenmeyen bir hata oluştu. Yeniden yükleyerek tekrar deneyin. Sürerse ne yaptığınızı destek ekibine bildirin.",
+      "reload": "Yeniden yükle"
     }
   },
   "notFound": {
@@ -1312,5 +1317,10 @@
     "invalidBody": "Girişi videdoo masaüstü uygulamasından yeniden başlat.",
     "failedTitle": "Uygulamaya giriş yapılamadı",
     "failedBody": "videdoo masaüstü uygulamasına dönüp yeniden dene."
+  },
+  "routeError": {
+    "title": "Bir şeyler ters gitti",
+    "body": "Bu sayfa gösterilemedi. Tekrar deneyin. Sürerse destek ekibiyle iletişime geçin.",
+    "retry": "Tekrar dene"
   }
 }

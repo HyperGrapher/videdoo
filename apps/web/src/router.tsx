@@ -1,5 +1,6 @@
 import { createRouter } from '@tanstack/react-router';
 import { NotFound } from './components/not-found';
+import { RouteError } from './components/route-error';
 import { routeTree } from './routeTree.gen';
 
 export function getRouter() {
@@ -8,6 +9,7 @@ export function getRouter() {
     scrollRestoration: true,
     defaultPreload: 'intent',
     defaultNotFoundComponent: NotFound,
+    defaultErrorComponent: RouteError,
   });
 }
 

@@ -199,6 +199,11 @@
       "error": "The tech check could not run. Check your connection and try again.",
       "savedBefore": "Last passed on {{date}} ({{mbps}} Mbps upload).",
       "backToApplication": "Back to my application"
+    },
+    "crash": {
+      "title": "Something went wrong",
+      "body": "The app hit an unexpected error. Reload to try again. If it keeps happening, tell support what you were doing.",
+      "reload": "Reload"
     }
   },
   "notFound": {
@@ -1312,5 +1317,10 @@
     "invalidBody": "Start the sign-in again from the videdoo desktop app.",
     "failedTitle": "Could not sign you in to the app",
     "failedBody": "Go back to the videdoo desktop app and try again."
+  },
+  "routeError": {
+    "title": "Something went wrong",
+    "body": "This page could not be shown. Try again. If it keeps happening, contact support.",
+    "retry": "Try again"
   }
 }
