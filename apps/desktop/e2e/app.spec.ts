@@ -1,4 +1,6 @@
+import { mkdtempSync } from 'node:fs';
 import { open, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fragmentedOpus } from '@videdoo/media/test-fixtures';
 import { layoutOf, readTopLevelBoxes, summarizeRecording } from '@videdoo/media/remux';
@@ -13,11 +15,32 @@ test.beforeAll(async () => {
   app = await electron.launch({
     cwd: appDir,
     // The Chromium sandbox cannot start as root inside containers and CI images.
-    args: [appDir, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
+    args: [
+      appDir,
+      // A fresh user-data folder: the upload queue of an earlier run must not leak into this one.
+      `--user-data-dir=${mkdtempSync(join(tmpdir(), 'videdoo-e2e-'))}`,
+      ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+    ],
   });
 });
 
+/**
+ * Quitting with a recording still to upload asks first (M11). A test run cannot click a native
+ * dialog, so it answers "Quit anyway" in the main process before the app is closed.
+ */
+async function answerQuitDialog(response: 0 | 1) {
+  await app.evaluate(({ dialog }, answer) => {
+    const shown: { title?: string; message?: string; buttons?: string[] }[] = [];
+    (globalThis as { __quitDialogs?: typeof shown }).__quitDialogs = shown;
+    dialog.showMessageBox = (async (...args: unknown[]) => {
+      shown.push(args.at(-1) as (typeof shown)[number]);
+      return { response: answer, checkboxChecked: false };
+    }) as typeof dialog.showMessageBox;
+  }, response);
+}
+
 test.afterAll(async () => {
+  await answerQuitDialog(0);
   await app.close();
 });
 
@@ -209,4 +232,45 @@ test('recording: lesson ids that point out of the folder are refused', async () 
     ),
   );
   expect(outcome).toBe('refused');
+});
+
+test('quit: with a recording waiting to upload the app asks first, and stays when told to', async () => {
+  const page = await app.firstWindow();
+  const lessonId = `e2equit${Date.now()}`;
+  const base64 = Buffer.from(await fragmentedOpus(2)).toString('base64');
+  let finalPath = '';
+  try {
+    finalPath = await page.evaluate(
+      async ([id, data]) => {
+        const recording = window.desktopBridge!.recording;
+        const raw = Uint8Array.from(atob(data!), (c) => c.charCodeAt(0));
+        const handle = await recording.open(id!);
+        await recording.writeChunk(handle, raw, 0);
+        return (await recording.finalize(handle)).path;
+      },
+      [lessonId, base64],
+    );
+    // Nobody is signed in, so the upload waits: it is still something a quit would interrupt.
+    await expect
+      .poll(async () => {
+        const list = await page.evaluate(() => window.desktopBridge!.uploads.list());
+        return list.find((entry) => entry.lessonId === lessonId)?.state;
+      })
+      .toBe('waiting');
+
+    await answerQuitDialog(1); // "Keep uploading"
+    await app.evaluate(({ app: electronApp }) => electronApp.quit());
+    await expect
+      .poll(() =>
+        app.evaluate(
+          () =>
+            (globalThis as { __quitDialogs?: { title?: string }[] }).__quitDialogs?.at(-1)?.title,
+        ),
+      )
+      .toBe('A recording is still uploading');
+    // The app is still there.
+    expect(await page.evaluate(() => typeof window.desktopBridge)).toBe('object');
+  } finally {
+    if (finalPath) await rm(dirname(finalPath), { recursive: true, force: true });
+  }
 });
