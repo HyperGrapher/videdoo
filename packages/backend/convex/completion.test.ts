@@ -340,3 +340,163 @@ describe('absence reports', () => {
     );
   });
 });
+
+describe('ratings', () => {
+  it('rating a lesson that awaits confirmation confirms it', async () => {
+    const s = await setup();
+    const lessonId = await s.heldLesson({ verified: true });
+    await s.as.student.mutation(api.reviews.rateLesson, { lessonId, stars: 4 });
+    expect((await s.lesson(lessonId)).status).toBe('completed');
+    expect(await s.as.student.query(api.reviews.myRating, { lessonId })).toBe(4);
+    expect(await s.balanceOf(accountKeys.teacherWallet(s.ids.teacher))).toBe(1480);
+    await s.books();
+  });
+
+  it('can be changed afterwards, but only by the lesson’s student and only for a finished lesson', async () => {
+    const s = await setup();
+    const lessonId = await s.heldLesson({ verified: true });
+    await s.as.student.mutation(api.lessons.confirm, { lessonId, stars: 3 });
+    await s.as.student.mutation(api.reviews.rateLesson, { lessonId, stars: 5 });
+    expect(await s.as.student.query(api.reviews.myRating, { lessonId })).toBe(5);
+    const ratings = await s.t.run(async (ctx) => await ctx.db.query('lessonRatings').collect());
+    expect(ratings).toHaveLength(1);
+    expect(await code(s.as.student.mutation(api.reviews.rateLesson, { lessonId, stars: 0 }))).toBe(
+      'INVALID_RATING',
+    );
+    expect(
+      await code(s.as.teacher.mutation(api.reviews.rateLesson, { lessonId, stars: 5 })),
+    ).not.toBe('no error');
+
+    const upcoming = await s.bookLesson(START + 24 * HOUR_MS);
+    expect(
+      await code(s.as.student.mutation(api.reviews.rateLesson, { lessonId: upcoming, stars: 5 })),
+    ).toBe('WRONG_STATUS');
+  });
+});
+
+describe('public reviews', () => {
+  /** Three completed lessons with the teacher (the status is set directly: these tests are not about money). */
+  async function threeLessons(s: Awaited<ReturnType<typeof setup>>) {
+    for (let i = 0; i < 3; i += 1) {
+      const lessonId = await s.bookLesson(START + (i + 1) * 24 * HOUR_MS);
+      await s.t.run(async (ctx) => await ctx.db.patch(lessonId, { status: 'completed' }));
+    }
+  }
+
+  it('needs three completed lessons with the teacher', async () => {
+    const s = await setup();
+    expect(
+      await s.as.student.query(api.reviews.myReview, { teacherId: s.ids.teacher }),
+    ).toMatchObject({
+      completed: 0,
+      needed: 3,
+      canWrite: false,
+      review: null,
+    });
+    expect(
+      await code(
+        s.as.student.mutation(api.reviews.writeReview, {
+          teacherId: s.ids.teacher,
+          stars: 5,
+          body: 'Great!',
+        }),
+      ),
+    ).toBe('REVIEW_NOT_YET');
+    await threeLessons(s);
+    expect(
+      (await s.as.student.query(api.reviews.myReview, { teacherId: s.ids.teacher })).canWrite,
+    ).toBe(true);
+  });
+
+  it('is public, one per student per teacher, editable, and has contact details removed', async () => {
+    const s = await setup();
+    await threeLessons(s);
+    const result = await s.as.student.mutation(api.reviews.writeReview, {
+      teacherId: s.ids.teacher,
+      stars: 5,
+      body: 'Wonderful teacher, write me at ela@example.com or visit https://spam.example/x',
+    });
+    expect(result.blocked).toBe(true);
+    // Anyone can read it, signed in or not.
+    const listed = await s.t.query(api.reviews.listForTeacher, { teacherId: s.ids.teacher });
+    expect(listed).toHaveLength(1);
+    expect(listed[0]!.body).toContain('Wonderful teacher');
+    expect(listed[0]!.body).not.toContain('ela@example.com');
+    expect(listed[0]!.body).not.toContain('spam.example');
+    expect(listed[0]).toMatchObject({ stars: 5, studentName: 'Ela Student' });
+
+    await s.as.student.mutation(api.reviews.writeReview, {
+      teacherId: s.ids.teacher,
+      stars: 4,
+      body: 'Edited: very good',
+    });
+    const after = await s.t.query(api.reviews.listForTeacher, { teacherId: s.ids.teacher });
+    expect(after).toHaveLength(1);
+    expect(after[0]).toMatchObject({ stars: 4, body: 'Edited: very good' });
+    expect(
+      await code(
+        s.as.student.mutation(api.reviews.writeReview, {
+          teacherId: s.ids.teacher,
+          stars: 4,
+          body: 'a@b.co',
+        }),
+      ),
+    ).toBe('REVIEW_EMPTY');
+  });
+
+  it('can be hidden by an admin, stays hidden when edited, and only an admin can do that', async () => {
+    const s = await setup();
+    await threeLessons(s);
+    const { id } = await s.as.student.mutation(api.reviews.writeReview, {
+      teacherId: s.ids.teacher,
+      stars: 1,
+      body: 'Not for me',
+    });
+    expect(
+      await code(s.as.teacher.mutation(api.reviews.setHidden, { reviewId: id, hidden: true })),
+    ).not.toBe('no error');
+    await s.as.admin.mutation(api.reviews.setHidden, { reviewId: id, hidden: true });
+    expect(await s.t.query(api.reviews.listForTeacher, { teacherId: s.ids.teacher })).toEqual([]);
+    expect((await s.as.admin.query(api.reviews.adminList, {}))[0]).toMatchObject({
+      status: 'hidden',
+      teacherName: 'Tara Teacher',
+    });
+    await s.as.student.mutation(api.reviews.writeReview, {
+      teacherId: s.ids.teacher,
+      stars: 2,
+      body: 'Still not for me',
+    });
+    expect(await s.t.query(api.reviews.listForTeacher, { teacherId: s.ids.teacher })).toEqual([]);
+    await s.as.admin.mutation(api.reviews.setHidden, { reviewId: id, hidden: false });
+    expect(await s.t.query(api.reviews.listForTeacher, { teacherId: s.ids.teacher })).toHaveLength(
+      1,
+    );
+  });
+
+  it('gives the teacher a summary of private ratings and the public reviews', async () => {
+    const s = await setup();
+    await threeLessons(s);
+    const lessons = await s.t.run(async (ctx) => await ctx.db.query('lessons').collect());
+    for (const [index, lesson] of lessons.entries()) {
+      await s.t.run(async (ctx) => {
+        await ctx.db.insert('lessonRatings', {
+          lessonId: lesson._id,
+          studentId: s.ids.student,
+          teacherId: s.ids.teacher,
+          stars: index === 0 ? 5 : 4,
+          createdAt: Date.now(),
+        });
+      });
+    }
+    await s.as.student.mutation(api.reviews.writeReview, {
+      teacherId: s.ids.teacher,
+      stars: 5,
+      body: 'Lovely lessons',
+    });
+    const summary = await s.as.teacher.query(api.reviews.teacherSummary, {});
+    expect(summary.ratingCount).toBe(3);
+    expect(summary.ratingAvg).toBeCloseTo(13 / 3, 6);
+    expect(summary.distribution).toEqual([0, 0, 0, 2, 1]);
+    expect(summary.reviews).toHaveLength(1);
+  });
+});
