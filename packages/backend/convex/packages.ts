@@ -12,6 +12,7 @@ import {
   pickCommissionRate,
   type PackageSize,
 } from '@videdoo/shared';
+import { internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { internalMutation, mutation, query } from './_generated/server';
 import { requireRole, requireUser } from './lib/auth';
@@ -152,17 +153,23 @@ export const extend = mutation({
  * Unused credits go back to the wallet. Re-pricing lessons that were already taught (plan/04
  * `package_expire`) needs completed lessons and arrives with M7.
  */
+export const SWEEP_PAGE_SIZE = 100;
+
 export const sweep = internalMutation({
-  args: {},
-  handler: async (ctx) => {
+  args: { cursor: v.optional(v.union(v.string(), v.null())), pageSize: v.optional(v.number()) },
+  handler: async (ctx, args): Promise<number> => {
     const now = Date.now();
     const policy = await getPolicy(ctx);
-    const active = await ctx.db
+    // Only packages that end within the longest reminder window can need work. The index is by the
+    // original end date; an extended package has an effective end at or after it, so it is still
+    // a candidate here and the exact check below decides.
+    const horizon = now + Math.max(0, ...policy.booking.packageReminderDays) * DAY_MS;
+    const page = await ctx.db
       .query('packages')
-      .withIndex('by_status_expiresAt', (q) => q.eq('status', 'active'))
-      .collect();
+      .withIndex('by_status_expiresAt', (q) => q.eq('status', 'active').lte('expiresAt', horizon))
+      .paginate({ numItems: args.pageSize ?? SWEEP_PAGE_SIZE, cursor: args.cursor ?? null });
     let expired = 0;
-    for (const pkg of active) {
+    for (const pkg of page.page) {
       const end = effectiveExpiry(pkg);
       if (end <= now) {
         if (pkg.remainingCents > 0) {
@@ -194,6 +201,13 @@ export const sweep = internalMutation({
         await notify(ctx, pkg.studentId, 'package_expiring', { packageId: pkg._id }, { days });
         await ctx.db.patch(pkg._id, { remindedDays: [...pkg.remindedDays, ...reached] });
       }
+    }
+    // The next page runs as its own mutation, so one run never grows with the number of packages.
+    if (!page.isDone) {
+      await ctx.scheduler.runAfter(0, internal.packages.sweep, {
+        cursor: page.continueCursor,
+        ...(args.pageSize === undefined ? {} : { pageSize: args.pageSize }),
+      });
     }
     return expired;
   },

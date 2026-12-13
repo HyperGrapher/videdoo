@@ -44,18 +44,22 @@ export const send = mutation({
 });
 
 /**
- * The signals sent to me for this lesson, oldest first. The client remembers which ids it has
- * handled, so a re-run of this query never replays one.
+ * The signals sent to me for this lesson, oldest first. `after` is the newest `createdAt` the
+ * client has seen: only signals from that time on come back (the same time again, so two signals
+ * in one millisecond are not lost), which keeps the answer small. The client remembers which ids
+ * it has handled, so a repeat is never replayed.
  */
 export const forMe = query({
-  args: { lessonId: v.id('lessons') },
-  handler: async (ctx, { lessonId }) => {
+  args: { lessonId: v.id('lessons'), after: v.optional(v.number()) },
+  handler: async (ctx, { lessonId, after }) => {
     const user = await requireUser(ctx);
     await loadParticipant(ctx, lessonId, user);
     const rows = await ctx.db
       .query('signals')
       .withIndex('by_lesson_to_createdAt', (q) =>
-        q.eq('lessonId', lessonId).eq('toUserId', user._id),
+        after === undefined
+          ? q.eq('lessonId', lessonId).eq('toUserId', user._id)
+          : q.eq('lessonId', lessonId).eq('toUserId', user._id).gte('createdAt', after),
       )
       .order('desc')
       .take(MAX_SIGNALS_PER_READ);

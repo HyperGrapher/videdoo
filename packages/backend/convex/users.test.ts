@@ -7,6 +7,11 @@ import schema from './schema';
 const modules = import.meta.glob(['./**/*.*s', '!./**/*.test.ts']);
 
 const alice = { subject: 'user_alice', email: 'alice@example.com', name: 'Alice Kaya' };
+const spammer = {
+  subject: 'user_spam',
+  email: 'spam@example.com',
+  name: 'Free money https://evil.example/x spam@evil.org',
+};
 const bob = { subject: 'user_bob', email: 'bob@example.com', name: 'Bob' };
 
 function setup() {
@@ -23,6 +28,22 @@ async function errorCode(promise: Promise<unknown>): Promise<unknown> {
   }
   return 'no error';
 }
+
+describe('users.syncMe display name', () => {
+  it('removes links and addresses from the name, and limits its length', async () => {
+    const t = convexTest(schema, modules);
+    const user = await t.withIdentity(spammer).mutation(api.users.syncMe, syncArgs);
+    expect(user.displayName).toBe('Free money');
+    const long = await t
+      .withIdentity({ subject: 'user_long', email: 'long@example.com', name: 'x'.repeat(300) })
+      .mutation(api.users.syncMe, syncArgs);
+    expect(long.displayName).toHaveLength(60);
+    const noName = await t
+      .withIdentity({ subject: 'user_none', email: 'https://evil.example@x.org', name: ' ' })
+      .mutation(api.users.syncMe, syncArgs);
+    expect(noName.displayName).not.toMatch(/https?:|@/);
+  });
+});
 
 describe('users.syncMe', () => {
   it('creates a student on first sign-in with the defaults from the sign-up', async () => {

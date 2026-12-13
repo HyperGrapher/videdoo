@@ -20,6 +20,7 @@ Progress per milestone, with differences from the plan and what is unverified: d
 
 - pnpm install
 - pnpm dev (web + Convex), pnpm dev:desktop
+- pnpm seed (demo marketplace, accounts that cannot sign in), pnpm seed:accounts (a student, a teacher and an admin you can sign in with; see docs/progress/M8.md), `:clear` variants remove them
 - pnpm lint && pnpm typecheck && pnpm test ← run before every commit
 - pnpm e2e (Playwright, Chromium with fake media devices; builds first, then runs the web tests and the Electron `_electron` tests, which use xvfb-run on Linux)
 - In Claude Code Web, run `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm e2e` (the pre-installed Chromium; don't run `playwright install`). The web build needs `VITE_CONVEX_URL` and `VITE_CLERK_PUBLISHABLE_KEY` from the environment; the signed-in tests also need `CLERK_SECRET_KEY` and `CONVEX_DEPLOY_KEY` (without them they are skipped).
@@ -45,6 +46,7 @@ Progress per milestone, with differences from the plan and what is unverified: d
 - Forms: React Hook Form + zodResolver + the shadcn form components from packages/ui. Zod schemas shared across apps live in packages/shared/schemas. Convex function args use Convex v validators.
 - Use Effect only in the desktop main process (uploader, recording files) and in Convex actions that call outside APIs. Everything else is plain TypeScript.
 - apps/desktop uses electron-vite + electron-builder; don't switch to a template repo or Electron Forge.
+- `nitro` (Vercel build output for apps/web) is pinned to `3.0.261211-rc`. As of 2026-12-13 that is the only 3.x release on npm (every other 3.x is an older beta or rc), so there is no newer stable one to move to; move when a stable 3.x is published and the web build and e2e pass with it.
 - Don't add PeerJS or tRPC: signaling and the API both run through Convex.
 - No secrets in code; env var names are listed in docs/plan/01-monorepo-and-stack.md.
 - This container can't run the Windows app or real devices. For Windows-only behaviour, write unit tests with mocked Electron APIs and list manual checks in the PR description.

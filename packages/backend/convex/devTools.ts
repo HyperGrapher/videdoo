@@ -1,6 +1,7 @@
 import { ConvexError, v } from 'convex/values';
 import { accountKeys } from '@videdoo/shared';
 import type { Id } from './_generated/dataModel';
+import { attendanceOf } from './lib/callOps';
 import {
   internalAction,
   internalMutation,
@@ -351,7 +352,7 @@ export const lessonInfo = internalQuery({
       endedAt: lesson.endedAt ?? null,
       verified: lesson.verified ?? null,
       autoConfirmAt: lesson.autoConfirmAt ?? null,
-      attendance: lesson.attendance ?? null,
+      attendance: (await attendanceOf(ctx, lesson)) ?? null,
       events: events.map((event) => ({ userId: event.userId, type: event.type, at: event.at })),
     };
   },

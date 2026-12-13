@@ -856,7 +856,8 @@
       "CONTACT_ONLY": "Your message only had contact details, so nothing was sent. Please keep lessons and messages on videdoo.",
       "RATE_LIMIT": "You are sending messages too fast. Wait a moment and try again.",
       "INVALID_MESSAGE": "The message is empty or too long.",
-      "generic": "The message could not be sent. Try again."
+      "generic": "The message could not be sent. Try again.",
+      "TOO_MANY_CONVERSATIONS": "You started too many new conversations today. Try again tomorrow."
     }
   },
   "call": {
@@ -968,7 +969,8 @@
       "ROOM_CLOSED": "The room for this lesson is closed.",
       "FORBIDDEN": "This lesson is not yours.",
       "NOT_FOUND": "This lesson does not exist.",
-      "UNKNOWN": "Something went wrong. Try again."
+      "UNKNOWN": "Something went wrong. Try again.",
+      "TOO_MANY_REQUESTS": "You joined too many times for this lesson. Wait a moment and try again, or contact support."
     },
     "ink": {
       "label": "Drawing tools",
@@ -1134,7 +1136,8 @@
     },
     "errors": {
       "FORBIDDEN": "You cannot add to this notebook.",
-      "NOTEBOOK_SHAPE": "Nothing was added: the notebook's sections were changed. Type it into the notebook by hand."
+      "NOTEBOOK_SHAPE": "Nothing was added: the notebook's sections were changed. Type it into the notebook by hand.",
+      "TEXT_TOO_LONG": "That text is too long to add. Select less."
     }
   },
   "notebooks": {

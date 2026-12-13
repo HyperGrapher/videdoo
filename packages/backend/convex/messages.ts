@@ -1,6 +1,9 @@
 import { ConvexError, v } from 'convex/values';
 import {
+  DAY_MS,
   MESSAGES_PER_MINUTE,
+  MESSAGES_PER_MINUTE_TOTAL,
+  NEW_CONVERSATIONS_PER_DAY,
   MESSAGE_DIGEST_DELAY_MS,
   MESSAGE_MAX_CHARS,
   REPORT_NOTE_MAX_CHARS,
@@ -131,6 +134,17 @@ export const start = mutation({
       .unique();
     if (existing) return existing._id;
     const now = Date.now();
+    // One account must not open a conversation with every teacher: new conversations with people
+    // the person shares no lesson with are limited per day.
+    if (!asStudent && !asTeacher) {
+      const today = await ctx.db
+        .query('conversations')
+        .withIndex('by_student_createdAt', (q) =>
+          q.eq('studentId', me._id).gte('createdAt', now - DAY_MS),
+        )
+        .take(NEW_CONVERSATIONS_PER_DAY);
+      if (today.length >= NEW_CONVERSATIONS_PER_DAY) throw messageError('TOO_MANY_CONVERSATIONS');
+    }
     return await ctx.db.insert('conversations', {
       studentId,
       teacherId,
@@ -283,6 +297,14 @@ export const send = mutation({
       .filter((q) => q.eq(q.field('senderId'), me._id))
       .take(MESSAGES_PER_MINUTE);
     if (recentOwn.length >= MESSAGES_PER_MINUTE) throw messageError('RATE_LIMIT');
+    // And across all of the sender's conversations.
+    const recentAll = await ctx.db
+      .query('messages')
+      .withIndex('by_sender_createdAt', (q) =>
+        q.eq('senderId', me._id).gte('createdAt', now - 60_000),
+      )
+      .take(MESSAGES_PER_MINUTE_TOTAL);
+    if (recentAll.length >= MESSAGES_PER_MINUTE_TOTAL) throw messageError('RATE_LIMIT');
 
     // Until the pair's first paid lesson, contact details are removed (decision L1).
     let body = raw;
@@ -411,10 +433,10 @@ export const reportMessage = mutation({
     if (note.length > REPORT_NOTE_MAX_CHARS) throw messageError('INVALID_MESSAGE');
     const duplicate = await ctx.db
       .query('reports')
-      .withIndex('by_status', (q) => q.eq('status', 'open'))
-      .filter((q) =>
-        q.and(q.eq(q.field('reporterId'), me._id), q.eq(q.field('contextId'), args.messageId)),
+      .withIndex('by_reporter_context', (q) =>
+        q.eq('reporterId', me._id).eq('contextId', args.messageId),
       )
+      .filter((q) => q.eq(q.field('status'), 'open'))
       .first();
     if (duplicate) return duplicate._id;
     return await ctx.db.insert('reports', {

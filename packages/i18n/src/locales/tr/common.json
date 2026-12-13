@@ -856,7 +856,8 @@
       "CONTACT_ONLY": "Mesajınızda yalnızca iletişim bilgisi vardı, bu yüzden gönderilmedi. Lütfen dersleri ve yazışmaları videdoo üzerinde tutun.",
       "RATE_LIMIT": "Çok hızlı mesaj gönderiyorsunuz. Biraz bekleyip tekrar deneyin.",
       "INVALID_MESSAGE": "Mesaj boş ya da çok uzun.",
-      "generic": "Mesaj gönderilemedi. Tekrar deneyin."
+      "generic": "Mesaj gönderilemedi. Tekrar deneyin.",
+      "TOO_MANY_CONVERSATIONS": "Bugün çok fazla yeni konuşma başlattınız. Yarın tekrar deneyin."
     }
   },
   "call": {
@@ -968,7 +969,8 @@
       "ROOM_CLOSED": "Bu dersin odası kapalı.",
       "FORBIDDEN": "Bu ders size ait değil.",
       "NOT_FOUND": "Bu ders yok.",
-      "UNKNOWN": "Bir şeyler ters gitti. Tekrar deneyin."
+      "UNKNOWN": "Bir şeyler ters gitti. Tekrar deneyin.",
+      "TOO_MANY_REQUESTS": "Bu ders için çok fazla kez katıldınız. Biraz bekleyip tekrar deneyin ya da destekle iletişime geçin."
     },
     "ink": {
       "label": "Çizim araçları",
@@ -1134,7 +1136,8 @@
     },
     "errors": {
       "FORBIDDEN": "Bu deftere ekleme yapamazsınız.",
-      "NOTEBOOK_SHAPE": "Hiçbir şey eklenmedi: defterin bölümleri değiştirilmiş. Elle yazın."
+      "NOTEBOOK_SHAPE": "Hiçbir şey eklenmedi: defterin bölümleri değiştirilmiş. Elle yazın.",
+      "TEXT_TOO_LONG": "Bu metin eklenemeyecek kadar uzun. Daha azını seçin."
     }
   },
   "notebooks": {

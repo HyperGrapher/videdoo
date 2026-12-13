@@ -3,6 +3,10 @@
 export const MESSAGE_MAX_CHARS = 2000;
 /** A sender may post this many messages per minute across all conversations. */
 export const MESSAGES_PER_MINUTE = 20;
+/** One person's messages per minute across all their conversations. */
+export const MESSAGES_PER_MINUTE_TOTAL = 30;
+/** New conversations one person may start per day with people they share no lesson with. */
+export const NEW_CONVERSATIONS_PER_DAY = 10;
 /** An unread message gets an e-mail digest after this long (plan/08 "Notifications"). */
 export const MESSAGE_DIGEST_DELAY_MS = 10 * 60_000;
 

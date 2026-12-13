@@ -4,10 +4,12 @@ import { shadcn } from '@clerk/ui/themes';
 import { api } from '@videdoo/backend/api';
 import { ConvexProviderWithClerk } from 'convex/react-clerk';
 import { useConvexAuth, useMutation } from 'convex/react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
+import { createI18n, type Language } from '@videdoo/i18n';
 import { ThemeProvider, useTheme, type Theme } from '@videdoo/ui/theme';
-import { i18n, isLanguage, readStoredLanguage } from '~/lib/i18n';
+import { i18n, isLanguage, readStoredLanguage, storeLanguage } from '~/lib/i18n';
+import { applyLanguage } from '~/lib/language';
 import { getConvexClient } from '~/lib/convex';
 import { CurrentUserProvider, useCurrentUser } from './current-user';
 
@@ -22,7 +24,7 @@ function PreferencesSync() {
     appliedFor.current = state.user._id;
     if (state.user.theme) applyTheme(state.user.theme);
     if (isLanguage(state.user.uiLanguage) && state.user.uiLanguage !== i18n.language) {
-      void i18n.changeLanguage(state.user.uiLanguage);
+      applyLanguage(state.user.uiLanguage);
     }
   }, [state, applyTheme]);
 
@@ -54,7 +56,9 @@ function ClerkWithLanguage({ children }: { children: React.ReactNode }) {
   // Apply the language saved on this device after hydration, so server and client first render match.
   useEffect(() => {
     const stored = readStoredLanguage();
-    if (stored && stored !== i18n.language) void i18n.changeLanguage(stored);
+    // Also writes the cookie, so the next page load is rendered in this language on the server.
+    if (stored && stored !== i18n.language) applyLanguage(stored);
+    else if (stored) storeLanguage(stored);
   }, []);
 
   useEffect(() => {
@@ -88,9 +92,21 @@ const clerkAppearance = {
   elements: { footerActionText: { color: 'var(--foreground)' } },
 };
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({
+  children,
+  language,
+}: {
+  children: React.ReactNode;
+  language: Language;
+}) {
+  // The server shares one process between requests, so each request gets its own instance in the
+  // language of its cookie. The browser keeps one instance, started in that same language.
+  const instance = useMemo(
+    () => (typeof window === 'undefined' ? createI18n(language) : i18n),
+    [language],
+  );
   return (
-    <I18nextProvider i18n={i18n}>
+    <I18nextProvider i18n={instance}>
       <ClerkWithLanguage>{children}</ClerkWithLanguage>
     </I18nextProvider>
   );

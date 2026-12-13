@@ -268,6 +268,24 @@ describe('notes.addToNotebook', () => {
     expect(text.indexOf('I goed')).toBeLessThan(text.indexOf('Write five'));
   });
 
+  it('refuses text over 2000 characters', async () => {
+    const s = await setup();
+    expect(
+      await code(
+        s.as.student.mutation(api.notes.addToNotebook, {
+          lessonId: s.lessonId,
+          section: 'vocabulary',
+          text: 'x'.repeat(2001),
+        }),
+      ),
+    ).toBe('TEXT_TOO_LONG');
+    await s.as.student.mutation(api.notes.addToNotebook, {
+      lessonId: s.lessonId,
+      section: 'vocabulary',
+      text: 'x'.repeat(2000),
+    });
+  });
+
   it('refuses a stranger and empty text', async () => {
     const s = await setup();
     expect(

@@ -856,6 +856,32 @@ describe('packages', () => {
     expect((await s.integrity()).unbalancedTransactions).toEqual([]);
     expect(await s.t.mutation(internal.packages.sweep, {})).toBe(0);
   });
+
+  it('sweeps in pages and leaves packages that end far away alone', async () => {
+    const { s, packageId } = await withPackage();
+    const end = Date.parse('2026-12-01T08:00:00Z');
+    vi.setSystemTime(end - 90 * 24 * HOUR_MS);
+    // 90 days before the end nothing is in the 30-day window: the page is empty and nothing is sent.
+    expect(await s.t.mutation(internal.packages.sweep, {})).toBe(0);
+    expect(await s.notices('student')).toEqual([]);
+
+    // Two more packages ending at the same time; a page size of 1 hands the rest to the next run.
+    await s.t.run(async (ctx) => {
+      const base = (await ctx.db.get(packageId))!;
+      const { _id, _creationTime, ...copy } = base;
+      void _id;
+      void _creationTime;
+      await ctx.db.insert('packages', { ...copy, remainingCents: 0, remindedDays: [] });
+      await ctx.db.insert('packages', { ...copy, remainingCents: 0, remindedDays: [] });
+    });
+    vi.setSystemTime(end + 1);
+    expect(await s.t.mutation(internal.packages.sweep, { pageSize: 1 })).toBe(1);
+    await s.t.finishAllScheduledFunctions(vi.runAllTimers);
+    const left = await s.t.run(async (ctx) =>
+      (await ctx.db.query('packages').collect()).filter((p) => p.status === 'active'),
+    );
+    expect(left).toEqual([]);
+  });
 });
 
 describe('commission campaigns', () => {

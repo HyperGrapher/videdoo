@@ -5,7 +5,13 @@ import { HOUR_MS, MINUTE_MS } from '@videdoo/shared';
 import { api, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import schema from './schema';
-import { FALLBACK_ICE_SERVERS, parseIceServers } from './turn';
+import {
+  FALLBACK_ICE_SERVERS,
+  TURN_EARLY_MS,
+  TURN_MAX_REQUESTS,
+  parseIceServers,
+  turnTtlSeconds,
+} from './turn';
 
 const modules = import.meta.glob(['./**/*.*s', '!./**/*.test.ts']);
 
@@ -58,7 +64,15 @@ async function setup() {
   const lesson = async () => await t.run(async (ctx) => (await ctx.db.get(lessonId))!);
   // The tests below want START and END to be exactly the constants above.
   await t.run(async (ctx) => await ctx.db.patch(lessonId, { startsAt: START, endsAt: END }));
-  return { t, as, lessonId, lesson };
+  const attendance = async () =>
+    await t.run(async (ctx) => {
+      const row = await ctx.db
+        .query('lessonAttendance')
+        .withIndex('by_lesson', (q) => q.eq('lessonId', lessonId))
+        .unique();
+      return row?.state;
+    });
+  return { t, as, lessonId, lesson, attendance };
 }
 
 async function code(promise: Promise<unknown>): Promise<unknown> {
@@ -108,11 +122,11 @@ describe('lessons.joinRoom', () => {
     await s.as.student.mutation(api.lessons.joinRoom, { lessonId: s.lessonId });
     const lesson = await s.lesson();
     expect(lesson.status).toBe('live');
-    expect(lesson.attendance?.student.joinedAt).toBeCloseTo(START - 10 * MINUTE_MS, -1);
-    expect(lesson.attendance?.teacher.joinedAt).toBeUndefined();
+    expect((await s.attendance())?.student.joinedAt).toBeCloseTo(START - 10 * MINUTE_MS, -1);
+    expect((await s.attendance())?.teacher.joinedAt).toBeUndefined();
     // The second person in does not change the status again.
     await s.as.teacher.mutation(api.lessons.joinRoom, { lessonId: s.lessonId });
-    expect((await s.lesson()).attendance?.teacher.joinedAt).toBeCloseTo(START - 10 * MINUTE_MS, -1);
+    expect((await s.attendance())?.teacher.joinedAt).toBeCloseTo(START - 10 * MINUTE_MS, -1);
   });
 
   it('is for the two people of the lesson only', async () => {
@@ -153,6 +167,30 @@ describe('signals', () => {
     expect(await s.as.teacher.query(api.signals.forMe, { lessonId: s.lessonId })).toHaveLength(0);
     const [signal] = await s.as.student.query(api.signals.forMe, { lessonId: s.lessonId });
     expect(signal).toMatchObject({ type: 'offer', payload: '{"s":"t1"}', peer: 'main' });
+  });
+
+  it('answers only the signals from `after` on', async () => {
+    const s = await setup();
+    at(START);
+    for (const [i, type] of (['offer', 'candidate', 'candidate'] as const).entries()) {
+      at(START + i * 1000);
+      await s.as.teacher.mutation(api.signals.send, {
+        lessonId: s.lessonId,
+        type,
+        payload: `p${i}`,
+      });
+    }
+    const all = await s.as.student.query(api.signals.forMe, { lessonId: s.lessonId });
+    expect(all).toHaveLength(3);
+    const later = await s.as.student.query(api.signals.forMe, {
+      lessonId: s.lessonId,
+      after: all[1]!.createdAt,
+    });
+    // From that time on, the same one included (the client drops what it has handled).
+    expect(later.map((signal) => signal.payload)).toEqual(['p1', 'p2']);
+    expect(
+      await s.as.student.query(api.signals.forMe, { lessonId: s.lessonId, after: START + 5000 }),
+    ).toEqual([]);
   });
 
   it('keeps signals in order', async () => {
@@ -238,6 +276,57 @@ describe('signals', () => {
   });
 });
 
+describe('attendance storage', () => {
+  it('pings change the attendance row, never the lesson row', async () => {
+    const s = await setup();
+    at(START);
+    await s.as.teacher.mutation(api.lessons.joinRoom, { lessonId: s.lessonId });
+    await s.as.student.mutation(api.lessons.joinRoom, { lessonId: s.lessonId });
+    const before = await s.lesson();
+    for (let minute = 0.5; minute <= 5; minute += 0.5) {
+      at(START + minute * MINUTE_MS);
+      await s.as.teacher.mutation(api.attendance.ping, { lessonId: s.lessonId });
+      await s.as.student.mutation(api.attendance.ping, { lessonId: s.lessonId });
+    }
+    expect(await s.lesson()).toEqual(before);
+    expect((await s.attendance())?.bothConnectedMs).toBeGreaterThan(0);
+    const rows = await s.t.run(async (ctx) => await ctx.db.query('lessonAttendance').collect());
+    expect(rows).toHaveLength(1);
+  });
+
+  it('closing a lesson reads the attendance from the table', async () => {
+    const s = await setup();
+    at(START);
+    await s.as.teacher.mutation(api.lessons.joinRoom, { lessonId: s.lessonId });
+    await s.as.student.mutation(api.lessons.joinRoom, { lessonId: s.lessonId });
+    for (let minute = 0.5; minute <= 40; minute += 0.5) {
+      at(START + minute * MINUTE_MS);
+      await s.as.teacher.mutation(api.attendance.ping, { lessonId: s.lessonId });
+      await s.as.student.mutation(api.attendance.ping, { lessonId: s.lessonId });
+    }
+    at(END + 20 * MINUTE_MS);
+    await s.t.mutation(internal.lessons.closeDueRooms, {});
+    expect((await s.lesson()).verified).toBe(true);
+  });
+
+  it('a lesson from before the table still reads its own attendance', async () => {
+    const s = await setup();
+    await s.t.run(async (ctx) => {
+      await ctx.db.patch(s.lessonId, {
+        attendance: {
+          teacher: { connectedMs: 40 * MINUTE_MS },
+          student: { connectedMs: 40 * MINUTE_MS },
+          bothConnectedMs: 40 * MINUTE_MS,
+        },
+      });
+    });
+    at(END + 20 * MINUTE_MS);
+    await s.t.mutation(internal.lessons.closeDueRooms, {});
+    expect((await s.lesson()).verified).toBe(true);
+    expect((await s.attendance())?.bothConnectedMs).toBe(40 * MINUTE_MS);
+  });
+});
+
 describe('attendance', () => {
   it('folds pings from both sides and verifies a lesson both attended', async () => {
     const s = await setup();
@@ -249,7 +338,7 @@ describe('attendance', () => {
       await s.as.teacher.mutation(api.attendance.ping, { lessonId: s.lessonId });
       await s.as.student.mutation(api.attendance.ping, { lessonId: s.lessonId });
     }
-    const attendance = (await s.lesson()).attendance!;
+    const attendance = (await s.attendance())!;
     expect(attendance.teacher.connectedMs).toBe(40 * MINUTE_MS);
     expect(attendance.student.connectedMs).toBe(40 * MINUTE_MS);
     expect(attendance.bothConnectedMs).toBe(40 * MINUTE_MS);
@@ -261,7 +350,7 @@ describe('attendance', () => {
     await s.as.student.mutation(api.lessons.joinRoom, { lessonId: s.lessonId });
     at(START + 20_000);
     await s.as.student.mutation(api.attendance.leave, { lessonId: s.lessonId });
-    const attendance = (await s.lesson()).attendance!;
+    const attendance = (await s.attendance())!;
     expect(attendance.student.connectedMs).toBe(20_000);
     expect(attendance.student.lastPingAt).toBeUndefined();
     const events = await s.t.run(async (ctx) => await ctx.db.query('attendanceEvents').collect());
@@ -334,11 +423,11 @@ describe('closing the room', () => {
     const lesson = await s.lesson();
     expect(lesson.status).toBe('awaiting_confirmation');
     expect(lesson.endedAt).toBe(END + 5 * MINUTE_MS);
-    expect(lesson.attendance!.bothConnectedMs).toBeLessThanOrEqual(50 * MINUTE_MS);
-    expect(lesson.attendance!.bothConnectedMs).toBeGreaterThan(48 * MINUTE_MS);
+    expect((await s.attendance())!.bothConnectedMs).toBeLessThanOrEqual(50 * MINUTE_MS);
+    expect((await s.attendance())!.bothConnectedMs).toBeGreaterThan(48 * MINUTE_MS);
     expect(lesson.verified).toBe(true);
     expect(lesson.autoConfirmAt).toBe(END + 24 * HOUR_MS);
-    expect(lesson.attendance!.student.lastPingAt).toBeUndefined();
+    expect((await s.attendance())!.student.lastPingAt).toBeUndefined();
     expect(lesson.revision).toBeGreaterThan(1);
   });
 
@@ -378,7 +467,7 @@ describe('closing the room', () => {
     at(END + 5 * MINUTE_MS);
     await s.t.mutation(internal.lessons.closeDueRooms, {});
     const lesson = await s.lesson();
-    expect(lesson.attendance!.bothConnectedMs).toBe(0);
+    expect((await s.attendance())!.bothConnectedMs).toBe(0);
     expect(lesson.verified).toBe(false);
   });
 
@@ -529,6 +618,37 @@ describe('turn credentials', () => {
     // Valid until an hour after the signaling window closes.
     const ttl = (JSON.parse(init.body as string) as { ttl: number }).ttl;
     expect(ttl).toBe(Math.ceil((END + 15 * MINUTE_MS + HOUR_MS - START) / 1000));
+  });
+
+  it('refuses credentials long before the room opens, and not more than 10 times', async () => {
+    vi.stubEnv('CF_TURN_KEY_ID', '');
+    vi.stubEnv('CF_TURN_API_TOKEN', '');
+    const s = await setup();
+    // The room opens 10 minutes before the start; credentials 5 minutes earlier still.
+    at(START - 60 * 24 * HOUR_MS);
+    expect(await code(s.as.student.action(api.turn.credentials, { lessonId: s.lessonId }))).toBe(
+      'ROOM_NOT_OPEN',
+    );
+    at(START - 10 * MINUTE_MS - TURN_EARLY_MS - 1);
+    expect(await code(s.as.student.action(api.turn.credentials, { lessonId: s.lessonId }))).toBe(
+      'ROOM_NOT_OPEN',
+    );
+    at(START - 10 * MINUTE_MS - TURN_EARLY_MS);
+    for (let i = 0; i < TURN_MAX_REQUESTS; i++) {
+      await s.as.student.action(api.turn.credentials, { lessonId: s.lessonId });
+    }
+    expect(await code(s.as.student.action(api.turn.credentials, { lessonId: s.lessonId }))).toBe(
+      'TOO_MANY_REQUESTS',
+    );
+    // The limit is per person.
+    await s.as.teacher.action(api.turn.credentials, { lessonId: s.lessonId });
+  });
+
+  it('caps the credentials lifetime', () => {
+    const now = 1_000_000;
+    expect(turnTtlSeconds(now + 60 * MINUTE_MS, now)).toBe(2 * 3600);
+    expect(turnTtlSeconds(now + 100 * HOUR_MS, now)).toBe(4 * 3600);
+    expect(turnTtlSeconds(now - HOUR_MS, now)).toBe(60);
   });
 
   it('falls back to STUN when Cloudflare fails', async () => {

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { DataChannelMessage } from './schemas/data-channel';
+import { dataChannelMessageSchema, type DataChannelMessage } from './schemas/data-channel';
 import {
   acceptStudentMessage,
   snapshotMessages,
   PointRateLimiter,
+  StudentStrokeIds,
   StrokeBoard,
   type PenGate,
   type StrokeAuthor,
@@ -167,8 +168,12 @@ describe('StrokeBoard', () => {
 describe('acceptStudentMessage', () => {
   const gate: PenGate = { allowed: true, drawingSurface: true, page: 2 };
   const studentBegin = begin('s', 'student', [p(0.1, 0.1)], { page: 2 });
-  const accept = (message: DataChannelMessage, g: PenGate = gate, now = 1000) =>
-    acceptStudentMessage(message, g, new PointRateLimiter(), now);
+  const accept = (
+    message: DataChannelMessage,
+    g: PenGate = gate,
+    now = 1000,
+    ids = new StudentStrokeIds(),
+  ) => acceptStudentMessage(message, g, new PointRateLimiter(), now, ids);
 
   it('keeps a stroke on the current page while the pen is allowed', () => {
     expect(accept(studentBegin)).toBe(true);
@@ -215,9 +220,51 @@ describe('acceptStudentMessage', () => {
       id: 's',
       points: Array.from({ length: n }, () => p(0.1, 0.1)),
     });
-    expect(acceptStudentMessage(burst(8), gate, limiter, 5000)).toBe(true);
-    expect(acceptStudentMessage(burst(8), gate, limiter, 5200)).toBe(false);
-    expect(acceptStudentMessage(burst(8), gate, limiter, 6300)).toBe(true);
+    const ids = new StudentStrokeIds();
+    ids.begin('s');
+    expect(acceptStudentMessage(burst(8), gate, limiter, 5000, ids)).toBe(true);
+    expect(acceptStudentMessage(burst(8), gate, limiter, 5200, ids)).toBe(false);
+    expect(acceptStudentMessage(burst(8), gate, limiter, 6300, ids)).toBe(true);
+  });
+
+  it('lets a stroke be continued and ended only by the student who began it', () => {
+    const ids = new StudentStrokeIds();
+    const points = (id: string): DataChannelMessage => ({
+      v: V,
+      type: 'stroke.points',
+      id,
+      points: [p(0.2, 0.2)],
+    });
+    const stop = (id: string): DataChannelMessage => ({ v: V, type: 'stroke.end', id });
+    // Nothing was begun yet: the teacher's stroke 't' cannot be touched.
+    expect(accept(points('t'), gate, 1000, ids)).toBe(false);
+    expect(accept(stop('t'), gate, 1000, ids)).toBe(false);
+    expect(accept(studentBegin, gate, 1000, ids)).toBe(true);
+    expect(accept(points('s'), gate, 1000, ids)).toBe(true);
+    expect(accept(stop('s'), gate, 1000, ids)).toBe(true);
+    expect(accept(points('t'), gate, 1000, ids)).toBe(false);
+  });
+
+  it('refuses a begin with an id that is already used, by the student or the teacher', () => {
+    const teacherIds = new Set(['teacher-stroke']);
+    const ids = new StudentStrokeIds((id) => teacherIds.has(id));
+    expect(accept(studentBegin, gate, 1000, ids)).toBe(true);
+    expect(accept(studentBegin, gate, 1000, ids)).toBe(false);
+    expect(
+      accept(begin('teacher-stroke', 'student', [p(0, 0)], { page: 2 }), gate, 1000, ids),
+    ).toBe(false);
+  });
+
+  it('keeps only the student colour and sane widths', () => {
+    const colored = (color: string, width: number) =>
+      ({
+        ...begin('c', 'student', [p(0.1, 0.1)], { page: 2 }),
+        color,
+        width,
+      }) as DataChannelMessage;
+    expect(accept(colored('#dc2626', 0.003))).toBe(false);
+    expect(accept(colored('#2563eb', 0.5))).toBe(false);
+    expect(accept(colored('#2563eb', 0.007))).toBe(true);
   });
 });
 
@@ -237,5 +284,21 @@ describe('snapshotMessages', () => {
     copy.openDeck('deck', 2);
     for (const message of messages) copy.apply(message);
     expect(copy.strokes()).toEqual(source.strokes());
+  });
+});
+
+describe('stroke.begin in the data channel schema', () => {
+  const ok = begin('x', 'teacher', [p(0.1, 0.1)], { page: 1 });
+  it('accepts the colours and widths the pens use', () => {
+    expect(dataChannelMessageSchema.safeParse(ok).success).toBe(true);
+    expect(dataChannelMessageSchema.safeParse({ ...ok, width: 0.045 }).success).toBe(true);
+  });
+  it('refuses a colour that is not #rrggbb and widths outside the range', () => {
+    for (const color of ['red', 'url(x)', '#fff', '#12345g', 'rgba(0,0,0,1)']) {
+      expect(dataChannelMessageSchema.safeParse({ ...ok, color }).success).toBe(false);
+    }
+    for (const width of [0, -1, 0.101, 5, Number.NaN]) {
+      expect(dataChannelMessageSchema.safeParse({ ...ok, width }).success).toBe(false);
+    }
   });
 });

@@ -3,6 +3,10 @@ name: CI
 on:
   pull_request:
 
+# The workflow only reads the repository (the repository is public).
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true

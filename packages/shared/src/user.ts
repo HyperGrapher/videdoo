@@ -80,3 +80,25 @@ export const accountSettingsSchema = z.object({
   displayCurrency: z.enum(DISPLAY_CURRENCIES),
 });
 export type AccountSettingsInput = z.infer<typeof accountSettingsSchema>;
+
+/** The longest display name kept. */
+export const DISPLAY_NAME_MAX_CHARS = 60;
+
+/**
+ * A display name safe to show in pages and in e-mails sent from our domain: no links, e-mail
+ * addresses or web addresses (they could be used for phishing), no angle brackets or control
+ * characters, spaces collapsed and at most 60 characters. Empty in, empty out: the caller picks a
+ * fallback.
+ */
+export function sanitizeDisplayName(raw: string): string {
+  const cleaned = raw
+    // oxlint-disable-next-line no-control-regex -- removing control characters is the point
+    .replace(/[\u0000-\u001f\u007f<>]/g, ' ')
+    .replace(/\b[a-z][a-z0-9+.-]*:\/\/\S*/gi, ' ')
+    .replace(/\S+@\S+/g, ' ')
+    .replace(/\bwww\.\S*/gi, ' ')
+    .replace(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b\S*/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return [...cleaned].slice(0, DISPLAY_NAME_MAX_CHARS).join('').trim();
+}

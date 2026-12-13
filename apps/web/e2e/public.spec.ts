@@ -31,6 +31,28 @@ test('language: the switcher translates the page and the choice survives a reloa
   await expect(page.getByRole('link', { name: 'Create an account' })).toBeVisible();
 });
 
+test('language: the server renders the page and <html lang> in the language of the cookie', async ({
+  page,
+  request,
+}) => {
+  const english = await (await request.get('/')).text();
+  expect(english).toMatch(/<html[^>]* lang="en"/);
+  expect(english).toContain('Learn a language with a live 1-on-1 teacher');
+
+  const turkish = await (
+    await request.get('/', { headers: { cookie: 'videdoo-language=tr' } })
+  ).text();
+  expect(turkish).toMatch(/<html[^>]* lang="tr"/);
+  expect(turkish).toContain('Canlı birebir öğretmenle yeni bir dil öğren');
+
+  // Picking a language in the page sets that cookie, so the next load is rendered in it.
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Language and theme' }).click();
+  await page.getByRole('menuitemradio', { name: 'Türkçe' }).click();
+  const cookies = await page.context().cookies();
+  expect(cookies.find((c) => c.name === 'videdoo-language')?.value).toBe('tr');
+});
+
 test.describe('theme', () => {
   test('System by default; Dark sets the class and survives a reload without a flash', async ({
     page,

@@ -10,7 +10,6 @@ import {
   canTeacherCancel,
   commissionKeyFor,
   effectiveExpiry,
-  emptyAttendance,
   endNeedsConfirm,
   isVerified,
   lessonPriceFor,
@@ -33,7 +32,7 @@ import {
   type QueryCtx,
 } from './_generated/server';
 import { requireRole, requireUser } from './lib/auth';
-import { compactAttendance, loadParticipant, recordPing, windowOf } from './lib/callOps';
+import { attendanceOf, loadParticipant, recordPing, saveAttendance, windowOf } from './lib/callOps';
 import { postTransaction } from './lib/ledger';
 import {
   assertPackageCovers,
@@ -784,7 +783,7 @@ export const joinRoom = mutation({
  * after an unverified one. Money does not move here; confirming does (a later milestone).
  */
 async function closeOne(ctx: MutationCtx, lesson: Doc<'lessons'>, now: number) {
-  const attendance = lesson.attendance ?? emptyAttendance();
+  const attendance = await attendanceOf(ctx, lesson);
   // Anyone still connected stops counting at their last ping.
   const settled = {
     teacher: { ...attendance.teacher, segmentStart: undefined, lastPingAt: undefined },
@@ -793,10 +792,10 @@ async function closeOne(ctx: MutationCtx, lesson: Doc<'lessons'>, now: number) {
   };
   const policy = await getPolicy(ctx);
   const verified = isVerified(settled, lesson, policy.call);
+  await saveAttendance(ctx, lesson, settled);
   await ctx.db.patch(lesson._id, {
     status: 'awaiting_confirmation',
     endedAt: now,
-    attendance: compactAttendance(settled),
     verified,
     autoConfirmAt: lesson.endsAt + (verified ? 24 : 72) * HOUR_MS,
     revision: (lesson.revision ?? 0) + 1,

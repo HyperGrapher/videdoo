@@ -60,10 +60,22 @@ export function useLessonCall(lessonId: Id<'lessons'>) {
   // The offset is read once, from the first answer, so the timer agrees on both screens.
   if (room && !clock) setClock(createServerClock(room.serverNow));
 
-  const signals = useQuery(api.signals.forMe, joined ? { lessonId } : 'skip');
+  // Only signals from the newest handled one on come back (the peer drops repeats by id), so the
+  // answer stays small however long the lesson runs.
+  const [signalsAfter, setSignalsAfter] = useState(0);
+  const signals = useQuery(
+    api.signals.forMe,
+    joined ? { lessonId, after: signalsAfter || undefined } : 'skip',
+  );
   useEffect(() => {
-    if (signals && peerRef.current) peerRef.current.handleSignals(signals);
-  }, [signals]);
+    if (!signals || !peerRef.current) return;
+    peerRef.current.handleSignals(signals);
+    // Move `after` forward only once the peer has taken the signals. Doing it earlier (while
+    // rendering, or before the peer exists) would drop an offer that arrived first for good.
+    const newest = signals.reduce((max, signal) => Math.max(max, signal.createdAt), 0);
+    // oxlint-disable-next-line react/set-state-in-effect -- the cursor follows what the peer handled
+    if (newest > signalsAfter) setSignalsAfter(newest);
+  }, [signals, signalsAfter]);
 
   const record = useCallback(
     (type: PeerEvent | 'audio_only_on' | 'audio_only_off') => {

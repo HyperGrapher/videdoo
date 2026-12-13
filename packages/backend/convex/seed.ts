@@ -18,14 +18,21 @@ import {
 
 // Demo data for a development deployment (`pnpm seed`, scripts/seed.mjs). Demo accounts have a
 // clerkId that starts with `seed_`: nobody can sign in as them, they only fill the marketplace.
+// `pnpm seed:accounts` (scripts/seed-accounts.mjs) also fills a few accounts that can be signed
+// into; their clerkId is the Clerk user id.
 // Every handler needs DEV_TOOLS=on, like the other dev tools. Faker lives in the script, not here,
 // so it stays out of the Convex bundle.
 
 export const DEMO_PREFIX = 'seed_';
 export const DEMO_CAMPAIGN = 'Demo: welcome new teachers';
 
+/** Clerk's own user ids. `pnpm seed:accounts` makes real Clerk users, which can be signed into. */
+export const LOGIN_PREFIX = 'user_';
+
 function assertDemoId(clerkId: string) {
-  if (!clerkId.startsWith(DEMO_PREFIX)) throw new Error(`Demo accounts start with ${DEMO_PREFIX}`);
+  if (!clerkId.startsWith(DEMO_PREFIX) && !clerkId.startsWith(LOGIN_PREFIX)) {
+    throw new Error(`Demo accounts start with ${DEMO_PREFIX} (or are a Clerk ${LOGIN_PREFIX}id)`);
+  }
 }
 
 /** A signed upload URL for a demo file under `seed/` (avatars and the placeholder intro video). */

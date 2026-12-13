@@ -145,6 +145,7 @@ Container check: Worker unit tests (token validation, Range); convex-test for ex
 ## M13. Completion, issues, reviews, reliability
 
 - End-of-lesson → `awaiting_confirmation`, confirm/rate, auto-confirm jobs (24 h verified / 72 h), no-show buttons after 15 min.
+- A lesson the teacher never joined (M6 moves it to `awaiting_confirmation` unverified) is refunded to the student, not auto-confirmed: the 72 h auto-confirm must not pay out a lesson without attendance by the teacher. Releasing the first paid lesson of a pair calls `markFirstPaidLesson` (M5), which lifts the contact filter.
 - Issues flow with 3-day response and admin decision; resolutions as ledger transactions.
 - Private ratings, public reviews after 3 lessons with moderation.
 - Daily stats and visibility job (90-day rules); ranking score in search.

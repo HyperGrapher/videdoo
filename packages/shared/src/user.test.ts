@@ -4,6 +4,7 @@ import {
   defaultCurrencyFor,
   isValidTimeZone,
   learningProfileSchema,
+  sanitizeDisplayName,
 } from './user';
 
 describe('isValidTimeZone', () => {
@@ -79,5 +80,33 @@ describe('accountSettingsSchema', () => {
         displayCurrency: 'EUR',
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('sanitizeDisplayName', () => {
+  it('keeps ordinary names', () => {
+    for (const name of [
+      'Ela Student',
+      'Ahmet Yılmaz',
+      "Zoë O'Brien-Smith",
+      'Anna K. Smith',
+      'J. R. R.',
+    ]) {
+      expect(sanitizeDisplayName(name)).toBe(name);
+    }
+  });
+  it('removes links, web addresses and e-mail addresses', () => {
+    expect(sanitizeDisplayName('Pay now https://evil.example/login Ela')).toBe('Pay now Ela');
+    expect(sanitizeDisplayName('Ela www.evil.com')).toBe('Ela');
+    expect(sanitizeDisplayName('Ela evil.com/pay')).toBe('Ela');
+    expect(sanitizeDisplayName('write ela@evil.org now')).toBe('write now');
+    expect(sanitizeDisplayName('http://a.b')).toBe('');
+  });
+  it('removes angle brackets and control characters and collapses spaces', () => {
+    expect(sanitizeDisplayName('  <b>Ela</b>\n\t  K  ')).toBe('b Ela /b K');
+  });
+  it('keeps at most 60 characters', () => {
+    expect([...sanitizeDisplayName('x'.repeat(200))]).toHaveLength(60);
+    expect(sanitizeDisplayName(`${'ş'.repeat(59)} ${'a'.repeat(10)}`)).toBe('ş'.repeat(59));
   });
 });

@@ -275,7 +275,10 @@ export default defineSchema({
     revision: v.optional(v.number()),
     /** When the room closed: the end plus the grace at most (decision G1). */
     endedAt: v.optional(v.number()),
-    /** Who was connected and for how long, folded from the attendance pings (plan/03). */
+    /**
+     * Deprecated: attendance lives in `lessonAttendance` (a ping used to rewrite this row every
+     * 30 seconds, which re-ran every query that reads the lesson). Only read as a fallback.
+     */
     attendance: v.optional(attendanceValidator),
     /** Both sides were connected for the configured share of the slot. */
     verified: v.optional(v.boolean()),
@@ -286,6 +289,7 @@ export default defineSchema({
     .index('by_teacher_startsAt', ['teacherId', 'startsAt'])
     .index('by_status_endsAt', ['status', 'endsAt'])
     .index('by_student_startsAt', ['studentId', 'startsAt'])
+    .index('by_student_teacher', ['studentId', 'teacherId'])
     .index('by_status_requestExpiresAt', ['status', 'requestExpiresAt'])
     .index('by_package', ['packageId']),
 
@@ -342,7 +346,8 @@ export default defineSchema({
   })
     .index('by_student', ['studentId', 'lastMessageAt'])
     .index('by_teacher', ['teacherId', 'lastMessageAt'])
-    .index('by_pair', ['studentId', 'teacherId']),
+    .index('by_pair', ['studentId', 'teacherId'])
+    .index('by_student_createdAt', ['studentId', 'createdAt']),
 
   // The call (plan/02 "Call signaling", plan/05). Signals are deleted after an hour by a cron.
   signals: defineTable({
@@ -356,6 +361,19 @@ export default defineSchema({
   })
     .index('by_lesson_to_createdAt', ['lessonId', 'toUserId', 'createdAt'])
     .index('by_createdAt', ['createdAt']),
+
+  /** One row per request for TURN credentials, to cap them per person and lesson. */
+  turnRequests: defineTable({
+    lessonId: v.id('lessons'),
+    userId: v.id('users'),
+    at: v.number(),
+  }).index('by_lesson_user', ['lessonId', 'userId']),
+
+  /** Who was connected and for how long, folded from the pings (plan/03). One row per lesson. */
+  lessonAttendance: defineTable({
+    lessonId: v.id('lessons'),
+    state: attendanceValidator,
+  }).index('by_lesson', ['lessonId']),
 
   attendanceEvents: defineTable({
     lessonId: v.id('lessons'),
@@ -372,7 +390,9 @@ export default defineSchema({
     blockedContent: v.boolean(),
     createdAt: v.number(),
     readAt: v.optional(v.number()),
-  }).index('by_conversation_createdAt', ['conversationId', 'createdAt']),
+  })
+    .index('by_conversation_createdAt', ['conversationId', 'createdAt'])
+    .index('by_sender_createdAt', ['senderId', 'createdAt']),
 
   /** `blockerId` does not want messages from `blockedId` (and cannot send to them either). */
   blocks: defineTable({
@@ -393,7 +413,9 @@ export default defineSchema({
     createdAt: v.number(),
     resolvedBy: v.optional(v.id('users')),
     resolvedAt: v.optional(v.number()),
-  }).index('by_status', ['status', 'createdAt']),
+  })
+    .index('by_status', ['status', 'createdAt'])
+    .index('by_reporter_context', ['reporterId', 'contextId']),
 
   /** In-app notifications; e-mail is sent for most kinds by emails.sendNotification. */
   notifications: defineTable({

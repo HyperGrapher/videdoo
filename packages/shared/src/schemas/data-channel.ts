@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { INK_COLOR_PATTERN, MAX_INK_WIDTH, MIN_INK_WIDTH } from '../ink';
 
 /**
  * Data channel `"lesson"` (plan/05): ordered, reliable, JSON. Every message has a `type` and a
@@ -31,8 +32,8 @@ export const dataChannelMessageSchema = z.discriminatedUnion('type', [
     page: z.number().int().min(1).optional(),
     author,
     tool: z.enum(['pen', 'highlighter', 'eraser']),
-    color: z.string(),
-    width: z.number(),
+    color: z.string().regex(INK_COLOR_PATTERN),
+    width: z.number().min(MIN_INK_WIDTH).max(MAX_INK_WIDTH),
     points: z.array(point).max(200),
   }),
   z.object({

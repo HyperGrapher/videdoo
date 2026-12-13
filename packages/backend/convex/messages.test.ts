@@ -1,7 +1,12 @@
 /// <reference types="vite/client" />
 import { convexTest } from 'convex-test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MESSAGES_PER_MINUTE } from '@videdoo/shared';
+import {
+  DAY_MS,
+  MESSAGES_PER_MINUTE,
+  MESSAGES_PER_MINUTE_TOTAL,
+  NEW_CONVERSATIONS_PER_DAY,
+} from '@videdoo/shared';
 import { api, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { markFirstPaidLesson } from './messages';
@@ -145,6 +150,103 @@ describe('sending and reading', () => {
         as.student.mutation(api.messages.send, { conversationId: conversation, body: 'more' }),
       ),
     ).toBe('RATE_LIMIT');
+  });
+});
+
+/** Makes `count` more visible teachers (each is a real account), returns their user ids. */
+async function moreTeachers(s: Awaited<ReturnType<typeof setup>>, count: number) {
+  const ids: Id<'users'>[] = [];
+  for (let i = 0; i < count; i++) {
+    const identity = {
+      subject: `user_extra_${i}`,
+      email: `delivered+extra${i}@resend.dev`,
+      name: `Extra Teacher ${i}`,
+    };
+    await s.t.withIdentity(identity).mutation(api.users.syncMe, syncArgs);
+    await s.t.mutation(internal.devTools.makeTeacher, {
+      clerkId: identity.subject,
+      headline: 'Friendly Turkish teacher for you',
+      lesson25Cents: 1000,
+      lesson50Cents: 2000,
+      alwaysAvailable: true,
+      instantBooking: false,
+    });
+    ids.push(
+      await s.t.run(async (ctx) => {
+        const user = await ctx.db
+          .query('users')
+          .filter((q) => q.eq(q.field('clerkId'), identity.subject))
+          .unique();
+        return user!._id;
+      }),
+    );
+  }
+  return ids;
+}
+
+describe('limits across conversations', () => {
+  it('a student can start 10 new conversations a day, not more', async () => {
+    const s = await setup();
+    // The setup already started one (with the first teacher).
+    const teachers = await moreTeachers(s, NEW_CONVERSATIONS_PER_DAY);
+    for (const id of teachers.slice(0, NEW_CONVERSATIONS_PER_DAY - 1)) {
+      await s.as.student.mutation(api.messages.start, { otherUserId: id });
+    }
+    expect(
+      await code(
+        s.as.student.mutation(api.messages.start, {
+          otherUserId: teachers[NEW_CONVERSATIONS_PER_DAY - 1]!,
+        }),
+      ),
+    ).toBe('TOO_MANY_CONVERSATIONS');
+    // Asking again for one that exists is fine, and the next day the limit is gone.
+    expect(await s.as.student.mutation(api.messages.start, { otherUserId: s.ids.teacher })).toBe(
+      s.conversation,
+    );
+    vi.setSystemTime(NOW + DAY_MS + 60_000);
+    await s.as.student.mutation(api.messages.start, {
+      otherUserId: teachers[NEW_CONVERSATIONS_PER_DAY - 1]!,
+    });
+  });
+
+  it('counts only the sender: other students are not held back', async () => {
+    const s = await setup();
+    const teachers = await moreTeachers(s, NEW_CONVERSATIONS_PER_DAY);
+    for (const id of teachers.slice(0, NEW_CONVERSATIONS_PER_DAY - 1)) {
+      await s.as.student.mutation(api.messages.start, { otherUserId: id });
+    }
+    await s.as.other.mutation(api.messages.start, { otherUserId: teachers[0]! });
+  });
+
+  it('a sender is limited to 30 messages a minute across all conversations', async () => {
+    const s = await setup();
+    const teachers = await moreTeachers(s, 3);
+    const conversations = [s.conversation];
+    for (const id of teachers) {
+      conversations.push(await s.as.student.mutation(api.messages.start, { otherUserId: id }));
+    }
+    // 10 in each of three conversations is under the 20 a conversation limit.
+    let sent = 0;
+    for (const conversationId of conversations.slice(0, 3)) {
+      for (let i = 0; i < 10; i++) {
+        await s.as.student.mutation(api.messages.send, { conversationId, body: `m${sent++}` });
+      }
+    }
+    expect(sent).toBe(MESSAGES_PER_MINUTE_TOTAL);
+    expect(
+      await code(
+        s.as.student.mutation(api.messages.send, {
+          conversationId: conversations[3]!,
+          body: 'more',
+        }),
+      ),
+    ).toBe('RATE_LIMIT');
+    // A minute later the sender can write again.
+    vi.setSystemTime(NOW + 61_000);
+    await s.as.student.mutation(api.messages.send, {
+      conversationId: conversations[3]!,
+      body: 'ok',
+    });
   });
 });
 

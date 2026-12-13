@@ -84,10 +84,30 @@ describe('demo data', () => {
     expect(await t.run((ctx) => ctx.db.query('users').collect())).toEqual([]);
   });
 
-  it('only creates accounts whose id starts with seed_', async () => {
+  it('only creates accounts with a seed_ id or a Clerk user_ id', async () => {
     const t = convexTest(schema, modules);
     await expect(
-      t.mutation(internal.seed.upsertTeacher, { ...teacher(1), clerkId: 'user_real' }),
+      t.mutation(internal.seed.upsertTeacher, { ...teacher(1), clerkId: 'someone_else' }),
     ).rejects.toThrow(/seed_/);
+  });
+
+  it('fills an account that can be signed into (a Clerk id) and clear leaves it to the script', async () => {
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.seed.upsertStudent, {
+      ...account(3),
+      clerkId: 'user_clerk123',
+      learning: [],
+      credits: 50,
+    });
+    await t.mutation(internal.devTools.setRoles, {
+      clerkId: 'user_clerk123',
+      roles: ['student', 'admin'],
+    });
+    const user = await t.run((ctx) => ctx.db.query('users').collect());
+    expect(user).toHaveLength(1);
+    expect(user[0]?.roles).toEqual(['student', 'admin']);
+    expect(user[0]?.birthDateConfirmed18).toBe(true);
+    // demoAccounts lists only seed_ accounts, so `pnpm seed:clear` does not touch real logins.
+    expect(await t.mutation(internal.seed.demoAccounts, {})).toEqual([]);
   });
 });

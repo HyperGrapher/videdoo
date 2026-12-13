@@ -1,6 +1,7 @@
 import { ProsemirrorSync } from '@convex-dev/prosemirror-sync';
 import { v } from 'convex/values';
 import {
+  NOTEBOOK_ADD_ARG_MAX_CHARS,
   NOTEBOOK_SECTIONS,
   appendToNotebookSection,
   lessonDocId,
@@ -33,11 +34,14 @@ const NO_PAIR_STATUSES = new Set([
 
 /** Whether the two have a lesson that was confirmed, whatever happened to it afterwards. */
 async function pairHasLesson(ctx: Ctx, teacherId: Id<'users'>, studentId: Id<'users'>) {
-  const rows = await ctx.db
+  const found = await ctx.db
     .query('lessons')
-    .withIndex('by_student_startsAt', (q) => q.eq('studentId', studentId))
-    .collect();
-  return rows.some((row) => row.teacherId === teacherId && !NO_PAIR_STATUSES.has(row.status));
+    .withIndex('by_student_teacher', (q) => q.eq('studentId', studentId).eq('teacherId', teacherId))
+    .filter((q) =>
+      q.and(...[...NO_PAIR_STATUSES].map((status) => q.neq(q.field('status'), status))),
+    )
+    .first();
+  return found !== null;
 }
 
 /** Who may open a document, and whether they may change it. Throws for anyone else. */
@@ -234,6 +238,7 @@ export const addToNotebook = mutation({
     text: v.string(),
   },
   handler: async (ctx, { lessonId, section, text }) => {
+    if (text.length > NOTEBOOK_ADD_ARG_MAX_CHARS) throw lessonError('TEXT_TOO_LONG');
     const { user, lesson } = await participantLesson(ctx, lessonId);
     if (!(await pairHasLesson(ctx, lesson.teacherId, lesson.studentId))) {
       throw lessonError('FORBIDDEN');

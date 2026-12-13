@@ -17,7 +17,9 @@
     "e2e:local": "node packages/backend/scripts/local-backend.mjs run -- pnpm e2e",
     "format": "prettier --write .",
     "seed": "pnpm --filter @videdoo/backend seed",
-    "seed:clear": "pnpm --filter @videdoo/backend seed:clear"
+    "seed:clear": "pnpm --filter @videdoo/backend seed:clear",
+    "seed:accounts": "pnpm --filter @videdoo/backend seed:accounts",
+    "seed:accounts:clear": "pnpm --filter @videdoo/backend seed:accounts:clear"
   },
   "devDependencies": {
     "oxlint": "^1.97.0",
