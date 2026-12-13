@@ -1981,6 +1981,20 @@
       "reschedule": "Reschedule",
       "message": "Message teacher",
       "calendar": "Add to calendar"
-    }
+    },
+    "tabsLabel": "Lessons by state",
+    "tabs": {
+      "upcoming": "Upcoming",
+      "requests": "Requests",
+      "past": "Past",
+      "cancelled": "Cancelled"
+    },
+    "empty": {
+      "upcoming": "No upcoming lessons",
+      "requests": "No open requests",
+      "past": "No past lessons yet",
+      "cancelled": "No cancelled lessons"
+    },
+    "confirmAndRate": "Confirm and rate"
   }
 }

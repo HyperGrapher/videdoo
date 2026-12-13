@@ -115,9 +115,15 @@ test.describe('booking', () => {
     const lesson = page.getByTestId('lesson-card');
     await expect(lesson.getByTestId('lesson-status')).toHaveText('Confirmed');
     await expect(lesson).toContainText('Turkish with Ada Admin');
-    await lesson.getByTestId('cancel').click();
-    await lesson.getByLabel('Reason (optional)').fill('Plans changed');
-    await lesson.getByTestId('confirm-cancel').click();
+    // Cancel is in the row's menu; the dialog's title says what comes back.
+    await lesson.getByTestId('lesson-menu').click();
+    await page.getByTestId('cancel').click();
+    const dialog = page.getByRole('alertdialog');
+    await expect(dialog).toContainText('Cancel the lesson? 20 credits come back to your wallet.');
+    await dialog.getByLabel('Reason (optional)').fill('Plans changed');
+    await dialog.getByTestId('confirm-cancel').click();
+    // The only lesson moved to the Cancelled tab, which the page now shows.
+    await expect(page.getByTestId('tab-cancelled')).toHaveAttribute('aria-selected', 'true');
     await expect(lesson.getByTestId('lesson-status')).toHaveText('Cancelled by student');
     await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 100 credits');
 
@@ -434,6 +440,7 @@ test.describe('booking', () => {
           await noAxeViolations(page);
         }
         await page.goto('/app/lessons');
+        await page.getByTestId('lesson-menu').first().click();
         await page.getByTestId('propose').click();
         await expect(
           page.locator('[data-testid^="propose-"][data-testid$="-picker"]').first(),

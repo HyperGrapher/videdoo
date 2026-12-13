@@ -1981,6 +1981,20 @@
       "reschedule": "Yeniden planla",
       "message": "Öğretmene mesaj gönder",
       "calendar": "Takvime ekle"
-    }
+    },
+    "tabsLabel": "Durumlarına göre dersler",
+    "tabs": {
+      "upcoming": "Yaklaşan",
+      "requests": "İstekler",
+      "past": "Geçmiş",
+      "cancelled": "İptal edilen"
+    },
+    "empty": {
+      "upcoming": "Yaklaşan ders yok",
+      "requests": "Açık istek yok",
+      "past": "Henüz geçmiş ders yok",
+      "cancelled": "İptal edilen ders yok"
+    },
+    "confirmAndRate": "Onayla ve puanla"
   }
 }
