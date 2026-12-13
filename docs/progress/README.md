@@ -17,7 +17,8 @@ What has been built, per milestone, and what is left. The plan is in [docs/plan]
 | [M10. Recording](M10.md) | Done in the container; the Windows checks in M10.md are for you | Pull request open |
 | [M11. Upload and deadline](M11.md) | Done in the container; the Windows checks in M11.md are for you | Merged |
 | [M12. Playback, download, retention](M12.md) | Done in the container; deploying the media Worker and the checks in M12.md are for you | Pull request open (#16) |
-| [M13. Completion, issues, reviews, reliability](M13.md) | Done in the container; real-mailbox and real-lesson checks are for you | Same pull request as M12 (#16) |
+| [M13. Completion, issues, reviews, reliability](M13.md) | Done in the container; real-mailbox and real-lesson checks are for you | Merged into `master` (PR #16, with M12) |
+| [M14. Payouts and admin completion](M14.md) | Done in the container; Turkish text and real-mailbox checks are for you | Pull request into `master` open |
 
 ## Working agreement
 

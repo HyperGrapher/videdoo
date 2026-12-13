@@ -176,6 +176,7 @@ function RequestPayout({ earnings }: { earnings: Earnings }) {
         <form
           className="flex max-w-sm flex-col gap-3"
           data-testid="payout-form"
+          noValidate
           onSubmit={handleSubmit(async (values) => {
             setMessage(null);
             try {
