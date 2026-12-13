@@ -29,7 +29,8 @@
     "campaigns": "Campaigns",
     "users": "Users",
     "pricing": "Pricing",
-    "availability": "Availability"
+    "availability": "Availability",
+    "reviews": "Reviews"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -857,11 +858,17 @@
       "NOT_FOUND": "This was not found.",
       "ALREADY_EXTENDED": "This package was already extended once.",
       "FORBIDDEN": "You are not allowed to do that.",
-      "UNKNOWN": "Something went wrong. Please try again."
+      "UNKNOWN": "Something went wrong. Please try again.",
+      "INVALID_ISSUE": "Check the proposal: a partial refund needs a share between 1 and 99 percent, a new time needs a time, and a note cannot hold contact details.",
+      "TOO_EARLY": "You can report this 15 minutes after the lesson was due to start.",
+      "JOINED": "The other person joined the lesson, so it cannot be reported as an absence.",
+      "INVALID_RATING": "Choose between 1 and 5 stars.",
+      "RECORDING_EXISTS": "This lesson has a recording already, so it cannot be moved. Choose another way to settle it."
     },
     "startNow": "Start in 1 minute (testing)",
     "startNowHint": "For testing only. Skips the teacher's answer and the booked time.",
-    "joinRoom": "Join lesson"
+    "joinRoom": "Join lesson",
+    "openRecord": "Recording and notes"
   },
   "myTeachers": {
     "title": "My teachers",
@@ -991,7 +998,13 @@
       "new_message": "{{name}} sent you a message.",
       "recording_ready": "The recording of your lesson with {{name}} is ready to watch.",
       "recording_due": "Upload the recording of your lesson with {{name}}: {{hours}} hours left.",
-      "recording_missed": "The recording of your lesson with {{name}} was not uploaded in time. The 5% holdback was not paid out."
+      "recording_missed": "The recording of your lesson with {{name}} was not uploaded in time. The 5% holdback was not paid out.",
+      "lesson_ended": "Your lesson with {{name}} is over. Confirm it and rate it, or tell us if something went wrong.",
+      "lesson_completed": "Your lesson with {{name}} on {{time}} is complete. Your earnings are in your wallet.",
+      "lesson_no_show": "The lesson on {{time}} was marked as missed. {{name}} reported it.",
+      "issue_opened": "{{name}} reported a problem with the lesson on {{time}}. Please answer within 3 days.",
+      "issue_updated": "{{name}} answered the problem with the lesson on {{time}} with a new proposal.",
+      "issue_resolved": "The problem with the lesson on {{time}} is settled."
     }
   },
   "email": {
@@ -1018,7 +1031,12 @@
       "lesson_reminder": "Reminder: lesson with {{name}}",
       "package_expiring": "Your lesson package is about to end",
       "package_expired": "Your lesson package has ended",
-      "recording_due": "Upload your lesson recording"
+      "recording_due": "Upload your lesson recording",
+      "lesson_ended": "How was your lesson?",
+      "lesson_no_show": "A lesson was marked as missed",
+      "issue_opened": "A problem was reported with a lesson",
+      "issue_updated": "There is a new proposal for your lesson problem",
+      "issue_resolved": "Your lesson problem is settled"
     }
   },
   "messages": {
@@ -1390,5 +1408,177 @@
     "title": "Something went wrong",
     "body": "This page could not be shown. Try again. If it keeps happening, contact support.",
     "retry": "Try again"
+  },
+  "record": {
+    "heading": "Recording",
+    "state": {
+      "none": "No recording was made for this lesson.",
+      "pending": "The teacher has not uploaded the recording yet.",
+      "uploading": "Uploading ({{percent}}%)",
+      "uploadingUnknown": "Uploading…",
+      "ready": "Ready until {{date}}",
+      "readyNoDate": "Ready",
+      "missed": "Not uploaded",
+      "expired": "Expired: recordings are kept for 7 days after the upload.",
+      "deleted": "Deleted"
+    },
+    "noPlayback": "The recording is ready, but playback is not set up on this server yet.",
+    "download": "Download the recording",
+    "seekTo": "Go to {{time}} in the recording",
+    "player": {
+      "label": "Lesson recording",
+      "play": "Play",
+      "pause": "Pause",
+      "seek": "Position in the recording",
+      "speed": "Playback speed",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "failed": "The recording could not be played. Reload the page to get a new link."
+    },
+    "delete": {
+      "button": "Delete the recording",
+      "title": "Delete this recording?",
+      "body": "The recording disappears for you and your teacher right away and cannot be brought back. If there is a problem with this lesson, the file is kept until it is settled.",
+      "cancel": "Keep it",
+      "confirm": "Delete"
+    },
+    "errors": {
+      "WRONG_STATUS": "This recording cannot be deleted now.",
+      "FORBIDDEN": "Only the student can delete the recording.",
+      "generic": "The recording could not be deleted. Try again."
+    }
+  },
+  "completion": {
+    "studentAbsent": "Student did not come",
+    "teacherAbsent": "Teacher did not come",
+    "studentAbsentHint": "Shown 15 minutes after the start if the student never joined. You are paid for the lesson.",
+    "teacherAbsentHint": "Shown 15 minutes after the start if the teacher never joined. You get your credits back.",
+    "confirmPrompt": "How was the lesson? Confirm it to pay the teacher. It confirms itself on {{time}} if you do nothing.",
+    "teacherWaiting": "The student can confirm the lesson or report a problem until {{time}}. You are paid when it confirms.",
+    "confirm": "Confirm lesson"
+  },
+  "ratings": {
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "outOfFive": "{{value}} out of 5 stars",
+    "privateTitle": "Rate this lesson (optional)",
+    "privateHint": "Only the teacher sees these ratings, as an average. They are never shown next to your name.",
+    "rateLesson": "Rating of this lesson",
+    "yourRating": "Your rating"
+  },
+  "issues": {
+    "report": "Report a problem",
+    "reportInfo": "The lesson is held while the two of you agree. If you do not, an admin decides after 3 days.",
+    "reason": "What happened",
+    "reasons": {
+      "teacher_absent": "The teacher did not come",
+      "student_absent": "The student did not come",
+      "technical": "Technical problems",
+      "shorter": "The lesson was shorter than booked",
+      "other": "Something else"
+    },
+    "proposalLabel": "What would you like to happen",
+    "decision": "Decision",
+    "proposals": {
+      "pay_teacher": "Pay the teacher in full",
+      "full_refund": "Refund the student in full",
+      "partial_refund": "Refund part of the price",
+      "reschedule": "Move to a new time"
+    },
+    "partialPct": "Share refunded to the student (percent)",
+    "partialPctError": "Enter a whole number from {{min}} to {{max}}.",
+    "rescheduleInfo": "Choose the new time. The credits stay held until the lesson is given.",
+    "slotMissing": "Choose a new time.",
+    "note": "Note (optional)",
+    "noteHint": "Phone numbers, e-mail addresses and links are removed.",
+    "submitOpen": "Send",
+    "submitCounter": "Send counter-proposal",
+    "submitDecide": "Decide",
+    "status": {
+      "open": "Waiting for an answer",
+      "countered": "Counter-proposal made",
+      "escalated": "With an admin",
+      "resolved": "Resolved"
+    },
+    "yourProposal": "Your proposal",
+    "theirProposal": "Proposal for you",
+    "earlier": "{{who}} proposed earlier: {{proposal}}",
+    "sides": {
+      "student": "The student",
+      "teacher": "The teacher"
+    },
+    "withAdmin": "An admin is looking at this and will decide. The decision is final.",
+    "respondBy": "Answer by {{time}}, then an admin decides.",
+    "accept": "Accept",
+    "counter": "Propose something else",
+    "escalate": "Ask an admin to decide",
+    "resolvedWith": "Settled: {{proposal}} ({{by}}).",
+    "by": {
+      "agreement": "agreed by both",
+      "admin": "decided by an admin"
+    }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "none": "No reviews yet.",
+    "needLessons": "You can write a review after {{needed}} completed lessons with this teacher. You have had {{done}}.",
+    "write": "Write a review",
+    "edit": "Edit your review",
+    "starsLabel": "Stars for this teacher",
+    "body": "Your review",
+    "hint": "Shown publicly with your name. Phone numbers, e-mail addresses and links are removed.",
+    "submit": "Save review",
+    "saved": "Your review is saved.",
+    "pickStars": "Choose a number of stars.",
+    "hidden": "An admin has hidden this review. Editing it does not show it again.",
+    "errors": {
+      "REVIEW_NOT_YET": "You need 3 completed lessons with this teacher first.",
+      "REVIEW_EMPTY": "Write something in your review.",
+      "INVALID_RATING": "Choose between 1 and 5 stars."
+    },
+    "teacherTitle": "Ratings and reviews",
+    "teacherIntro": "Private ratings come with each confirmed lesson. Students who have had 3 lessons with you can also write a public review.",
+    "summary": "Lesson ratings",
+    "noRatings": "No ratings yet.",
+    "ratingCount_one": "{{count}} rating",
+    "ratingCount_other": "{{count}} ratings"
+  },
+  "adminIssues": {
+    "title": "Issues",
+    "empty": "Nothing here.",
+    "tabs": {
+      "escalated": "Needs a decision",
+      "open": "Waiting for the two sides",
+      "resolved": "Resolved"
+    },
+    "between": "{{teacher}} and {{student}}",
+    "openedBy": "Opened by",
+    "currentProposal": "Current proposal",
+    "attendance": "Attendance",
+    "attendanceLine": "Teacher {{teacher}} min, student {{student}} min, together {{both}} min",
+    "recording": "Recording and chat",
+    "noRecording": "No recording",
+    "recordingStatus": {
+      "pending": "Recording not uploaded yet",
+      "uploading": "Recording uploading",
+      "ready": "Recording ready",
+      "missed": "Recording missed",
+      "deleted": "Recording deleted"
+    },
+    "chatMessages_one": "{{count}} chat message",
+    "chatMessages_other": "{{count}} chat messages",
+    "decide": "Your decision (final)"
+  },
+  "adminReviews": {
+    "title": "Review moderation",
+    "intro": "Reviews are public once written. Hide the ones that break the rules; a hidden review stays hidden when the student edits it.",
+    "empty": "No reviews yet.",
+    "about": "{{student}} on {{teacher}}",
+    "status": {
+      "visible": "Visible",
+      "hidden": "Hidden"
+    },
+    "hide": "Hide",
+    "show": "Show again"
   }
 }

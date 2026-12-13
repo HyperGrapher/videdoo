@@ -3,6 +3,7 @@ import { accountKeys } from '@videdoo/shared';
 import type { Id } from './_generated/dataModel';
 import { createDesktopLink } from './desktopAuth';
 import { attendanceOf } from './lib/callOps';
+import { checkLedgerIntegrity, postTransaction } from './lib/ledger';
 import {
   internalAction,
   internalMutation,
@@ -263,8 +264,34 @@ async function purgeWalletLedger(ctx: MutationCtx, userId: Id<'users'>) {
       .withIndex('by_lesson_at', (q) => q.eq('lessonId', lesson._id))
       .collect();
     for (const row of chat) await ctx.db.delete(row._id);
+    const issues = await ctx.db
+      .query('issues')
+      .withIndex('by_lesson', (q) => q.eq('lessonId', lesson._id))
+      .collect();
+    for (const row of issues) await ctx.db.delete(row._id);
+    const ratings = await ctx.db
+      .query('lessonRatings')
+      .withIndex('by_lesson', (q) => q.eq('lessonId', lesson._id))
+      .collect();
+    for (const row of ratings) await ctx.db.delete(row._id);
+    const recordings = await ctx.db
+      .query('recordings')
+      .withIndex('by_lesson', (q) => q.eq('lessonId', lesson._id))
+      .collect();
+    for (const row of recordings) await ctx.db.delete(row._id);
     await ctx.db.delete(lesson._id);
   }
+  const reviews = [
+    ...(await ctx.db
+      .query('reviews')
+      .withIndex('by_pair', (q) => q.eq('studentId', userId))
+      .collect()),
+    ...(await ctx.db
+      .query('reviews')
+      .withIndex('by_teacher_status', (q) => q.eq('teacherId', userId))
+      .collect()),
+  ];
+  for (const row of reviews) await ctx.db.delete(row._id);
   for (const pkg of packages) await ctx.db.delete(pkg._id);
   const decks = await ctx.db
     .query('slideDecks')
@@ -408,6 +435,124 @@ export const createTestLesson = internalMutation({
   },
 });
 
+/**
+ * A paid lesson for the pages after a lesson (M13): the student's credits are in escrow and the
+ * lesson is waiting for confirmation (the default) or confirmed and already started.
+ */
+export const seedPaidLesson = internalMutation({
+  args: {
+    teacherClerkId: v.string(),
+    studentClerkId: v.string(),
+    priceCents: v.optional(v.number()),
+    /** `awaiting_confirmation` (ended an hour ago, verified), `completed` (no money moves) or `confirmed` (started `startedAgoMin` ago). */
+    status: v.optional(
+      v.union(v.literal('awaiting_confirmation'), v.literal('confirmed'), v.literal('completed')),
+    ),
+    startedAgoMin: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    assertDevTools();
+    const find = async (clerkId: string) =>
+      await ctx.db
+        .query('users')
+        .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+        .unique();
+    const teacher = await find(args.teacherClerkId);
+    const student = await find(args.studentClerkId);
+    if (!teacher || !student) return null;
+    const profile = await ctx.db
+      .query('teacherProfiles')
+      .withIndex('by_user', (q) => q.eq('userId', teacher._id))
+      .unique();
+    if (!profile) return null;
+    const priceCents = args.priceCents ?? 2000;
+    const now = Date.now();
+    const status = args.status ?? 'awaiting_confirmation';
+    const startsAt =
+      status === 'confirmed' ? now - (args.startedAgoMin ?? 20) * 60_000 : now - 2 * 60 * 60_000;
+    const endsAt = startsAt + 50 * 60_000;
+    const lessonId = await ctx.db.insert('lessons', {
+      teacherId: teacher._id,
+      studentId: student._id,
+      teacherProfileId: profile._id,
+      language: 'tr',
+      kind: 'single',
+      durationMin: 50,
+      startsAt,
+      endsAt,
+      priceCents,
+      commissionRateBp: 2100,
+      status,
+      acceptedAt: now,
+      revision: 1,
+      createdAt: now,
+      ...(status === 'awaiting_confirmation'
+        ? { endedAt: endsAt, verified: true, autoConfirmAt: now + 24 * 60 * 60_000 }
+        : {}),
+      ...(status === 'completed'
+        ? { endedAt: endsAt, verified: true, completedAt: now, completedBy: 'student' as const }
+        : {}),
+    });
+    await postTransaction(ctx, {
+      type: 'topup',
+      idempotencyKey: `seed-topup:${lessonId}`,
+      entries: [
+        { accountKey: accountKeys.clearingSimulated, amountCents: -priceCents },
+        { accountKey: accountKeys.studentWallet(student._id), amountCents: priceCents },
+      ],
+    });
+    await postTransaction(ctx, {
+      type: 'escrow_hold',
+      idempotencyKey: `escrow_hold:${lessonId}`,
+      lessonId,
+      actorId: student._id,
+      entries: [
+        { accountKey: accountKeys.studentWallet(student._id), amountCents: -priceCents },
+        { accountKey: accountKeys.escrow(lessonId), amountCents: priceCents },
+      ],
+    });
+    return lessonId;
+  },
+});
+
+/** The money after a lesson: the three balances a test compares, and whether the books balance. */
+export const lessonMoney = internalMutation({
+  args: { lessonId: v.string(), teacherClerkId: v.string(), studentClerkId: v.string() },
+  handler: async (ctx, args) => {
+    assertDevTools();
+    const lessonId = ctx.db.normalizeId('lessons', args.lessonId);
+    const teacher = await ctx.db
+      .query('users')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.teacherClerkId))
+      .unique();
+    const student = await ctx.db
+      .query('users')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.studentClerkId))
+      .unique();
+    if (!lessonId || !teacher || !student) return null;
+    const balance = async (key: string) =>
+      (
+        await ctx.db
+          .query('ledgerAccounts')
+          .withIndex('by_key', (q) => q.eq('key', key))
+          .unique()
+      )?.balanceCents ?? 0;
+    const lesson = await ctx.db.get(lessonId);
+    const integrity = await checkLedgerIntegrity(ctx);
+    return {
+      status: lesson?.status ?? null,
+      escrow: await balance(accountKeys.escrow(lessonId)),
+      teacher: await balance(accountKeys.teacherWallet(teacher._id)),
+      student: await balance(accountKeys.studentWallet(student._id)),
+      holdback: await balance(accountKeys.holdback(lessonId)),
+      balanced:
+        integrity.unbalancedTransactions.length === 0 &&
+        integrity.wrongBalances.length === 0 &&
+        integrity.illegalNegatives.length === 0,
+    };
+  },
+});
+
 /** What a call test needs to check about a lesson: status, attendance and the connection events. */
 export const lessonInfo = internalQuery({
   args: { lessonId: v.string() },
@@ -535,6 +680,85 @@ export const seedRecording = internalMutation({
       dueAt,
       late: false,
     });
+  },
+});
+
+/**
+ * A lesson that is over with a ready recording (for the playback tests): the file is not in R2, the
+ * tests serve it themselves. `startedAt` is the wall-clock time of the first recorded frame.
+ */
+export const seedReadyRecording = internalMutation({
+  args: {
+    lessonId: v.string(),
+    startedAt: v.number(),
+    durationSec: v.number(),
+    /** Days until the recording expires (default 7, the retention). */
+    expiresInDays: v.optional(v.number()),
+  },
+  handler: async (ctx, { lessonId: rawId, startedAt, durationSec, expiresInDays }) => {
+    assertDevTools();
+    const lessonId = ctx.db.normalizeId('lessons', rawId);
+    const lesson = lessonId ? await ctx.db.get(lessonId) : null;
+    if (!lessonId || !lesson) return null;
+    const now = Date.now();
+    await ctx.db.patch(lessonId, { status: 'awaiting_confirmation', endedAt: now });
+    const fields = {
+      status: 'ready' as const,
+      startedAt,
+      durationSec,
+      late: false,
+      dueAt: now + 24 * 60 * 60_000,
+      r2Key: `recordings/2026/12/${lessonId}.mp4`,
+      bytesTotal: 1000,
+      bytesUploaded: 1000,
+      uploadedAt: now,
+      expiresAt: now + (expiresInDays ?? 7) * 24 * 60 * 60_000,
+    };
+    const existing = await ctx.db
+      .query('recordings')
+      .withIndex('by_lesson', (q) => q.eq('lessonId', lessonId))
+      .unique();
+    if (existing) {
+      await ctx.db.patch(existing._id, fields);
+      return existing._id;
+    }
+    return await ctx.db.insert('recordings', {
+      lessonId,
+      teacherId: lesson.teacherId,
+      studentId: lesson.studentId,
+      ...fields,
+    });
+  },
+});
+
+/** Saved chat messages with chosen times, so tests can check their place in a recording. */
+export const seedChat = internalMutation({
+  args: {
+    lessonId: v.string(),
+    messages: v.array(
+      v.object({
+        author: v.union(v.literal('teacher'), v.literal('student')),
+        text: v.string(),
+        at: v.number(),
+      }),
+    ),
+  },
+  handler: async (ctx, { lessonId: rawId, messages }) => {
+    assertDevTools();
+    const lessonId = ctx.db.normalizeId('lessons', rawId);
+    const lesson = lessonId ? await ctx.db.get(lessonId) : null;
+    if (!lessonId || !lesson) return 0;
+    for (const [index, message] of messages.entries()) {
+      await ctx.db.insert('lessonChat', {
+        lessonId,
+        authorId: message.author === 'teacher' ? lesson.teacherId : lesson.studentId,
+        clientId: `seed-${index}-${message.at}`,
+        text: message.text,
+        blockedContent: false,
+        at: message.at,
+      });
+    }
+    return messages.length;
   },
 });
 

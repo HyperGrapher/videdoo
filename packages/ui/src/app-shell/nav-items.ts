@@ -12,6 +12,7 @@ import {
   ReceiptTextIcon,
   SearchIcon,
   SettingsIcon,
+  StarIcon,
   TagIcon,
   UsersIcon,
   WalletIcon,
@@ -93,6 +94,7 @@ export function teacherNavItems(t: Translate): NavItem[] {
       icon: MessageCircleIcon,
     },
     { id: 'pricing', label: t('nav.pricing'), href: '/teach/pricing', icon: TagIcon },
+    { id: 'reviews', label: t('nav.reviews'), href: '/teach/reviews', icon: StarIcon },
     {
       id: 'earnings',
       label: t('nav.earnings'),
@@ -115,7 +117,7 @@ export function adminNavItems(t: Translate): NavItem[] {
       tab: true,
     },
     { id: 'lessons', label: t('nav.lessons'), href: '/admin#lessons', icon: BookOpenIcon },
-    { id: 'issues', label: t('nav.issues'), href: '/admin#issues', icon: FlagIcon, tab: true },
+    { id: 'issues', label: t('nav.issues'), href: '/admin/issues', icon: FlagIcon, tab: true },
     {
       id: 'payouts',
       label: t('nav.payouts'),
@@ -124,6 +126,7 @@ export function adminNavItems(t: Translate): NavItem[] {
       tab: true,
     },
     { id: 'ledger', label: t('nav.ledger'), href: '/admin#ledger', icon: ReceiptTextIcon },
+    { id: 'reviews', label: t('nav.reviews'), href: '/admin/reviews', icon: StarIcon },
     { id: 'campaigns', label: t('nav.campaigns'), href: '/admin/campaigns', icon: MegaphoneIcon },
     { id: 'users', label: t('nav.users'), href: '/admin#users', icon: UsersIcon, tab: true },
     { id: 'settings', label: t('nav.settings'), href: '/app/settings', icon: SettingsIcon },

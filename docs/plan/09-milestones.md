@@ -142,6 +142,8 @@ Container check: uploader integration test against a local S3-compatible server 
 
 ## M12. Playback, download, retention
 
+**Status: done in the container (deploying the Worker and the real-browser checks pending). See [docs/progress/M12.md](../progress/M12.md).**
+
 - Media Worker (Cloudflare) with signed tokens and Range support; `playbackUrl` query; player with watermark; download.
 - Saved chat beside the player with clickable times from `recordings.startedAt` (decision G5; the studio sends `startedAt` in M10).
 - Student delete (deferred physical delete), 7-day expiry cron, R2 lifecycle rule, local file cleanup in desktop.
@@ -149,6 +151,8 @@ Container check: uploader integration test against a local S3-compatible server 
 Container check: Worker unit tests (token validation, Range); convex-test for expiry and deferred delete; e2e: clicking a chat message seeks the player to the right second.
 
 ## M13. Completion, issues, reviews, reliability
+
+**Status: done in the container (real mailbox and real-lesson checks pending). See [docs/progress/M13.md](../progress/M13.md).**
 
 - End-of-lesson → `awaiting_confirmation`, confirm/rate, auto-confirm jobs (24 h verified / 72 h), no-show buttons after 15 min.
 - A lesson the teacher never joined (M6 moves it to `awaiting_confirmation` unverified) is refunded to the student, not auto-confirmed: the 72 h auto-confirm must not pay out a lesson without attendance by the teacher. Releasing the first paid lesson of a pair calls `markFirstPaidLesson` (M5), which lifts the contact filter.

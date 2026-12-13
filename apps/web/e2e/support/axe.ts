@@ -11,6 +11,11 @@ import { expect } from '@playwright/test';
  */
 export async function settleAnimations(page: Page) {
   await page.evaluate(async () => {
+    // A change made just before (a theme switch with `emulateMedia`) starts its transitions at the
+    // next style recalculation, so they are not in `getAnimations()` yet. Two frames later they are.
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
     for (let round = 0; round < 5; round += 1) {
       const running = document.getAnimations().filter((animation) => {
         const end = animation.effect?.getComputedTiming().endTime;

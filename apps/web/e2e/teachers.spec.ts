@@ -154,6 +154,7 @@ test.describe('teachers', () => {
     const admin = await adminPage(browser, baseURL!, '/admin/applications');
     await expect(admin.page.getByTestId('applications-list')).toContainText('Ela Student');
     await admin.page
+      .getByTestId('applications-list')
       .getByRole('link', { name: /Review/ })
       .first()
       .click();
@@ -230,6 +231,7 @@ test.describe('teachers', () => {
 
     const admin = await adminPage(browser, baseURL!, '/admin/applications');
     await admin.page
+      .getByTestId('applications-list')
       .getByRole('link', { name: /Review/ })
       .first()
       .click();
@@ -434,6 +436,7 @@ test.describe('teachers', () => {
       await expect(admin.page.getByTestId('applications-list')).toBeVisible();
       await noAxeViolations(admin.page);
       await admin.page
+        .getByTestId('applications-list')
         .getByRole('link', { name: /Review/ })
         .first()
         .click();

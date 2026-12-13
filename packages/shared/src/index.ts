@@ -1,6 +1,7 @@
 export * from './availability';
 export * from './booking';
 export * from './call';
+export * from './completion';
 export * from './currency';
 export * from './desktop-bridge';
 export * from './desktop-reminders';
@@ -23,3 +24,4 @@ export * from './slides';
 export * from './ink';
 export * from './notes';
 export * from './tech-check';
+export * from './media-token';

@@ -3,6 +3,9 @@ import type {
   BookingKind,
   LessonStatus,
   NotificationKind,
+  IssueProposal,
+  IssueReason,
+  IssueStatus,
   PackageStatus,
   DisplayCurrency,
   LearnableLanguage,
@@ -168,9 +171,49 @@ export const callPolicyValidator = v.object({
   timerNoticeMin: v.array(v.number()),
 });
 
+export const issueReasonValidator = v.union(
+  v.literal('teacher_absent'),
+  v.literal('student_absent'),
+  v.literal('technical'),
+  v.literal('shorter'),
+  v.literal('other'),
+);
+export const issueProposalValidator = v.union(
+  v.literal('pay_teacher'),
+  v.literal('full_refund'),
+  v.literal('partial_refund'),
+  v.literal('reschedule'),
+);
+export const issueStatusValidator = v.union(
+  v.literal('open'),
+  v.literal('countered'),
+  v.literal('escalated'),
+  v.literal('resolved'),
+);
+
+export const completionPolicyValidator = v.object({
+  noShowWaitMin: v.number(),
+  autoConfirmVerifiedHours: v.number(),
+  autoConfirmUnverifiedHours: v.number(),
+  issueResponseDays: v.number(),
+  reviewMinLessons: v.number(),
+  reviewMaxChars: v.number(),
+});
+
+export const reliabilityPolicyValidator = v.object({
+  windowDays: v.number(),
+  minBookings: v.number(),
+  maxAbsences: v.number(),
+  maxCancelRateBp: v.number(),
+  maxShortRescheduleRateBp: v.number(),
+  shortNoticeDays: v.number(),
+});
+
 export const settingsValuesValidator = v.object({
   booking: v.optional(bookingPolicyValidator),
   call: v.optional(callPolicyValidator),
+  completion: v.optional(completionPolicyValidator),
+  reliability: v.optional(reliabilityPolicyValidator),
   commissionBp: v.optional(commissionRatesValidator),
   holdbackBp: v.optional(v.number()),
   priceLimitsCents: v.optional(
@@ -252,6 +295,12 @@ export const notificationKindValidator = v.union(
   v.literal('recording_ready'),
   v.literal('recording_due'),
   v.literal('recording_missed'),
+  v.literal('lesson_ended'),
+  v.literal('lesson_completed'),
+  v.literal('lesson_no_show'),
+  v.literal('issue_opened'),
+  v.literal('issue_updated'),
+  v.literal('issue_resolved'),
 );
 
 export const reportContextValidator = v.union(
@@ -295,7 +344,13 @@ const _same: [
   Same<Infer<typeof lessonStatusValidator>, LessonStatus>,
   Same<Infer<typeof packageStatusValidator>, PackageStatus>,
   Same<Infer<typeof notificationKindValidator>, NotificationKind>,
+  Same<Infer<typeof issueReasonValidator>, IssueReason>,
+  Same<Infer<typeof issueProposalValidator>, IssueProposal>,
+  Same<Infer<typeof issueStatusValidator>, IssueStatus>,
 ] = [
+  true,
+  true,
+  true,
   true,
   true,
   true,

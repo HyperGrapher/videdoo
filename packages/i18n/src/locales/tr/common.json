@@ -29,7 +29,8 @@
     "campaigns": "Kampanyalar",
     "users": "Kullanıcılar",
     "pricing": "Fiyatlar",
-    "availability": "Müsaitlik"
+    "availability": "Müsaitlik",
+    "reviews": "Değerlendirmeler"
   },
   "shell": {
     "skipToContent": "İçeriğe geç",
@@ -857,11 +858,17 @@
       "NOT_FOUND": "Bulunamadı.",
       "ALREADY_EXTENDED": "Bu paket zaten bir kez uzatıldı.",
       "FORBIDDEN": "Bunu yapmaya yetkiniz yok.",
-      "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+      "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+      "INVALID_ISSUE": "Teklifi kontrol edin: kısmi iade için 1 ile 99 arasında bir oran, yeni saat için bir saat gerekir; notta iletişim bilgisi olamaz.",
+      "TOO_EARLY": "Bunu, dersin başlaması gereken saatten 15 dakika sonra bildirebilirsiniz.",
+      "JOINED": "Karşı taraf derse katıldı, bu yüzden gelmedi olarak bildirilemez.",
+      "INVALID_RATING": "1 ile 5 arasında yıldız seçin.",
+      "RECORDING_EXISTS": "Bu dersin kaydı var, bu yüzden taşınamaz. Başka bir çözüm seçin."
     },
     "startNow": "1 dakika sonra başlat (test)",
     "startNowHint": "Yalnızca test için. Öğretmenin yanıtını ve rezerve edilen saati atlar.",
-    "joinRoom": "Derse katıl"
+    "joinRoom": "Derse katıl",
+    "openRecord": "Kayıt ve notlar"
   },
   "myTeachers": {
     "title": "Öğretmenlerim",
@@ -991,7 +998,13 @@
       "new_message": "{{name}} size mesaj gönderdi.",
       "recording_ready": "{{name}} ile dersinizin kaydı izlemeye hazır.",
       "recording_due": "{{name}} ile dersin kaydını yükleyin: {{hours}} saat kaldı.",
-      "recording_missed": "{{name}} ile dersin kaydı zamanında yüklenmedi. %5 teminat ödenmedi."
+      "recording_missed": "{{name}} ile dersin kaydı zamanında yüklenmedi. %5 teminat ödenmedi.",
+      "lesson_ended": "{{name}} ile dersiniz bitti. Onaylayın ve puanlayın ya da bir sorun olduysa bildirin.",
+      "lesson_completed": "{{name}} ile {{time}} tarihli ders tamamlandı. Kazancınız cüzdanınızda.",
+      "lesson_no_show": "{{time}} tarihli ders gelinmedi olarak işaretlendi. Bildiren: {{name}}.",
+      "issue_opened": "{{name}}, {{time}} tarihli dersle ilgili bir sorun bildirdi. Lütfen 3 gün içinde yanıtlayın.",
+      "issue_updated": "{{name}}, {{time}} tarihli dersle ilgili sorunu yeni bir teklifle yanıtladı.",
+      "issue_resolved": "{{time}} tarihli dersle ilgili sorun çözüldü."
     }
   },
   "email": {
@@ -1018,7 +1031,12 @@
       "lesson_reminder": "Hatırlatma: {{name}} ile ders",
       "package_expiring": "Ders paketiniz bitmek üzere",
       "package_expired": "Ders paketiniz sona erdi",
-      "recording_due": "Ders kaydınızı yükleyin"
+      "recording_due": "Ders kaydınızı yükleyin",
+      "lesson_ended": "Dersiniz nasıldı?",
+      "lesson_no_show": "Bir ders gelinmedi olarak işaretlendi",
+      "issue_opened": "Bir ders için sorun bildirildi",
+      "issue_updated": "Ders sorununuz için yeni bir teklif var",
+      "issue_resolved": "Ders sorununuz çözüldü"
     }
   },
   "messages": {
@@ -1390,5 +1408,177 @@
     "title": "Bir şeyler ters gitti",
     "body": "Bu sayfa gösterilemedi. Tekrar deneyin. Sürerse destek ekibiyle iletişime geçin.",
     "retry": "Tekrar dene"
+  },
+  "record": {
+    "heading": "Kayıt",
+    "state": {
+      "none": "Bu ders için kayıt yapılmadı.",
+      "pending": "Öğretmen kaydı henüz yüklemedi.",
+      "uploading": "Yükleniyor (%{{percent}})",
+      "uploadingUnknown": "Yükleniyor…",
+      "ready": "{{date}} tarihine kadar hazır",
+      "readyNoDate": "Hazır",
+      "missed": "Yüklenmedi",
+      "expired": "Süresi doldu: kayıtlar yüklemeden sonra 7 gün saklanır.",
+      "deleted": "Silindi"
+    },
+    "noPlayback": "Kayıt hazır, ancak bu sunucuda oynatma henüz kurulmadı.",
+    "download": "Kaydı indir",
+    "seekTo": "Kayıtta {{time}} anına git",
+    "player": {
+      "label": "Ders kaydı",
+      "play": "Oynat",
+      "pause": "Duraklat",
+      "seek": "Kayıttaki konum",
+      "speed": "Oynatma hızı",
+      "fullscreen": "Tam ekran",
+      "exitFullscreen": "Tam ekrandan çık",
+      "failed": "Kayıt oynatılamadı. Yeni bağlantı almak için sayfayı yenileyin."
+    },
+    "delete": {
+      "button": "Kaydı sil",
+      "title": "Bu kayıt silinsin mi?",
+      "body": "Kayıt sizin ve öğretmeninizin için hemen kaybolur ve geri getirilemez. Bu derste bir sorun varsa dosya, sorun çözülene kadar saklanır.",
+      "cancel": "Kalsın",
+      "confirm": "Sil"
+    },
+    "errors": {
+      "WRONG_STATUS": "Bu kayıt şu anda silinemez.",
+      "FORBIDDEN": "Kaydı yalnızca öğrenci silebilir.",
+      "generic": "Kayıt silinemedi. Tekrar deneyin."
+    }
+  },
+  "completion": {
+    "studentAbsent": "Öğrenci gelmedi",
+    "teacherAbsent": "Öğretmen gelmedi",
+    "studentAbsentHint": "Öğrenci hiç katılmadıysa başlangıçtan 15 dakika sonra görünür. Ders ücretiniz ödenir.",
+    "teacherAbsentHint": "Öğretmen hiç katılmadıysa başlangıçtan 15 dakika sonra görünür. Kredileriniz iade edilir.",
+    "confirmPrompt": "Ders nasıldı? Öğretmene ödeme yapmak için onaylayın. Hiçbir şey yapmazsanız {{time}} tarihinde kendiliğinden onaylanır.",
+    "teacherWaiting": "Öğrenci {{time}} tarihine kadar dersi onaylayabilir veya sorun bildirebilir. Ders onaylanınca ödemeniz yapılır.",
+    "confirm": "Dersi onayla"
+  },
+  "ratings": {
+    "stars_one": "{{count}} yıldız",
+    "stars_other": "{{count}} yıldız",
+    "outOfFive": "5 üzerinden {{value}} yıldız",
+    "privateTitle": "Bu dersi puanlayın (isteğe bağlı)",
+    "privateHint": "Bu puanları yalnızca öğretmen, ortalama olarak görür. Adınızla birlikte gösterilmez.",
+    "rateLesson": "Bu dersin puanı",
+    "yourRating": "Puanınız"
+  },
+  "issues": {
+    "report": "Sorun bildir",
+    "reportInfo": "İkiniz anlaşana kadar ders ücreti bekletilir. Anlaşamazsanız 3 gün sonra bir yönetici karar verir.",
+    "reason": "Ne oldu",
+    "reasons": {
+      "teacher_absent": "Öğretmen gelmedi",
+      "student_absent": "Öğrenci gelmedi",
+      "technical": "Teknik sorunlar",
+      "shorter": "Ders planlanandan kısa sürdü",
+      "other": "Başka bir şey"
+    },
+    "proposalLabel": "Ne olmasını istersiniz",
+    "decision": "Karar",
+    "proposals": {
+      "pay_teacher": "Öğretmene tam ödeme yapılsın",
+      "full_refund": "Öğrenciye tam iade yapılsın",
+      "partial_refund": "Ücretin bir kısmı iade edilsin",
+      "reschedule": "Yeni bir saate taşınsın"
+    },
+    "partialPct": "Öğrenciye iade edilecek oran (yüzde)",
+    "partialPctError": "{{min}} ile {{max}} arasında bir tam sayı girin.",
+    "rescheduleInfo": "Yeni saati seçin. Krediler ders verilene kadar bekletilir.",
+    "slotMissing": "Yeni bir saat seçin.",
+    "note": "Not (isteğe bağlı)",
+    "noteHint": "Telefon numaraları, e-posta adresleri ve bağlantılar silinir.",
+    "submitOpen": "Gönder",
+    "submitCounter": "Karşı teklif gönder",
+    "submitDecide": "Karar ver",
+    "status": {
+      "open": "Yanıt bekleniyor",
+      "countered": "Karşı teklif yapıldı",
+      "escalated": "Yöneticide",
+      "resolved": "Çözüldü"
+    },
+    "yourProposal": "Sizin teklifiniz",
+    "theirProposal": "Size yapılan teklif",
+    "earlier": "{{who}} daha önce şunu önerdi: {{proposal}}",
+    "sides": {
+      "student": "Öğrenci",
+      "teacher": "Öğretmen"
+    },
+    "withAdmin": "Bir yönetici bunu inceliyor ve karar verecek. Karar kesindir.",
+    "respondBy": "{{time}} tarihine kadar yanıt verin, sonra bir yönetici karar verir.",
+    "accept": "Kabul et",
+    "counter": "Başka bir şey öner",
+    "escalate": "Yöneticinin karar vermesini iste",
+    "resolvedWith": "Çözüldü: {{proposal}} ({{by}}).",
+    "by": {
+      "agreement": "iki tarafın anlaşmasıyla",
+      "admin": "yönetici kararıyla"
+    }
+  },
+  "reviews": {
+    "title": "Değerlendirmeler",
+    "none": "Henüz değerlendirme yok.",
+    "needLessons": "Bu öğretmenle {{needed}} ders tamamladıktan sonra değerlendirme yazabilirsiniz. Şu ana kadar {{done}} dersiniz oldu.",
+    "write": "Değerlendirme yazın",
+    "edit": "Değerlendirmenizi düzenleyin",
+    "starsLabel": "Bu öğretmen için yıldız",
+    "body": "Değerlendirmeniz",
+    "hint": "Adınızla birlikte herkese açık gösterilir. Telefon numaraları, e-posta adresleri ve bağlantılar silinir.",
+    "submit": "Değerlendirmeyi kaydet",
+    "saved": "Değerlendirmeniz kaydedildi.",
+    "pickStars": "Yıldız sayısı seçin.",
+    "hidden": "Bir yönetici bu değerlendirmeyi gizledi. Düzenlemek onu yeniden göstermez.",
+    "errors": {
+      "REVIEW_NOT_YET": "Önce bu öğretmenle 3 ders tamamlamanız gerekir.",
+      "REVIEW_EMPTY": "Değerlendirmenize bir şey yazın.",
+      "INVALID_RATING": "1 ile 5 arasında yıldız seçin."
+    },
+    "teacherTitle": "Puanlar ve değerlendirmeler",
+    "teacherIntro": "Özel puanlar onaylanan her dersle gelir. Sizinle 3 ders yapan öğrenciler herkese açık bir değerlendirme de yazabilir.",
+    "summary": "Ders puanları",
+    "noRatings": "Henüz puan yok.",
+    "ratingCount_one": "{{count}} puan",
+    "ratingCount_other": "{{count}} puan"
+  },
+  "adminIssues": {
+    "title": "Sorunlar",
+    "empty": "Burada bir şey yok.",
+    "tabs": {
+      "escalated": "Karar bekleyenler",
+      "open": "İki tarafı bekleyenler",
+      "resolved": "Çözülenler"
+    },
+    "between": "{{teacher}} ve {{student}}",
+    "openedBy": "Açan",
+    "currentProposal": "Güncel teklif",
+    "attendance": "Katılım",
+    "attendanceLine": "Öğretmen {{teacher}} dk, öğrenci {{student}} dk, birlikte {{both}} dk",
+    "recording": "Kayıt ve sohbet",
+    "noRecording": "Kayıt yok",
+    "recordingStatus": {
+      "pending": "Kayıt henüz yüklenmedi",
+      "uploading": "Kayıt yükleniyor",
+      "ready": "Kayıt hazır",
+      "missed": "Kayıt yüklenmedi",
+      "deleted": "Kayıt silindi"
+    },
+    "chatMessages_one": "{{count}} sohbet mesajı",
+    "chatMessages_other": "{{count}} sohbet mesajı",
+    "decide": "Kararınız (kesin)"
+  },
+  "adminReviews": {
+    "title": "Değerlendirme denetimi",
+    "intro": "Değerlendirmeler yazıldığı anda herkese açıktır. Kuralları aşanları gizleyin; gizlenen değerlendirme öğrenci düzenlese de gizli kalır.",
+    "empty": "Henüz değerlendirme yok.",
+    "about": "{{student}}, {{teacher}} hakkında",
+    "status": {
+      "visible": "Görünür",
+      "hidden": "Gizli"
+    },
+    "hide": "Gizle",
+    "show": "Yeniden göster"
   }
 }

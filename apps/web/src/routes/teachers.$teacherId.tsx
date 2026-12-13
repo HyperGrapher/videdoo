@@ -16,7 +16,9 @@ import { BrowseFrame } from '~/components/browse-frame';
 import { useCurrentUser } from '~/components/current-user';
 import { MessageButton } from '~/components/message-button';
 import { RouterLink } from '~/components/router-link';
+import { Stars } from '~/components/star-rating';
 import { TeacherPhoto } from '~/components/teacher-card';
+import { TeacherReviews } from '~/components/teacher-reviews';
 import { useLanguageNames } from '~/lib/language-names';
 import { useMoney } from '~/lib/use-money';
 
@@ -130,6 +132,14 @@ function TeacherProfile() {
               {t('teachers.profile.stats')}: {teacher.stats.lessonsTaught}
               {teacher.stats.ratingCount === 0 ? ` · ${t('teachers.profile.noRatings')}` : ''}
             </p>
+            {teacher.stats.ratingCount > 0 ? (
+              <p className="flex items-center gap-2 text-sm" data-testid="teacher-rating">
+                <Stars value={teacher.stats.ratingAvg} />
+                <span>
+                  {teacher.stats.ratingAvg.toFixed(1)} ({teacher.stats.ratingCount})
+                </span>
+              </p>
+            ) : null}
             {canMessage ? (
               <div className="flex flex-wrap items-center gap-2">
                 <MessageButton userId={teacher.userId} area="app" />
@@ -180,6 +190,7 @@ function TeacherProfile() {
               </dl>
             </CardContent>
           </Card>
+          <TeacherReviews teacherUserId={teacher.userId} canReview={canMessage} />
         </div>
 
         <div className="flex flex-col gap-4">

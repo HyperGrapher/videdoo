@@ -19,6 +19,11 @@ const EMAIL_KINDS = new Set<NotificationKind>([
   'package_expiring',
   'package_expired',
   'recording_due',
+  'lesson_ended',
+  'lesson_no_show',
+  'issue_opened',
+  'issue_updated',
+  'issue_resolved',
 ]);
 
 export function kindSendsEmail(kind: NotificationKind): boolean {

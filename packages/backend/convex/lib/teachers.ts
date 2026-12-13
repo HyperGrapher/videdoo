@@ -23,9 +23,20 @@ export function fromPriceCents(prices: LessonPrices): number | undefined {
   return regular.length === 0 ? undefined : Math.min(...regular);
 }
 
-/** A teacher appears in search when visible and at least one regular lesson price is set. */
-export function isListed(profile: Pick<Doc<'teacherProfiles'>, 'visible' | 'prices'>): boolean {
-  return profile.visible && fromPriceCents(profile.prices) !== undefined;
+/**
+ * A teacher appears in search when visible, not hidden by the reliability check and at least one
+ * regular lesson price is set.
+ */
+export function isListed(
+  profile: Pick<Doc<'teacherProfiles'>, 'visible' | 'prices'> & {
+    hiddenByReliability?: boolean;
+  },
+): boolean {
+  return (
+    profile.visible &&
+    profile.hiddenByReliability !== true &&
+    fromPriceCents(profile.prices) !== undefined
+  );
 }
 
 /** What anyone may see of a teacher: no e-mail, no files other than the photo. */

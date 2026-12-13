@@ -108,3 +108,5 @@ Unit-test this exhaustively; it's the only place money is split.
 - Top-up: replace the fake checkout with a provider's checkout; its webhook (Convex HTTP action) posts the same `topup` transaction with `clearing:<provider>` and the provider payment id as `externalRef` + idempotency key.
 - Payout: a provider payout API call on admin approval; its webhook posts `payout_paid`.
 - Everything inside (wallets, escrow, holdback, packages, commission, issues) stays the same.
+
+- **As built (M13):** `lib/completion.ts` posts `escrow_release` (and calls `settleHoldback` right after), `issue_split` for a partial refund (the student's share to the wallet, then the normal release of the rest) and `escrow_refund` for a full refund, a teacher no-show or a teacher who never joined. Every path is covered by a `convex-test` case that checks the books balance.

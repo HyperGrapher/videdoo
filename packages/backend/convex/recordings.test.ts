@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { convexTest } from 'convex-test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HOUR_MS, MINUTE_MS, accountKeys } from '@videdoo/shared';
+import { HOUR_MS, MINUTE_MS, accountKeys, checkMediaToken } from '@videdoo/shared';
 import { api, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { postTransaction } from './lib/ledger';
@@ -601,5 +601,292 @@ describe('settleHoldback', () => {
         async (ctx) => await settleHoldback(ctx, lesson, { status: 'missed', late: true }),
       ),
     ).toBe('none');
+  });
+});
+
+// --- playback, delete and retention (M12) ---------------------------------------------------------
+
+const MEDIA_BASE = 'https://media.example.com';
+const MEDIA_SECRET = 'a-secret-of-at-least-32-bytes-for-tests';
+const DAY_MS = 24 * HOUR_MS;
+
+/** A recording that is ready, with the uploaded file at `recordings/…/<lesson>.mp4`. */
+async function readySetup(options: { media?: boolean } = {}) {
+  const calls = mockR2();
+  const s = await uploadSetup();
+  if (options.media) {
+    vi.stubEnv('R2_PUBLIC_MEDIA_BASE', MEDIA_BASE);
+    vi.stubEnv('MEDIA_TOKEN_SECRET', MEDIA_SECRET);
+  }
+  await s.as.teacher.action(api.recordings.startUpload, {
+    lessonId: s.lessonId,
+    bytesTotal: FILE_BYTES,
+  });
+  await s.as.teacher.action(api.recordings.completeUpload, {
+    lessonId: s.lessonId,
+    parts: PARTS,
+    durationSec: 1500,
+  });
+  const deletes = () => calls.filter((call) => call === 'abort').length;
+  const setLessonStatus = async (status: 'awaiting_confirmation' | 'completed' | 'in_issue') =>
+    await s.t.run(async (ctx) => await ctx.db.patch(s.lessonId, { status }));
+  return { ...s, calls, deletes, setLessonStatus };
+}
+
+describe('recordings.view', () => {
+  it('follows the recording from nothing to ready, for both people', async () => {
+    mockR2();
+    const s = await uploadSetup();
+    await s.t.run(async (ctx) => {
+      for (const row of await ctx.db.query('recordings').collect()) await ctx.db.delete(row._id);
+    });
+    expect(await s.as.student.query(api.recordings.view, { lessonId: s.lessonId })).toMatchObject({
+      state: 'none',
+      side: 'student',
+      url: null,
+    });
+
+    await s.t.run(async (ctx) => {
+      const lesson = (await ctx.db.get(s.lessonId))!;
+      await ctx.db.insert('recordings', {
+        lessonId: s.lessonId,
+        teacherId: lesson.teacherId,
+        studentId: lesson.studentId,
+        status: 'pending',
+        startedAt: START + MINUTE_MS,
+        dueAt: END + 24 * HOUR_MS,
+        late: false,
+      });
+    });
+    expect(await s.as.teacher.query(api.recordings.view, { lessonId: s.lessonId })).toMatchObject({
+      state: 'pending',
+      side: 'teacher',
+      startedAt: START + MINUTE_MS,
+      canDelete: false,
+    });
+
+    await s.as.teacher.action(api.recordings.startUpload, {
+      lessonId: s.lessonId,
+      bytesTotal: FILE_BYTES,
+    });
+    await s.as.teacher.mutation(api.recordings.progress, {
+      lessonId: s.lessonId,
+      bytesUploaded: Math.floor(FILE_BYTES * 0.625),
+    });
+    expect(await s.as.student.query(api.recordings.view, { lessonId: s.lessonId })).toMatchObject({
+      state: 'uploading',
+      percent: 62,
+      url: null,
+    });
+  });
+
+  it('gives both people a Worker link that the Worker accepts, and a download variant', async () => {
+    const s = await readySetup({ media: true });
+    const key = (await s.row()).r2Key!;
+    expect(key).toMatch(/^recordings\/2026\/06\/.+\.mp4$/);
+    for (const who of ['student', 'teacher'] as const) {
+      const view = await s.as[who].query(api.recordings.view, { lessonId: s.lessonId });
+      expect(view).toMatchObject({
+        state: 'ready',
+        playback: true,
+        durationSec: 1500,
+        canDelete: who === 'student',
+      });
+      const url = view.url!;
+      const match = new RegExp(`^${MEDIA_BASE}/${key}\\?exp=(\\d+)&sig=([0-9a-f]{64})$`).exec(url);
+      expect(match).not.toBeNull();
+      expect(Number(match![1])).toBe(view.linkExpiresAt);
+      expect(view.linkExpiresAt! - Date.now()).toBeGreaterThanOrEqual(HOUR_MS);
+      expect(
+        await checkMediaToken(
+          MEDIA_SECRET,
+          { key, expiresAt: Number(match![1]) },
+          match![2]!,
+          Date.now(),
+        ),
+      ).toBe('ok');
+      expect(view.downloadUrl).toBe(`${url}&download=1`);
+    }
+  });
+
+  it('keeps the link the same within ten minutes so the result does not churn', async () => {
+    const s = await readySetup({ media: true });
+    const first = await s.as.student.query(api.recordings.view, { lessonId: s.lessonId });
+    vi.setSystemTime(Date.now() + 2 * MINUTE_MS);
+    const soon = await s.as.student.query(api.recordings.view, { lessonId: s.lessonId });
+    expect(soon.url).toBe(first.url);
+    vi.setSystemTime(Date.now() + 20 * MINUTE_MS);
+    const later = await s.as.student.query(api.recordings.view, { lessonId: s.lessonId });
+    expect(later.url).not.toBe(first.url);
+  });
+
+  it('falls back to a signed R2 read URL without the Worker, and says so when neither is set up', async () => {
+    const s = await readySetup();
+    const view = await s.as.teacher.query(api.recordings.view, { lessonId: s.lessonId });
+    expect(view.url).toContain('acct123.r2.cloudflarestorage.com/test-bucket/recordings/');
+    expect(view.url).toContain('X-Amz-Signature=');
+    expect(view.downloadUrl).toContain('response-content-disposition');
+
+    for (const name of Object.keys(R2_ENV)) vi.stubEnv(name, undefined);
+    expect(await s.as.teacher.query(api.recordings.view, { lessonId: s.lessonId })).toMatchObject({
+      state: 'ready',
+      url: null,
+      playback: false,
+    });
+  });
+
+  it('is for the lesson’s two people only', async () => {
+    const s = await readySetup({ media: true });
+    const stranger = s.t.withIdentity({ subject: 'user_x', email: 'x@example.com', name: 'X' });
+    await stranger.mutation(api.users.syncMe, syncArgs);
+    expect(await code(stranger.query(api.recordings.view, { lessonId: s.lessonId }))).toBe(
+      'FORBIDDEN',
+    );
+  });
+
+  it('says expired once the week is over, even before the hourly job runs', async () => {
+    const s = await readySetup({ media: true });
+    const { expiresAt } = await s.row();
+    vi.setSystemTime(expiresAt! - 1);
+    expect((await s.as.student.query(api.recordings.view, { lessonId: s.lessonId })).state).toBe(
+      'ready',
+    );
+    vi.setSystemTime(expiresAt!);
+    expect(await s.as.student.query(api.recordings.view, { lessonId: s.lessonId })).toMatchObject({
+      state: 'expired',
+      url: null,
+      canDelete: false,
+    });
+  });
+});
+
+describe('deleting a recording', () => {
+  it('hides it from both people at once, and removes the file after the issue window', async () => {
+    const s = await readySetup({ media: true });
+    await s.setLessonStatus('awaiting_confirmation');
+    expect(
+      await s.as.student.mutation(api.recordings.requestDelete, { lessonId: s.lessonId }),
+    ).toEqual({ deleted: true });
+    for (const who of ['student', 'teacher'] as const) {
+      expect(await s.as[who].query(api.recordings.view, { lessonId: s.lessonId })).toMatchObject({
+        state: 'deleted',
+        url: null,
+        downloadUrl: null,
+        canDelete: false,
+      });
+    }
+
+    // The issue window is open: the file stays in R2 (decision A3).
+    expect(await s.t.action(internal.recordings.sweepRecordings, {})).toEqual({
+      deleted: 0,
+      failed: 0,
+    });
+    expect(s.deletes()).toBe(0);
+    await s.setLessonStatus('in_issue');
+    await s.t.action(internal.recordings.sweepRecordings, {});
+    expect(s.deletes()).toBe(0);
+
+    await s.setLessonStatus('completed');
+    expect(await s.t.action(internal.recordings.sweepRecordings, {})).toEqual({
+      deleted: 1,
+      failed: 0,
+    });
+    expect(s.deletes()).toBe(1);
+    expect(await s.row()).toMatchObject({ status: 'deleted', deletedBy: 'student' });
+    expect((await s.row()).r2Key).toBeUndefined();
+
+    // Nothing left to do on the next run.
+    expect(await s.t.action(internal.recordings.sweepRecordings, {})).toEqual({
+      deleted: 0,
+      failed: 0,
+    });
+  });
+
+  it('is for the student, once, and only while it is ready', async () => {
+    const s = await readySetup();
+    expect(
+      await code(s.as.teacher.mutation(api.recordings.requestDelete, { lessonId: s.lessonId })),
+    ).not.toBe('no error');
+    await s.as.student.mutation(api.recordings.requestDelete, { lessonId: s.lessonId });
+    expect(
+      await s.as.student.mutation(api.recordings.requestDelete, { lessonId: s.lessonId }),
+    ).toEqual({ deleted: false });
+  });
+
+  it('cannot delete a recording that is not ready yet', async () => {
+    mockR2();
+    const fresh = await uploadSetup();
+    expect(
+      await code(
+        fresh.as.student.mutation(api.recordings.requestDelete, { lessonId: fresh.lessonId }),
+      ),
+    ).toBe('WRONG_STATUS');
+  });
+
+  it('leaves the row ready for the next run when R2 refuses', async () => {
+    const s = await readySetup();
+    await s.setLessonStatus('completed');
+    await s.as.student.mutation(api.recordings.requestDelete, { lessonId: s.lessonId });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('no', { status: 500 })),
+    );
+    expect(await s.t.action(internal.recordings.sweepRecordings, {})).toEqual({
+      deleted: 0,
+      failed: 1,
+    });
+    expect((await s.row()).status).toBe('ready');
+    mockR2();
+    expect(await s.t.action(internal.recordings.sweepRecordings, {})).toEqual({
+      deleted: 1,
+      failed: 0,
+    });
+  });
+});
+
+describe('retention', () => {
+  it('deletes the file a week after the upload, and not a minute before', async () => {
+    const s = await readySetup({ media: true });
+    await s.setLessonStatus('completed');
+    const { expiresAt } = await s.row();
+    vi.setSystemTime(expiresAt! - MINUTE_MS);
+    expect(await s.t.action(internal.recordings.sweepRecordings, {})).toEqual({
+      deleted: 0,
+      failed: 0,
+    });
+    vi.setSystemTime(expiresAt!);
+    expect(await s.t.action(internal.recordings.sweepRecordings, {})).toEqual({
+      deleted: 1,
+      failed: 0,
+    });
+    expect(s.deletes()).toBe(1);
+    expect(await s.row()).toMatchObject({ status: 'deleted', deletedBy: 'expiry' });
+    expect(await s.as.student.query(api.recordings.view, { lessonId: s.lessonId })).toMatchObject({
+      state: 'expired',
+      url: null,
+    });
+  });
+
+  it('keeps the file while an issue is open on the lesson', async () => {
+    const s = await readySetup();
+    await s.setLessonStatus('in_issue');
+    vi.setSystemTime((await s.row()).expiresAt! + DAY_MS);
+    await s.t.action(internal.recordings.sweepRecordings, {});
+    expect(s.deletes()).toBe(0);
+    expect((await s.row()).status).toBe('ready');
+    await s.setLessonStatus('completed');
+    await s.t.action(internal.recordings.sweepRecordings, {});
+    expect(s.deletes()).toBe(1);
+  });
+
+  it('does nothing when R2 is not set up', async () => {
+    const s = await readySetup();
+    vi.setSystemTime((await s.row()).expiresAt! + DAY_MS);
+    for (const name of Object.keys(R2_ENV)) vi.stubEnv(name, undefined);
+    expect(await s.t.action(internal.recordings.sweepRecordings, {})).toEqual({
+      deleted: 0,
+      failed: 0,
+    });
+    expect((await s.row()).status).toBe('ready');
   });
 });

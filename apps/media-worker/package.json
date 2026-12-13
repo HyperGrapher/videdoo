@@ -1,0 +1,24 @@
+{
+  "name": "@videdoo/media-worker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Cloudflare Worker that serves lesson recordings from R2 behind signed links",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "lint": "oxlint -c ../../.oxlintrc.json .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@videdoo/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@videdoo/config": "workspace:*",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

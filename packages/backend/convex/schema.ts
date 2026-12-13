@@ -28,6 +28,9 @@ import {
   attendanceEventTypeValidator,
   attendanceValidator,
   signalTypeValidator,
+  issueProposalValidator,
+  issueReasonValidator,
+  issueStatusValidator,
 } from './lib/validators';
 
 // Tables are added milestone by milestone; see docs/plan/02-data-model.md.
@@ -150,6 +153,77 @@ export default defineSchema({
     .index('by_lesson_at', ['lessonId', 'at'])
     .index('by_lesson_client', ['lessonId', 'clientId']),
 
+  // After the lesson (M13, plan/02 "Messaging, reviews, disputes").
+  /** A student's private 1 to 5 rating of one lesson. */
+  lessonRatings: defineTable({
+    lessonId: v.id('lessons'),
+    studentId: v.id('users'),
+    teacherId: v.id('users'),
+    stars: v.number(),
+    createdAt: v.number(),
+  })
+    .index('by_lesson', ['lessonId'])
+    .index('by_teacher_createdAt', ['teacherId', 'createdAt']),
+
+  /** The public review: one per student per teacher, after enough completed lessons. */
+  reviews: defineTable({
+    teacherId: v.id('users'),
+    studentId: v.id('users'),
+    stars: v.number(),
+    body: v.string(),
+    /** The text had contact details or links removed. */
+    blockedContent: v.boolean(),
+    status: v.union(v.literal('visible'), v.literal('hidden')),
+    hiddenBy: v.optional(v.id('users')),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_teacher_status', ['teacherId', 'status', 'createdAt'])
+    .index('by_pair', ['studentId', 'teacherId'])
+    .index('by_createdAt', ['createdAt']),
+
+  /** A problem with a lesson, opened before it confirms (plan/03 "Issues (disputes)"). */
+  issues: defineTable({
+    lessonId: v.id('lessons'),
+    openedBy: v.id('users'),
+    reason: issueReasonValidator,
+    /** The current proposal and who made it; the other side answers it. */
+    proposal: issueProposalValidator,
+    proposedBy: v.union(v.literal('student'), v.literal('teacher')),
+    partialPct: v.optional(v.number()),
+    /** For a `reschedule`: the new start (UTC ms). */
+    rescheduleStartsAt: v.optional(v.number()),
+    note: v.string(),
+    status: issueStatusValidator,
+    /** Three days after the latest proposal; then an admin decides. */
+    respondBy: v.number(),
+    /** Earlier proposals, oldest first, for the admin and the two people. */
+    history: v.array(
+      v.object({
+        by: v.union(v.literal('student'), v.literal('teacher')),
+        proposal: issueProposalValidator,
+        partialPct: v.optional(v.number()),
+        rescheduleStartsAt: v.optional(v.number()),
+        note: v.string(),
+        at: v.number(),
+      }),
+    ),
+    resolution: v.optional(
+      v.object({
+        proposal: issueProposalValidator,
+        partialPct: v.optional(v.number()),
+        rescheduleStartsAt: v.optional(v.number()),
+        by: v.union(v.literal('agreement'), v.literal('admin')),
+        decidedBy: v.optional(v.id('users')),
+        note: v.optional(v.string()),
+        at: v.number(),
+      }),
+    ),
+    createdAt: v.number(),
+  })
+    .index('by_lesson', ['lessonId'])
+    .index('by_status_respondBy', ['status', 'respondBy']),
+
   teacherApplications: defineTable({
     userId: v.id('users'),
     type: v.optional(teacherTypeValidator),
@@ -199,6 +273,18 @@ export default defineSchema({
     offersTrial: v.boolean(),
     /** False when hidden by the admin or by the reliability rules. */
     visible: v.boolean(),
+    /** Hidden from search by the daily reliability check; existing students can still book (M13). */
+    hiddenByReliability: v.optional(v.boolean()),
+    reliability: v.optional(
+      v.object({
+        checkedAt: v.number(),
+        bookings: v.number(),
+        absences: v.number(),
+        cancellations: v.number(),
+        shortReschedules: v.number(),
+        failing: v.array(v.string()),
+      }),
+    ),
     /** visible and at least one regular lesson price set: only these appear in search. */
     listed: v.boolean(),
     stats: v.object({
@@ -284,8 +370,18 @@ export default defineSchema({
     verified: v.optional(v.boolean()),
     /** When the lesson confirms itself if the student does nothing (24 h verified, 72 h not). */
     autoConfirmAt: v.optional(v.number()),
+    /** When the money was released (M13) and what released it. */
+    completedAt: v.optional(v.number()),
+    completedBy: v.optional(
+      v.union(v.literal('student'), v.literal('auto'), v.literal('no_show'), v.literal('issue')),
+    ),
+    /** The teacher did not come (no-show or an issue that found so); counts in the reliability numbers. */
+    teacherAbsent: v.optional(v.boolean()),
+    /** Times the teacher moved this confirmed lesson to a new time less than 5 days before it (reliability). */
+    teacherShortReschedules: v.optional(v.number()),
     createdAt: v.number(),
   })
+    .index('by_status_autoConfirmAt', ['status', 'autoConfirmAt'])
     .index('by_teacher_startsAt', ['teacherId', 'startsAt'])
     .index('by_status_endsAt', ['status', 'endsAt'])
     .index('by_student_startsAt', ['studentId', 'startsAt'])
@@ -504,10 +600,20 @@ export default defineSchema({
     remindedAt2: v.optional(v.number()),
     /** When the deadline passed without a ready recording. */
     missedAt: v.optional(v.number()),
+    /**
+     * The student asked to delete the recording (M12). It disappears for both at once; the R2
+     * object goes once the issue window has closed and no issue is open (decision A3).
+     */
+    deleteRequestedAt: v.optional(v.number()),
+    /** Who or what removed the file: the student, or the 7-day retention. */
+    deletedBy: v.optional(v.union(v.literal('student'), v.literal('expiry'))),
+    deletedAt: v.optional(v.number()),
   })
     .index('by_lesson', ['lessonId'])
     .index('by_status_dueAt', ['status', 'dueAt'])
-    .index('by_teacher_status', ['teacherId', 'status']),
+    .index('by_teacher_status', ['teacherId', 'status'])
+    .index('by_status_expiresAt', ['status', 'expiresAt'])
+    .index('by_status_deleteRequestedAt', ['status', 'deleteRequestedAt']),
   auditLog: defineTable({
     actorId: v.id('users'),
     action: v.string(),
