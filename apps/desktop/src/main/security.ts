@@ -60,12 +60,26 @@ export function guardNavigation(
 
 type PermissionSession = Pick<Session, 'setPermissionRequestHandler' | 'setPermissionCheckHandler'>;
 
+/** Permissions the app's own page may have: the camera and microphone, and capturing a screen. */
+export const APP_PERMISSIONS: readonly string[] = ['media', 'display-capture'];
+
 /**
- * Denies every permission, both when the page asks (`setPermissionRequestHandler`) and when it
- * only checks (`setPermissionCheckHandler`, for example `navigator.permissions.query`), until a
- * milestone needs one (camera and microphone come with the studio).
+ * Denies every permission except the camera, the microphone and screen capture, and those only
+ * for our own page. It covers both when the page asks (`setPermissionRequestHandler`) and when it
+ * only checks (`setPermissionCheckHandler`, for example `navigator.permissions.query` or listing
+ * devices). Everything else (notifications from the page, geolocation, clipboard, ...) is denied.
  */
-export function denyAllPermissions(session: PermissionSession): void {
-  session.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
-  session.setPermissionCheckHandler(() => false);
+export function restrictPermissions(
+  session: PermissionSession,
+  urls: { devServerUrl?: string; rendererFileUrl: string },
+  allowed: readonly string[] = APP_PERMISSIONS,
+): void {
+  const ok = (permission: string, pageUrl: string) =>
+    allowed.includes(permission) && isAppUrl(pageUrl, urls);
+  session.setPermissionRequestHandler((webContents, permission, callback, details) => {
+    callback(ok(permission, details.requestingUrl || webContents.getURL()));
+  });
+  session.setPermissionCheckHandler((webContents, permission, _origin, details) =>
+    ok(permission, details.requestingUrl || webContents?.getURL() || ''),
+  );
 }

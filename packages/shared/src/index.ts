@@ -3,6 +3,7 @@ export * from './booking';
 export * from './call';
 export * from './currency';
 export * from './desktop-bridge';
+export * from './desktop-reminders';
 export * from './health';
 export * from './ics';
 export * from './ledger';

@@ -64,7 +64,87 @@
     "title": "Teacher studio",
     "about": "About this app",
     "version": "Version",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "tray": {
+      "open": "Open videdoo",
+      "next": "Next lesson: {{name}}, {{time}}",
+      "noLesson": "No lessons coming up",
+      "signedOut": "Not signed in",
+      "signOut": "Sign out",
+      "quit": "Quit"
+    },
+    "notify": {
+      "reminderTitle": "Lesson with {{name}} starts soon",
+      "reminderBody": "It starts at {{time}}. Click to open the studio.",
+      "stillRunningTitle": "videdoo is still running",
+      "stillRunningBody": "It stays in the tray so you get lesson reminders. Quit it from the tray icon."
+    },
+    "quit": {
+      "title": "You are in a lesson",
+      "message": "Leave the lesson and quit videdoo?",
+      "leave": "Leave and quit",
+      "stay": "Stay in the lesson"
+    },
+    "signIn": {
+      "title": "Sign in to videdoo",
+      "body": "You sign in on the website, in your browser. This app opens again when you are done.",
+      "button": "Sign in in the browser",
+      "waiting": "Waiting for the browser…",
+      "waitingHint": "Finish signing in on the website. This app opens again by itself.",
+      "failed": "Signing in did not work. Try again.",
+      "timeout": "Signing in took too long. Try again.",
+      "teachersOnly": "This app is for teachers. Apply to teach on the website first."
+    },
+    "home": {
+      "title": "Your lessons",
+      "today": "Today",
+      "upcoming": "Coming up",
+      "empty": "No lessons coming up.",
+      "emptyHint": "New requests and bookings show here once they are confirmed.",
+      "with": "Lesson with {{name}}",
+      "opens": "Room opens {{time}}",
+      "start": "Start lesson",
+      "open": "Open studio",
+      "signOut": "Sign out",
+      "manage": "On the website",
+      "loadFailed": "Could not load your lessons."
+    },
+    "web": {
+      "profile": "Profile",
+      "availability": "Availability",
+      "prices": "Prices",
+      "wallet": "Earnings",
+      "messages": "Messages",
+      "reviews": "Reviews",
+      "lessons": "Lessons"
+    },
+    "settings": {
+      "title": "App settings",
+      "startAtLogin": "Start with Windows, hidden in the tray",
+      "lessonReminders": "Remind me 10 minutes before each lesson"
+    },
+    "update": {
+      "checking": "Checking for updates…",
+      "downloading": "Downloading update {{version}} ({{percent}}%)",
+      "ready": "Update {{version}} is ready.",
+      "install": "Restart and update",
+      "installBlocked": "Finish your lesson first.",
+      "error": "Could not check for updates."
+    },
+    "picker": {
+      "title": "Share your screen",
+      "screens": "Screens",
+      "windows": "Windows",
+      "systemAudio": "Also share the computer's sound",
+      "share": "Share",
+      "cancel": "Cancel",
+      "empty": "There is nothing to share.",
+      "refresh": "Refresh",
+      "loadFailed": "Could not list your screens."
+    },
+    "studio": {
+      "back": "Back to lessons"
+    }
   },
   "notFound": {
     "title": "Page not found",

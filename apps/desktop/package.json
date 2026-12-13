@@ -23,12 +23,15 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@videdoo/backend": "workspace:*",
+    "@videdoo/call": "workspace:*",
     "@videdoo/config": "workspace:*",
     "@videdoo/i18n": "workspace:*",
     "@videdoo/media": "workspace:*",
     "@videdoo/shared": "workspace:*",
     "@videdoo/ui": "workspace:*",
     "@vitejs/plugin-react": "^6.3.1",
+    "convex": "^1.51.2",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
@@ -43,5 +46,8 @@
     "vitest": "^5.1.2",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

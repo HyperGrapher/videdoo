@@ -64,7 +64,87 @@
     "title": "Öğretmen stüdyosu",
     "about": "Bu uygulama hakkında",
     "version": "Sürüm",
-    "loading": "Yükleniyor…"
+    "loading": "Yükleniyor…",
+    "tray": {
+      "open": "videdoo'yu aç",
+      "next": "Sıradaki ders: {{name}}, {{time}}",
+      "noLesson": "Yaklaşan ders yok",
+      "signedOut": "Giriş yapılmadı",
+      "signOut": "Çıkış yap",
+      "quit": "Kapat"
+    },
+    "notify": {
+      "reminderTitle": "{{name}} ile dersin yakında başlıyor",
+      "reminderBody": "Saat {{time}}'de başlıyor. Stüdyoyu açmak için tıkla.",
+      "stillRunningTitle": "videdoo çalışmaya devam ediyor",
+      "stillRunningBody": "Ders hatırlatmalarını alabilmen için tepsisinde duruyor. Tepsi simgesinden kapatabilirsin."
+    },
+    "quit": {
+      "title": "Bir dersin içindesin",
+      "message": "Dersten çıkıp videdoo'yu kapatmak istiyor musun?",
+      "leave": "Çık ve kapat",
+      "stay": "Derste kal"
+    },
+    "signIn": {
+      "title": "videdoo'ya giriş yap",
+      "body": "Girişi web sitesinde, tarayıcında yaparsın. İşin bitince bu uygulama yeniden açılır.",
+      "button": "Tarayıcıda giriş yap",
+      "waiting": "Tarayıcı bekleniyor…",
+      "waitingHint": "Girişi web sitesinde tamamla. Bu uygulama kendiliğinden yeniden açılır.",
+      "failed": "Giriş yapılamadı. Tekrar dene.",
+      "timeout": "Giriş çok uzun sürdü. Tekrar dene.",
+      "teachersOnly": "Bu uygulama öğretmenler içindir. Önce web sitesinde öğretmenlik için başvur."
+    },
+    "home": {
+      "title": "Derslerin",
+      "today": "Bugün",
+      "upcoming": "Yaklaşanlar",
+      "empty": "Yaklaşan ders yok.",
+      "emptyHint": "Yeni talepler ve rezervasyonlar onaylandığında burada görünür.",
+      "with": "{{name}} ile ders",
+      "opens": "Oda {{time}} açılır",
+      "start": "Dersi başlat",
+      "open": "Stüdyoyu aç",
+      "signOut": "Çıkış yap",
+      "manage": "Web sitesinde",
+      "loadFailed": "Dersler yüklenemedi."
+    },
+    "web": {
+      "profile": "Profil",
+      "availability": "Müsaitlik",
+      "prices": "Fiyatlar",
+      "wallet": "Kazançlar",
+      "messages": "Mesajlar",
+      "reviews": "Yorumlar",
+      "lessons": "Dersler"
+    },
+    "settings": {
+      "title": "Uygulama ayarları",
+      "startAtLogin": "Windows ile başlat, tepside gizli",
+      "lessonReminders": "Her dersten 10 dakika önce hatırlat"
+    },
+    "update": {
+      "checking": "Güncellemeler denetleniyor…",
+      "downloading": "{{version}} güncellemesi indiriliyor (%{{percent}})",
+      "ready": "{{version}} güncellemesi hazır.",
+      "install": "Yeniden başlat ve güncelle",
+      "installBlocked": "Önce dersini bitir.",
+      "error": "Güncellemeler denetlenemedi."
+    },
+    "picker": {
+      "title": "Ekranını paylaş",
+      "screens": "Ekranlar",
+      "windows": "Pencereler",
+      "systemAudio": "Bilgisayarın sesini de paylaş",
+      "share": "Paylaş",
+      "cancel": "Vazgeç",
+      "empty": "Paylaşılacak bir şey yok.",
+      "refresh": "Yenile",
+      "loadFailed": "Ekranların listesi alınamadı."
+    },
+    "studio": {
+      "back": "Derslere dön"
+    }
   },
   "notFound": {
     "title": "Sayfa bulunamadı",
