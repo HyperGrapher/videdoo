@@ -4,6 +4,7 @@ import {
   type DesktopBridge,
   type DesktopSettings,
   type UpdateStatus,
+  type UploadItem,
 } from '@videdoo/shared/desktop-bridge';
 
 /**
@@ -89,6 +90,7 @@ export function createMockBridge(overrides: Partial<DesktopBridge> = {}): Deskto
   let update: UpdateStatus = { state: 'idle' };
   const authChanged = emitter<AuthStatus>();
   const updateChanged = emitter<UpdateStatus>();
+  const uploadsChanged = emitter<UploadItem[]>();
   const lessonOpened = emitter<string>();
   void lessonOpened;
 
@@ -130,6 +132,7 @@ export function createMockBridge(overrides: Partial<DesktopBridge> = {}): Deskto
     },
     techCheck: { uploadProbe: async () => ({ ok: true, seconds: 1 }) },
     recording: createMemoryRecording().api,
+    uploads: { list: async () => [], onProgress: uploadsChanged.on },
     openExternal: async () => undefined,
     ...overrides,
   };

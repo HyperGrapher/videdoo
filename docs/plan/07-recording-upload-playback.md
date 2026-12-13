@@ -19,6 +19,14 @@ Details and what is unverified: [progress/M10.md](../progress/M10.md).
 - **Files:** `recordings/<lessonId>/recording.part.mp4` (more parts are numbered `recording.part.2.mp4`, …). `finalize` joins every part, and an earlier `lesson.mp4`, into a new `lesson.mp4` with the metadata at the start (the packets are copied, not decoded), checks it and removes the parts. Free space is `fs.statfs`; the studio warns below 2 GB before the lesson.
 - **`startedAt`:** `recordings.markStarted` (teacher, room open, first call wins) creates the `recordings` row with `dueAt = endsAt + 24 h`.
 
+### As built (M11)
+
+Details, differences and what is unverified: [progress/M11.md](../progress/M11.md).
+
+- **Server:** `recordings.ts` has the five upload functions of the table below (`startUpload` also returns `dueAt`; `completeUpload` takes an optional `durationSec`), `processDeadlines` (cron, every 10 minutes: `missed`, penalty, the 12 h and 2 h reminders) and `myPending` (web banner). `lib/r2Multipart.ts` has the S3 calls; `lib/holdback.ts` has `settleHoldback`, the single place that releases or takes the holdback, safe to call at any time (M13's escrow release calls it right after funding the holdback account).
+- **Client:** `apps/desktop/src/main/uploader.ts` (queue and Effect program), `uploader-io.ts` (disk and network), `upload-notices.ts` (tray summary and notifications). The queue is `uploads.json` in the app's data folder.
+- **Checked against the real bucket:** presigned `UploadPart`, create, complete, `HEAD`, abort and delete work (`devTools:r2MultipartProbe`). `ListParts` is not used; the saved ETags and `completeUpload` are the check.
+
 ## Upload (desktop main process)
 
 ### Server side (Convex actions, `packages/backend/convex/recordings.ts`)

@@ -86,6 +86,7 @@ Example: single 50-min lesson at 20 credits (2000), commission 21%.
 - When the recording becomes `ready` before `dueAt` → `holdback_release`.
 - When `dueAt` passes without a ready recording → `holdback_penalty` (platform keeps it) and the teacher's on-time upload metric drops. A late upload is still accepted and shown to the student, but the 5% isn't returned.
 - If escrow hasn't been released yet when the deadline passes (e.g. lesson in issue), the holdback is taken when it is released.
+- **As built (M11):** `settleHoldback` (`packages/backend/convex/lib/holdback.ts`) does all of this and is safe to call any number of times: on-time ready → `holdback_release`; `missed`, or ready but late → `holdback_penalty`; otherwise nothing. The deadline job and `completeUpload` call it. M13's escrow release must call it right after it moves the 5% into `holdback:<lessonId>`.
 - Trials (0% commission) and no-show-student lessons follow the same rule; a teacher no-show is refunded in full, so there's no holdback (decisions 17 and A1).
 
 ### Rounding

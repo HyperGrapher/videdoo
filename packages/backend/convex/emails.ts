@@ -145,6 +145,7 @@ export const sendNotification = internalAction({
         name,
         time: when,
         days: notification.data?.days ?? 0,
+        hours: notification.data?.hours ?? 0,
       }),
     ];
     if (notification.kind === 'lesson_reminder') {

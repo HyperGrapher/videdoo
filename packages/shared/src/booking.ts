@@ -56,6 +56,9 @@ export const NOTIFICATION_KINDS = [
   'package_expiring',
   'package_expired',
   'new_message',
+  'recording_ready',
+  'recording_due',
+  'recording_missed',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

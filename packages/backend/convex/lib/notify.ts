@@ -8,6 +8,8 @@ export interface NotificationData {
   name?: string;
   startsAt?: number;
   days?: number;
+  /** For the recording deadline: hours left to upload. */
+  hours?: number;
   /** For reminders: 1440, 60 or 10. */
   minutesBefore?: number;
 }

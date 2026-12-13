@@ -34,6 +34,7 @@ import {
 import { requireRole, requireUser } from './lib/auth';
 import { attendanceOf, loadParticipant, recordPing, saveAttendance, windowOf } from './lib/callOps';
 import { postTransaction } from './lib/ledger';
+import { ensureRecording } from './lib/recordingOps';
 import {
   assertPackageCovers,
   endLessonWithRefund,
@@ -800,6 +801,9 @@ async function closeOne(ctx: MutationCtx, lesson: Doc<'lessons'>, now: number) {
     autoConfirmAt: lesson.endsAt + (verified ? 24 : 72) * HOUR_MS,
     revision: (lesson.revision ?? 0) + 1,
   });
+  // A lesson the teacher took part in is recorded and its recording is due 24 h after the end
+  // (plan/07); the row also exists for one the studio did not record, so the deadline applies.
+  if (settled.teacher.connectedMs > 0) await ensureRecording(ctx, lesson);
 }
 
 /** The teacher ends the lesson; before `endsAt − 5 min` the studio asks first (plan/05). */

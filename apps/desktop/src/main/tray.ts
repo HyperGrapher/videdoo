@@ -10,6 +10,8 @@ export interface TrayMenuItem {
 export interface TrayMenuInput {
   signedIn: boolean;
   next: UpcomingLesson | null;
+  /** Recordings being uploaded, if any: how many, how far (0 to 100) and the soonest deadline. */
+  uploading?: { count: number; percent: number; dueAt: number | null } | null;
   t(key: string, options?: Record<string, unknown>): string;
   formatTime(utcMs: number): string;
 }
@@ -31,9 +33,27 @@ export function buildTrayMenu(input: TrayMenuInput, actions: TrayActions): TrayM
           time: input.formatTime(input.next.startsAt),
         })
       : t('desktop.tray.noLesson');
+  const uploading = input.uploading
+    ? [
+        {
+          label: input.uploading.dueAt
+            ? t('desktop.tray.uploadingDue', {
+                count: input.uploading.count,
+                percent: input.uploading.percent,
+                time: input.formatTime(input.uploading.dueAt),
+              })
+            : t('desktop.tray.uploading', {
+                count: input.uploading.count,
+                percent: input.uploading.percent,
+              }),
+          enabled: false,
+        },
+      ]
+    : [];
   return [
     { label: t('desktop.tray.open'), click: actions.open },
     { label: status, enabled: false },
+    ...uploading,
     { type: 'separator' },
     ...(input.signedIn ? [{ label: t('desktop.tray.signOut'), click: actions.signOut }] : []),
     { label: t('desktop.tray.quit'), click: actions.quit },
@@ -42,8 +62,8 @@ export function buildTrayMenu(input: TrayMenuInput, actions: TrayActions): TrayM
 
 /** The tooltip over the tray icon: the same status line. */
 export function trayTooltip(input: TrayMenuInput): string {
-  const item = buildTrayMenu(input, { open() {}, signOut() {}, quit() {} }).find(
-    (entry) => entry.enabled === false,
-  );
-  return `videdoo\n${item?.label ?? ''}`.trim();
+  const lines = buildTrayMenu(input, { open() {}, signOut() {}, quit() {} })
+    .filter((entry) => entry.enabled === false)
+    .map((entry) => entry.label ?? '');
+  return ['videdoo', ...lines].join('\n').trim();
 }

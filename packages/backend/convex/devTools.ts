@@ -12,6 +12,13 @@ import {
 import { sendViaResend } from './emails';
 import { renderEmail } from './lib/email';
 import { presign, r2Config, uploadUrl } from './lib/r2';
+import {
+  abortMultipartUpload,
+  completeMultipartUpload,
+  createMultipartUpload,
+  headObjectSize,
+  presignUploadPart,
+} from './lib/r2Multipart';
 import { roleValidator } from './lib/validators';
 import { newFeedToken } from './users';
 
@@ -426,6 +433,60 @@ export const lessonInfo = internalQuery({
   },
 });
 
+/**
+ * A real multipart upload against the deployment's R2 bucket with the same code the recording
+ * upload uses: start, two presigned `UploadPart` PUTs (5 MiB and a short last part), complete,
+ * check the size, abort a second upload, delete the object. For `npx convex run` by hand.
+ */
+export const r2MultipartProbe = internalAction({
+  args: {},
+  handler: async () => {
+    assertDevTools();
+    const config = r2Config();
+    if (!config) return { ok: false, step: 'R2 is not configured' };
+    const key = `recordings/probe/${Date.now()}.bin`;
+    const first = new Uint8Array(5 * 1024 * 1024).fill(7);
+    const last = new Uint8Array(1000).fill(9);
+    let step = 'create';
+    try {
+      const uploadId = await createMultipartUpload(config, key);
+      const parts: { n: number; etag: string }[] = [];
+      for (const [index, body] of [first, last].entries()) {
+        step = `part ${index + 1}`;
+        const url = await presignUploadPart(config, key, uploadId, index + 1);
+        const response = await fetch(url, { method: 'PUT', body });
+        if (!response.ok) return { ok: false, step, status: response.status };
+        const etag = response.headers.get('etag');
+        if (!etag) return { ok: false, step: `${step}: no ETag header` };
+        parts.push({ n: index + 1, etag });
+      }
+      step = 'complete';
+      await completeMultipartUpload(config, key, uploadId, parts);
+      step = 'head';
+      const size = await headObjectSize(config, key);
+      // A second upload that is abandoned: abort must work too.
+      step = 'abort';
+      const other = await createMultipartUpload(config, `${key}.abandoned`);
+      await abortMultipartUpload(config, `${key}.abandoned`, other);
+      step = 'delete';
+      const del = await fetch(
+        await presign(config, key, { method: 'DELETE', expiresSeconds: 60 }),
+        {
+          method: 'DELETE',
+        },
+      );
+      return {
+        ok: size === first.length + last.length && del.ok,
+        size,
+        expected: first.length + last.length,
+        deleted: del.ok,
+      };
+    } catch (error) {
+      return { ok: false, step, message: String(error).slice(0, 200) };
+    }
+  },
+});
+
 /** What a recording test needs to check: the row `markStarted` wrote. */
 export const recordingInfo = internalQuery({
   args: { lessonId: v.string() },
@@ -440,6 +501,40 @@ export const recordingInfo = internalQuery({
     return row
       ? { status: row.status, startedAt: row.startedAt ?? null, dueAt: row.dueAt, late: row.late }
       : null;
+  },
+});
+
+/**
+ * A lesson the teacher held and its recording row, for tests of the upload banner and the
+ * deadline job: the lesson is over and the recording is due `dueInMin` minutes from now.
+ */
+export const seedRecording = internalMutation({
+  args: { lessonId: v.string(), dueInMin: v.number() },
+  handler: async (ctx, { lessonId: rawId, dueInMin }) => {
+    assertDevTools();
+    const lessonId = ctx.db.normalizeId('lessons', rawId);
+    if (!lessonId) return null;
+    const lesson = await ctx.db.get(lessonId);
+    if (!lesson) return null;
+    const now = Date.now();
+    await ctx.db.patch(lessonId, { status: 'awaiting_confirmation', endedAt: now });
+    const existing = await ctx.db
+      .query('recordings')
+      .withIndex('by_lesson', (q) => q.eq('lessonId', lessonId))
+      .unique();
+    const dueAt = now + dueInMin * 60_000;
+    if (existing) {
+      await ctx.db.patch(existing._id, { dueAt, status: 'pending' });
+      return existing._id;
+    }
+    return await ctx.db.insert('recordings', {
+      lessonId,
+      teacherId: lesson.teacherId,
+      studentId: lesson.studentId,
+      status: 'pending',
+      dueAt,
+      late: false,
+    });
   },
 });
 

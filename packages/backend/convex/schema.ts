@@ -436,6 +436,7 @@ export default defineSchema({
         name: v.optional(v.string()),
         startsAt: v.optional(v.number()),
         days: v.optional(v.number()),
+        hours: v.optional(v.number()),
         minutesBefore: v.optional(v.number()),
       }),
     ),
@@ -488,6 +489,21 @@ export default defineSchema({
     /** Lesson end + 24 h (plan/07); M11 sets it again when the lesson really ends. */
     dueAt: v.number(),
     late: v.boolean(),
+    /** The R2 multipart upload (plan/07 "Upload"), set by `startUpload`. */
+    uploadId: v.optional(v.string()),
+    r2Key: v.optional(v.string()),
+    partSizeBytes: v.optional(v.number()),
+    bytesTotal: v.optional(v.number()),
+    bytesUploaded: v.optional(v.number()),
+    durationSec: v.optional(v.number()),
+    uploadedAt: v.optional(v.number()),
+    /** Upload + 7 days: when the file is deleted (M12). */
+    expiresAt: v.optional(v.number()),
+    /** When the "12 hours left" and "2 hours left" reminders went out. */
+    remindedAt12: v.optional(v.number()),
+    remindedAt2: v.optional(v.number()),
+    /** When the deadline passed without a ready recording. */
+    missedAt: v.optional(v.number()),
   })
     .index('by_lesson', ['lessonId'])
     .index('by_status_dueAt', ['status', 'dueAt'])

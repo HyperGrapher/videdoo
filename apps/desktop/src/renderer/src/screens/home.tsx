@@ -12,6 +12,7 @@ import { Checkbox } from '@videdoo/ui/components/ui/checkbox';
 import { Field, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { bridge, WEB_ORIGIN } from '../lib/bridge';
 import { useShell } from '../lib/shell-store';
+import { UploadsSection } from './uploads';
 import { useNow } from '../lib/use-now';
 
 const MINUTE = 60_000;
@@ -43,6 +44,11 @@ export function HomeScreen({ timeZone }: { timeZone: string }) {
         )
         .sort((a, b) => a.startsAt - b.startsAt),
     [lessons, now],
+  );
+
+  const studentNames = useMemo(
+    () => new Map((lessons ?? []).map((lesson) => [lesson._id as string, lesson.studentName])),
+    [lessons],
   );
 
   // The tray and the reminders live in the main process; it needs the list whenever it changes.
@@ -135,6 +141,8 @@ export function HomeScreen({ timeZone }: { timeZone: string }) {
       <main className="mx-auto flex max-w-[720px] flex-col gap-6 px-4 py-6">
         <UpdateBanner />
         <h1 className="text-2xl font-semibold tracking-tight">{t('desktop.home.title')}</h1>
+
+        <UploadsSection names={studentNames} timeZone={timeZone} />
 
         {lessons === undefined ? (
           <output className="text-sm text-muted-foreground">{t('desktop.loading')}</output>

@@ -92,6 +92,19 @@ export class RecordingFiles {
     return found;
   }
 
+  /** Lessons whose finished `lesson.mp4` is on disk, for the upload queue after a restart. */
+  async finalized(): Promise<{ lessonId: string; path: string; bytes: number }[]> {
+    const lessons = await readdir(this.root).catch(() => [] as string[]);
+    const found: { lessonId: string; path: string; bytes: number }[] = [];
+    for (const lessonId of lessons) {
+      if (!LESSON_ID.test(lessonId)) continue;
+      const path = join(this.root, lessonId, FINAL);
+      const info = await stat(path).catch(() => null);
+      if (info && info.size > 0) found.push({ lessonId, path, bytes: info.size });
+    }
+    return found;
+  }
+
   /** Joins what is on disk for a lesson that is not being written (crash recovery). */
   async recover(lessonId: string): Promise<RecordingResult> {
     return this.join(this.dirOf(lessonId));

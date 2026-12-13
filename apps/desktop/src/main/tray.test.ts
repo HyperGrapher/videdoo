@@ -46,4 +46,30 @@ describe('trayTooltip', () => {
       'videdoo\ndesktop.tray.next {"name":"Ada","time":"T1000"}',
     );
   });
+
+  it('shows a recording upload with its progress and deadline', () => {
+    const menu = buildTrayMenu(
+      input({ next, uploading: { count: 2, percent: 40, dueAt: 5_000 } }),
+      actions(),
+    );
+    expect(menu.map((item) => item.label ?? item.type)).toContain(
+      'desktop.tray.uploadingDue {"count":2,"percent":40,"time":"T5000"}',
+    );
+    const noDeadline = buildTrayMenu(
+      input({ uploading: { count: 1, percent: 5, dueAt: null } }),
+      actions(),
+    );
+    expect(noDeadline.map((item) => item.label)).toContain(
+      'desktop.tray.uploading {"count":1,"percent":5}',
+    );
+  });
+
+  it('puts the upload in the tooltip as well', () => {
+    const tip = trayTooltip(input({ next, uploading: { count: 1, percent: 70, dueAt: null } }));
+    expect(tip.split('\n')).toEqual([
+      'videdoo',
+      'desktop.tray.next {"name":"Ada","time":"T1000"}',
+      'desktop.tray.uploading {"count":1,"percent":70}',
+    ]);
+  });
 });
