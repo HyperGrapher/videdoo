@@ -78,7 +78,7 @@ export function RecordingSection({
       <h2 id="record-video" className="text-lg font-semibold">
         {t('record.heading')}
       </h2>
-      <p className="text-sm text-muted-foreground" data-testid="recording-status">
+      <p className="text-sm text-muted-foreground" data-testid="recording-state">
         {status}
       </p>
       {recording?.state === 'ready' && recording.url ? (

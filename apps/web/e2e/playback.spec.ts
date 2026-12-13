@@ -123,7 +123,7 @@ test.describe('recording playback', () => {
     await signInAs(page, 'student', `/lesson/${lessonId}`);
     const section = page.getByTestId('recording-section');
     await expect(section).toBeVisible();
-    await expect(page.getByTestId('recording-status')).toContainText('Ready until');
+    await expect(page.getByTestId('recording-state')).toContainText('Ready until');
 
     // The picture loads through the signed link, and the Worker accepted it.
     await expect
@@ -166,17 +166,17 @@ test.describe('recording playback', () => {
     const teacher = await teacherContext.newPage();
     await serveMedia(teacherContext, lessonId);
     await signInAs(teacher, 'admin', `/studio/${lessonId}`);
-    await expect(teacher.getByTestId('recording-status')).toContainText('Ready until');
+    await expect(teacher.getByTestId('recording-state')).toContainText('Ready until');
     await expect(teacher.getByTestId('recording-player')).toBeVisible();
     await expect(teacher.getByTestId('recording-delete')).toHaveCount(0);
 
     // The student deletes it: it is gone for both at once.
     await page.getByTestId('recording-delete').click();
     await page.getByTestId('recording-delete-confirm').click();
-    await expect(page.getByTestId('recording-status')).toHaveText('Deleted');
+    await expect(page.getByTestId('recording-state')).toHaveText('Deleted');
     await expect(page.getByTestId('recording-player')).toHaveCount(0);
     await expect(page.getByTestId('chat-seek')).toHaveCount(0);
-    await expect(teacher.getByTestId('recording-status')).toHaveText('Deleted');
+    await expect(teacher.getByTestId('recording-state')).toHaveText('Deleted');
     await expect(teacher.getByTestId('recording-player')).toHaveCount(0);
     await teacherContext.close();
   });
@@ -189,7 +189,7 @@ test.describe('recording playback', () => {
       expiresInDays: -1,
     });
     await signInAs(page, 'student', `/lesson/${lessonId}`);
-    await expect(page.getByTestId('recording-status')).toContainText('Expired');
+    await expect(page.getByTestId('recording-state')).toContainText('Expired');
     await expect(page.getByTestId('recording-player')).toHaveCount(0);
     await expect(page.getByTestId('recording-delete')).toHaveCount(0);
     await expect(page.getByTestId('chat-seek')).toHaveCount(0);
