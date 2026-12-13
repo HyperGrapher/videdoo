@@ -141,9 +141,9 @@ function Thread({ area, conversation }: { area: Area; conversation: Conversation
         <CardTitle className="flex flex-wrap items-center justify-between gap-2">
           <h2>{t('messages.thread', { name: thread.otherName })}</h2>
           <span className="flex items-center gap-2">
-            {conversation.myRole === 'student' ? (
+            {thread.otherProfileId ? (
               <RouterLink
-                href={`/teachers/${thread.otherUserId}`}
+                href={`/teachers/${thread.otherProfileId}`}
                 className="text-sm font-normal underline underline-offset-4"
               >
                 {t('messages.profile')}

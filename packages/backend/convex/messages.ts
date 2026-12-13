@@ -54,6 +54,16 @@ async function conversationFor(
   return conversation;
 }
 
+/** The teacher profile page to link to, when the other side of the conversation is the teacher. */
+async function otherProfileId(ctx: QueryCtx, conversation: Doc<'conversations'>, me: Id<'users'>) {
+  if (conversation.teacherId === me) return null;
+  const profile = await ctx.db
+    .query('teacherProfiles')
+    .withIndex('by_user', (q) => q.eq('userId', conversation.teacherId))
+    .unique();
+  return profile?._id ?? null;
+}
+
 function otherSide(conversation: Doc<'conversations'>, me: Id<'users'>): Id<'users'> {
   return conversation.studentId === me ? conversation.teacherId : conversation.studentId;
 }
@@ -159,7 +169,7 @@ export const listConversations = query({
     return await Promise.all(
       all.map(async (conversation) => {
         const otherId = otherSide(conversation, me._id);
-        const [other, last, unread, blocks] = await Promise.all([
+        const [other, last, unread, blocks, profileId] = await Promise.all([
           ctx.db.get(otherId),
           ctx.db
             .query('messages')
@@ -168,10 +178,13 @@ export const listConversations = query({
             .first(),
           unreadIn(ctx, conversation._id, me._id),
           blockBetween(ctx, me._id, otherId),
+          otherProfileId(ctx, conversation, me._id),
         ]);
         return {
           _id: conversation._id,
           otherUserId: otherId,
+          /** The other side's public teacher profile (only when they are the teacher). */
+          otherProfileId: profileId,
           otherName: other?.displayName ?? '',
           /** My side in this conversation, for the page to link to the right area. */
           myRole: conversation.studentId === me._id ? ('student' as const) : ('teacher' as const),
@@ -218,7 +231,7 @@ export const thread = query({
     const me = await requireUser(ctx);
     const conversation = await conversationFor(ctx, conversationId, me);
     const otherId = otherSide(conversation, me._id);
-    const [other, recent, blocks] = await Promise.all([
+    const [other, recent, blocks, profileId] = await Promise.all([
       ctx.db.get(otherId),
       ctx.db
         .query('messages')
@@ -226,9 +239,11 @@ export const thread = query({
         .order('desc')
         .take(100),
       blockBetween(ctx, me._id, otherId),
+      otherProfileId(ctx, conversation, me._id),
     ]);
     return {
       otherUserId: otherId,
+      otherProfileId: profileId,
       otherName: other?.displayName ?? '',
       contactAllowed: conversation.firstPaidLessonAt !== undefined,
       ...blocks,

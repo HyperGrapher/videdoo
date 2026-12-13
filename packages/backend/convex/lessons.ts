@@ -302,6 +302,45 @@ export const accept = mutation({
   },
 });
 
+/** The testing shortcut starts the lesson this long after the click (the room opens earlier). */
+const TEST_START_DELAY_MS = MINUTE_MS;
+
+/** True where the test UI is switched on (the TEST_UI flag, or the dev tools on local backends). */
+function testUiOn(): boolean {
+  return process.env.TEST_UI === 'true' || process.env.DEV_TOOLS === 'on';
+}
+
+/**
+ * For testing only: either person starts the lesson in a minute, without the teacher's answer or
+ * the booked time. A request is confirmed first (the credits are already held), then the lesson
+ * is moved to start in a minute (the room is already open). Refused wherever TEST_UI is not on.
+ */
+export const startNowForTesting = mutation({
+  args: { lessonId: v.id('lessons') },
+  handler: async (ctx, { lessonId }) => {
+    if (!testUiOn()) throw lessonError('FORBIDDEN');
+    const user = await requireUser(ctx);
+    const lesson = await loadLesson(ctx, lessonId);
+    if (lesson.studentId !== user._id && lesson.teacherId !== user._id) {
+      throw lessonError('FORBIDDEN');
+    }
+    if (lesson.status !== 'requested' && lesson.status !== 'confirmed') {
+      throw lessonError('WRONG_STATUS');
+    }
+    const now = Date.now();
+    await ctx.db.patch(lessonId, {
+      revision: (lesson.revision ?? 0) + 1,
+      status: 'confirmed',
+      acceptedAt: lesson.acceptedAt ?? now,
+      startsAt: now + TEST_START_DELAY_MS,
+      endsAt: now + TEST_START_DELAY_MS + lesson.durationMin * MINUTE_MS,
+      requestExpiresAt: undefined,
+      proposal: undefined,
+    });
+    // Old reminder and expiry jobs check the start time and status, so they skip this lesson.
+  },
+});
+
 export const decline = mutation({
   args: { lessonId: v.id('lessons') },
   handler: async (ctx, { lessonId }) => {
@@ -597,6 +636,7 @@ async function withNames(ctx: QueryCtx, lessons: Doc<'lessons'>[]) {
       _id: lesson._id,
       _creationTime: lesson._creationTime,
       teacherId: lesson.teacherId,
+      teacherProfileId: lesson.teacherProfileId,
       studentId: lesson.studentId,
       language: lesson.language,
       kind: lesson.kind,

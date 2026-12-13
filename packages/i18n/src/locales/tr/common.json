@@ -594,6 +594,7 @@
   },
   "lessons": {
     "title": "{{name}} ile {{language}}",
+    "titleLinked": "<name>{{name}}</name> ile {{language}}",
     "kind": {
       "trial": "Deneme",
       "single": "Tek ders",
@@ -669,6 +670,8 @@
       "FORBIDDEN": "Bunu yapmaya yetkiniz yok.",
       "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
     },
+    "startNow": "1 dakika sonra başlat (test)",
+    "startNowHint": "Yalnızca test için. Öğretmenin yanıtını ve rezerve edilen saati atlar.",
     "joinRoom": "Derse katıl"
   },
   "myTeachers": {

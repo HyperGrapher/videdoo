@@ -6,7 +6,7 @@ import type { FunctionReturnType } from 'convex/server';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from '@tanstack/react-router';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import {
   DEFAULT_BOOKING_POLICY,
@@ -20,6 +20,7 @@ import { Button, buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent } from '@videdoo/ui/components/ui/card';
 import { Field, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { Input } from '@videdoo/ui/components/ui/input';
+import { RouterLink } from '~/components/router-link';
 import { MessageButton } from '~/components/message-button';
 import { SlotPicker } from '~/components/slot-picker';
 import { errorCode } from '~/lib/errors';
@@ -43,6 +44,7 @@ export function LessonCard({ lesson, viewer }: { lesson: LessonRow; viewer: View
   const cancel = useMutation(api.lessons.cancel);
   const respond = useMutation(api.lessons.respondToProposal);
   const propose = useMutation(api.lessons.proposeTime);
+  const startNow = useMutation(api.lessons.startNowForTesting);
 
   const [mode, setMode] = useState<'idle' | 'cancel' | 'propose'>('idle');
   const [slot, setSlot] = useState<number | null>(null);
@@ -85,7 +87,7 @@ export function LessonCard({ lesson, viewer }: { lesson: LessonRow; viewer: View
     (lesson.status === 'confirmed' || lesson.status === 'live') &&
     now >= lesson.startsAt - DEFAULT_CALL_POLICY.roomOpenMin * 60_000 &&
     now < lesson.endsAt + DEFAULT_CALL_POLICY.endGraceMin * 60_000 &&
-    (viewer === 'student' || import.meta.env.DEV);
+    (viewer === 'student' || __TEST_UI__);
   const canMove =
     canProposeTime(lesson, now, policy) && (viewer === 'teacher' || lesson.status === 'confirmed');
 
@@ -95,7 +97,23 @@ export function LessonCard({ lesson, viewer }: { lesson: LessonRow; viewer: View
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h3 className="font-medium">
-              {t('lessons.title', { language: names(lesson.language), name: other })}
+              {viewer === 'student' ? (
+                <Trans
+                  t={t}
+                  i18nKey="lessons.titleLinked"
+                  values={{ language: names(lesson.language), name: other }}
+                  components={{
+                    name: (
+                      <RouterLink
+                        href={`/teachers/${lesson.teacherProfileId}`}
+                        className="underline underline-offset-4"
+                      />
+                    ),
+                  }}
+                />
+              ) : (
+                t('lessons.title', { language: names(lesson.language), name: other })
+              )}
             </h3>
             <p className="text-sm text-muted-foreground" data-testid="lesson-time">
               {money.dateTime(lesson.startsAt)} ·{' '}
@@ -241,6 +259,20 @@ export function LessonCard({ lesson, viewer }: { lesson: LessonRow; viewer: View
                 {lesson.status === 'requested' ? t('lessons.withdraw') : t('lessons.cancel')}
               </Button>
             ) : null}
+          </div>
+        ) : null}
+        {__TEST_UI__ && (lesson.status === 'requested' || lesson.status === 'confirmed') ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() => void run(() => startNow({ lessonId: id }))}
+              data-testid="start-now"
+            >
+              {t('lessons.startNow')}
+            </Button>
+            <span className="text-xs text-muted-foreground">{t('lessons.startNowHint')}</span>
           </div>
         ) : null}
         {canJoinRoom ? (

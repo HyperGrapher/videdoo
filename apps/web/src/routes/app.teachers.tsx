@@ -35,7 +35,14 @@ function MyTeachers() {
               <Card data-testid="my-teacher">
                 <CardContent className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-col gap-1">
-                    <h2 className="font-medium">{teacher.displayName}</h2>
+                    <h2 className="font-medium">
+                      <RouterLink
+                        href={`/teachers/${teacher.profileId}`}
+                        className="underline underline-offset-4"
+                      >
+                        {teacher.displayName}
+                      </RouterLink>
+                    </h2>
                     <p className="text-sm text-muted-foreground">{teacher.headline}</p>
                     <p className="text-sm">
                       {t('myTeachers.lessons', { count: teacher.lessonCount })}

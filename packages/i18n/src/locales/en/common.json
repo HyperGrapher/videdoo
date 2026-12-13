@@ -594,6 +594,7 @@
   },
   "lessons": {
     "title": "{{language}} with {{name}}",
+    "titleLinked": "{{language}} with <name>{{name}}</name>",
     "kind": {
       "trial": "Trial",
       "single": "Single lesson",
@@ -669,6 +670,8 @@
       "FORBIDDEN": "You are not allowed to do that.",
       "UNKNOWN": "Something went wrong. Please try again."
     },
+    "startNow": "Start in 1 minute (testing)",
+    "startNowHint": "For testing only. Skips the teacher's answer and the booked time.",
     "joinRoom": "Join lesson"
   },
   "myTeachers": {
