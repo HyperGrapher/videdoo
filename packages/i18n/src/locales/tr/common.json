@@ -861,7 +861,8 @@
     },
     "startNow": "1 dakika sonra başlat (test)",
     "startNowHint": "Yalnızca test için. Öğretmenin yanıtını ve rezerve edilen saati atlar.",
-    "joinRoom": "Derse katıl"
+    "joinRoom": "Derse katıl",
+    "openRecord": "Kayıt ve notlar"
   },
   "myTeachers": {
     "title": "Öğretmenlerim",
@@ -1390,5 +1391,44 @@
     "title": "Bir şeyler ters gitti",
     "body": "Bu sayfa gösterilemedi. Tekrar deneyin. Sürerse destek ekibiyle iletişime geçin.",
     "retry": "Tekrar dene"
+  },
+  "record": {
+    "heading": "Kayıt",
+    "state": {
+      "none": "Bu ders için kayıt yapılmadı.",
+      "pending": "Öğretmen kaydı henüz yüklemedi.",
+      "uploading": "Yükleniyor (%{{percent}})",
+      "uploadingUnknown": "Yükleniyor…",
+      "ready": "{{date}} tarihine kadar hazır",
+      "readyNoDate": "Hazır",
+      "missed": "Yüklenmedi",
+      "expired": "Süresi doldu: kayıtlar yüklemeden sonra 7 gün saklanır.",
+      "deleted": "Silindi"
+    },
+    "noPlayback": "Kayıt hazır, ancak bu sunucuda oynatma henüz kurulmadı.",
+    "download": "Kaydı indir",
+    "seekTo": "Kayıtta {{time}} anına git",
+    "player": {
+      "label": "Ders kaydı",
+      "play": "Oynat",
+      "pause": "Duraklat",
+      "seek": "Kayıttaki konum",
+      "speed": "Oynatma hızı",
+      "fullscreen": "Tam ekran",
+      "exitFullscreen": "Tam ekrandan çık",
+      "failed": "Kayıt oynatılamadı. Yeni bağlantı almak için sayfayı yenileyin."
+    },
+    "delete": {
+      "button": "Kaydı sil",
+      "title": "Bu kayıt silinsin mi?",
+      "body": "Kayıt sizin ve öğretmeninizin için hemen kaybolur ve geri getirilemez. Bu derste bir sorun varsa dosya, sorun çözülene kadar saklanır.",
+      "cancel": "Kalsın",
+      "confirm": "Sil"
+    },
+    "errors": {
+      "WRONG_STATUS": "Bu kayıt şu anda silinemez.",
+      "FORBIDDEN": "Kaydı yalnızca öğrenci silebilir.",
+      "generic": "Kayıt silinemedi. Tekrar deneyin."
+    }
   }
 }

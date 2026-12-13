@@ -88,6 +88,12 @@ export function LessonCard({ lesson, viewer }: { lesson: LessonRow; viewer: View
     now >= lesson.startsAt - DEFAULT_CALL_POLICY.roomOpenMin * 60_000 &&
     now < lesson.endsAt + DEFAULT_CALL_POLICY.endGraceMin * 60_000 &&
     (viewer === 'student' || __TEST_UI__);
+  // After the lesson its page shows the recording, the notes and the saved chat (M8, M12).
+  const hasRecord =
+    lesson.status === 'awaiting_confirmation' ||
+    lesson.status === 'completed' ||
+    lesson.status === 'in_issue' ||
+    lesson.status === 'resolved';
   const canMove =
     canProposeTime(lesson, now, policy) && (viewer === 'teacher' || lesson.status === 'confirmed');
 
@@ -284,6 +290,18 @@ export function LessonCard({ lesson, viewer }: { lesson: LessonRow; viewer: View
               data-testid="join-room"
             >
               {t('lessons.joinRoom')}
+            </Link>
+          </div>
+        ) : null}
+        {hasRecord ? (
+          <div>
+            <Link
+              to={viewer === 'teacher' ? '/studio/$lessonId' : '/lesson/$lessonId'}
+              params={{ lessonId: lesson._id }}
+              className={buttonVariants({ size: 'sm', variant: 'outline' })}
+              data-testid="open-record"
+            >
+              {t('lessons.openRecord')}
             </Link>
           </div>
         ) : null}
