@@ -31,7 +31,7 @@ One ordered, reliable channel `"lesson"`, JSON messages with a `type` and `v` (v
 |---|---|---|
 | `slide.open` | teacher | `deckId`, `page`, `pageCount` (`deckId` can be a board deck, see Whiteboard pages) |
 | `slide.page` | teacher | `page` |
-| `stroke.begin/points/end` | both (student only while the pen is allowed) | `id`, `author` (`teacher`/`student`), `tool` (pen/highlighter/eraser), `color`, `width`, points `[x, y, pressure, t]` normalized 0–1 to the slide |
+| `stroke.begin/points/end` | both (student only while the pen is allowed) | `id`, `author` (`teacher`/`student`), `tool` (pen/highlighter/eraser), `color`, `width`, `page` (a student always names it; the studio drops a mismatch), points `[x, y, pressure, t]` normalized 0–1 to the slide |
 | `stroke.clear` | teacher | `page`, `scope` (`all`/`student`) |
 | `stroke.undo` | both | `author`, `id` (removes that author's own stroke) |
 | `chat` | both | `id`, `text`, `at` (the sender also saves it through `lessonChat.send`, so it survives a dropped call) |
@@ -169,3 +169,13 @@ Decision G2. Lessons can't move to Zoom or Skype (decision L1), so the call has 
 ## Tablet companion (later)
 
 Not in v1. The design in [research/01](../research/01-teacher-writing-surface.md) (QR pairing, tablet as a second peer, strokes over a data channel) fits this protocol: tablet strokes use the same `stroke.*` messages with `author: "teacher"`.
+
+## As built (M7)
+
+- **Program feed.** `packages/media` `Compositor`: the page owns the `<canvas>` (it is the studio's preview and the source of `captureStream(30)`), a Worker owns its `OffscreenCanvas` and draws from `setInterval`. Sources reach the Worker as transferred `ReadableStream`s of `VideoFrame` (`MediaStreamTrackProcessor`, Chromium). `planLayout` (pure) decides the main source and the face overlay; a missing source becomes the placeholder card. Ink is drawn on the slide's rectangle, under the face overlay, student layer first.
+- **Slides.** Both sides render a deck page with the same code (`DeckHandle`, pdf.js for PDFs) at 1600 px wide, and the room draws the ink itself on that bitmap, so it stays sharp when the video drops. The studio sends `slide.open` (deck id, page, page count), `slide.page` and the strokes; a board is the deck id `board:<kind>`, and "New page" sends `slide.open` again with a larger count.
+- **Student pen.** The student draws locally first, then sends `stroke.*` with `author: "student"` and the page. The studio runs `acceptStudentMessage` (switch on, a slide is the main source, the page matches, 400 points a second) and only then draws it into the feed. The room hides the pen on screens under 768 px, during screen share and whenever the main source is not a slide.
+- **When the data channel opens** (a join, a rejoin or a reload of either side) the studio sends `state` and, if a deck is open, `slide.open` plus the ink of every page (`snapshotMessages`).
+- **Audio.** `ProgramAudio` mixes the microphone and a shared screen's system audio into the track that is sent; its second track (program audio plus the student's voice) is for the recorder in M10. Muting the microphone disables the raw track, so the mix goes silent.
+- **Chat.** `lessonChat.send` saves and filters, the sender then sends the saved text as `chat` over the channel, and both sides merge the saved list and the live messages by `clientId`.
+- **Where the code is:** `packages/media` (compositor, layouts, deck, audio-mix, stroke-input, stroke-render), `packages/shared` (strokes, slides, ink), `apps/web/src/call/studio`, `slides` and `chat`, `convex/slides.ts` and `lessonChat.ts`.

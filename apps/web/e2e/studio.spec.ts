@@ -1,3 +1,4 @@
+import { deflateSync } from 'node:zlib';
 import type { Locator, Page } from '@playwright/test';
 import { noAxeViolations } from './support/axe';
 import {
@@ -37,11 +38,46 @@ function threePagePdf(): Buffer {
   return Buffer.from(body, 'latin1');
 }
 
+/** A PNG of one colour, built here (zlib and a CRC) so the test needs no file. */
+function solidPng(width: number, height: number, [r, g, b]: [number, number, number]): Buffer {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (bytes: Buffer) => {
+    let c = 0xffffffff;
+    for (const byte of bytes) c = crcTable[(c ^ byte) & 0xff]! ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const sum = Buffer.alloc(4);
+    sum.writeUInt32BE(crc(body));
+    return Buffer.concat([length, body, sum]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8;
+  header[9] = 2;
+  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array(width).fill([r, g, b]).flat())]);
+  const raw = Buffer.concat(Array(height).fill(row));
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(raw)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
 /**
  * The bucket has no CORS rules in the container (docs/progress/M3.md), so the page's calls to R2
  * are answered here: a PUT is accepted, a GET returns the PDF.
  */
-async function mockR2(page: Page, pdf: Buffer) {
+async function mockR2(page: Page, file: Buffer, contentType = 'application/pdf') {
   await page.route(/\.r2\.cloudflarestorage\.com\//, (route) => {
     const request = route.request();
     const cors = {
@@ -53,8 +89,8 @@ async function mockR2(page: Page, pdf: Buffer) {
     if (request.method() === 'GET') {
       return route.fulfill({
         status: 200,
-        headers: { ...cors, 'content-type': 'application/pdf' },
-        body: pdf,
+        headers: { ...cors, 'content-type': contentType },
+        body: file,
       });
     }
     return route.fulfill({ status: 200, headers: cors, body: '' });
@@ -353,6 +389,75 @@ test.describe('studio and room', () => {
         timeout: 30_000,
       });
       await expect.poll(() => slidePixels(slide(rig.student), 'green')).toBeGreaterThan(1000);
+    } finally {
+      await closeRig(rig);
+    }
+  });
+
+  test('an image goes into the library and opens as a one-page deck, with the pen on it', async ({
+    browser,
+    baseURL,
+  }) => {
+    const rig = await startLesson(browser, baseURL!);
+    try {
+      const png = solidPng(320, 180, [0, 160, 0]);
+      await mockR2(rig.teacher, png, 'image/png');
+      await mockR2(rig.student, png, 'image/png');
+      await rig.teacher.getByTestId('slides-file').setInputFiles({
+        name: 'worksheet.png',
+        mimeType: 'image/png',
+        buffer: png,
+      });
+      await expect(rig.teacher.getByTestId('slide-library').getByText('worksheet')).toBeVisible({
+        timeout: 20_000,
+      });
+      await rig.teacher.getByTestId('open-deck').click();
+      await expect(slide(rig.student)).toHaveAttribute('aria-label', 'Page 1 of 1', {
+        timeout: 20_000,
+      });
+      await expect.poll(() => slidePixels(slide(rig.student), 'green')).toBeGreaterThan(1000);
+      // A file of the wrong type is refused before it leaves the browser.
+      await rig.teacher.getByTestId('slides-file').setInputFiles({
+        name: 'notes.txt',
+        mimeType: 'text/plain',
+        buffer: Buffer.from('hello'),
+      });
+      await expect(rig.teacher.getByTestId('slides-error')).toBeVisible();
+      // The student can write on the image when the teacher allows it.
+      await rig.teacher.getByTestId('student-pen-switch').click();
+      await drawLine(rig.student, slide(rig.student), [0.1, 0.4], [0.9, 0.45]);
+      await expect.poll(() => slidePixels(slide(rig.student), 'blue')).toBeGreaterThan(100);
+      await expect.poll(() => programInk(rig)).toBe(1);
+    } finally {
+      await closeRig(rig);
+    }
+  });
+
+  test('a second camera and its picture settings change the feed without stopping it', async ({
+    browser,
+    baseURL,
+  }) => {
+    const rig = await startLesson(browser, baseURL!);
+    try {
+      await rig.teacher.getByTestId('toggle-camera2').click();
+      await expect(rig.teacher.getByTestId('toggle-camera2')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await rig.teacher.getByTestId('layout-notebook_face').click();
+      await rig.teacher.getByText('Camera settings').click();
+      await rig.teacher.getByTestId('camera2-crop').click();
+      await rig.teacher.getByTestId('camera2-rotate').click();
+      await rig.teacher.getByTestId('camera2-contrast').fill('1.6');
+      await rig.teacher.getByTestId('camera-crop').click();
+      await expectFramesFlowing(rig.student);
+      const frames = await number(rig.teacher, 'Program feed frames');
+      await expect
+        .poll(() => number(rig.teacher, 'Program feed frames'))
+        .toBeGreaterThan(frames + 10);
+      await rig.teacher.getByTestId('toggle-camera2').click();
+      await expect(rig.teacher.getByTestId('camera2-crop')).toHaveCount(0);
+      await expectFramesFlowing(rig.student);
     } finally {
       await closeRig(rig);
     }
