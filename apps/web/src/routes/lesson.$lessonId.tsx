@@ -1,6 +1,6 @@
 import type { Id } from '@videdoo/backend/dataModel';
 import { createFileRoute } from '@tanstack/react-router';
-import { CallRoom } from '~/call/call-room';
+import { CallRoom } from '~/call/lesson-rooms';
 import { RequireUser } from '~/components/guards';
 
 export const Route = createFileRoute('/lesson/$lessonId')({ component: StudentRoom });

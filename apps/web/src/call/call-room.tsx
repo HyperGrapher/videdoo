@@ -2,17 +2,7 @@ import type { Id } from '@videdoo/backend/dataModel';
 import { useCallStore } from '@videdoo/media';
 import { endNeedsConfirm, formatClock, formatCountdown } from '@videdoo/shared';
 import { Link } from '@tanstack/react-router';
-import {
-  Mic,
-  MicOff,
-  Monitor,
-  PhoneOff,
-  RefreshCw,
-  Video,
-  VideoOff,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
+import { Mic, MicOff, PhoneOff, RefreshCw, Video, VideoOff, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -31,7 +21,7 @@ import { errorCode } from '~/lib/errors';
 import { ConnectionDetails } from './connection-details';
 import { DeviceCheck } from './device-check';
 import { useCallTimer } from './use-call-timer';
-import { useLessonCall, type LocalDevices } from './use-lesson-call';
+import type { LocalDevices, OutgoingTracks, useLessonCall } from './use-lesson-call';
 import { VideoTile } from './video-tile';
 
 const ENDED_STATUSES = new Set([
@@ -43,20 +33,43 @@ const ENDED_STATUSES = new Set([
   'resolved',
 ]);
 
-/**
- * The call page for one lesson: `student` is the room (`/lesson/:id`), `teacher` the studio
- * running in a browser tab (`/studio/:id`). The studio's program feed is the camera or a screen
- * share for now; the compositor, slides and recording come in later milestones.
- */
-export function CallRoom({
-  lessonId,
-  side: role,
-}: {
+type Call = ReturnType<typeof useLessonCall>;
+
+/** Renders the teacher's video; `className` sizes the tile (a full picture or a small corner one). */
+export type RemoteTile = (className: string) => React.ReactNode;
+
+export interface RoomViewProps {
   lessonId: Id<'lessons'>;
   side: 'student' | 'teacher';
-}) {
+  call: Call;
+  /** The studio builds its program feed here, at the click that joins. */
+  prepareJoin?: (devices: LocalDevices) => Promise<OutgoingTracks>;
+  onJoinFailed?: () => void;
+  /** What fills the stage once joined; the default is the other person's video with a self view. */
+  stage?: (remote: RemoteTile) => React.ReactNode;
+  /** Beside the stage on wide screens (the studio's slides and chat). */
+  sidebar?: React.ReactNode;
+  /** Below the controls (the student's chat). */
+  below?: React.ReactNode;
+}
+
+/**
+ * The call page for one lesson: `student` is the room (`/lesson/:id`), `teacher` the studio
+ * running in a browser tab (`/studio/:id`). The two wrappers in `lesson-rooms.tsx` add what each
+ * side needs on top of the call itself: the studio's compositor and slides, the room's slide view
+ * and student pen, and the chat.
+ */
+export function RoomView({
+  lessonId,
+  side: role,
+  call,
+  prepareJoin,
+  onJoinFailed,
+  stage,
+  sidebar,
+  below,
+}: RoomViewProps) {
   const { t, i18n } = useTranslation('common');
-  const call = useLessonCall(lessonId);
   const { room, clock } = call;
   const [soundOn, setSoundOn] = useState(true);
   const [joining, setJoining] = useState(false);
@@ -92,9 +105,11 @@ export function CallRoom({
   const onJoin = async (devices: LocalDevices) => {
     setJoining(true);
     setJoinError(null);
-    const result = await call.join(devices);
+    const outgoing = prepareJoin ? await prepareJoin(devices) : undefined;
+    const result = await call.join(devices, outgoing);
     setJoining(false);
     if (!result.ok) {
+      onJoinFailed?.();
       setJoinError(t(`call.errors.${result.code}`, { defaultValue: t('call.errors.UNKNOWN') }));
     }
   };
@@ -207,6 +222,31 @@ export function CallRoom({
   }
 
   const waiting = store.link === 'connecting';
+  const remoteTile: RemoteTile = (className) => (
+    <VideoTile
+      stream={call.remoteStream}
+      label={t('call.remoteVideo', { name: room.otherName })}
+      testId="remote-video"
+      className={className}
+    >
+      {waiting ? (
+        <p
+          className="absolute inset-0 grid place-items-center text-sm text-muted-foreground"
+          data-testid="waiting"
+        >
+          {t('call.waitingForOther', { name: room.otherName })}
+        </p>
+      ) : null}
+      {role === 'student' ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 bottom-3 rounded bg-background/50 px-2 py-0.5 text-xs text-foreground select-none"
+        >
+          {room.selfName}
+        </span>
+      ) : null}
+    </VideoTile>
+  );
   const audioOnly = store.audioOnly || store.remoteAudioOnly;
   const endDirect = async (confirmed: boolean) => {
     try {
@@ -217,154 +257,143 @@ export function CallRoom({
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-4 p-4 md:p-6">
+    <main
+      className={`mx-auto flex min-h-dvh flex-col gap-4 p-4 md:p-6 ${sidebar ? 'max-w-7xl' : 'max-w-5xl'}`}
+    >
       {header}
-
-      {timer.notice !== null ? (
-        <output
-          className="block rounded-lg bg-muted px-3 py-2 text-sm font-medium"
-          data-testid="timer-notice"
-        >
-          {t(`call.timer.notice${timer.notice}`)}
-        </output>
-      ) : null}
-      {store.link === 'reconnecting' ? (
-        <output className="block rounded-lg bg-muted px-3 py-2 text-sm" data-testid="reconnecting">
-          {t('call.reconnecting')}
-        </output>
-      ) : null}
-      {store.link === 'failed' ? (
-        <p
-          role="alert"
-          className="rounded-lg bg-muted px-3 py-2 text-sm"
-          data-testid="connection-failed"
-        >
-          {t('call.connectionLost')}
-        </p>
-      ) : null}
-      {store.suggestAudioOnly && !store.audioOnly ? (
-        <output className="block rounded-lg bg-muted px-3 py-2 text-sm">
-          {t('call.quality.suggest')} {t('call.quality.tip')}
-        </output>
-      ) : null}
-      {audioOnly ? (
-        <output
-          className="block rounded-lg bg-muted px-3 py-2 text-sm"
-          data-testid="audio-only-note"
-        >
-          {t('call.audioOnlyActive')}
-        </output>
-      ) : null}
-
-      <div className="relative">
-        <VideoTile
-          stream={call.remoteStream}
-          label={t('call.remoteVideo', { name: room.otherName })}
-          testId="remote-video"
-          className="aspect-video w-full"
-        >
-          {waiting ? (
-            <p
-              className="absolute inset-0 grid place-items-center text-sm text-muted-foreground"
-              data-testid="waiting"
+      <div
+        className={
+          sidebar ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start' : 'contents'
+        }
+      >
+        <div className="flex min-w-0 flex-col gap-4">
+          {timer.notice !== null ? (
+            <output
+              className="block rounded-lg bg-muted px-3 py-2 text-sm font-medium"
+              data-testid="timer-notice"
             >
-              {t('call.waitingForOther', { name: room.otherName })}
+              {t(`call.timer.notice${timer.notice}`)}
+            </output>
+          ) : null}
+          {store.link === 'reconnecting' ? (
+            <output
+              className="block rounded-lg bg-muted px-3 py-2 text-sm"
+              data-testid="reconnecting"
+            >
+              {t('call.reconnecting')}
+            </output>
+          ) : null}
+          {store.link === 'failed' ? (
+            <p
+              role="alert"
+              className="rounded-lg bg-muted px-3 py-2 text-sm"
+              data-testid="connection-failed"
+            >
+              {t('call.connectionLost')}
             </p>
           ) : null}
-          {role === 'student' ? (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-3 bottom-3 rounded bg-background/50 px-2 py-0.5 text-xs text-foreground select-none"
-            >
-              {room.selfName}
-            </span>
+          {store.suggestAudioOnly && !store.audioOnly ? (
+            <output className="block rounded-lg bg-muted px-3 py-2 text-sm">
+              {t('call.quality.suggest')} {t('call.quality.tip')}
+            </output>
           ) : null}
-        </VideoTile>
-        <VideoTile
-          stream={call.localStream}
-          label={role === 'teacher' ? t('call.studioFeed') : t('call.selfView')}
-          muted
-          mirrored={role === 'student' && !call.sharing}
-          testId="self-video"
-          className="absolute right-3 bottom-3 aspect-video w-32 border shadow-sm md:w-48"
-        />
-      </div>
+          {audioOnly ? (
+            <output
+              className="block rounded-lg bg-muted px-3 py-2 text-sm"
+              data-testid="audio-only-note"
+            >
+              {t('call.audioOnlyActive')}
+            </output>
+          ) : null}
 
-      <div
-        role="toolbar"
-        aria-label={t('call.controls.label')}
-        className="flex flex-wrap items-center gap-2"
-      >
-        <Button
-          type="button"
-          variant={store.micOn ? 'outline' : 'secondary'}
-          aria-pressed={!store.micOn}
-          onClick={() => call.setMic(!store.micOn)}
-        >
-          {store.micOn ? <Mic /> : <MicOff />}
-          {t(store.micOn ? 'call.controls.mute' : 'call.controls.unmute')}
-        </Button>
-        <Button
-          type="button"
-          variant={store.cameraOn ? 'outline' : 'secondary'}
-          aria-pressed={!store.cameraOn}
-          onClick={() => call.setCamera(!store.cameraOn)}
-        >
-          {store.cameraOn ? <Video /> : <VideoOff />}
-          {t(store.cameraOn ? 'call.controls.cameraOff' : 'call.controls.cameraOn')}
-        </Button>
-        <Button
-          type="button"
-          variant={store.audioOnly ? 'secondary' : 'outline'}
-          aria-pressed={store.audioOnly}
-          data-testid="audio-only"
-          onClick={() => call.setAudioOnly(!store.audioOnly)}
-        >
-          {store.audioOnly ? t('call.controls.audioOnlyOff') : t('call.controls.audioOnly')}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          data-testid="rejoin"
-          onClick={() => void call.rejoin()}
-        >
-          <RefreshCw />
-          {t('call.controls.rejoin')}
-        </Button>
-        {role === 'teacher' ? (
-          <Button
-            type="button"
-            variant="outline"
-            aria-pressed={call.sharing}
-            onClick={() => void (call.sharing ? call.stopShare() : call.shareScreen())}
+          {stage ? (
+            stage(remoteTile)
+          ) : (
+            <div className="relative">
+              {remoteTile('aspect-video w-full')}
+              <VideoTile
+                stream={call.localStream}
+                label={t('call.selfView')}
+                muted
+                mirrored={!call.sharing}
+                testId="self-video"
+                className="absolute right-3 bottom-3 aspect-video w-32 border shadow-sm md:w-48"
+              />
+            </div>
+          )}
+
+          <div
+            role="toolbar"
+            aria-label={t('call.controls.label')}
+            className="flex flex-wrap items-center gap-2"
           >
-            <Monitor />
-            {t(call.sharing ? 'call.controls.stopShare' : 'call.controls.shareScreen')}
-          </Button>
+            <Button
+              type="button"
+              variant={store.micOn ? 'outline' : 'secondary'}
+              aria-pressed={!store.micOn}
+              onClick={() => call.setMic(!store.micOn)}
+            >
+              {store.micOn ? <Mic /> : <MicOff />}
+              {t(store.micOn ? 'call.controls.mute' : 'call.controls.unmute')}
+            </Button>
+            <Button
+              type="button"
+              variant={store.cameraOn ? 'outline' : 'secondary'}
+              aria-pressed={!store.cameraOn}
+              onClick={() => call.setCamera(!store.cameraOn)}
+            >
+              {store.cameraOn ? <Video /> : <VideoOff />}
+              {t(store.cameraOn ? 'call.controls.cameraOff' : 'call.controls.cameraOn')}
+            </Button>
+            <Button
+              type="button"
+              variant={store.audioOnly ? 'secondary' : 'outline'}
+              aria-pressed={store.audioOnly}
+              data-testid="audio-only"
+              onClick={() => call.setAudioOnly(!store.audioOnly)}
+            >
+              {store.audioOnly ? t('call.controls.audioOnlyOff') : t('call.controls.audioOnly')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              data-testid="rejoin"
+              onClick={() => void call.rejoin()}
+            >
+              <RefreshCw />
+              {t('call.controls.rejoin')}
+            </Button>
+            {role === 'teacher' ? (
+              <Button
+                type="button"
+                variant="destructive"
+                data-testid="end-lesson"
+                onClick={() =>
+                  timer.now !== null && endNeedsConfirm(timer.now, room.endsAt)
+                    ? setConfirmEnd(true)
+                    : void endDirect(true)
+                }
+              >
+                <PhoneOff />
+                {t('call.end.button')}
+              </Button>
+            ) : (
+              <Button type="button" variant="outline" onClick={() => call.leave()}>
+                <PhoneOff />
+                {t('call.controls.leave')}
+              </Button>
+            )}
+          </div>
+
+          <ConnectionDetails />
+          {below}
+        </div>
+        {sidebar ? (
+          <aside aria-label={t('call.studio.tabs.label')} className="flex min-w-0 flex-col gap-4">
+            {sidebar}
+          </aside>
         ) : null}
-        {role === 'teacher' ? (
-          <Button
-            type="button"
-            variant="destructive"
-            data-testid="end-lesson"
-            onClick={() =>
-              timer.now !== null && endNeedsConfirm(timer.now, room.endsAt)
-                ? setConfirmEnd(true)
-                : void endDirect(true)
-            }
-          >
-            <PhoneOff />
-            {t('call.end.button')}
-          </Button>
-        ) : (
-          <Button type="button" variant="outline" onClick={() => call.leave()}>
-            <PhoneOff />
-            {t('call.controls.leave')}
-          </Button>
-        )}
       </div>
-
-      <ConnectionDetails />
 
       <AlertDialog open={confirmEnd} onOpenChange={setConfirmEnd}>
         <AlertDialogContent>
