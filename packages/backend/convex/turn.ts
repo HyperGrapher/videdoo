@@ -1,7 +1,7 @@
 import { v } from 'convex/values';
-import { HOUR_MS } from '@videdoo/shared';
+import { HOUR_MS, MINUTE_MS } from '@videdoo/shared';
 import { internal } from './_generated/api';
-import { action, internalQuery } from './_generated/server';
+import { action, internalMutation } from './_generated/server';
 import { requireUser } from './lib/auth';
 import { loadParticipant, windowOf } from './lib/callOps';
 import { lessonError } from './lib/lessonOps';
@@ -20,16 +20,42 @@ export const FALLBACK_ICE_SERVERS: IceServer[] = [
 const TURN_API = 'https://rtc.live.cloudflare.com/v1/turn/keys';
 const REQUEST_TIMEOUT_MS = 8_000;
 
-/** Who may ask for credentials, and how long they must last: the lesson plus an hour. */
-export const authorize = internalQuery({
+/** Credentials can be fetched from this long before the room opens (a device check, a slow start). */
+export const TURN_EARLY_MS = 5 * MINUTE_MS;
+/** How long past the signaling window the credentials last, and the longest they ever last. */
+export const TURN_TAIL_MS = HOUR_MS;
+export const TURN_MAX_TTL_MS = 4 * HOUR_MS;
+/** Requests one person may make per lesson (a reload or two, a reconnect). */
+export const TURN_MAX_REQUESTS = 10;
+
+/** The credentials' lifetime in seconds: until an hour after the signaling window, at most 4 hours. */
+export function turnTtlSeconds(signalsUntil: number, now: number): number {
+  const ms = Math.min(signalsUntil - now + TURN_TAIL_MS, TURN_MAX_TTL_MS);
+  return Math.max(60, Math.ceil(ms / 1000));
+}
+
+/**
+ * Who may ask for credentials, and how long they last. Only from shortly before the room opens
+ * until the signaling window ends, and at most 10 times per person and lesson: TURN relays
+ * traffic at videdoo's cost, so credentials must not be a free relay for weeks.
+ */
+export const authorize = internalMutation({
   args: { lessonId: v.id('lessons') },
   handler: async (ctx, { lessonId }) => {
     const user = await requireUser(ctx);
     const { lesson } = await loadParticipant(ctx, lessonId, user);
     if (lesson.status !== 'confirmed' && lesson.status !== 'live') throw lessonError('ROOM_CLOSED');
     const { window } = await windowOf(ctx, lesson);
-    if (Date.now() > window.signalsUntil) throw lessonError('ROOM_CLOSED');
-    return { validUntil: window.signalsUntil + HOUR_MS };
+    const now = Date.now();
+    if (now > window.signalsUntil) throw lessonError('ROOM_CLOSED');
+    if (now < window.opensAt - TURN_EARLY_MS) throw lessonError('ROOM_NOT_OPEN');
+    const earlier = await ctx.db
+      .query('turnRequests')
+      .withIndex('by_lesson_user', (q) => q.eq('lessonId', lessonId).eq('userId', user._id))
+      .take(TURN_MAX_REQUESTS);
+    if (earlier.length >= TURN_MAX_REQUESTS) throw lessonError('TOO_MANY_REQUESTS');
+    await ctx.db.insert('turnRequests', { lessonId, userId: user._id, at: now });
+    return { ttlSeconds: turnTtlSeconds(window.signalsUntil, now) };
   },
 });
 
@@ -58,25 +84,24 @@ export function parseIceServers(body: unknown): IceServer[] {
 
 /**
  * Short-lived ICE servers for one lesson (plan/05 "Connection"): STUN plus Cloudflare TURN over UDP,
- * TCP and TLS 443, valid until an hour after the signaling window. The keys never leave the server;
+ * TCP and TLS 443, valid until an hour after the signaling window (at most 4 hours), from 5 minutes before the room opens, 10 requests per person and lesson. The keys never leave the server;
  * the client gets only the temporary username and credential. Without the Cloudflare keys, or when
  * the API fails, it answers with public STUN and `turn: false`, so a dev setup still connects.
  */
 export const credentials = action({
   args: { lessonId: v.id('lessons') },
   handler: async (ctx, { lessonId }): Promise<{ iceServers: IceServer[]; turn: boolean }> => {
-    const { validUntil } = await ctx.runQuery(internal.turn.authorize, { lessonId });
+    const { ttlSeconds } = await ctx.runMutation(internal.turn.authorize, { lessonId });
     const keyId = process.env.CF_TURN_KEY_ID;
     const token = process.env.CF_TURN_API_TOKEN;
     if (!keyId || !token) return { iceServers: FALLBACK_ICE_SERVERS, turn: false };
-    const ttl = Math.max(3600, Math.ceil((validUntil - Date.now()) / 1000));
     try {
       const response = await fetch(
         `${TURN_API}/${encodeURIComponent(keyId)}/credentials/generate-ice-servers`,
         {
           method: 'POST',
           headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-          body: JSON.stringify({ ttl }),
+          body: JSON.stringify({ ttl: ttlSeconds }),
           signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         },
       );

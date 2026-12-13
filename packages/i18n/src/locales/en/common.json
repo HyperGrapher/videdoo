@@ -968,7 +968,8 @@
       "ROOM_CLOSED": "The room for this lesson is closed.",
       "FORBIDDEN": "This lesson is not yours.",
       "NOT_FOUND": "This lesson does not exist.",
-      "UNKNOWN": "Something went wrong. Try again."
+      "UNKNOWN": "Something went wrong. Try again.",
+      "TOO_MANY_REQUESTS": "You joined too many times for this lesson. Wait a moment and try again, or contact support."
     },
     "ink": {
       "label": "Drawing tools",

@@ -5,7 +5,13 @@ import { HOUR_MS, MINUTE_MS } from '@videdoo/shared';
 import { api, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import schema from './schema';
-import { FALLBACK_ICE_SERVERS, parseIceServers } from './turn';
+import {
+  FALLBACK_ICE_SERVERS,
+  TURN_EARLY_MS,
+  TURN_MAX_REQUESTS,
+  parseIceServers,
+  turnTtlSeconds,
+} from './turn';
 
 const modules = import.meta.glob(['./**/*.*s', '!./**/*.test.ts']);
 
@@ -529,6 +535,37 @@ describe('turn credentials', () => {
     // Valid until an hour after the signaling window closes.
     const ttl = (JSON.parse(init.body as string) as { ttl: number }).ttl;
     expect(ttl).toBe(Math.ceil((END + 15 * MINUTE_MS + HOUR_MS - START) / 1000));
+  });
+
+  it('refuses credentials long before the room opens, and not more than 10 times', async () => {
+    vi.stubEnv('CF_TURN_KEY_ID', '');
+    vi.stubEnv('CF_TURN_API_TOKEN', '');
+    const s = await setup();
+    // The room opens 10 minutes before the start; credentials 5 minutes earlier still.
+    at(START - 60 * 24 * HOUR_MS);
+    expect(await code(s.as.student.action(api.turn.credentials, { lessonId: s.lessonId }))).toBe(
+      'ROOM_NOT_OPEN',
+    );
+    at(START - 10 * MINUTE_MS - TURN_EARLY_MS - 1);
+    expect(await code(s.as.student.action(api.turn.credentials, { lessonId: s.lessonId }))).toBe(
+      'ROOM_NOT_OPEN',
+    );
+    at(START - 10 * MINUTE_MS - TURN_EARLY_MS);
+    for (let i = 0; i < TURN_MAX_REQUESTS; i++) {
+      await s.as.student.action(api.turn.credentials, { lessonId: s.lessonId });
+    }
+    expect(await code(s.as.student.action(api.turn.credentials, { lessonId: s.lessonId }))).toBe(
+      'TOO_MANY_REQUESTS',
+    );
+    // The limit is per person.
+    await s.as.teacher.action(api.turn.credentials, { lessonId: s.lessonId });
+  });
+
+  it('caps the credentials lifetime', () => {
+    const now = 1_000_000;
+    expect(turnTtlSeconds(now + 60 * MINUTE_MS, now)).toBe(2 * 3600);
+    expect(turnTtlSeconds(now + 100 * HOUR_MS, now)).toBe(4 * 3600);
+    expect(turnTtlSeconds(now - HOUR_MS, now)).toBe(60);
   });
 
   it('falls back to STUN when Cloudflare fails', async () => {

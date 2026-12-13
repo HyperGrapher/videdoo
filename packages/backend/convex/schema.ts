@@ -357,6 +357,13 @@ export default defineSchema({
     .index('by_lesson_to_createdAt', ['lessonId', 'toUserId', 'createdAt'])
     .index('by_createdAt', ['createdAt']),
 
+  /** One row per request for TURN credentials, to cap them per person and lesson. */
+  turnRequests: defineTable({
+    lessonId: v.id('lessons'),
+    userId: v.id('users'),
+    at: v.number(),
+  }).index('by_lesson_user', ['lessonId', 'userId']),
+
   attendanceEvents: defineTable({
     lessonId: v.id('lessons'),
     userId: v.id('users'),

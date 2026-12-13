@@ -968,7 +968,8 @@
       "ROOM_CLOSED": "Bu dersin odası kapalı.",
       "FORBIDDEN": "Bu ders size ait değil.",
       "NOT_FOUND": "Bu ders yok.",
-      "UNKNOWN": "Bir şeyler ters gitti. Tekrar deneyin."
+      "UNKNOWN": "Bir şeyler ters gitti. Tekrar deneyin.",
+      "TOO_MANY_REQUESTS": "Bu ders için çok fazla kez katıldınız. Biraz bekleyip tekrar deneyin ya da destekle iletişime geçin."
     },
     "ink": {
       "label": "Çizim araçları",
