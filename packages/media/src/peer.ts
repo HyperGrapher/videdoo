@@ -40,6 +40,8 @@ export type PeerEvent = 'ice_connected' | 'ice_disconnected' | 'rejoin';
 export interface PeerHandlers {
   onLinkState?: (state: LinkState) => void;
   onMessage?: (message: DataChannelMessage) => void;
+  /** The data channel opened (on every new connection): the moment to send the studio's state. */
+  onChannelOpen?: () => void;
   /** `ice_connected` / `ice_disconnected` and `rejoin`, for the attendance events. */
   onEvent?: (event: PeerEvent) => void;
   /** The other side's audio-only switch changed. */
@@ -168,6 +170,7 @@ export class LessonPeer {
       const message = parseDataChannelMessage(event.data);
       if (message) this.receive(message);
     };
+    this.channel.onopen = () => this.handlers.onChannelOpen?.();
 
     connection.onicecandidate = (event) => {
       if (!event.candidate) return;

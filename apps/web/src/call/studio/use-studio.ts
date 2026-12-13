@@ -42,7 +42,7 @@ export function useStudio(call: Call, lessonId: Id<'lessons'>, selfName: string)
   const store = useCallStore;
   const layout = useCallStore((s) => s.layout) as LayoutPreset;
   const studentPen = useCallStore((s) => s.studentPen);
-  const link = useCallStore((s) => s.link);
+  const channelOpens = useCallStore((s) => s.channelOpens);
 
   const [compositor, setCompositor] = useState<Compositor | null>(null);
   const programRef = useRef<ProgramAudio | null>(null);
@@ -418,7 +418,7 @@ export function useStudio(call: Call, lessonId: Id<'lessons'>, selfName: string)
 
   // When the student joins or rejoins, they get the deck, the page and the ink of every page.
   useEffect(() => {
-    if (link !== 'connected' || !open) return;
+    if (channelOpens === 0 || !open) return;
     sendToStudent({
       type: 'slide.open',
       deckId: open.deckId,
@@ -428,9 +428,9 @@ export function useStudio(call: Call, lessonId: Id<'lessons'>, selfName: string)
     for (let p = 1; p <= open.pageCount; p += 1) {
       for (const message of snapshotMessages(board.strokes(p), p)) sendToStudent(message);
     }
-    // Only when the link comes up; later changes are sent as they happen.
+    // Only when the channel opens; later changes are sent as they happen.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [link]);
+  }, [channelOpens]);
 
   // The studio keeps the pen off while a screen is shared or no slide is the main source.
   const penAvailable = drawingSurface && !screenOn;

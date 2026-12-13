@@ -25,6 +25,8 @@ export interface CallState {
   /** Data channel round trip, from ping and reply. */
   channelRttMs: number | null;
   messagesReceived: number;
+  /** How many times the data channel has opened; a new value means a (re)joined connection. */
+  channelOpens: number;
   videoFramesDecoded: number;
   audioPacketsReceived: number;
   joined: boolean;
@@ -56,6 +58,7 @@ const initial: Omit<CallState, 'set' | 'reset'> = {
   cameraFailure: null,
   channelRttMs: null,
   messagesReceived: 0,
+  channelOpens: 0,
   videoFramesDecoded: 0,
   audioPacketsReceived: 0,
   joined: false,

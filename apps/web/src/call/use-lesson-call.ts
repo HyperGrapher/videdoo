@@ -114,6 +114,8 @@ export function useLessonCall(lessonId: Id<'lessons'>) {
           },
           handlers: {
             onLinkState: (link) => store.getState().set({ link }),
+            onChannelOpen: () =>
+              store.setState((state) => ({ channelOpens: state.channelOpens + 1 })),
             onEvent: (event) => record(event),
             onMessage: (message) => {
               for (const listener of listeners.current) listener(message);
@@ -193,15 +195,21 @@ export function useLessonCall(lessonId: Id<'lessons'>) {
     const sendPing = () => peer.send({ type: 'ping', at: Date.now() });
     sendPing();
     const timer = setInterval(sendPing, PING_EVERY_MS);
-    if (peer.role === 'teacher') {
-      const { layout, screenShare, recording, studentPen } = store.getState();
-      peer.send({ type: 'state', layout, screenShare, recording, studentPen });
-    }
     return () => {
       monitor.stop();
       clearInterval(timer);
     };
   }, [link, store]);
+
+  // The studio tells the room its state whenever the data channel opens, so a student who joins
+  // late or rejoins sees the layout and the pen switch at once.
+  const channelOpens = useCallStore((s) => s.channelOpens);
+  useEffect(() => {
+    const peer = peerRef.current;
+    if (channelOpens === 0 || !peer || peer.role !== 'teacher') return;
+    const { layout, screenShare, recording, studentPen } = store.getState();
+    peer.send({ type: 'state', layout, screenShare, recording, studentPen });
+  }, [channelOpens, store]);
 
   const setAudioOnly = useCallback(
     (on: boolean) => {

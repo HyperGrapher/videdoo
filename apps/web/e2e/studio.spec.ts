@@ -284,16 +284,19 @@ test.describe('studio and room', () => {
     baseURL,
   }) => {
     const rig = await startLesson(browser, baseURL!);
+    const link = `${baseURL}/teachers`;
     try {
       await rig.teacher.getByTestId('tab-chat').click();
-      await rig.teacher.getByTestId('chat-input').fill('Open https://example.org/exercise please');
+      await rig.teacher.getByTestId('chat-input').fill(`Open ${link} please`);
       await rig.teacher.getByTestId('chat-send').click();
-      await expect(rig.student.getByTestId('chat-message').last()).toContainText(
-        'https://example.org/exercise',
-      );
+      await expect(rig.student.getByTestId('chat-message').last()).toContainText(link);
       await expect(
         rig.student.getByTestId('chat-message').last().getByRole('link'),
-      ).toHaveAttribute('href', 'https://example.org/exercise');
+      ).toHaveAttribute('href', link);
+      // Links to other sites are contact details like any other and are removed.
+      await rig.teacher.getByTestId('chat-input').fill('Or https://example.org/other');
+      await rig.teacher.getByTestId('chat-send').click();
+      await expect(rig.student.getByTestId('chat-message').last()).not.toContainText('example.org');
 
       await rig.student.getByTestId('chat-input').fill('thanks, write me at jane@example.com');
       await rig.student.getByTestId('chat-send').click();
@@ -307,7 +310,7 @@ test.describe('studio and room', () => {
       await rig.student.reload();
       await expect(rig.student.getByTestId('join-lesson')).toBeEnabled({ timeout: 20_000 });
       await rig.student.getByTestId('join-lesson').click();
-      await expect(rig.student.getByTestId('chat-message')).toHaveCount(2, { timeout: 20_000 });
+      await expect(rig.student.getByTestId('chat-message')).toHaveCount(3, { timeout: 20_000 });
       await expect(rig.student.getByTestId('chat-message').first()).toContainText('Open');
     } finally {
       await closeRig(rig);
