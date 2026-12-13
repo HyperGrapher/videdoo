@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@videdoo/ui/components/ui/dropdown-menu';
 import { Input } from '@videdoo/ui/components/ui/input';
-import { errorCode } from '~/lib/errors';
+import { errorCode } from '../lib/errors';
 import type { ChatItem } from './use-lesson-chat';
 
 const LINK = /(https?:\/\/[^\s]+)/g;
