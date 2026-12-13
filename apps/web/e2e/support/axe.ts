@@ -32,10 +32,19 @@ interface AxeOptions {
   exclude?: string[];
 }
 
-/** Fails with the rule id, selector, markup and reason of every WCAG 2.2 AA violation on the settled page. */
+/** An open modal: our dialog, alert dialog and sheet popups (packages/ui). */
+const MODAL =
+  '[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"]';
+
+/**
+ * Fails with the rule id, selector, markup and reason of every WCAG 2.2 AA violation on the settled
+ * page. While a modal dialog is open only the dialog is checked: the page behind it is inert and
+ * dimmed by the scrim, which axe would otherwise report as low contrast.
+ */
 export async function noAxeViolations(page: Page, options: AxeOptions = {}) {
   await settleAnimations(page);
   let builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']);
+  if ((await page.locator(MODAL).count()) > 0) builder = builder.include(MODAL);
   for (const selector of options.exclude ?? []) builder = builder.exclude(selector);
   const results = await builder.analyze();
   expect(

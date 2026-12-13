@@ -99,7 +99,7 @@ function MyLessons() {
         </TabsList>
       </Tabs>
       <CardBoundary>
-        <Card className="px-(--card-spacing) py-2" data-testid={`lessons-${tab}`}>
+        <Card className="overflow-visible px-(--card-spacing) py-2" data-testid={`lessons-${tab}`}>
           <Loadable
             loading={lessons === undefined}
             skeleton={
