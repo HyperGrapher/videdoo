@@ -413,7 +413,9 @@ export default defineSchema({
     createdAt: v.number(),
     resolvedBy: v.optional(v.id('users')),
     resolvedAt: v.optional(v.number()),
-  }).index('by_status', ['status', 'createdAt']),
+  })
+    .index('by_status', ['status', 'createdAt'])
+    .index('by_reporter_context', ['reporterId', 'contextId']),
 
   /** In-app notifications; e-mail is sent for most kinds by emails.sendNotification. */
   notifications: defineTable({

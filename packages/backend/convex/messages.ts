@@ -433,10 +433,10 @@ export const reportMessage = mutation({
     if (note.length > REPORT_NOTE_MAX_CHARS) throw messageError('INVALID_MESSAGE');
     const duplicate = await ctx.db
       .query('reports')
-      .withIndex('by_status', (q) => q.eq('status', 'open'))
-      .filter((q) =>
-        q.and(q.eq(q.field('reporterId'), me._id), q.eq(q.field('contextId'), args.messageId)),
+      .withIndex('by_reporter_context', (q) =>
+        q.eq('reporterId', me._id).eq('contextId', args.messageId),
       )
+      .filter((q) => q.eq(q.field('status'), 'open'))
       .first();
     if (duplicate) return duplicate._id;
     return await ctx.db.insert('reports', {

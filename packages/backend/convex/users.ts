@@ -4,6 +4,7 @@ import {
   MAX_LEARNING_ENTRIES,
   defaultCurrencyFor,
   isValidTimeZone,
+  sanitizeDisplayName,
 } from '@videdoo/shared';
 import type { Doc } from './_generated/dataModel';
 import { mutation, query } from './_generated/server';
@@ -42,9 +43,10 @@ export function newFeedToken(): string {
 }
 
 function nameFromIdentity(identity: { name?: string; email?: string }): string {
-  const name = identity.name?.trim();
+  // The name is shown to other people and in e-mails from our domain: no links or addresses.
+  const name = sanitizeDisplayName(identity.name ?? '');
   if (name) return name;
-  return identity.email?.split('@')[0] ?? 'user';
+  return sanitizeDisplayName(identity.email?.split('@')[0] ?? '') || 'user';
 }
 
 /** The signed-in user, or null when signed out or not synced yet. */
