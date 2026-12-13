@@ -25,7 +25,7 @@ Dark theme only (decision U1): the renderer always sets the `dark` class, uses t
 
 | Area | Desktop app does | Web app does |
 |---|---|---|
-| Sign-in | Clerk deep-link OAuth (`videdoo://` scheme), token in OS secure storage (`safeStorage`) | Clerk |
+| Sign-in | System browser on the web app's `/desktop/sign-in` page (Clerk), a one-time code back through `videdoo://auth`, PKCE exchange for a refresh token in OS secure storage (`safeStorage`); short Convex tokens signed by the deployment (see "As built (M9)") | Clerk |
 | Home | Today's and upcoming lessons, "Start lesson", upload status, links to web pages | Full dashboard |
 | Studio | Device check, program feed, live call, slides, annotation, second camera, screen share picker, notes, chat | — |
 | Recording | WebCodecs encode, write fragmented MP4 to disk, finalize | — |
@@ -84,3 +84,17 @@ A mock implementation (`packages/media/mock-bridge.ts`) lets the studio run in C
 ## macOS later
 
 Electron makes macOS a build target later. Needed then: Developer ID signing and notarization; Info.plist `NSCameraUsageDescription`, `NSMicrophoneUsageDescription`, `NSAudioCaptureUsageDescription`; screen-recording permission flow.
+
+## As built (M9)
+
+Details and what is unverified: [progress/M9.md](../progress/M9.md).
+
+- **The studio is the shared `@videdoo/call` package**, not a copy. The renderer wraps `CallRoom side="teacher"` in `CallHostProvider` (back button, our screen picker).
+- **Sign-in** is own, not Clerk-in-Electron (Clerk does not support a packaged `file://` page). Flow: the app makes a PKCE verifier/challenge and a `state`, opens `<web>/desktop/sign-in?challenge&state`; the signed-in web page calls `desktopAuth.start` and opens `videdoo://auth?code&state`; the app calls `desktopAuth.exchange` (code lives 2 min, works once) and keeps the 30-day **refresh token** in `safeStorage` (main process only); `desktopAuth.token` returns a 10-minute Convex JWT signed by the deployment (`customJwt`, audience `videdoo-desktop`); the renderer's Convex client asks the bridge for it. Sessions are rows in `desktopSessions` (hashed), at most 10 per account, ended by sign out or when the account is suspended.
+- **Bridge** (`packages/shared/src/desktop-bridge.ts`): `version`, `auth`, `screens`, `lessons`, `settings`, `updates`, `techCheck`, `openExternal`. Every IPC handler checks the sender's frame URL and validates arguments with zod; the preload validates results again. `recording` and `uploads` follow in M10 and M11.
+- **Screen picker:** `screens.list()` (thumbnails, icons), `screens.choose({id, systemAudio})`; `setDisplayMediaRequestHandler` answers the next `getDisplayMedia` with that source only (`useSystemPicker: false`).
+- **Permissions:** camera, microphone and display capture only for our own page.
+- **Deep links:** `videdoo://auth`, `videdoo://lesson/<id>`, `videdoo://tech-check`. A link arrives as a second launch (Windows) or `open-url` (macOS) and is parsed with strict patterns.
+- **Quit:** `before-quit` is cancelled until the lifecycle agrees; `window-all-closed` completes an agreed quit (Electron does not reach `will-quit` otherwise once a listener exists). Updates install only through the lifecycle, never in a lesson.
+- **Updates:** `electron-updater` is wired, and on only when the build has an `app-update.yml` (a `publish` target in `electron-builder.yml`, still `null`).
+- **Tech check** for applicants: `convex/techCheck.ts` (`begin`, `save`), `shared/tech-check.ts` (the verdict), the renderer's `tech-check` screen; the upload probe runs in the main process.

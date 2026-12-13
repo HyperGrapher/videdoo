@@ -64,7 +64,147 @@
     "title": "Öğretmen stüdyosu",
     "about": "Bu uygulama hakkında",
     "version": "Sürüm",
-    "loading": "Yükleniyor…"
+    "loading": "Yükleniyor…",
+    "tray": {
+      "open": "videdoo'yu aç",
+      "next": "Sıradaki ders: {{name}}, {{time}}",
+      "noLesson": "Yaklaşan ders yok",
+      "signedOut": "Giriş yapılmadı",
+      "signOut": "Çıkış yap",
+      "quit": "Kapat"
+    },
+    "notify": {
+      "reminderTitle": "{{name}} ile dersin yakında başlıyor",
+      "reminderBody": "Saat {{time}}'de başlıyor. Stüdyoyu açmak için tıkla.",
+      "stillRunningTitle": "videdoo çalışmaya devam ediyor",
+      "stillRunningBody": "Ders hatırlatmalarını alabilmen için tepsisinde duruyor. Tepsi simgesinden kapatabilirsin."
+    },
+    "quit": {
+      "title": "Bir dersin içindesin",
+      "message": "Dersten çıkıp videdoo'yu kapatmak istiyor musun?",
+      "leave": "Çık ve kapat",
+      "stay": "Derste kal"
+    },
+    "signIn": {
+      "title": "videdoo'ya giriş yap",
+      "body": "Girişi web sitesinde, tarayıcında yaparsın. İşin bitince bu uygulama yeniden açılır.",
+      "button": "Tarayıcıda giriş yap",
+      "waiting": "Tarayıcı bekleniyor…",
+      "waitingHint": "Girişi web sitesinde tamamla. Bu uygulama kendiliğinden yeniden açılır.",
+      "failed": "Giriş yapılamadı. Tekrar dene.",
+      "timeout": "Giriş çok uzun sürdü. Tekrar dene.",
+      "teachersOnly": "Bu uygulama öğretmenler içindir. Önce web sitesinde öğretmenlik için başvur.",
+      "noConfig": "Bu sürümde sunucu adresi yok. Kök .env.local dosyasında VITE_CONVEX_URL değerini ayarla ve yeniden derle."
+    },
+    "home": {
+      "title": "Derslerin",
+      "today": "Bugün",
+      "upcoming": "Yaklaşanlar",
+      "empty": "Yaklaşan ders yok.",
+      "emptyHint": "Yeni talepler ve rezervasyonlar onaylandığında burada görünür.",
+      "with": "{{name}} ile ders",
+      "opens": "Oda {{time}} açılır",
+      "start": "Dersi başlat",
+      "open": "Stüdyoyu aç",
+      "signOut": "Çıkış yap",
+      "manage": "Web sitesinde",
+      "loadFailed": "Dersler yüklenemedi."
+    },
+    "web": {
+      "profile": "Profil",
+      "availability": "Müsaitlik",
+      "prices": "Fiyatlar",
+      "wallet": "Kazançlar",
+      "messages": "Mesajlar",
+      "reviews": "Yorumlar",
+      "lessons": "Dersler"
+    },
+    "settings": {
+      "title": "Uygulama ayarları",
+      "startAtLogin": "Windows ile başlat, tepside gizli",
+      "lessonReminders": "Her dersten 10 dakika önce hatırlat"
+    },
+    "update": {
+      "checking": "Güncellemeler denetleniyor…",
+      "downloading": "{{version}} güncellemesi indiriliyor (%{{percent}})",
+      "ready": "{{version}} güncellemesi hazır.",
+      "install": "Yeniden başlat ve güncelle",
+      "installBlocked": "Önce dersini bitir.",
+      "error": "Güncellemeler denetlenemedi."
+    },
+    "picker": {
+      "title": "Ekranını paylaş",
+      "screens": "Ekranlar",
+      "windows": "Pencereler",
+      "systemAudio": "Bilgisayarın sesini de paylaş",
+      "share": "Paylaş",
+      "cancel": "Vazgeç",
+      "empty": "Paylaşılacak bir şey yok.",
+      "refresh": "Yenile",
+      "loadFailed": "Ekranların listesi alınamadı."
+    },
+    "studio": {
+      "back": "Tüm dersler"
+    },
+    "techCheck": {
+      "title": "Teknik kontrol",
+      "intro": "Ders vermeye başlamadan önce kameranı, mikrofonunu ve bağlantını kontrol eder. Yaklaşık yarım dakika sürer.",
+      "results": "Sonuçlar",
+      "run": "Teknik kontrolü çalıştır",
+      "again": "Yeniden çalıştır",
+      "running": "Kontrol ediliyor…",
+      "step": {
+        "camera": "Kameran ve mikrofonun açılıyor…",
+        "microphone": "Mikrofonun açılıyor…",
+        "network": "videdoo bağlantısı ölçülüyor…",
+        "turn": "Röle sunucusu deneniyor…",
+        "upload": "Yükleme hızın ölçülüyor…"
+      },
+      "rows": {
+        "camera": {
+          "name": "Kamera",
+          "pass": "Kameran çalışıyor.",
+          "warn": "Kameran çalışıyor.",
+          "fail": "Hiçbir kamera açılamadı. Bir kamera tak ve erişime izin ver."
+        },
+        "microphone": {
+          "name": "Mikrofon",
+          "pass": "Mikrofonun çalışıyor.",
+          "warn": "Mikrofonun çalışıyor.",
+          "fail": "Hiçbir mikrofon açılamadı. Bir mikrofon tak ve erişime izin ver."
+        },
+        "network": {
+          "name": "Bağlantı",
+          "pass": "videdoo'ya {{ms}} ms. İyi.",
+          "warn": "videdoo'ya {{ms}} ms. Kullanılabilir, ama kablolu bağlantı daha iyi olur.",
+          "fail": "videdoo bağlantısı çok yavaş ya da yanıt vermedi."
+        },
+        "turn": {
+          "name": "Röle sunucusu",
+          "pass": "Aramalar sıkı güvenlik duvarlarının arkasındaki öğrencilere de ulaşır.",
+          "warn": "Röle bulunamadı. Sıkı güvenlik duvarının arkasındaki öğrencilerde aramalar başarısız olabilir.",
+          "fail": "Röle bulunamadı."
+        },
+        "upload": {
+          "name": "Yükleme hızı",
+          "pass": "{{mbps}} Mbps. Ders kayıtlarını yüklemek için fazlasıyla yeterli.",
+          "warn": "{{mbps}} Mbps. Yeterli, ama kayıtların yüklenmesi biraz sürer.",
+          "fail": "Kayıtları zamanında yüklemek için çok yavaş (en az 2 Mbps gerekir) ya da test bitmedi."
+        }
+      },
+      "passed": "Teknik kontrolü geçtin.",
+      "passedSaved": "Teknik kontrolü geçtin. Sonuç başvurunda kaydedildi.",
+      "failed": "Teknik kontrol geçilemedi. İşaretli olanları düzeltip yeniden çalıştır.",
+      "limit": "Bugün teknik kontrolü çok kez çalıştırdın. Yarın yeniden dene.",
+      "error": "Teknik kontrol çalışamadı. Bağlantını kontrol edip yeniden dene.",
+      "savedBefore": "En son {{date}} tarihinde geçti (yükleme {{mbps}} Mbps).",
+      "backToApplication": "Başvurama dön"
+    },
+    "crash": {
+      "title": "Bir şeyler ters gitti",
+      "body": "Uygulamada beklenmeyen bir hata oluştu. Yeniden yükleyerek tekrar deneyin. Sürerse ne yaptığınızı destek ekibine bildirin.",
+      "reload": "Yeniden yükle"
+    }
   },
   "notFound": {
     "title": "Sayfa bulunamadı",
@@ -436,6 +576,12 @@
       "rejectedBody": "Ekip şu notu bıraktı:",
       "edit": "Düzenle ve yeniden gönder",
       "alreadyTeacher": "Hesabın zaten öğretmen rolüne sahip."
+    },
+    "techCheck": {
+      "title": "Teknik kontrol (masaüstü uygulaması)",
+      "done": "{{date}} tarihinde geçti. Yükleme hızı: {{mbps}} Mbps.",
+      "todo": "Henüz yapılmadı. Şimdilik onsuz da başvurabilirsin. Yapmak için videdoo masaüstü uygulamasını kur, giriş yap ve teknik kontrolü izle.",
+      "open": "Masaüstü uygulamasını aç"
     }
   },
   "pricing": {
@@ -1161,5 +1307,20 @@
       "intro": "Ders verdiğiniz öğrenciler ve ortak defterleri.",
       "empty": "Öğrenciler sizinle ilk onaylı derslerinden sonra görünür."
     }
+  },
+  "desktopSignIn": {
+    "title": "videdoo uygulamasında giriş yap",
+    "working": "Giriş yapılıyor...",
+    "done": "Tamam. videdoo açılmadıysa düğmeyi kullan. Sonra bu sekmeyi kapatabilirsin.",
+    "open": "videdoo'yu aç",
+    "invalidTitle": "Bu bağlantı çalışmıyor",
+    "invalidBody": "Girişi videdoo masaüstü uygulamasından yeniden başlat.",
+    "failedTitle": "Uygulamaya giriş yapılamadı",
+    "failedBody": "videdoo masaüstü uygulamasına dönüp yeniden dene."
+  },
+  "routeError": {
+    "title": "Bir şeyler ters gitti",
+    "body": "Bu sayfa gösterilemedi. Tekrar deneyin. Sürerse destek ekibiyle iletişime geçin.",
+    "retry": "Tekrar dene"
   }
 }

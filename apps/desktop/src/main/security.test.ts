@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { buildCsp } from './csp';
-import { denyAllPermissions, guardNavigation, isAppUrl, isSafeExternalUrl } from './security';
+import { guardNavigation, isAppUrl, restrictPermissions, isSafeExternalUrl } from './security';
 
 const prod = { rendererFileUrl: 'file:///opt/videdoo/resources/app.asar/out/renderer/index.html' };
 const dev = { ...prod, devServerUrl: 'http://localhost:5173' };
@@ -43,6 +43,27 @@ describe('buildCsp', () => {
     expect(csp).toContain("connect-src 'self'");
   });
 
+  it('allows only the Convex deployment and R2 links for connections', () => {
+    const csp = buildCsp({ dev: false, convexUrl: 'https://calm-goose-1.convex.cloud' });
+    const connect = csp.split('; ').find((d) => d.startsWith('connect-src'))!;
+    expect(connect).toContain('https://calm-goose-1.convex.cloud');
+    expect(connect).toContain('wss://calm-goose-1.convex.cloud');
+    expect(connect).toContain('https://*.r2.cloudflarestorage.com');
+    expect(connect).not.toContain('http:');
+    expect(connect).not.toContain('ws:');
+  });
+
+  it('ignores a Convex url that is plain http on another machine', () => {
+    const csp = buildCsp({ dev: false, convexUrl: 'http://convex.example.com' });
+    expect(csp).not.toContain('convex.example.com');
+  });
+
+  it('allows a local Convex backend on this machine (development and e2e)', () => {
+    const csp = buildCsp({ dev: false, convexUrl: 'http://127.0.0.1:3210' });
+    expect(csp).toContain('http://127.0.0.1:3210');
+    expect(csp).toContain('ws://127.0.0.1:3210');
+  });
+
   it('is looser only in dev', () => {
     expect(buildCsp({ dev: true })).toContain("'unsafe-inline'");
   });
@@ -74,18 +95,46 @@ describe('guardNavigation', () => {
   );
 });
 
-describe('denyAllPermissions', () => {
-  it('denies requests and checks', () => {
+describe('restrictPermissions', () => {
+  function setup() {
     const setPermissionRequestHandler = vi.fn();
     const setPermissionCheckHandler = vi.fn();
-    denyAllPermissions({ setPermissionRequestHandler, setPermissionCheckHandler });
+    restrictPermissions({ setPermissionRequestHandler, setPermissionCheckHandler }, dev);
+    const request = setPermissionRequestHandler.mock.calls[0]![0] as (
+      wc: unknown,
+      permission: string,
+      callback: (granted: boolean) => void,
+      details: { requestingUrl: string },
+    ) => void;
+    const check = setPermissionCheckHandler.mock.calls[0]![0] as (
+      wc: unknown,
+      permission: string,
+      origin: string,
+      details: { requestingUrl: string },
+    ) => boolean;
+    const ask = (permission: string, url: string) => {
+      const callback = vi.fn();
+      request({ getURL: () => url }, permission, callback, { requestingUrl: url });
+      return callback.mock.calls[0]![0] as boolean;
+    };
+    const has = (permission: string, url: string) =>
+      check({ getURL: () => url }, permission, url, { requestingUrl: url });
+    return { ask, has };
+  }
 
-    const request = setPermissionRequestHandler.mock.calls[0]![0] as (...args: unknown[]) => void;
-    const callback = vi.fn();
-    request({}, 'media', callback);
-    expect(callback).toHaveBeenCalledWith(false);
+  it('grants the camera, microphone and screen capture to our own page', () => {
+    const { ask, has } = setup();
+    expect(ask('media', 'http://localhost:5173/')).toBe(true);
+    expect(ask('display-capture', 'http://localhost:5173/')).toBe(true);
+    expect(has('media', 'http://localhost:5173/')).toBe(true);
+  });
 
-    const check = setPermissionCheckHandler.mock.calls[0]![0] as () => boolean;
-    expect(check()).toBe(false);
+  it('denies everything else, and every permission to other pages', () => {
+    const { ask, has } = setup();
+    expect(ask('geolocation', 'http://localhost:5173/')).toBe(false);
+    expect(ask('notifications', 'http://localhost:5173/')).toBe(false);
+    expect(has('clipboard-read', 'http://localhost:5173/')).toBe(false);
+    expect(ask('media', 'https://evil.example/')).toBe(false);
+    expect(has('media', 'https://evil.example/')).toBe(false);
   });
 });

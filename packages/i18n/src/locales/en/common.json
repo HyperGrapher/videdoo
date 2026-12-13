@@ -64,7 +64,147 @@
     "title": "Teacher studio",
     "about": "About this app",
     "version": "Version",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "tray": {
+      "open": "Open videdoo",
+      "next": "Next lesson: {{name}}, {{time}}",
+      "noLesson": "No lessons coming up",
+      "signedOut": "Not signed in",
+      "signOut": "Sign out",
+      "quit": "Quit"
+    },
+    "notify": {
+      "reminderTitle": "Lesson with {{name}} starts soon",
+      "reminderBody": "It starts at {{time}}. Click to open the studio.",
+      "stillRunningTitle": "videdoo is still running",
+      "stillRunningBody": "It stays in the tray so you get lesson reminders. Quit it from the tray icon."
+    },
+    "quit": {
+      "title": "You are in a lesson",
+      "message": "Leave the lesson and quit videdoo?",
+      "leave": "Leave and quit",
+      "stay": "Stay in the lesson"
+    },
+    "signIn": {
+      "title": "Sign in to videdoo",
+      "body": "You sign in on the website, in your browser. This app opens again when you are done.",
+      "button": "Sign in in the browser",
+      "waiting": "Waiting for the browser…",
+      "waitingHint": "Finish signing in on the website. This app opens again by itself.",
+      "failed": "Signing in did not work. Try again.",
+      "timeout": "Signing in took too long. Try again.",
+      "teachersOnly": "This app is for teachers. Apply to teach on the website first.",
+      "noConfig": "This build has no server address. Set VITE_CONVEX_URL in the root .env.local and build again."
+    },
+    "home": {
+      "title": "Your lessons",
+      "today": "Today",
+      "upcoming": "Coming up",
+      "empty": "No lessons coming up.",
+      "emptyHint": "New requests and bookings show here once they are confirmed.",
+      "with": "Lesson with {{name}}",
+      "opens": "Room opens {{time}}",
+      "start": "Start lesson",
+      "open": "Open studio",
+      "signOut": "Sign out",
+      "manage": "On the website",
+      "loadFailed": "Could not load your lessons."
+    },
+    "web": {
+      "profile": "Profile",
+      "availability": "Availability",
+      "prices": "Prices",
+      "wallet": "Earnings",
+      "messages": "Messages",
+      "reviews": "Reviews",
+      "lessons": "Lessons"
+    },
+    "settings": {
+      "title": "App settings",
+      "startAtLogin": "Start with Windows, hidden in the tray",
+      "lessonReminders": "Remind me 10 minutes before each lesson"
+    },
+    "update": {
+      "checking": "Checking for updates…",
+      "downloading": "Downloading update {{version}} ({{percent}}%)",
+      "ready": "Update {{version}} is ready.",
+      "install": "Restart and update",
+      "installBlocked": "Finish your lesson first.",
+      "error": "Could not check for updates."
+    },
+    "picker": {
+      "title": "Share your screen",
+      "screens": "Screens",
+      "windows": "Windows",
+      "systemAudio": "Also share the computer's sound",
+      "share": "Share",
+      "cancel": "Cancel",
+      "empty": "There is nothing to share.",
+      "refresh": "Refresh",
+      "loadFailed": "Could not list your screens."
+    },
+    "studio": {
+      "back": "All lessons"
+    },
+    "techCheck": {
+      "title": "Tech check",
+      "intro": "This checks your camera, microphone and connection before you start teaching. It takes about half a minute.",
+      "results": "Results",
+      "run": "Run the tech check",
+      "again": "Run it again",
+      "running": "Checking…",
+      "step": {
+        "camera": "Opening your camera and microphone…",
+        "microphone": "Opening your microphone…",
+        "network": "Measuring the connection to videdoo…",
+        "turn": "Testing the relay server…",
+        "upload": "Measuring your upload speed…"
+      },
+      "rows": {
+        "camera": {
+          "name": "Camera",
+          "pass": "Your camera works.",
+          "warn": "Your camera works.",
+          "fail": "No camera could be opened. Plug one in and allow access."
+        },
+        "microphone": {
+          "name": "Microphone",
+          "pass": "Your microphone works.",
+          "warn": "Your microphone works.",
+          "fail": "No microphone could be opened. Plug one in and allow access."
+        },
+        "network": {
+          "name": "Connection",
+          "pass": "{{ms}} ms to videdoo. Good.",
+          "warn": "{{ms}} ms to videdoo. Usable, but a wired connection would be better.",
+          "fail": "The connection to videdoo is too slow or did not answer."
+        },
+        "turn": {
+          "name": "Relay server",
+          "pass": "Calls can reach students even behind strict firewalls.",
+          "warn": "No relay was found. Calls may fail for students behind strict firewalls.",
+          "fail": "No relay was found."
+        },
+        "upload": {
+          "name": "Upload speed",
+          "pass": "{{mbps}} Mbps. Plenty for uploading lesson recordings.",
+          "warn": "{{mbps}} Mbps. Enough, but recordings will take a while to upload.",
+          "fail": "Too slow to upload recordings on time (at least 2 Mbps are needed), or the test did not finish."
+        }
+      },
+      "passed": "You passed the tech check.",
+      "passedSaved": "You passed the tech check. The result is saved on your application.",
+      "failed": "The tech check did not pass. Fix what is marked and run it again.",
+      "limit": "You have run the tech check many times today. Try again tomorrow.",
+      "error": "The tech check could not run. Check your connection and try again.",
+      "savedBefore": "Last passed on {{date}} ({{mbps}} Mbps upload).",
+      "backToApplication": "Back to my application"
+    },
+    "crash": {
+      "title": "Something went wrong",
+      "body": "The app hit an unexpected error. Reload to try again. If it keeps happening, tell support what you were doing.",
+      "reload": "Reload"
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -436,6 +576,12 @@
       "rejectedBody": "The team left this note:",
       "edit": "Edit and submit again",
       "alreadyTeacher": "Your account already has the teacher role."
+    },
+    "techCheck": {
+      "title": "Tech check (desktop app)",
+      "done": "Passed on {{date}}. Upload speed: {{mbps}} Mbps.",
+      "todo": "Not done yet. You can submit without it for now. To run it, install the videdoo desktop app, sign in and follow the tech check.",
+      "open": "Open the desktop app"
     }
   },
   "pricing": {
@@ -1161,5 +1307,20 @@
       "intro": "The students you teach, with their shared notebook.",
       "empty": "Students appear after their first confirmed lesson with you."
     }
+  },
+  "desktopSignIn": {
+    "title": "Sign in to the videdoo app",
+    "working": "Signing you in...",
+    "done": "Done. If videdoo did not open, use the button. You can close this tab afterwards.",
+    "open": "Open videdoo",
+    "invalidTitle": "This link does not work",
+    "invalidBody": "Start the sign-in again from the videdoo desktop app.",
+    "failedTitle": "Could not sign you in to the app",
+    "failedBody": "Go back to the videdoo desktop app and try again."
+  },
+  "routeError": {
+    "title": "Something went wrong",
+    "body": "This page could not be shown. Try again. If it keeps happening, contact support.",
+    "retry": "Try again"
   }
 }

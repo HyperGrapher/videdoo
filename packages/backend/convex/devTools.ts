@@ -1,6 +1,7 @@
 import { ConvexError, v } from 'convex/values';
 import { accountKeys } from '@videdoo/shared';
 import type { Id } from './_generated/dataModel';
+import { createDesktopLink } from './desktopAuth';
 import { attendanceOf } from './lib/callOps';
 import {
   internalAction,
@@ -12,6 +13,7 @@ import { sendViaResend } from './emails';
 import { renderEmail } from './lib/email';
 import { presign, r2Config, uploadUrl } from './lib/r2';
 import { roleValidator } from './lib/validators';
+import { newFeedToken } from './users';
 
 // Internal functions: not callable from the browser, only with a deploy key
 // (`npx convex run devTools:setRoles ...`). Used by the e2e tests, which cannot click through
@@ -24,6 +26,72 @@ import { roleValidator } from './lib/validators';
 export function assertDevTools(env: Record<string, string | undefined> = process.env): void {
   if (env['DEV_TOOLS'] !== 'on') throw new ConvexError({ code: 'DISABLED' });
 }
+
+/**
+ * An account that has no Clerk user behind it (`clerkId` is any string you choose), for tests that
+ * sign in some other way, such as the desktop app's code exchange. Does nothing when it exists.
+ */
+export const createUser = internalMutation({
+  args: { clerkId: v.string(), displayName: v.string() },
+  handler: async (ctx, { clerkId, displayName }) => {
+    assertDevTools();
+    const existing = await ctx.db
+      .query('users')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+      .unique();
+    if (existing) return existing._id;
+    return await ctx.db.insert('users', {
+      clerkId,
+      email: `delivered+${clerkId}@resend.dev`,
+      displayName,
+      roles: ['student'],
+      uiLanguage: 'en',
+      timeZone: 'Europe/Istanbul',
+      displayCurrency: 'USD',
+      birthDateConfirmed18: true,
+      learning: [],
+      calendarFeedToken: newFeedToken(),
+      status: 'active',
+      createdAt: Date.now(),
+    });
+  },
+});
+
+/**
+ * A teacher application for an account (a draft; `passedTechCheck` also stores a passing tech
+ * check), so tests can reach the tech check and the wizard's review step without filling it in.
+ */
+export const seedApplication = internalMutation({
+  args: { clerkId: v.string(), passedTechCheck: v.optional(v.boolean()) },
+  handler: async (ctx, { clerkId, passedTechCheck }) => {
+    assertDevTools();
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+      .unique();
+    if (!user) return false;
+    const now = Date.now();
+    const techCheck = passedTechCheck
+      ? { passedAt: now, uploadMbps: 12.5, turnOk: true }
+      : undefined;
+    const existing = await ctx.db
+      .query('teacherApplications')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .unique();
+    if (existing) {
+      await ctx.db.patch(existing._id, { techCheck, updatedAt: now });
+    } else {
+      await ctx.db.insert('teacherApplications', {
+        userId: user._id,
+        status: 'draft',
+        techCheck,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    return true;
+  },
+});
 
 export const setRoles = internalMutation({
   args: { clerkId: v.string(), roles: v.array(roleValidator) },
@@ -434,6 +502,23 @@ export const deleteUser = internalMutation({
     }
     await ctx.db.delete(user._id);
     return true;
+  },
+});
+
+/**
+ * The one-time code the web sign-in page would make for this account, so e2e tests can start the
+ * desktop app's sign-in without a browser (`videdoo://auth?code=…`).
+ */
+export const desktopLinkFor = internalMutation({
+  args: { clerkId: v.string(), challenge: v.string() },
+  handler: async (ctx, { clerkId, challenge }) => {
+    assertDevTools();
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+      .unique();
+    if (!user) return null;
+    return await createDesktopLink(ctx, user, challenge);
   },
 });
 

@@ -362,6 +362,12 @@ export default defineSchema({
     .index('by_lesson_to_createdAt', ['lessonId', 'toUserId', 'createdAt'])
     .index('by_createdAt', ['createdAt']),
 
+  /** One row per tech check started in the desktop app, to cap them per person and day. */
+  techChecks: defineTable({
+    userId: v.id('users'),
+    at: v.number(),
+  }).index('by_user_at', ['userId', 'at']),
+
   /** One row per request for TURN credentials, to cap them per person and lesson. */
   turnRequests: defineTable({
     lessonId: v.id('lessons'),
@@ -438,6 +444,30 @@ export default defineSchema({
   }).index('by_user_createdAt', ['userId', 'createdAt']),
 
   /** Admin actions and money adjustments (plan/08: every admin action writes a row). */
+  /**
+   * One-time codes that carry a web sign-in to the desktop app (plan/06 "Sign-in"). The code is
+   * stored hashed and works once, for two minutes, together with the PKCE verifier of the app that
+   * started the sign-in.
+   */
+  desktopLinks: defineTable({
+    codeHash: v.string(),
+    challenge: v.string(),
+    userId: v.id('users'),
+    expiresAt: v.number(),
+  })
+    .index('by_codeHash', ['codeHash'])
+    .index('by_user', ['userId']),
+  /** A signed-in desktop app. The refresh token is stored hashed; revoke a device by deleting its row. */
+  desktopSessions: defineTable({
+    userId: v.id('users'),
+    tokenHash: v.string(),
+    deviceName: v.string(),
+    createdAt: v.number(),
+    lastUsedAt: v.number(),
+    expiresAt: v.number(),
+  })
+    .index('by_tokenHash', ['tokenHash'])
+    .index('by_user', ['userId']),
   auditLog: defineTable({
     actorId: v.id('users'),
     action: v.string(),

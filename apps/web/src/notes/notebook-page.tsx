@@ -6,7 +6,7 @@ import { Card, CardContent } from '@videdoo/ui/components/ui/card';
 import { RouterLink } from '~/components/router-link';
 import { useLanguageNames } from '~/lib/language-names';
 import { useMoney } from '~/lib/use-money';
-import { NotebookEditor } from './notes-panels';
+import { NotebookEditor } from '@videdoo/call';
 
 /** One notebook outside lessons: for the student at /app/notebooks/:id, for the teacher at /teach/students/:id. */
 export function NotebookPage({ otherUserId, backHref }: { otherUserId: string; backHref: string }) {

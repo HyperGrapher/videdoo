@@ -23,6 +23,7 @@ import {
   type DataChannelMessage,
 } from '@videdoo/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePickScreen } from '../host';
 import type { LocalDevices, OutgoingTracks, useLessonCall } from '../use-lesson-call';
 import { inkSettings, initialInk, type InkChoice } from '../slides/ink-toolbar';
 import { useDeck, type OpenDeck } from '../slides/use-deck';
@@ -40,6 +41,7 @@ const SCREEN_LAYOUTS = new Set<LayoutPreset>(['screen_face', 'screen_only']);
  * draw (decision S1).
  */
 export function useStudio(call: Call, lessonId: Id<'lessons'>, selfName: string) {
+  const pickScreen = usePickScreen();
   const store = useCallStore;
   const layout = useCallStore((s) => s.layout) as LayoutPreset;
   const studentPen = useCallStore((s) => s.studentPen);
@@ -215,6 +217,8 @@ export function useStudio(call: Call, lessonId: Id<'lessons'>, selfName: string)
     if (!compositor || !navigator.mediaDevices?.getDisplayMedia) return;
     setShareFailed(false);
     try {
+      // The desktop app opens its own picker first; cancelling it is not a failure.
+      if (pickScreen && !(await pickScreen())) return;
       const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
       const track = stream.getVideoTracks()[0];
       if (!track) throw new Error('no track');
@@ -228,7 +232,7 @@ export function useStudio(call: Call, lessonId: Id<'lessons'>, selfName: string)
     } catch {
       setShareFailed(true);
     }
-  }, [compositor, sendState, stopShare]);
+  }, [compositor, pickScreen, sendState, stopShare]);
 
   const toggleCamera2 = useCallback(async () => {
     if (!compositor) return;

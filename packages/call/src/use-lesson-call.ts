@@ -13,7 +13,7 @@ import {
 import type { PeerEvent } from '@videdoo/media';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { errorCode } from '~/lib/errors';
+import { errorCode } from './lib/errors';
 
 export interface LocalDevices {
   /** Streams opened by the device check; null when the person went without. */

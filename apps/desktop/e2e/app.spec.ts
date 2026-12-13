@@ -19,19 +19,36 @@ test.afterAll(async () => {
 
 test('opens a window that renders the React page', async () => {
   const page = await app.firstWindow();
-  await expect(page.getByRole('heading', { level: 1, name: 'Teacher studio' })).toBeVisible();
+  // Signed out: the sign-in screen. A build without VITE_CONVEX_URL says so instead.
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Sign in to videdoo' }).or(page.getByRole('alert')),
+  ).toBeVisible();
   expect(await app.windows()).toHaveLength(1);
 });
 
 test('exposes window.desktopBridge and its version() call works', async () => {
   const page = await app.firstWindow();
   expect(await page.evaluate(() => typeof window.desktopBridge)).toBe('object');
-  expect(await page.evaluate(() => Object.keys(window.desktopBridge ?? {}))).toEqual(['version']);
+  expect(await page.evaluate(() => Object.keys(window.desktopBridge ?? {}))).toEqual([
+    'version',
+    'auth',
+    'screens',
+    'lessons',
+    'settings',
+    'updates',
+    'techCheck',
+    'openExternal',
+  ]);
 
   const info = await page.evaluate(() => window.desktopBridge?.version());
   expect(info?.version).toMatch(/^\d+\.\d+\.\d+/);
   expect(info?.platform).toBe(process.platform);
-  await expect(page.getByTestId('app-version')).toHaveText(info?.version ?? '');
+  // Signed out, so no token and no session.
+  expect(await page.evaluate(() => window.desktopBridge?.auth.status())).toEqual({
+    signedIn: false,
+    pending: false,
+  });
+  expect(await page.evaluate(() => window.desktopBridge?.auth.getToken())).toBeNull();
 });
 
 test('Node and Electron are not exposed in the renderer', async () => {

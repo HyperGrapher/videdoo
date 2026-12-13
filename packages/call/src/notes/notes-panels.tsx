@@ -9,8 +9,8 @@ import { NotesEditor } from '@videdoo/ui/components/notes-editor';
 import { useMutation, useQuery } from 'convex/react';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { errorCode } from '~/lib/errors';
-import { useMoney } from '~/lib/use-money';
+import { errorCode } from '../lib/errors';
+import { useDateTime } from '../lib/use-date-time';
 
 /** The result of "Add to notebook", shown under the editor for a screen reader and the eyes. */
 function useAddToNotebook(lessonId: Id<'lessons'>) {
@@ -49,7 +49,7 @@ function Status({ status }: { status: { ok: boolean; text: string } | null }) {
 /** This lesson's notes: both people write; read-only 24 hours after the lesson. */
 export function LessonNotesPanel({ lessonId }: { lessonId: Id<'lessons'> }) {
   const { t } = useTranslation('common');
-  const money = useMoney();
+  const formatDateTime = useDateTime();
   const info = useQuery(api.notes.lessonNotes, { lessonId });
   const { addText, status } = useAddToNotebook(lessonId);
   if (info === undefined) {
@@ -67,7 +67,7 @@ export function LessonNotesPanel({ lessonId }: { lessonId: Id<'lessons'> }) {
       />
       {info.editable ? (
         <p className="text-xs text-muted-foreground">
-          {t('notes.editableUntil', { time: money.dateTime(info.lockedAt) })}
+          {t('notes.editableUntil', { time: formatDateTime(info.lockedAt) })}
         </p>
       ) : null}
       <Status status={status} />

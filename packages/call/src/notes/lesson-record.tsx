@@ -2,7 +2,7 @@ import { api } from '@videdoo/backend/api';
 import type { Id } from '@videdoo/backend/dataModel';
 import { useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
-import { Linked } from '~/call/chat/chat-panel';
+import { Linked } from '../chat/chat-panel';
 import { LessonNotesPanel } from './notes-panels';
 
 /** After the lesson: the notes (editable for 24 hours) and the saved chat with clickable links. */

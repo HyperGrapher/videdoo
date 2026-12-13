@@ -14,8 +14,8 @@ import { ChevronLeft, ChevronRight, Plus, Trash2, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@videdoo/ui/components/ui/button';
-import { errorCode, errorData } from '~/lib/errors';
-import { putFile } from '~/lib/upload';
+import { errorCode, errorData } from '../lib/errors';
+import { putFile } from '../lib/upload';
 import { ensurePdfWorker } from '../slides/pdf-worker';
 import type { Studio } from './use-studio';
 

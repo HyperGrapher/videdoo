@@ -1,0 +1,34 @@
+{
+  "name": "@videdoo/call",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The lesson room and the teacher studio: shared by the web app and the desktop app",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "oxlint -c ../../.oxlintrc.json .",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@videdoo/backend": "workspace:*",
+    "@videdoo/i18n": "workspace:*",
+    "@videdoo/media": "workspace:*",
+    "@videdoo/shared": "workspace:*",
+    "@videdoo/ui": "workspace:*",
+    "convex": "^1.51.2",
+    "lucide-react": "^1.91.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@videdoo/config": "workspace:*",
+    "typescript": "^7.0.2"
+  }
+}

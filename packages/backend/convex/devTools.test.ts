@@ -22,6 +22,9 @@ describe('dev tools guard', () => {
     const calls = [
       t.mutation(internal.devTools.setRoles, { clerkId: 'x', roles: ['admin'] }),
       t.mutation(internal.devTools.deleteUser, { clerkId: 'x' }),
+      t.mutation(internal.devTools.seedApplication, { clerkId: 'x' }),
+      t.mutation(internal.devTools.createUser, { clerkId: 'x', displayName: 'X' }),
+      t.mutation(internal.devTools.desktopLinkFor, { clerkId: 'x', challenge: 'c'.repeat(43) }),
       t.mutation(internal.devTools.createTestLesson, {
         teacherClerkId: 'x',
         studentClerkId: 'y',

@@ -22,6 +22,7 @@ import { Route as AppMessagesRouteImport } from './routes/app.messages'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppTeachersRouteImport } from './routes/app.teachers'
 import { Route as AppWelcomeRouteImport } from './routes/app.welcome'
+import { Route as DesktopSignInRouteImport } from './routes/desktop.sign-in'
 import { Route as LessonLessonIdRouteImport } from './routes/lesson.$lessonId'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
 import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
@@ -108,6 +109,11 @@ const AppWelcomeRoute = AppWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
   getParentRoute: () => AppRoute,
+} as any)
+const DesktopSignInRoute = DesktopSignInRouteImport.update({
+  id: '/desktop/sign-in',
+  path: '/desktop/sign-in',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const LessonLessonIdRoute = LessonLessonIdRouteImport.update({
   id: '/lesson/$lessonId',
@@ -228,6 +234,7 @@ export interface FileRoutesByFullPath {
   '/app/settings': typeof AppSettingsRoute
   '/app/teachers': typeof AppTeachersRoute
   '/app/welcome': typeof AppWelcomeRoute
+  '/desktop/sign-in': typeof DesktopSignInRoute
   '/lesson/$lessonId': typeof LessonLessonIdRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
@@ -261,6 +268,7 @@ export interface FileRoutesByTo {
   '/app/settings': typeof AppSettingsRoute
   '/app/teachers': typeof AppTeachersRoute
   '/app/welcome': typeof AppWelcomeRoute
+  '/desktop/sign-in': typeof DesktopSignInRoute
   '/lesson/$lessonId': typeof LessonLessonIdRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
@@ -298,6 +306,7 @@ export interface FileRoutesById {
   '/app/settings': typeof AppSettingsRoute
   '/app/teachers': typeof AppTeachersRoute
   '/app/welcome': typeof AppWelcomeRoute
+  '/desktop/sign-in': typeof DesktopSignInRoute
   '/lesson/$lessonId': typeof LessonLessonIdRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
@@ -336,6 +345,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/teachers'
     | '/app/welcome'
+    | '/desktop/sign-in'
     | '/lesson/$lessonId'
     | '/sign-in/$'
     | '/sign-up/$'
@@ -369,6 +379,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/teachers'
     | '/app/welcome'
+    | '/desktop/sign-in'
     | '/lesson/$lessonId'
     | '/sign-in/$'
     | '/sign-up/$'
@@ -405,6 +416,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/teachers'
     | '/app/welcome'
+    | '/desktop/sign-in'
     | '/lesson/$lessonId'
     | '/sign-in/$'
     | '/sign-up/$'
@@ -436,6 +448,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   BecomeATeacherRoute: typeof BecomeATeacherRoute
   TeachRoute: typeof TeachRouteWithChildren
+  DesktopSignInRoute: typeof DesktopSignInRoute
   LessonLessonIdRoute: typeof LessonLessonIdRoute
   SignInSplatRoute: typeof SignInSplatRoute
   SignUpSplatRoute: typeof SignUpSplatRoute
@@ -537,6 +550,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/welcome'
       preLoaderRoute: typeof AppWelcomeRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/desktop/sign-in': {
+      id: '/desktop/sign-in'
+      path: '/desktop/sign-in'
+      fullPath: '/desktop/sign-in'
+      preLoaderRoute: typeof DesktopSignInRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/lesson/$lessonId': {
       id: '/lesson/$lessonId'
@@ -762,6 +782,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   BecomeATeacherRoute: BecomeATeacherRoute,
   TeachRoute: TeachRouteWithChildren,
+  DesktopSignInRoute: DesktopSignInRoute,
   LessonLessonIdRoute: LessonLessonIdRoute,
   SignInSplatRoute: SignInSplatRoute,
   SignUpSplatRoute: SignUpSplatRoute,

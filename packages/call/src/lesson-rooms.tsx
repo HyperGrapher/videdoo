@@ -3,7 +3,7 @@ import { useCallStore } from '@videdoo/media';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@videdoo/ui/components/ui/tabs';
-import { LessonNotesPanel, NotebookPanel, useAddToNotebook } from '~/notes/notes-panels';
+import { LessonNotesPanel, NotebookPanel, useAddToNotebook } from './notes/notes-panels';
 import { RoomView } from './call-room';
 import { ChatPanel } from './chat/chat-panel';
 import { useLessonChat } from './chat/use-lesson-chat';

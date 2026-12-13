@@ -1,19 +1,52 @@
+export interface CspOptions {
+  dev: boolean;
+  /** The Convex deployment (https://x.convex.cloud): the studio talks to it over https and wss. A local backend (loopback http) is allowed too. */
+  convexUrl?: string;
+}
+
+/** R2 presigned links for lesson files (decks, photos, recordings later). */
+const R2_ORIGINS = ['https://*.r2.cloudflarestorage.com', 'https://*.r2.dev'];
+
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * The page origin and socket origin of the Convex deployment: https and wss, or, for a local
+ * backend on this machine (development and the e2e tests), http and ws. Any other plain-http
+ * address is ignored.
+ */
+function convexOrigins(url: string | undefined): string[] {
+  if (!url) return [];
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'https:') return [parsed.origin, `wss://${parsed.host}`];
+    if (parsed.protocol === 'http:' && LOOPBACK_HOSTS.has(parsed.hostname)) {
+      return [parsed.origin, `ws://${parsed.host}`];
+    }
+  } catch {
+    // Not a url: nothing to allow.
+  }
+  return [];
+}
+
 /**
  * Content-Security-Policy for the renderer.
- * Production: scripts only from the app itself, no plugins, no frames, no remote connections.
- * (Convex and Clerk hosts are added to connect-src when the studio starts talking to them.)
- * Dev: Vite's HMR needs an inline preamble, eval-free websockets and the dev server origin.
+ * Production: scripts only from the app itself, no plugins, no frames; connections only to the
+ * Convex deployment and R2 links. Dev: Vite's HMR needs an inline preamble, websockets and the
+ * dev server origin.
  */
-export function buildCsp({ dev }: { dev: boolean }): string {
+export function buildCsp({ dev, convexUrl }: CspOptions): string {
+  const remote = convexOrigins(convexUrl);
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     'script-src': dev ? ["'self'", "'unsafe-inline'"] : ["'self'"],
     // React and Base UI set style attributes; scripts stay strict.
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:'],
+    'img-src': ["'self'", 'data:', 'blob:', ...R2_ORIGINS],
     'font-src': ["'self'", 'data:'],
-    'media-src': ["'self'", 'blob:'],
-    'connect-src': dev ? ["'self'", 'ws:', 'http:'] : ["'self'"],
+    'media-src': ["'self'", 'blob:', ...R2_ORIGINS],
+    'connect-src': dev
+      ? ["'self'", 'ws:', 'http:', ...remote, ...R2_ORIGINS]
+      : ["'self'", ...remote, ...R2_ORIGINS],
     'object-src': ["'none'"],
     'base-uri': ["'none'"],
     'form-action': ["'none'"],

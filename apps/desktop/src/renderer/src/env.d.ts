@@ -7,3 +7,8 @@ declare global {
     desktopBridge?: DesktopBridge;
   }
 }
+
+interface ImportMetaEnv {
+  readonly VITE_CONVEX_URL?: string;
+  readonly VITE_WEB_URL?: string;
+}

@@ -132,7 +132,7 @@ Environment variables (names only; never commit values). Each Convex deployment 
 
 **4. Cloudflare playback Worker** (M12; `wrangler secret put` and `wrangler.toml`). `MEDIA_TOKEN_SECRET` as a Worker secret; the bucket as an R2 binding in `wrangler.toml`, not an env var.
 
-**5. Electron app.** The renderer gets only `VITE_CONVEX_URL` and `VITE_CLERK_PUBLISHABLE_KEY`, built in at package time. The installer is public, so nothing secret is ever built into it.
+**5. Electron app.** Main, preload and renderer get only `VITE_CONVEX_URL` and `VITE_WEB_URL` (the web app whose `/desktop/sign-in` page signs the teacher in), built in at package time. There is no Clerk in the desktop app (see [06](06-desktop-app.md)). The installer is public, so nothing secret is ever built into it.
 
 **What `R2_PUBLIC_MEDIA_BASE` is.** The bucket stays private (no r2.dev public access and no public custom domain on the bucket). Playback goes through a small Cloudflare Worker (see [07](07-recording-upload-playback.md)) that checks a signed token and streams the file from an R2 binding. `R2_PUBLIC_MEDIA_BASE` is that Worker's address: the custom domain you attach to it (for example `https://media.your-domain`, Worker → Settings → Domains & Routes) or, until you have a domain, its `https://<worker-name>.<your-subdomain>.workers.dev` URL shown on the Worker's page after `wrangler deploy`. It has no value before M12, so leave it unset until then.
 
@@ -149,7 +149,7 @@ Environment variables (names only; never commit values). Each Convex deployment 
 ]
 ```
 
-Use one bucket per environment and list only that environment's origins. The signature fixes the content type and the exact size of each upload, so R2 itself refuses a different file. Reads (photo, intro video, credentials) also use presigned URLs, signed locally in Convex queries with `aws4fetch`: public media URLs are the same for a whole day so browsers can cache them, credentials are valid for about 20 minutes.
+The Electron app's page is loaded from a file and sends the origin `null`; add `"null"` to `AllowedOrigins` if the desktop studio uploads slides from the page (the upload speed probe and, later, recording uploads run in the main process and need no CORS). Add an R2 lifecycle rule that expires the prefix `techcheck/` after one day (the desktop tech check uploads a 2 MB throwaway object). Use one bucket per environment and list only that environment's origins. The signature fixes the content type and the exact size of each upload, so R2 itself refuses a different file. Reads (photo, intro video, credentials) also use presigned URLs, signed locally in Convex queries with `aws4fetch`: public media URLs are the same for a whole day so browsers can cache them, credentials are valid for about 20 minutes.
 
 **Kept out of the plan for now:** a Clerk webhook secret (not needed, users are synced by `users.syncMe`), and the Sentry DSN (added in M15; a browser DSN is public and may use `VITE_`, an auth token for source maps is not).
 

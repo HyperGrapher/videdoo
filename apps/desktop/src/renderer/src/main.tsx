@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
 import { createI18n } from '@videdoo/i18n';
 import { App } from './App';
+import { CrashBoundary } from './lib/error-boundary';
+import { systemLanguage } from './lib/language';
 import './styles.css';
 
 // Dark only, no toggle (decision U1). The class is also in index.html for the first paint.
@@ -13,8 +15,10 @@ if (!root) throw new Error('Missing #root');
 
 createRoot(root).render(
   <StrictMode>
-    <I18nextProvider i18n={createI18n('en')}>
-      <App />
+    <I18nextProvider i18n={createI18n(systemLanguage())}>
+      <CrashBoundary>
+        <App />
+      </CrashBoundary>
     </I18nextProvider>
   </StrictMode>,
 );
