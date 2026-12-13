@@ -30,12 +30,11 @@ test.describe('wallet', () => {
     await expect(page).toHaveURL(/\/app\/wallet\/top-up\?credits=25/);
     await expect(page.getByText('This is a simulated payment')).toBeVisible();
     await expect(page.getByTestId('checkout-price')).toHaveText('€25');
-    // On the checkout the "Wallet" section stays marked as the current one.
+    // On the checkout the wallet stays marked as the current page (the balance pill; no tab is).
+    await expect(page.getByTestId('wallet-badge')).toHaveAttribute('aria-current', 'page');
     await expect(
-      page
-        .getByRole('navigation', { name: 'Main navigation' })
-        .getByRole('link', { name: 'Wallet' }),
-    ).toHaveAttribute('aria-current', 'page');
+      page.getByRole('navigation', { name: 'Main navigation' }).locator('[aria-current=page]'),
+    ).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Pay €25' }).click();
 

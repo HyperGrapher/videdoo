@@ -32,12 +32,21 @@
     "availability": "Müsaitlik",
     "reviews": "Değerlendirmeler",
     "platformSettings": "Platform ayarları",
-    "audit": "Denetim kaydı"
+    "audit": "Denetim kaydı",
+    "find": "Bul",
+    "notebooks": "Defterler",
+    "dashboard": "Panel",
+    "overview": "Genel bakış",
+    "more": "Daha fazla",
+    "menu": "Menü",
+    "menuDescription": "Hesabın, tüm sayfalara kısayollar, dil ve tema.",
+    "shortcuts": "Kısayollar",
+    "publicProfile": "Herkese açık profilim",
+    "requestsWaiting_one": "Yanıt bekleyen {{count}} talep",
+    "requestsWaiting_other": "Yanıt bekleyen {{count}} talep"
   },
   "shell": {
     "skipToContent": "İçeriğe geç",
-    "search": "Ara",
-    "searchPlaceholder": "Öğretmen ara",
     "notifications": "Bildirimler",
     "account": "Hesap menüsü",
     "language": "Dil",
@@ -48,7 +57,9 @@
     "signIn": "Giriş yap",
     "signUp": "Kayıt ol",
     "messagesUnread": "Mesajlar, {{count}} okunmamış",
-    "notificationsUnread": "Bildirimler, {{count}} okunmamış"
+    "notificationsUnread": "Bildirimler, {{count}} okunmamış",
+    "modeTeach": "Öğret",
+    "modeAdmin": "Yönetim"
   },
   "theme": {
     "light": "Açık",

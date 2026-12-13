@@ -32,12 +32,21 @@
     "availability": "Availability",
     "reviews": "Reviews",
     "platformSettings": "Platform settings",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "find": "Find",
+    "notebooks": "Notebooks",
+    "dashboard": "Dashboard",
+    "overview": "Overview",
+    "more": "More",
+    "menu": "Menu",
+    "menuDescription": "Your account, shortcuts to every page, language and theme.",
+    "shortcuts": "Shortcuts",
+    "publicProfile": "My public profile",
+    "requestsWaiting_one": "{{count}} request to answer",
+    "requestsWaiting_other": "{{count}} requests to answer"
   },
   "shell": {
     "skipToContent": "Skip to content",
-    "search": "Search",
-    "searchPlaceholder": "Search teachers",
     "notifications": "Notifications",
     "account": "Account menu",
     "language": "Language",
@@ -48,7 +57,9 @@
     "signIn": "Sign in",
     "signUp": "Sign up",
     "messagesUnread": "Messages, {{count}} unread",
-    "notificationsUnread": "Notifications, {{count}} unread"
+    "notificationsUnread": "Notifications, {{count}} unread",
+    "modeTeach": "Teach",
+    "modeAdmin": "Admin"
   },
   "theme": {
     "light": "Light",

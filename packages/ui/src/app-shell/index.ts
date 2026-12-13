@@ -3,4 +3,6 @@ export * from './public-shell';
 export * from './nav';
 export * from './logo';
 export * from './nav-items';
-export type { LanguageOption } from './account-menu';
+export * from './page-layout';
+export { AccountMenu, UserAvatar } from './account-menu';
+export type { AccountBalanceRow, LanguageOption, ShellUser } from './account-menu';
