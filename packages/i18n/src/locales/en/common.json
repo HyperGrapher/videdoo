@@ -992,7 +992,13 @@
       "new_message": "{{name}} sent you a message.",
       "recording_ready": "The recording of your lesson with {{name}} is ready to watch.",
       "recording_due": "Upload the recording of your lesson with {{name}}: {{hours}} hours left.",
-      "recording_missed": "The recording of your lesson with {{name}} was not uploaded in time. The 5% holdback was not paid out."
+      "recording_missed": "The recording of your lesson with {{name}} was not uploaded in time. The 5% holdback was not paid out.",
+      "lesson_ended": "Your lesson with {{name}} is over. Confirm it and rate it, or tell us if something went wrong.",
+      "lesson_completed": "Your lesson with {{name}} on {{time}} is complete. Your earnings are in your wallet.",
+      "lesson_no_show": "The lesson on {{time}} was marked as missed. {{name}} reported it.",
+      "issue_opened": "{{name}} reported a problem with the lesson on {{time}}. Please answer within 3 days.",
+      "issue_updated": "{{name}} answered the problem with the lesson on {{time}} with a new proposal.",
+      "issue_resolved": "The problem with the lesson on {{time}} is settled."
     }
   },
   "email": {
@@ -1019,7 +1025,12 @@
       "lesson_reminder": "Reminder: lesson with {{name}}",
       "package_expiring": "Your lesson package is about to end",
       "package_expired": "Your lesson package has ended",
-      "recording_due": "Upload your lesson recording"
+      "recording_due": "Upload your lesson recording",
+      "lesson_ended": "How was your lesson?",
+      "lesson_no_show": "A lesson was marked as missed",
+      "issue_opened": "A problem was reported with a lesson",
+      "issue_updated": "There is a new proposal for your lesson problem",
+      "issue_resolved": "Your lesson problem is settled"
     }
   },
   "messages": {

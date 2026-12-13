@@ -1,3 +1,9 @@
+import {
+  DEFAULT_COMPLETION_POLICY,
+  DEFAULT_RELIABILITY_POLICY,
+  type CompletionPolicy,
+  type ReliabilityPolicy,
+} from './completion';
 import { DEFAULT_CURRENCY_RATES, type CurrencyRates } from './currency';
 import { DEFAULT_HOLDBACK_BP, creditsToCents } from './money';
 
@@ -63,6 +69,10 @@ export interface CallPolicy {
 export interface PolicySettings {
   booking: BookingPolicy;
   call: CallPolicy;
+  /** Confirming, no-shows, issues and reviews (M13). */
+  completion: CompletionPolicy;
+  /** The 90-day reliability thresholds that hide a teacher from search (M13). */
+  reliability: ReliabilityPolicy;
   /** Platform commission per booking kind, in basis points. */
   commissionBp: CommissionRatesBp;
   /** Share of the lesson price held back until the recording is settled. */
@@ -105,6 +115,8 @@ export const DEFAULT_CALL_POLICY: CallPolicy = {
 export const DEFAULT_POLICY: PolicySettings = {
   booking: DEFAULT_BOOKING_POLICY,
   call: DEFAULT_CALL_POLICY,
+  completion: DEFAULT_COMPLETION_POLICY,
+  reliability: DEFAULT_RELIABILITY_POLICY,
   commissionBp: { trial: 0, single: 2100, pack5: 1900, pack10: 1700, pack15: 1500, pack20: 1500 },
   holdbackBp: DEFAULT_HOLDBACK_BP,
   priceLimitsCents: {

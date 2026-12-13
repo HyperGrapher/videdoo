@@ -59,6 +59,12 @@ export const NOTIFICATION_KINDS = [
   'recording_ready',
   'recording_due',
   'recording_missed',
+  'lesson_ended',
+  'lesson_completed',
+  'lesson_no_show',
+  'issue_opened',
+  'issue_updated',
+  'issue_resolved',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

@@ -992,7 +992,13 @@
       "new_message": "{{name}} size mesaj gönderdi.",
       "recording_ready": "{{name}} ile dersinizin kaydı izlemeye hazır.",
       "recording_due": "{{name}} ile dersin kaydını yükleyin: {{hours}} saat kaldı.",
-      "recording_missed": "{{name}} ile dersin kaydı zamanında yüklenmedi. %5 teminat ödenmedi."
+      "recording_missed": "{{name}} ile dersin kaydı zamanında yüklenmedi. %5 teminat ödenmedi.",
+      "lesson_ended": "{{name}} ile dersiniz bitti. Onaylayın ve puanlayın ya da bir sorun olduysa bildirin.",
+      "lesson_completed": "{{name}} ile {{time}} tarihli ders tamamlandı. Kazancınız cüzdanınızda.",
+      "lesson_no_show": "{{time}} tarihli ders gelinmedi olarak işaretlendi. Bildiren: {{name}}.",
+      "issue_opened": "{{name}}, {{time}} tarihli dersle ilgili bir sorun bildirdi. Lütfen 3 gün içinde yanıtlayın.",
+      "issue_updated": "{{name}}, {{time}} tarihli dersle ilgili sorunu yeni bir teklifle yanıtladı.",
+      "issue_resolved": "{{time}} tarihli dersle ilgili sorun çözüldü."
     }
   },
   "email": {
@@ -1019,7 +1025,12 @@
       "lesson_reminder": "Hatırlatma: {{name}} ile ders",
       "package_expiring": "Ders paketiniz bitmek üzere",
       "package_expired": "Ders paketiniz sona erdi",
-      "recording_due": "Ders kaydınızı yükleyin"
+      "recording_due": "Ders kaydınızı yükleyin",
+      "lesson_ended": "Dersiniz nasıldı?",
+      "lesson_no_show": "Bir ders gelinmedi olarak işaretlendi",
+      "issue_opened": "Bir ders için sorun bildirildi",
+      "issue_updated": "Ders sorununuz için yeni bir teklif var",
+      "issue_resolved": "Ders sorununuz çözüldü"
     }
   },
   "messages": {

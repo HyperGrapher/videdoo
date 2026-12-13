@@ -21,6 +21,8 @@ import {
   stripContactDetails,
   trialEligibility,
   type CampaignRates,
+  absenceReportableFrom,
+  autoConfirmAtFor,
 } from '@videdoo/shared';
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
@@ -34,6 +36,8 @@ import {
 import { requireRole, requireUser } from './lib/auth';
 import { attendanceOf, loadParticipant, recordPing, saveAttendance, windowOf } from './lib/callOps';
 import { postTransaction } from './lib/ledger';
+import { completeLesson, refundTeacherAbsence } from './lib/completion';
+import { saveRating } from './lib/ratings';
 import { ensureRecording } from './lib/recordingOps';
 import {
   assertPackageCovers,
@@ -520,8 +524,16 @@ export const respondToProposal = mutation({
       throw lessonError('STUDENT_BUSY');
 
     const moved = { ...lesson, ...slot, status: 'confirmed' as const };
+    const reliability = (await getPolicy(ctx)).reliability;
+    const shortNotice =
+      proposal.by === 'teacher' &&
+      lesson.status === 'confirmed' &&
+      lesson.startsAt - now < reliability.shortNoticeDays * 24 * HOUR_MS;
     await ctx.db.patch(lessonId, {
       ...slot,
+      ...(shortNotice
+        ? { teacherShortReschedules: (lesson.teacherShortReschedules ?? 0) + 1 }
+        : {}),
       revision: (lesson.revision ?? 0) + 1,
       status: 'confirmed',
       acceptedAt: lesson.acceptedAt ?? now,
@@ -781,7 +793,7 @@ export const joinRoom = mutation({
 /**
  * Closes the room: the lesson goes to `awaiting_confirmation`, `endedAt` records when, and the
  * attendance is folded into `verified`. Auto-confirm waits 24 h after a verified lesson and 72 h
- * after an unverified one. Money does not move here; confirming does (a later milestone).
+ * after an unverified one. Money does not move here; confirming, the clock or an issue does.
  */
 async function closeOne(ctx: MutationCtx, lesson: Doc<'lessons'>, now: number) {
   const attendance = await attendanceOf(ctx, lesson);
@@ -798,9 +810,17 @@ async function closeOne(ctx: MutationCtx, lesson: Doc<'lessons'>, now: number) {
     status: 'awaiting_confirmation',
     endedAt: now,
     verified,
-    autoConfirmAt: lesson.endsAt + (verified ? 24 : 72) * HOUR_MS,
+    autoConfirmAt: autoConfirmAtFor(lesson.endsAt, verified, policy.completion),
     revision: (lesson.revision ?? 0) + 1,
   });
+  const teacher = await ctx.db.get(lesson.teacherId);
+  await notify(
+    ctx,
+    lesson.studentId,
+    'lesson_ended',
+    { lessonId: lesson._id },
+    { name: teacher?.displayName ?? '', startsAt: lesson.startsAt },
+  );
   // A lesson the teacher took part in is recorded and its recording is due 24 h after the end
   // (plan/07); the row also exists for one the studio did not record, so the deadline applies.
   if (settled.teacher.connectedMs > 0) await ensureRecording(ctx, lesson);
@@ -857,5 +877,112 @@ export const closeDueRooms = internalMutation({
       for (const lesson of due) if (await closeIfDue(ctx, lesson._id)) closed++;
     }
     return closed;
+  },
+});
+
+// --- After the lesson: confirm, rate, absence, auto-confirm (plan/03) ---
+
+/**
+ * The student confirms the lesson, with a private rating if they like (rating it confirms it too,
+ * `ratings.rate`). The teacher is paid: commission to the platform, the holdback set aside, the
+ * rest to the wallet.
+ */
+export const confirm = mutation({
+  args: { lessonId: v.id('lessons'), stars: v.optional(v.number()) },
+  handler: async (ctx, { lessonId, stars }) => {
+    const user = await requireRole(ctx, 'student');
+    const lesson = await loadLesson(ctx, lessonId);
+    if (lesson.studentId !== user._id) throw lessonError('FORBIDDEN');
+    if (lesson.status !== 'awaiting_confirmation') throw lessonError('WRONG_STATUS');
+    if (stars !== undefined) await saveRating(ctx, lesson, stars);
+    await completeLesson(ctx, lesson, 'student');
+  },
+});
+
+/**
+ * "Mark student absent" (the teacher) or "Teacher didn't come" (the student), from 15 minutes
+ * after the start while the other side has never joined. A student no-show pays the teacher as
+ * if the lesson happened; a teacher no-show refunds the student in full and counts against the
+ * teacher's reliability (plan/03 "No-shows").
+ */
+export const reportAbsence = mutation({
+  args: { lessonId: v.id('lessons') },
+  handler: async (ctx, { lessonId }) => {
+    const user = await requireUser(ctx);
+    const lesson = await loadLesson(ctx, lessonId);
+    const side = sideOf(lesson, user);
+    if (lesson.status !== 'confirmed' && lesson.status !== 'live')
+      throw lessonError('WRONG_STATUS');
+    const now = Date.now();
+    const policy = await getPolicy(ctx);
+    if (now < absenceReportableFrom(lesson.startsAt, policy.completion)) {
+      throw lessonError('TOO_EARLY');
+    }
+    const attendance = await attendanceOf(ctx, lesson);
+    const absent = side === 'teacher' ? attendance.student : attendance.teacher;
+    if (absent.joinedAt !== undefined || absent.connectedMs > 0) throw lessonError('JOINED');
+
+    if (side === 'teacher') {
+      // The student never came: the teacher is paid, and a recording of the wait is still due.
+      await ctx.db.patch(lessonId, { endedAt: now });
+      await completeLesson(ctx, { ...lesson, endedAt: now }, 'no_show', {
+        status: 'no_show_student',
+        notifyTeacher: false,
+      });
+      await notify(
+        ctx,
+        lesson.studentId,
+        'lesson_no_show',
+        { lessonId },
+        { name: user.displayName, startsAt: lesson.startsAt },
+      );
+    } else {
+      await refundTeacherAbsence(ctx, lesson, user._id);
+      await notify(
+        ctx,
+        lesson.teacherId,
+        'lesson_no_show',
+        { lessonId },
+        { name: user.displayName, startsAt: lesson.startsAt },
+      );
+    }
+  },
+});
+
+/**
+ * Every 10 minutes: a lesson whose auto-confirm time has come and that has no open issue (an
+ * issue moves it to `in_issue`) is settled. A lesson the teacher never joined is refunded to the
+ * student instead of paid (plan/09 M13); everything else is confirmed and the teacher is paid.
+ */
+export const autoConfirmDue = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const now = Date.now();
+    const due = await ctx.db
+      .query('lessons')
+      .withIndex('by_status_autoConfirmAt', (q) =>
+        q.eq('status', 'awaiting_confirmation').lte('autoConfirmAt', now),
+      )
+      .take(100);
+    let settled = 0;
+    for (const lesson of due) {
+      const attendance = await attendanceOf(ctx, lesson);
+      const teacherCame =
+        attendance.teacher.joinedAt !== undefined || attendance.teacher.connectedMs > 0;
+      if (teacherCame) {
+        await completeLesson(ctx, lesson, 'auto');
+      } else {
+        await refundTeacherAbsence(ctx, lesson);
+        await notify(
+          ctx,
+          lesson.studentId,
+          'lesson_no_show',
+          { lessonId: lesson._id },
+          { name: '', startsAt: lesson.startsAt },
+        );
+      }
+      settled += 1;
+    }
+    return settled;
   },
 });
