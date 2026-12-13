@@ -15,7 +15,8 @@
     "e2e": "node scripts/e2e.mjs",
     "dist:win": "electron-vite build && electron-builder --win --publish never",
     "dist:dir": "electron-vite build && electron-builder --dir --publish never",
-    "postinstall": "install-electron"
+    "postinstall": "install-electron",
+    "dist:win:signed": "electron-vite build && electron-builder --win --publish never --config electron-builder.signed.yml"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

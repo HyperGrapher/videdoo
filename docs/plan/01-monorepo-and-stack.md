@@ -151,7 +151,7 @@ Environment variables (names only; never commit values). Each Convex deployment 
 
 The Electron app's page is loaded from a file and sends the origin `null`; add `"null"` to `AllowedOrigins` if the desktop studio uploads slides from the page (the upload speed probe and, later, recording uploads run in the main process and need no CORS). Add an R2 lifecycle rule that expires the prefix `techcheck/` after one day (the desktop tech check uploads a 2 MB throwaway object). Use one bucket per environment and list only that environment's origins. The signature fixes the content type and the exact size of each upload, so R2 itself refuses a different file. Reads (photo, intro video, credentials) also use presigned URLs, signed locally in Convex queries with `aws4fetch`: public media URLs are the same for a whole day so browsers can cache them, credentials are valid for about 20 minutes.
 
-**Kept out of the plan for now:** a Clerk webhook secret (not needed, users are synced by `users.syncMe`), and the Sentry DSN (added in M15; a browser DSN is public and may use `VITE_`, an auth token for source maps is not).
+**Kept out of the plan for now:** a Clerk webhook secret (not needed, users are synced by `users.syncMe`), and an auth token for Sentry source maps (not used yet). The Sentry DSN is `VITE_SENTRY_DSN` (added in M15; a browser DSN is public) with an optional `VITE_APP_ENV`; empty means error tracking is off.
 
 ## Working in Claude Code Web
 

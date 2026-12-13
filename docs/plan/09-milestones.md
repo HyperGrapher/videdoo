@@ -173,6 +173,8 @@ Container check: e2e admin flows.
 
 ## M15. Hardening before real users
 
+**Status: hardening items done in the container (rate limits, error tracking, keyboard walk-through, signing setup). Legal pages, account deletion/export, the staging load run and a real signed installer are open. See [docs/progress/M15.md](../progress/M15.md).**
+
 - Legal pages (TR/EN) and recording notices; account deletion/export.
 - Error tracking (e.g. Sentry) in web and desktop; rate limits on signaling and messages.
 - Load sanity: 20 concurrent test lessons on staging.
