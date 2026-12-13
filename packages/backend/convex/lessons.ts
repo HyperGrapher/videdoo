@@ -666,6 +666,8 @@ async function withNames(ctx: QueryCtx, lessons: Doc<'lessons'>[]) {
       cancelledBy: lesson.cancelledBy,
       cancelReason: lesson.cancelReason,
       proposal: lesson.proposal,
+      autoConfirmAt: lesson.autoConfirmAt,
+      completedBy: lesson.completedBy,
       createdAt: lesson.createdAt,
       teacherName: await nameOf(lesson.teacherId),
       studentName: await nameOf(lesson.studentId),

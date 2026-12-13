@@ -300,6 +300,7 @@ export const adminList = query({
         const attendance = await attendanceOf(ctx, lesson);
         return {
           ...view(issue, 'admin'),
+          teacherId: lesson.teacherId,
           teacherName: teacher?.displayName ?? '',
           studentName: student?.displayName ?? '',
           openedBy:

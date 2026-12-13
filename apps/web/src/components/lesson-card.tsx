@@ -21,6 +21,7 @@ import { Card, CardContent } from '@videdoo/ui/components/ui/card';
 import { Field, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { Input } from '@videdoo/ui/components/ui/input';
 import { RouterLink } from '~/components/router-link';
+import { LessonCompletion } from '~/components/lesson-completion';
 import { MessageButton } from '~/components/message-button';
 import { SlotPicker } from '~/components/slot-picker';
 import { errorCode } from '~/lib/errors';
@@ -305,6 +306,7 @@ export function LessonCard({ lesson, viewer }: { lesson: LessonRow; viewer: View
             </Link>
           </div>
         ) : null}
+        <LessonCompletion lesson={lesson} viewer={viewer} />
         {studentCannotCancelYet && mode === 'idle' ? (
           <p className="text-xs text-muted-foreground">{t('lessons.cannotCancelSoon')}</p>
         ) : null}
