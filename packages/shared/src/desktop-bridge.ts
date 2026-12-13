@@ -93,6 +93,56 @@ export const uploadProbeResultSchema = z.object({
 });
 export type UploadProbeResult = z.infer<typeof uploadProbeResultSchema>;
 
+/** Recording settings (plan/07): the same numbers on both sides of the bridge. */
+export const RECORDING = {
+  width: 1280,
+  height: 720,
+  fps: 30,
+  videoBitrate: 1_800_000,
+  audioBitrate: 96_000,
+  /** A keyframe at least this often, in seconds. */
+  keyFrameIntervalSec: 2,
+  /** A fragment is written to disk at least this often, in seconds: a crash loses about this much. */
+  fragmentSec: 2,
+  /** Warn before the lesson when less than this is free (2 GB). */
+  minFreeBytes: 2_000_000_000,
+} as const;
+
+/** A recording that is being written; the handle is an opaque id from `recording.open`. */
+export const recordingHandleSchema = z.object({
+  id: z.string().min(1).max(100),
+  lessonId: z.string().min(1).max(100),
+});
+export type RecordingHandle = z.infer<typeof recordingHandleSchema>;
+
+export const recordingOpenRequestSchema = z.object({ lessonId: z.string().min(1).max(100) });
+
+/** One piece of the fragmented MP4, written at `position` (writes are in order, never past the end). */
+export const recordingChunkSchema = z.object({
+  handle: recordingHandleSchema,
+  // Structured clone hands over a Uint8Array (or a Buffer in tests); `instanceof` can fail across realms.
+  bytes: z.custom<Uint8Array>(
+    (value) => ArrayBuffer.isView(value) && value.byteLength <= 64 * 1024 * 1024,
+    'not a chunk of at most 64 MiB',
+  ),
+  position: z.number().int().min(0),
+});
+
+/** What `finalize` leaves on disk. */
+export const recordingResultSchema = z.object({
+  /** The fast-start MP4, ready to upload. */
+  path: z.string().min(1),
+  bytes: z.number().int().min(0),
+  durationSec: z.number().min(0),
+});
+export type RecordingResult = z.infer<typeof recordingResultSchema>;
+
+export const diskSpaceSchema = z.object({
+  /** Free bytes where recordings are kept, or null when the system does not say. */
+  freeBytes: z.number().int().min(0).nullable(),
+});
+export type DiskSpace = z.infer<typeof diskSpaceSchema>;
+
 /** IPC channel names, shared by main and preload so they cannot drift apart. */
 export const IPC = {
   version: 'desktop:version',
@@ -113,12 +163,16 @@ export const IPC = {
   installUpdate: 'desktop:update:install',
   openLesson: 'desktop:open-lesson',
   uploadProbe: 'desktop:tech-check:upload-probe',
+  recordingOpen: 'desktop:recording:open',
+  recordingWrite: 'desktop:recording:write',
+  recordingFinalize: 'desktop:recording:finalize',
+  recordingDiskSpace: 'desktop:recording:disk-space',
 } as const;
 
 /**
  * API that the preload script exposes as `window.desktopBridge`.
  * The renderer never imports Node or Electron; it uses only this (see plan/06).
- * Recording and uploads come with M10 and M11.
+ * Recording is here (M10); uploads come with M11.
  */
 export interface DesktopBridge {
   version(): Promise<AppVersion>;
@@ -157,6 +211,19 @@ export interface DesktopBridge {
   techCheck: {
     /** Sends `bytes` of throwaway data to the signed URL and times it. Never rejects for a network error: `ok` is false. */
     uploadProbe(request: UploadProbeRequest): Promise<UploadProbeResult>;
+  };
+  recording: {
+    /**
+     * Starts a recording of the lesson: a new part file in `recordings/<lessonId>/`. A part left by
+     * an earlier run (a crash, a restart) is kept and joined at `finalize`.
+     */
+    open(lessonId: string): Promise<RecordingHandle>;
+    /** Appends a piece of the fragmented MP4. Resolves when it is on disk. */
+    writeChunk(handle: RecordingHandle, bytes: Uint8Array, position: number): Promise<void>;
+    /** Closes the part, joins all parts into one fast-start MP4 and checks it. */
+    finalize(handle: RecordingHandle): Promise<RecordingResult>;
+    /** Free space where recordings are kept (plan/07: warn under 2 GB). */
+    diskSpace(): Promise<DiskSpace>;
   };
   /** Opens a page of the web app (profile, availability, wallet, ...) in the system browser. */
   openExternal(url: string): Promise<void>;

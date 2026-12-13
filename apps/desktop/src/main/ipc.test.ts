@@ -28,6 +28,12 @@ function setup() {
     },
     updates: { status: vi.fn(() => ({ state: 'idle' as const })), install: vi.fn() },
     techCheck: { uploadProbe: vi.fn(async () => ({ ok: true, seconds: 1 })) },
+    recording: {
+      open: vi.fn(async (lessonId: string) => ({ id: 'h1', lessonId })),
+      write: vi.fn(async () => {}),
+      finalize: vi.fn(async () => ({ path: '/r/lesson.mp4', bytes: 10, durationSec: 2 })),
+      diskSpace: vi.fn(async () => ({ freeBytes: 5 })),
+    },
     openExternal: vi.fn(() => true),
   } satisfies IpcServices;
   registerIpc(ipc, services, trusted);
@@ -68,6 +74,26 @@ describe('registerIpc', () => {
     expect(services.screens.choose).toHaveBeenLastCalledWith(null);
     expect(() => call(IPC.screensChoose, { id: '', systemAudio: 'yes' })).toThrow();
     expect(() => call(IPC.screensChoose, 'screen:1:0')).toThrow();
+  });
+
+  it('validates what the recording calls carry', async () => {
+    const { call, services } = setup();
+    expect(await call(IPC.recordingOpen, { lessonId: 'abc' })).toEqual({
+      id: 'h1',
+      lessonId: 'abc',
+    });
+    const handle = { id: 'h1', lessonId: 'abc' };
+    await call(IPC.recordingWrite, { handle, bytes: new Uint8Array([1, 2]), position: 0 });
+    expect(services.recording.write).toHaveBeenCalledWith(handle, new Uint8Array([1, 2]), 0);
+    expect(await call(IPC.recordingFinalize, handle)).toMatchObject({ durationSec: 2 });
+    expect(await call(IPC.recordingDiskSpace)).toEqual({ freeBytes: 5 });
+    expect(() => call(IPC.recordingOpen, { lessonId: '' })).toThrow();
+    expect(() => call(IPC.recordingWrite, { handle, bytes: 'text', position: 0 })).toThrow();
+    expect(() =>
+      call(IPC.recordingWrite, { handle, bytes: new Uint8Array(1), position: -1 }),
+    ).toThrow();
+    expect(() => call(IPC.recordingFinalize, { id: 'h1' })).toThrow();
+    expect(services.recording.write).toHaveBeenCalledTimes(1);
   });
 
   it('accepts only known settings keys', async () => {

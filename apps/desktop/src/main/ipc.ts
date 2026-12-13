@@ -1,6 +1,9 @@
 import {
   IPC,
   appVersionSchema,
+  recordingChunkSchema,
+  recordingHandleSchema,
+  recordingOpenRequestSchema,
   desktopSettingsSchema,
   screenChoiceSchema,
   upcomingLessonSchema,
@@ -9,6 +12,9 @@ import {
   type AuthStatus,
   type AuthToken,
   type DesktopSettings,
+  type DiskSpace,
+  type RecordingHandle,
+  type RecordingResult,
   type ScreenChoice,
   type ScreenSource,
   type UpcomingLesson,
@@ -59,6 +65,12 @@ export interface IpcServices {
       bytes: number;
     }): Promise<UploadProbeResult>;
   };
+  recording: {
+    open(lessonId: string): Promise<RecordingHandle>;
+    write(handle: RecordingHandle, bytes: Uint8Array, position: number): Promise<void>;
+    finalize(handle: RecordingHandle): Promise<RecordingResult>;
+    diskSpace(): Promise<DiskSpace>;
+  };
   /** Opens an https link in the system browser. Returns false when the link is not allowed. */
   openExternal(url: string): boolean;
 }
@@ -107,6 +119,17 @@ export function registerIpc(
   handle(IPC.uploadProbe, (raw) =>
     services.techCheck.uploadProbe(uploadProbeRequestSchema.parse(raw)),
   );
+  handle(IPC.recordingOpen, (raw) =>
+    services.recording.open(recordingOpenRequestSchema.parse(raw).lessonId),
+  );
+  handle(IPC.recordingWrite, (raw) => {
+    const chunk = recordingChunkSchema.parse(raw);
+    return services.recording.write(chunk.handle, chunk.bytes, chunk.position);
+  });
+  handle(IPC.recordingFinalize, (raw) =>
+    services.recording.finalize(recordingHandleSchema.parse(raw)),
+  );
+  handle(IPC.recordingDiskSpace, () => services.recording.diskSpace());
   handle(IPC.openExternal, (raw) => {
     if (typeof raw !== 'string' || !services.openExternal(raw)) {
       throw new Error('link not allowed');

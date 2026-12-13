@@ -26,6 +26,7 @@ import { readConfig } from './config';
 import { buildCsp } from './csp';
 import { DESKTOP_PROTOCOL, findDeepLinkArg, parseDeepLink } from './deep-link';
 import { registerIpc } from './ipc';
+import { RecordingFiles } from './recordings';
 import { runUploadProbe } from './probe';
 import { Lifecycle } from './lifecycle';
 import { ReminderScheduler } from './reminders';
@@ -111,6 +112,8 @@ function createWindow(): BrowserWindow {
 
 const convex = new ConvexHttpClient(config.convexUrl || 'https://unset.invalid');
 const dataDir = (): string => app.getPath('userData');
+// Recordings stay on this computer until they are uploaded (M11) and for a week after.
+const recordings = new RecordingFiles(join(app.getPath('userData'), 'recordings'));
 
 const authService = new AuthService({
   backend: {
@@ -335,6 +338,12 @@ if (!app.requestSingleInstanceLock()) {
               now: () => performance.now(),
             }),
         },
+        recording: {
+          open: (lessonId) => recordings.open(lessonId),
+          write: (handle, bytes, position) => recordings.write(handle, bytes, position),
+          finalize: (handle) => recordings.finalize(handle),
+          diskSpace: () => recordings.diskSpace(),
+        },
         openExternal: (url) => {
           if (!isSafeExternalUrl(url)) return false;
           void shell.openExternal(url);
@@ -357,6 +366,7 @@ if (!app.requestSingleInstanceLock()) {
     win = createWindow();
     app.on('activate', showWindow);
     app.on('before-quit', (event) => lifecycle.onBeforeQuit(event));
+    app.on('will-quit', () => void recordings.closeAll());
     updates.start();
 
     if (pendingLink) {

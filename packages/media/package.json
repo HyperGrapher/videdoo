@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./remux": "./src/remux.ts",
+    "./test-fixtures": "./src/test-fixtures.ts"
   },
   "scripts": {
     "lint": "oxlint -c ../../.oxlintrc.json .",
@@ -13,6 +15,7 @@
   },
   "dependencies": {
     "@videdoo/shared": "workspace:*",
+    "mediabunny": "^1.66.7",
     "pdfjs-dist": "^6.5.438",
     "perfect-freehand": "^1.2.3",
     "zustand": "^5.1.0"
