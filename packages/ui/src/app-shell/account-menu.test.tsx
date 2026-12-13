@@ -63,7 +63,12 @@ describe('account menu (spec §6.2)', () => {
     expect(menu?.textContent).toContain('Elif Yılmaz');
     expect(menu?.textContent).toContain('elif@example.com');
     expect(menu?.querySelector('[data-testid=mode-slot]')).not.toBeNull();
-    expect(names(menu, 'menuitem')).toEqual(['Wallet42', 'Settings', 'LanguageEnglish', 'Sign out']);
+    expect(names(menu, 'menuitem')).toEqual([
+      'Wallet42',
+      'Settings',
+      'LanguageEnglish',
+      'Sign out',
+    ]);
     // Theme: a segmented control of three radio items, named for screen readers.
     expect(names(menu, 'menuitemradio')).toEqual(['Light', 'Dark', 'System']);
     expect(menu?.querySelector('[role=menuitem][href="/app/wallet"]')).not.toBeNull();

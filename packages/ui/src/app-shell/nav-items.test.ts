@@ -52,7 +52,14 @@ describe('navigation per mode (spec §6.1, §6.3)', () => {
   it('admin: five tabs and the rest in More', () => {
     const nav = navFor('admin', t);
     expect(ids(nav.tabs)).toEqual(['overview', 'applications', 'issues', 'payouts', 'users']);
-    expect(ids(nav.more)).toEqual(['lessons', 'ledger', 'reviews', 'campaigns', 'platform', 'audit']);
+    expect(ids(nav.more)).toEqual([
+      'lessons',
+      'ledger',
+      'reviews',
+      'campaigns',
+      'platform',
+      'audit',
+    ]);
     expect(ids(nav.mobileTabs)).toEqual(['overview', 'applications', 'issues', 'users']);
     expect(ids(nav.shortcuts)).toContain('payouts');
   });

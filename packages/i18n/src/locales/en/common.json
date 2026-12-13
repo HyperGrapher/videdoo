@@ -343,7 +343,9 @@
       "resetHint": "The old link stops working at once.",
       "resetDone": "New link created. Add it to your calendar again.",
       "note": "Calendar apps check for changes on their own schedule; Google can take several hours. The e-mails stay the quick notice."
-    }
+    },
+    "teachingTitle": "Teaching",
+    "teachingBody": "Your prices and weekly hours have their own pages."
   },
   "learning": {
     "language": "Language",
@@ -1094,6 +1096,13 @@
       "INVALID_MESSAGE": "The message is empty or too long.",
       "generic": "The message could not be sent. Try again.",
       "TOO_MANY_CONVERSATIONS": "You started too many new conversations today. Try again tomorrow."
+    },
+    "filter": {
+      "label": "Show conversations",
+      "all": "All",
+      "learning": "Learning",
+      "teaching": "Teaching",
+      "empty": "No conversations here. Try another filter."
     }
   },
   "call": {
@@ -1798,5 +1807,27 @@
     "intro": "Every admin action, newest first.",
     "filter": "Filter by action",
     "empty": "Nothing recorded."
+  },
+  "mode": {
+    "switchToTeaching": "Switch to teaching",
+    "switchToLearning": "Switch to learning",
+    "teachingDescription": "Dashboard, requests and earnings",
+    "learningDescription": "Lessons, teachers and notebooks",
+    "becomeTeacher": "Become a teacher",
+    "becomeTeacherDescription": "Teach your language on videdoo",
+    "applicationInReview": "Teacher application · In review",
+    "admin": "Admin",
+    "enteredTeaching": "You're in teaching mode",
+    "enteredLearning": "You're in learning mode",
+    "switchedTeaching": "Switched to teaching",
+    "switchedLearning": "Switched to learning",
+    "requestsWaiting_one": "{{count}} request waiting in teaching",
+    "requestsWaiting_other": "{{count}} requests waiting in teaching",
+    "lessonSoon": "You have a lesson as a student within the hour",
+    "approvedTitle": "You're approved",
+    "approvedBody": "Switch to teaching to set prices and availability."
+  },
+  "toast": {
+    "close": "Close"
   }
 }

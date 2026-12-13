@@ -41,6 +41,8 @@ export interface AppShellProps {
   modeMenuRows?: React.ReactNode;
   /** Mode switch card in the phone Menu sheet, phase D2. */
   modeMenuCard?: React.ReactNode;
+  /** The mode has just changed: tabs cross-fade in and the mode chip scales in. */
+  modeSwitched?: boolean;
   /** Messages page for this person; the top bar shows a link with an unread badge. */
   messagesHref?: string;
   messagesUnread?: number;
@@ -70,13 +72,13 @@ function useScrolled(threshold = 4): boolean {
 }
 
 /** "Teach" or "Admin" next to the logo, so the mode is always visible (spec §6.1). */
-export function ModeChip({ mode }: { mode: ShellMode }) {
+export function ModeChip({ mode, animateIn = false }: { mode: ShellMode; animateIn?: boolean }) {
   const { t } = useTranslation('common');
   if (mode === 'student') return null;
   return (
     <m.span
-      key={mode}
-      initial={{ scale: 0.8, opacity: 0 }}
+      key={animateIn ? 'switched' : 'static'}
+      initial={animateIn ? { scale: 0.6, opacity: 0 } : false}
       animate={{ scale: 1, opacity: 1 }}
       transition={snappy}
       data-testid="mode-chip"
@@ -108,6 +110,7 @@ export function AppShell({
   modePill,
   modeMenuRows,
   modeMenuCard,
+  modeSwitched = false,
   messagesHref,
   messagesUnread = 0,
   notifications,
@@ -140,7 +143,7 @@ export function AppShell({
           >
             <Logo />
           </Link>
-          <ModeChip mode={mode} />
+          <ModeChip mode={mode} animateIn={modeSwitched} />
         </div>
 
         <TopTabs
@@ -148,6 +151,7 @@ export function AppShell({
           more={nav.more}
           activeId={activeNavId}
           linkComponent={Link}
+          animateIn={modeSwitched}
         />
 
         <div className="flex flex-1 basis-0 items-center justify-end gap-2">

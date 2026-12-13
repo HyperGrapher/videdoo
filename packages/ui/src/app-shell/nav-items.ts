@@ -236,7 +236,12 @@ function adminNav(t: Translate, options: ModeNavOptions): ModeNav {
     href: '/admin/payouts',
     icon: BanknoteIcon,
   };
-  const users: NavItem = { id: 'users', label: t('nav.users'), href: '/admin/users', icon: UsersIcon };
+  const users: NavItem = {
+    id: 'users',
+    label: t('nav.users'),
+    href: '/admin/users',
+    icon: UsersIcon,
+  };
   const more: NavItem[] = [
     { id: 'lessons', label: t('nav.lessons'), href: '/admin/lessons', icon: BookOpenIcon },
     { id: 'ledger', label: t('nav.ledger'), href: '/admin/ledger', icon: ReceiptTextIcon },

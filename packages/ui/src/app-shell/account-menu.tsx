@@ -87,7 +87,11 @@ export function UserAvatar({
     <Avatar size={size} className={className}>
       {user?.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
       <AvatarFallback
-        className={letters ? avatarTint(user?.id ?? user?.name ?? '') : 'bg-brand-soft text-brand-soft-foreground'}
+        className={
+          letters
+            ? avatarTint(user?.id ?? user?.name ?? '')
+            : 'bg-brand-soft text-brand-soft-foreground'
+        }
       >
         {letters || <UserIcon aria-hidden="true" className="size-4" />}
       </AvatarFallback>

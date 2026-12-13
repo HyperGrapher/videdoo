@@ -2,7 +2,7 @@ import { useClerk } from '@clerk/tanstack-react-start';
 import { api } from '@videdoo/backend/api';
 import { useMutation, useQuery } from 'convex/react';
 import { useMatches, useRouterState } from '@tanstack/react-router';
-import { WalletIcon } from 'lucide-react';
+import { BanknoteIcon, WalletIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Language } from '@videdoo/i18n';
 import { formatCredits, type Role } from '@videdoo/shared';
@@ -15,6 +15,14 @@ import {
 } from '@videdoo/ui/app-shell';
 import { applyLanguage, isLanguage, languageOptions } from '~/lib/language';
 import { useMoney } from '~/lib/use-money';
+import {
+  ModeMenuCard,
+  ModeMenuRows,
+  ModePill,
+  useApprovedToast,
+  useModeMemory,
+  useOtherModeDot,
+} from './mode-switch';
 import { RouterLink } from './router-link';
 import { RequireUser } from './guards';
 import { NotificationsBell } from './notifications-bell';
@@ -45,14 +53,23 @@ function useRouteLayout(): PageLayoutName | undefined {
 }
 
 /** Everything that needs the account to exist: unread messages, language sync, the nav. */
+/** Each mode's settings page (spec §7.1): teachers have their own, admins use the learning one. */
+const settingsHrefFor: Record<Role, string> = {
+  student: '/app/settings',
+  teacher: '/teach/settings',
+  admin: '/app/settings',
+};
+
 function FrameBody({
   area,
   contentWidth,
+  rememberMode,
   user,
   children,
 }: {
   area: Role;
   contentWidth?: 'narrow' | 'wide';
+  rememberMode: boolean;
   user: FrameUser;
   children: (user: FrameUser) => React.ReactNode;
 }) {
@@ -69,15 +86,34 @@ function FrameBody({
   const teacherData = useTeacherNavData(mode === 'teacher' && isTeacher);
   const showWallet = mode === 'student' && user.roles.includes('student');
   const wallet = useQuery(api.wallet.summary, showWallet ? {} : 'skip');
+  const showEarnings = mode === 'teacher' && isTeacher;
+  const earnings = useQuery(api.payouts.mine, showEarnings ? {} : 'skip');
+  const application = useQuery(
+    api.teacherApplications.mine,
+    !isTeacher && user.roles.includes('student') ? {} : 'skip',
+  );
+  const applicationStatus = application?.application?.status ?? null;
 
-  const nav = navFor(mode, t, teacherData);
+  // A person without the teacher role on a /teach URL sees the role gate, not a mode change.
+  const modeSwitched = useModeMemory(mode, rememberMode && (mode !== 'teacher' || isTeacher));
+  useApprovedToast(mode, user.roles);
+  const dot = useOtherModeDot(mode, user.roles);
+
+  const settingsHref = isTeacher ? settingsHrefFor[mode] : '/app/settings';
+  const nav = navFor(mode, t, { ...teacherData, settingsHref });
   const active = activeNavId(nav.all, pathname);
+  const modeProps = { mode, roles: user.roles, applicationStatus, dot };
 
   return (
     <AppShell
       mode={mode}
       nav={nav}
       activeNavId={active}
+      settingsHref={settingsHref}
+      modeSwitched={modeSwitched}
+      modePill={isTeacher ? <ModePill mode={mode} dot={dot} /> : undefined}
+      modeMenuRows={<ModeMenuRows {...modeProps} />}
+      modeMenuCard={<ModeMenuCard {...modeProps} />}
       layout={routeLayout ?? layoutFromContentWidth(contentWidth)}
       messagesHref={
         mode === 'admin' ? undefined : mode === 'teacher' ? '/teach/messages' : '/app/messages'
@@ -103,7 +139,14 @@ function FrameBody({
               icon: WalletIcon,
               value: wallet ? formatCredits(wallet.balanceCents, money.locale) : undefined,
             }
-          : undefined
+          : showEarnings
+            ? {
+                href: '/teach/earnings',
+                label: t('nav.earnings'),
+                icon: BanknoteIcon,
+                value: earnings ? formatCredits(earnings.balanceCents, money.locale) : undefined,
+              }
+            : undefined
       }
     >
       {children(user)}
@@ -119,16 +162,19 @@ function FrameBody({
 export function AppFrame({
   area,
   contentWidth,
+  rememberMode = true,
   children,
 }: {
   area: Role;
   contentWidth?: 'narrow' | 'wide';
+  /** Off for shared pages (search, profiles) that show the last mode without being part of it. */
+  rememberMode?: boolean;
   children: (user: FrameUser) => React.ReactNode;
 }) {
   return (
     <RequireUser>
       {(user) => (
-        <FrameBody area={area} contentWidth={contentWidth} user={user}>
+        <FrameBody area={area} contentWidth={contentWidth} rememberMode={rememberMode} user={user}>
           {children}
         </FrameBody>
       )}

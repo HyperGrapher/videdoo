@@ -9,7 +9,7 @@ import {
 } from '@videdoo/ui/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@videdoo/ui/components/ui/tooltip';
 import { cn } from '@videdoo/ui/lib/utils';
-import { m, snappy } from '@videdoo/ui/motion';
+import { enter, m, snappy } from '@videdoo/ui/motion';
 
 export interface NavItem {
   id: string;
@@ -80,18 +80,32 @@ interface TopTabsProps {
   more: NavItem[];
   activeId?: string;
   linkComponent?: ShellLink;
+  /** The mode has just changed: the tabs fade in with a 4 px rise (spec §4.3, mode switch). */
+  animateIn?: boolean;
 }
 
 /**
  * Facebook-style icon tabs in the centre of the top bar (spec §6.1): icon and label from 1280 px,
  * icon only with a tooltip from 768 px. The last item is More when the mode has more destinations.
  */
-export function TopTabs({ tabs, more, activeId, linkComponent: Link = PlainLink }: TopTabsProps) {
+export function TopTabs({
+  tabs,
+  more,
+  activeId,
+  linkComponent: Link = PlainLink,
+  animateIn = false,
+}: TopTabsProps) {
   const { t } = useTranslation('common');
   const moreActive = more.some((item) => item.id === activeId);
   return (
     <nav aria-label={t('nav.primary')} className="hidden h-full md:block">
-      <ul className="flex h-full items-stretch">
+      <m.ul
+        key={animateIn ? 'switched' : 'static'}
+        initial={animateIn ? { opacity: 0, y: 4 } : false}
+        animate={{ opacity: 1, y: 0 }}
+        transition={enter}
+        className="flex h-full items-stretch"
+      >
         {tabs.map((item) => {
           const active = item.id === activeId;
           return (
@@ -153,7 +167,7 @@ export function TopTabs({ tabs, more, activeId, linkComponent: Link = PlainLink 
             {moreActive ? <TabIndicator /> : null}
           </li>
         ) : null}
-      </ul>
+      </m.ul>
     </nav>
   );
 }

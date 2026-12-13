@@ -12,6 +12,12 @@ TanStack Start app in `apps/web`. All UI text through i18next (`tr`, `en`). Time
 | `/become-a-teacher` | Explains types and requirements |
 | `/legal/terms`, `/legal/privacy`, `/legal/recording` | Legal texts (TR/EN) |
 
+## Signed in, any mode
+
+| Route | Content |
+|---|---|
+| `/home` | Redirect: people with the teacher role whose last mode on this device was teaching go to `/teach`, everyone else to `/app` (design spec §7.3). Sign-in's fallback, "Open app" and the public logo for signed-in people point here; sign-up still goes to `/app/welcome` |
+
 ## Student
 
 | Route | Content |
@@ -25,7 +31,7 @@ TanStack Start app in `apps/web`. All UI text through i18next (`tr`, `en`). Time
 | `/app/messages` | Conversations (`?c=` opens one); teachers use `/teach/messages` |
 | `/app/teachers` | **My teachers**: each teacher taught by, with Book again, package balance and expiry, next lesson, notebook link, Message |
 | `/app/notebooks` | One notebook per teacher (vocabulary, corrections, homework), editable |
-| `/app/settings` | Language, time zone, display currency, e-mail on/off, calendar feed, learning profile, become a teacher (teachers use this page too) |
+| `/app/settings` | Language, time zone, display currency, e-mail on/off, calendar feed, learning profile, become a teacher |
 
 ## Teacher (web part)
 
@@ -38,7 +44,7 @@ TanStack Start app in `apps/web`. All UI text through i18next (`tr`, `en`). Time
 | `/teach/lessons` | Lessons with attendance and recording status |
 | `/teach/slides` | Slide library: PDFs, images/worksheets, boards |
 | `/teach/students` | Students taught; per student the learning profile, shared notebook and past lessons |
-| `/teach/settings` | Notifications, calendar feed (the same user-level feed as students) |
+| `/teach/settings` | The same settings page in the teaching shell: preferences, notifications, calendar feed (the same user-level feed as students), a Teaching section linking to Pricing and Calendar; no learning profile |
 | `/teach/earnings` | Teacher wallet, holdbacks, payout request (min 30), history |
 | `/teach/reviews` | Ratings summary and public reviews |
 | `/download` | Desktop app download (Windows installer) |
@@ -102,6 +108,7 @@ Decisions U1, U2 and U3 (U3 replaces U2's left nav and top-bar search). The full
   - **Top bar**, fixed, full width, 60 px: logo at the left (with a "Teach" or "Admin" chip in those modes); **icon tabs in the centre** (`<nav aria-label="Main navigation">`; icon and label from 1280 px, icon only with a tooltip from 768 px, a 3 px indicator that slides to the active tab) and a **More** menu where the mode has more destinations; at the right the balance pill (student wallet, from 1024 px), Messages with the unread count, Notifications (the bell from [Notifications](#notifications)) and the account menu (person, Wallet with the balance, Settings, Language, Theme, Sign out). No search in the top bar: `/teachers` has its own.
   - **Tabs:** student: Home, Find teachers, Lessons, My teachers, Notebooks. Teacher: Dashboard, Requests (with the count to answer), Lessons, Calendar, Students; More: Pricing, Earnings, Reviews, My public profile. Admin: Overview, Applications, Issues, Payouts, Users; More: Lessons, Ledger, Reviews, Campaigns, Platform settings, Audit log.
   - **Page layouts** (a route sets `staticData: { layout }`): `feed` (one column, 680 px), `wide` (1200 px), `dashboard` (main + 340 px right rail), `filter` (260 px filter column + results), `two-pane` (320 px list + detail).
+  - **Modes** (design spec §7): the route sets the mode (`/app` learning, `/teach` teaching, `/admin` admin); switching navigates. Teachers get a "Switch to teaching" / "Switch to learning" pill in the top bar (from 1024 px), with a dot when the other mode needs them (requests to answer; a lesson as a student within the hour); the account menu and the phone Menu sheet carry the same switch, "Become a teacher" or "Teacher application · In review" for others, and Admin for admins. A mode change shows a toast. The last of learning/teaching is kept in `localStorage` (`videdoo.lastMode`); signed-in `/teachers` pages use that mode's shell. Settings and Messages open inside the current mode; for people with both roles the conversation list has All · Learning · Teaching chips. In teaching mode the account menu shows Earnings instead of Wallet.
   - **Phones** (below 768 px): a compact top bar (logo, bell, avatar), the content, and a bottom tab bar with four sections and **Menu**, a full-height sheet with every other destination, language, theme and sign out.
 - **Not in the shell:** the public pages (landing, sign in and sign up, and teacher search and profiles for visitors) use their own top bar, and the student lesson room is full screen.
 - **Own look, not Facebook's:** our logo, name and blue brand, rounded cards, no blue Facebook bar and nothing copied from its icons or wording.

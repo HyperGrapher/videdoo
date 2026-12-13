@@ -24,6 +24,7 @@ export function PublicFrame({ children }: { children: React.ReactNode }) {
         if (isAuthenticated) void updateSettings({ uiLanguage: language }).catch(() => undefined);
       }}
       linkComponent={RouterLink}
+      homeHref={isAuthenticated ? '/home' : '/'}
       actions={
         <>
           <Show when="signed-out">
@@ -35,7 +36,7 @@ export function PublicFrame({ children }: { children: React.ReactNode }) {
             </RouterLink>
           </Show>
           <Show when="signed-in">
-            <RouterLink href="/app" className={buttonVariants()}>
+            <RouterLink href="/home" className={buttonVariants()}>
               {t('landing.openApp')}
             </RouterLink>
           </Show>

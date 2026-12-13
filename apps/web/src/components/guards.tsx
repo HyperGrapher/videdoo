@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from '@tanstack/react-router';
 import type { Role } from '@videdoo/shared';
-import { Button } from '@videdoo/ui/components/ui/button';
+import { GraduationCapIcon, ShieldIcon } from 'lucide-react';
+import { Button, buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
 import { Checkbox } from '@videdoo/ui/components/ui/checkbox';
 import { Field, FieldLabel } from '@videdoo/ui/components/ui/field';
@@ -91,7 +92,10 @@ export function RequireUser({ children }: { children: (user: ReadyUser) => React
 
 type ReadyUser = Extract<ReturnType<typeof useCurrentUser>, { status: 'ready' }>['user'];
 
-/** Shown inside the shell when the account lacks a role. The server enforces the same rule. */
+/**
+ * Shown inside the shell when the account lacks a role, as an empty state: teacher pages offer
+ * "Become a teacher", admin pages the way back. The server enforces the same rule.
+ */
 export function RoleGate({
   user,
   area,
@@ -103,21 +107,31 @@ export function RoleGate({
 }) {
   const { t } = useTranslation('common');
   if (user.roles.includes(area)) return <>{children}</>;
+  const Icon = area === 'admin' ? ShieldIcon : GraduationCapIcon;
   return (
-    <Card data-testid="no-access">
-      <CardHeader>
-        <CardTitle>
-          <h1>{t('noAccess.title')}</h1>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col items-start gap-3">
+    <Card data-testid="no-access" className="items-center px-6 py-10 text-center">
+      <span className="flex size-14 items-center justify-center rounded-full bg-brand-soft text-brand-emphasis">
+        <Icon aria-hidden="true" className="size-7" strokeWidth={1.75} />
+      </span>
+      <div className="flex max-w-sm flex-col gap-1.5">
+        <h1 className="text-heading">{t('noAccess.title')}</h1>
         <p className="text-sm text-muted-foreground">
           {area === 'admin' ? t('noAccess.admin') : t('noAccess.teacher')}
         </p>
-        <Link to="/app" className="text-brand-soft-foreground underline underline-offset-4">
+      </div>
+      <div className="flex flex-wrap justify-center gap-2">
+        {area === 'teacher' ? (
+          <Link to="/become-a-teacher" className={buttonVariants({ variant: 'brand' })}>
+            {t('mode.becomeTeacher')}
+          </Link>
+        ) : null}
+        <Link
+          to="/app"
+          className={buttonVariants({ variant: area === 'teacher' ? 'ghost' : 'outline' })}
+        >
           {t('noAccess.back')}
         </Link>
-      </CardContent>
+      </div>
     </Card>
   );
 }

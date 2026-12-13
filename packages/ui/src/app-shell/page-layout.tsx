@@ -48,12 +48,7 @@ export function PageLayout({
   const { t } = useTranslation('common');
   if (layout === 'dashboard' && rail) {
     return (
-      <div
-        className={cn(
-          'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]',
-          className,
-        )}
-      >
+      <div className={cn('grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]', className)}>
         <div className={stack}>{children}</div>
         <aside aria-label={t('shell.rightRail')} className={cn(stack, 'lg:sticky lg:top-[76px]')}>
           {rail}

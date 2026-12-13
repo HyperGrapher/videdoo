@@ -20,6 +20,7 @@ import { Textarea } from '@videdoo/ui/components/ui/textarea';
 import { cn } from '@videdoo/ui/lib/utils';
 import { errorCode } from '~/lib/errors';
 import { useMoney } from '~/lib/use-money';
+import { useCurrentUser } from './current-user';
 import { RouterLink } from './router-link';
 
 type Area = 'app' | 'teach';
@@ -35,6 +36,14 @@ export function MessagesPage({
   const { t } = useTranslation('common');
   const conversations = useQuery(api.messages.listConversations);
   const selected = conversations?.find((c) => c._id === conversationId);
+  const state = useCurrentUser();
+  const dualRole =
+    state.status === 'ready' &&
+    state.user.roles.includes('student') &&
+    state.user.roles.includes('teacher');
+  // Preselected to the current mode (design spec §7.5); filtered here, no backend change.
+  const [filter, setFilter] = useState<RoleFilter>(area === 'teach' ? 'teaching' : 'learning');
+  const shown = dualRole ? filterConversations(conversations ?? [], filter) : conversations;
 
   return (
     <>
@@ -44,7 +53,14 @@ export function MessagesPage({
       ) : selected ? (
         <Thread area={area} conversation={selected} />
       ) : (
-        <ConversationList area={area} conversations={conversations} />
+        <>
+          {dualRole ? <RoleFilterChips value={filter} onChange={setFilter} /> : null}
+          <ConversationList
+            area={area}
+            conversations={shown ?? []}
+            filtered={dualRole && filter !== 'all' && conversations.length > 0}
+          />
+        </>
       )}
     </>
   );
@@ -54,12 +70,59 @@ type ConversationRow = NonNullable<
   ReturnType<typeof useQuery<typeof api.messages.listConversations>>
 >[number];
 
+export type RoleFilter = 'all' | 'learning' | 'teaching';
+
+/** Learning: conversations where I am the student. Teaching: where I am the teacher. */
+export function filterConversations<T extends { myRole: 'student' | 'teacher' }>(
+  rows: T[],
+  filter: RoleFilter,
+): T[] {
+  if (filter === 'all') return rows;
+  const role = filter === 'learning' ? 'student' : 'teacher';
+  return rows.filter((row) => row.myRole === role);
+}
+
+function RoleFilterChips({
+  value,
+  onChange,
+}: {
+  value: RoleFilter;
+  onChange: (value: RoleFilter) => void;
+}) {
+  const { t } = useTranslation('common');
+  const options: RoleFilter[] = ['all', 'learning', 'teaching'];
+  return (
+    <fieldset className="flex flex-wrap gap-2" data-testid="messages-filter">
+      <legend className="sr-only">{t('messages.filter.label')}</legend>
+      {options.map((option) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={value === option}
+          onClick={() => onChange(option)}
+          className={cn(
+            'inline-flex h-8 items-center rounded-full border px-3.5 text-sm font-medium outline-none transition-[background-color,color,transform] duration-fast active:scale-[0.97] focus-visible:ring-3 focus-visible:ring-ring/50',
+            value === option
+              ? 'border-transparent bg-brand-soft text-brand-soft-foreground'
+              : 'border-border bg-card text-foreground hover:bg-muted',
+          )}
+        >
+          {t(`messages.filter.${option}`)}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 function ConversationList({
   area,
   conversations,
+  filtered = false,
 }: {
   area: Area;
   conversations: ConversationRow[];
+  /** The list is empty because of the chips, not because there are no conversations. */
+  filtered?: boolean;
 }) {
   const { t } = useTranslation('common');
   const money = useMoney();
@@ -67,7 +130,7 @@ function ConversationList({
     return (
       <Card>
         <CardContent data-testid="messages-empty" className="text-sm text-muted-foreground">
-          {t('messages.empty')}
+          {filtered ? t('messages.filter.empty') : t('messages.empty')}
         </CardContent>
       </Card>
     );
