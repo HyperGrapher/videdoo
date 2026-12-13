@@ -56,16 +56,17 @@ export function RequireUser({ children }: { children: (user: ReadyUser) => React
   const { t } = useTranslation('common');
   const state = useCurrentUser();
   const navigate = useNavigate();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // The way back keeps the query string (the desktop sign-in page needs its parameters).
+  const here = useRouterState({ select: (s) => s.location.pathname + s.location.searchStr });
   const redirected = useRef(false);
 
   useEffect(() => {
     // Once: after the first redirect the pathname is /sign-in, and that must not become the way back.
     if (state.status === 'signed-out' && !redirected.current) {
       redirected.current = true;
-      void navigate({ href: `/sign-in?redirect=${encodeURIComponent(pathname)}` });
+      void navigate({ href: `/sign-in?redirect=${encodeURIComponent(here)}` });
     }
-  }, [state.status, navigate, pathname]);
+  }, [state.status, navigate, here]);
 
   if (state.status === 'ready') return <>{children(state.user)}</>;
   if (state.status === 'needs-adult-confirmation') {

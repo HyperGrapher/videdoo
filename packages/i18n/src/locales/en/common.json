@@ -1241,5 +1241,15 @@
       "intro": "The students you teach, with their shared notebook.",
       "empty": "Students appear after their first confirmed lesson with you."
     }
+  },
+  "desktopSignIn": {
+    "title": "Sign in to the videdoo app",
+    "working": "Signing you in...",
+    "done": "Done. If videdoo did not open, use the button. You can close this tab afterwards.",
+    "open": "Open videdoo",
+    "invalidTitle": "This link does not work",
+    "invalidBody": "Start the sign-in again from the videdoo desktop app.",
+    "failedTitle": "Could not sign you in to the app",
+    "failedBody": "Go back to the videdoo desktop app and try again."
   }
 }

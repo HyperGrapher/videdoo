@@ -1241,5 +1241,15 @@
       "intro": "Ders verdiğiniz öğrenciler ve ortak defterleri.",
       "empty": "Öğrenciler sizinle ilk onaylı derslerinden sonra görünür."
     }
+  },
+  "desktopSignIn": {
+    "title": "videdoo uygulamasında giriş yap",
+    "working": "Giriş yapılıyor...",
+    "done": "Tamam. videdoo açılmadıysa düğmeyi kullan. Sonra bu sekmeyi kapatabilirsin.",
+    "open": "videdoo'yu aç",
+    "invalidTitle": "Bu bağlantı çalışmıyor",
+    "invalidBody": "Girişi videdoo masaüstü uygulamasından yeniden başlat.",
+    "failedTitle": "Uygulamaya giriş yapılamadı",
+    "failedBody": "videdoo masaüstü uygulamasına dönüp yeniden dene."
   }
 }
