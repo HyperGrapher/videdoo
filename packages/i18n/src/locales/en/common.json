@@ -1182,7 +1182,21 @@
         "notes": "Notes",
         "notebook": "Notebook"
       },
-      "hotkeys": "Keys 1 to 6 switch the layout. P lets the student draw. Left and right arrows change the page."
+      "hotkeys": "Keys 1 to 6 switch the layout. P lets the student draw. Left and right arrows change the page.",
+      "recording": {
+        "starting": "Starting the recording…",
+        "running": "Recording {{clock}}",
+        "finalizing": "Saving the recording…",
+        "saved": "Recording saved on this computer ({{minutes}} min). It uploads next.",
+        "failed": "The recording stopped: {{reason}} The lesson goes on.",
+        "diskLow": "Only {{free}} GB of disk space is free. A lesson needs at least {{needed}} GB for its recording, so free some space before you start.",
+        "errors": {
+          "NO_VIDEO_ENCODER": "This computer cannot encode video.",
+          "NO_AUDIO_ENCODER": "This computer cannot encode audio.",
+          "WRITE_FAILED": "The recording could not be written to the disk (is it full?).",
+          "UNKNOWN": "Something went wrong."
+        }
+      }
     },
     "slides": {
       "library": "Slide library",

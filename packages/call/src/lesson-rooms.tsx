@@ -11,6 +11,7 @@ import { InkToolbar } from './slides/ink-toolbar';
 import { SlideView } from './slides/slide-view';
 import { useRoomSlides } from './slides/use-room-slides';
 import { useStudentPen } from './slides/use-student-pen';
+import { DiskSpaceNotice } from './studio/recording-status';
 import { ProgramCanvas } from './studio/program-canvas';
 import { SlidePanel } from './studio/slide-panel';
 import { StudioControls } from './studio/studio-controls';
@@ -54,6 +55,7 @@ function TeacherRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
       call={call}
       prepareJoin={studio.start}
       onJoinFailed={studio.stop}
+      joinNotice={<DiskSpaceNotice />}
       stage={(remote) =>
         compositor ? (
           <div className="flex flex-col gap-3">

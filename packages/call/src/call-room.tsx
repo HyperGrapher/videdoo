@@ -50,6 +50,8 @@ export interface RoomViewProps {
   stage?: (remote: RemoteTile) => React.ReactNode;
   /** Beside the stage on wide screens (the studio's slides and chat). */
   sidebar?: React.ReactNode;
+  /** Above the device check, before joining (the studio's low disk space warning). */
+  joinNotice?: React.ReactNode;
   /** Below the controls (the student's chat). */
   below?: React.ReactNode;
 }
@@ -69,6 +71,7 @@ export function RoomView({
   stage,
   sidebar,
   below,
+  joinNotice,
 }: RoomViewProps) {
   const { t, i18n } = useTranslation('common');
   const { room, clock } = call;
@@ -211,6 +214,7 @@ export function RoomView({
             </p>
           </div>
         ) : null}
+        {joinNotice}
         <DeviceCheck
           canJoin={canJoin}
           joining={joining}

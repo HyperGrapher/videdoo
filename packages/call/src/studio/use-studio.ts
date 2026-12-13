@@ -28,6 +28,7 @@ import type { LocalDevices, OutgoingTracks, useLessonCall } from '../use-lesson-
 import { inkSettings, initialInk, type InkChoice } from '../slides/ink-toolbar';
 import { useDeck, type OpenDeck } from '../slides/use-deck';
 import { useInkBoard } from '../slides/use-ink-board';
+import { useRecording } from './use-recording';
 
 type Call = ReturnType<typeof useLessonCall>;
 
@@ -110,7 +111,14 @@ export function useStudio(call: Call, lessonId: Id<'lessons'>, selfName: string)
   );
 
   const sendState = useCallback(
-    (patch: Partial<{ layout: string; screenShare: boolean; studentPen: boolean }> = {}) => {
+    (
+      patch: Partial<{
+        layout: string;
+        screenShare: boolean;
+        studentPen: boolean;
+        recording: boolean;
+      }> = {},
+    ) => {
       const state = store.getState();
       store.getState().set(patch);
       const next = { ...state, ...patch };
@@ -179,6 +187,20 @@ export function useStudio(call: Call, lessonId: Id<'lessons'>, selfName: string)
   useEffect(() => {
     programRef.current?.setStudentAudio(studentStream);
   }, [studentStream]);
+
+  // Recording (desktop app only): starts when the call connects, stops when the teacher leaves.
+  const recordingTrack = useCallback(() => programRef.current?.recordingTrack ?? null, []);
+  const announceRecording = useCallback(
+    (recording: boolean) => sendState({ recording }),
+    [sendState],
+  );
+  useRecording({
+    lessonId,
+    joined,
+    compositor,
+    recordingTrack,
+    announce: announceRecording,
+  });
 
   // The numbers of the program feed, for the connection details (and for checking the feed by hand).
   useEffect(() => {

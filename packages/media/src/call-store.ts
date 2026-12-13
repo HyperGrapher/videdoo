@@ -32,6 +32,13 @@ export interface CallState {
   joined: boolean;
   /** The studio says it is recording (shown to the student). */
   recording: boolean;
+  /** The teacher's own recorder (desktop app only): where it is and what went wrong. */
+  recordingStatus: 'off' | 'starting' | 'recording' | 'finalizing' | 'saved' | 'failed';
+  /** An error code (`NO_VIDEO_ENCODER`, `WRITE_FAILED`, ...) when `recordingStatus` is `failed`. */
+  recordingFailure: string | null;
+  /** UTC ms of the first recorded frame, and the length of what was saved. */
+  recordingStartedAt: number | null;
+  recordingSavedSec: number | null;
   /** What the studio's `state` message says: the layout preset, screen share and the student pen. */
   layout: string;
   screenShare: boolean;
@@ -63,6 +70,10 @@ const initial: Omit<CallState, 'set' | 'reset'> = {
   audioPacketsReceived: 0,
   joined: false,
   recording: false,
+  recordingStatus: 'off',
+  recordingFailure: null,
+  recordingStartedAt: null,
+  recordingSavedSec: null,
   layout: 'face_only',
   screenShare: false,
   studentPen: false,
