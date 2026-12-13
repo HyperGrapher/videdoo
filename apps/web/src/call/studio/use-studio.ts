@@ -15,6 +15,7 @@ import {
 import {
   DATA_CHANNEL_VERSION,
   PointRateLimiter,
+  StudentStrokeIds,
   acceptStudentMessage,
   boardDeckId,
   snapshotMessages,
@@ -65,6 +66,8 @@ export function useStudio(call: Call, lessonId: Id<'lessons'>, selfName: string)
   const inkChoiceRef = useRef(inkChoice);
   const mine = useRef<{ id: string; page: number }[]>([]);
   const limiter = useRef(new PointRateLimiter());
+  // The stroke ids the student began: later points and ends only continue those.
+  const studentStrokes = useRef(new StudentStrokeIds((id) => ink.board.has(id)));
 
   // --- What is available and what fills the main area ---
   const have = useMemo(
@@ -408,6 +411,7 @@ export function useStudio(call: Call, lessonId: Id<'lessons'>, selfName: string)
           },
           limiter.current,
           Date.now(),
+          studentStrokes.current,
         );
         if (!ok) return;
         applyInk(message);
@@ -434,11 +438,6 @@ export function useStudio(call: Call, lessonId: Id<'lessons'>, selfName: string)
 
   // The studio keeps the pen off while a screen is shared or no slide is the main source.
   const penAvailable = drawingSurface && !screenOn;
-  useEffect(() => {
-    if (studentPen && !penAvailable) {
-      // The switch stays as the teacher set it, but the student's pen is hidden by `drawingSurface`.
-    }
-  }, [studentPen, penAvailable]);
 
   // --- Keys: 1-6 layouts, P student pen, arrows change page ---
   useEffect(() => {

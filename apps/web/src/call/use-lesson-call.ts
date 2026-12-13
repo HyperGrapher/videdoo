@@ -68,11 +68,11 @@ export function useLessonCall(lessonId: Id<'lessons'>) {
     joined ? { lessonId, after: signalsAfter || undefined } : 'skip',
   );
   useEffect(() => {
-    if (!signals || !peerRef.current) return;
-    peerRef.current.handleSignals(signals);
-    const newest = signals.reduce((max, signal) => Math.max(max, signal.createdAt), 0);
-    if (newest > 0) setSignalsAfter((current) => Math.max(current, newest));
+    if (signals && peerRef.current) peerRef.current.handleSignals(signals);
   }, [signals]);
+  // Moving `after` forward is state derived from the answer, so it is set while rendering.
+  const newestSignal = signals?.reduce((max, signal) => Math.max(max, signal.createdAt), 0) ?? 0;
+  if (newestSignal > signalsAfter) setSignalsAfter(newestSignal);
 
   const record = useCallback(
     (type: PeerEvent | 'audio_only_on' | 'audio_only_off') => {

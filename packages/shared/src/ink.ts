@@ -12,6 +12,12 @@ export const INK_WIDTHS: Record<StrokeTool, { thin: number; thick: number }> = {
   eraser: { thin: 0.02, thick: 0.045 },
 };
 
+/** No stroke is wider than this fraction of the slide (the thickest eraser is 0.045). */
+export const MAX_INK_WIDTH = 0.1;
+export const MIN_INK_WIDTH = 0.0005;
+/** Ink colours are plain `#rrggbb`. */
+export const INK_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
 export const HIGHLIGHTER_ALPHA = 0.35;
 
 export function isAllowedColor(author: StrokeAuthor, color: string): boolean {

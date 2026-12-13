@@ -4,6 +4,7 @@
  * Both sides feed the same `stroke.*` messages into a `StrokeBoard`, so they end up with the same
  * ink. Points are normalised 0-1 to the slide: [x, y, pressure, t].
  */
+import { STUDENT_INK_COLOR, MAX_INK_WIDTH } from './ink';
 import { DATA_CHANNEL_VERSION, type DataChannelMessage } from './schemas/data-channel';
 
 export type StrokeAuthor = 'teacher' | 'student';
@@ -75,6 +76,14 @@ export class StrokeBoard {
 
   get currentDeck(): string | null {
     return this.deckId;
+  }
+
+  /** Whether a stroke with this id exists on any page, or is being drawn. */
+  has(id: string): boolean {
+    if (this.pending.has(id)) return true;
+    for (const list of this.pages.values())
+      if (list.some((stroke) => stroke.id === id)) return true;
+    return false;
   }
 
   /** `slide.open` starts a new deck (empty), or reopens the same one on another page. */
@@ -248,6 +257,33 @@ export class PointRateLimiter {
   }
 }
 
+/** The most stroke ids one lesson's student can begin. */
+const MAX_STUDENT_STROKES = 5000;
+
+/**
+ * The stroke ids the student has begun in this lesson, so that later `points` and `end` messages
+ * can only continue those, never a stroke the teacher is drawing. `isUsed` says whether an id
+ * already belongs to a stroke on the board (the teacher's, say): a student cannot begin with it.
+ */
+export class StudentStrokeIds {
+  private readonly began = new Set<string>();
+
+  constructor(private readonly isUsed: (id: string) => boolean = () => false) {}
+
+  /** Remembers a new id; false when it is already in use (by either side) or there are too many. */
+  begin(id: string): boolean {
+    if (this.began.has(id) || this.isUsed(id) || this.began.size >= MAX_STUDENT_STROKES) {
+      return false;
+    }
+    this.began.add(id);
+    return true;
+  }
+
+  has(id: string): boolean {
+    return this.began.has(id);
+  }
+}
+
 /**
  * Whether the studio keeps a student's message. Strokes are dropped when the switch is off, the
  * main source cannot be drawn on, the stroke names another page, or the student sends too fast.
@@ -258,6 +294,7 @@ export function acceptStudentMessage(
   gate: PenGate,
   limiter: PointRateLimiter,
   now: number,
+  ids: StudentStrokeIds,
 ): boolean {
   switch (message.type) {
     case 'stroke.begin':
@@ -266,12 +303,21 @@ export function acceptStudentMessage(
         gate.drawingSurface &&
         message.author === 'student' &&
         message.page === gate.page &&
-        limiter.allow(Math.max(1, message.points.length), now)
+        // The student has one colour, and a stroke cannot be wider than the thickest pen.
+        message.color === STUDENT_INK_COLOR &&
+        message.width <= MAX_INK_WIDTH &&
+        limiter.allow(Math.max(1, message.points.length), now) &&
+        ids.begin(message.id)
       );
     case 'stroke.points':
-      return gate.allowed && gate.drawingSurface && limiter.allow(message.points.length, now);
+      return (
+        gate.allowed &&
+        gate.drawingSurface &&
+        ids.has(message.id) &&
+        limiter.allow(message.points.length, now)
+      );
     case 'stroke.end':
-      return gate.allowed && gate.drawingSurface;
+      return gate.allowed && gate.drawingSurface && ids.has(message.id);
     case 'stroke.undo':
       return message.author === 'student';
     default:

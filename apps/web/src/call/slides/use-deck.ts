@@ -42,9 +42,13 @@ export function useDeck(lessonId: Id<'lessons'>, open: OpenDeck | null): DeckVie
   } | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
 
-  const deckKey = open ? `${open.deckId}|${source?.url ?? ''}` : '';
+  // The deck is keyed on its id only. The signed URL changes every 10 minutes, and loading the
+  // PDF again for that (up to 25 MB, on both sides) would be a waste: the loaded deck is kept
+  // while it stays open, and a fresh URL is used only to retry after a failed load.
+  const deckKey = open ? open.deckId : '';
   const loadable = Boolean(open && (boardKind || source));
   const pageCount = open?.pageCount ?? 1;
+  const retryUrl = failedKey === deckKey ? (source?.url ?? '') : '';
 
   // Load (or create) the deck when a different one is opened.
   useEffect(() => {
@@ -65,6 +69,7 @@ export function useDeck(lessonId: Id<'lessons'>, open: OpenDeck | null): DeckVie
           return;
         }
         setLoaded({ key: deckKey, deck: handle });
+        setFailedKey(null);
       } catch {
         if (!cancelled) setFailedKey(deckKey);
       }
@@ -76,7 +81,7 @@ export function useDeck(lessonId: Id<'lessons'>, open: OpenDeck | null): DeckVie
     };
     // A board grows with "New page"; the same board handle is kept and told the new count below.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [deckKey, loadable, boardKind]);
+  }, [deckKey, loadable, boardKind, retryUrl]);
 
   const deck = loaded && loaded.key === deckKey ? loaded.deck : null;
   const page = open?.page ?? 1;
