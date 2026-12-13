@@ -27,6 +27,8 @@ export const dataChannelMessageSchema = z.discriminatedUnion('type', [
     ...base,
     type: z.literal('stroke.begin'),
     id: z.string(),
+    /** The page the stroke is drawn on. A student always names it; the studio drops a mismatch. */
+    page: z.number().int().min(1).optional(),
     author,
     tool: z.enum(['pen', 'highlighter', 'eraser']),
     color: z.string(),

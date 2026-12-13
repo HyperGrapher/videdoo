@@ -17,3 +17,4 @@ export * from './schemas/wallet';
 export * from './teacher';
 export * from './time';
 export * from './user';
+export * from './strokes';
