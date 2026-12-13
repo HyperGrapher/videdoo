@@ -32,7 +32,10 @@ export function AnimatedNumber({
   const text = format(value);
 
   return (
-    <span data-slot="animated-number" className={cn('relative inline-flex tabular-nums', className)}>
+    <span
+      data-slot="animated-number"
+      className={cn('relative inline-flex tabular-nums', className)}
+    >
       <span className="sr-only">{text}</span>
       <span aria-hidden="true" className="relative inline-flex overflow-hidden">
         <AnimatePresence initial={false} mode="popLayout" custom={direction}>
@@ -41,7 +44,11 @@ export function AnimatedNumber({
             custom={direction}
             initial={reduce ? false : { y: `${direction * 100}%`, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { y: `${direction * -100}%`, opacity: 0 }}
+            exit={
+              reduce
+                ? { opacity: 0, transition: { duration: 0 } }
+                : { y: `${direction * -100}%`, opacity: 0 }
+            }
             transition={reduce ? { duration: 0 } : ROLL}
             className="inline-block whitespace-nowrap"
           >
