@@ -8,6 +8,13 @@ import type {
 } from './compositor-protocol';
 import type { LayoutPreset, PipCorner } from './layouts';
 
+// Insertable Streams for MediaStreamTrack (Chromium): not in TypeScript's DOM library yet. Declared
+// here, in the module, so every package that compiles this file sees it.
+declare class MediaStreamTrackProcessor {
+  constructor(init: { track: MediaStreamTrack; maxBufferSize?: number });
+  readonly readable: ReadableStream<VideoFrame>;
+}
+
 export interface CompositorOptions {
   width?: number;
   height?: number;
