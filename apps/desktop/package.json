@@ -49,6 +49,8 @@
     "zustand": "^5.1.0"
   },
   "dependencies": {
+    "@sentry/electron": "^8.5.0",
+    "@sentry/react": "^11.27.0",
     "effect": "^4.2.1",
     "electron-updater": "^6.8.11",
     "mediabunny": "^1.66.7"

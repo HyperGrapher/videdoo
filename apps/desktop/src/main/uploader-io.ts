@@ -35,8 +35,7 @@ export async function putPartWithFetch(
   const response = await fetchImpl(url, { method: 'PUT', body: body as BodyInit, signal });
   if (!response.ok) throw new PartHttpError(response.status);
   const etag = response.headers.get('etag');
-  if (!etag)
-    throw new Error('R2 did not return an ETag for the part');
+  if (!etag) throw new Error('R2 did not return an ETag for the part');
   return { etag };
 }
 

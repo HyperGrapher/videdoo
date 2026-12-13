@@ -11,9 +11,9 @@ describe('checkPolicy', () => {
   });
 
   it('refuses a commission over 100%, a negative number and a fraction', () => {
-    expect(
-      paths({ commissionBp: { ...DEFAULT_POLICY.commissionBp, single: 10_001 } }),
-    ).toEqual(['commissionBp.single:too_large']);
+    expect(paths({ commissionBp: { ...DEFAULT_POLICY.commissionBp, single: 10_001 } })).toEqual([
+      'commissionBp.single:too_large',
+    ]);
     expect(paths({ holdbackBp: -1 })).toEqual(['holdbackBp:negative']);
     expect(paths({ holdbackBp: 5.5 })).toEqual(['holdbackBp:not_whole']);
     expect(paths({ maxPackageDiscountPct: 101 })).toEqual(['maxPackageDiscountPct:too_large']);

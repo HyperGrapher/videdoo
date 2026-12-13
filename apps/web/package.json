@@ -17,6 +17,7 @@
     "@clerk/tanstack-react-start": "^1.7.32",
     "@clerk/ui": "^1.47.5",
     "@hookform/resolvers": "^7.0.14",
+    "@sentry/react": "^11.27.0",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
     "@videdoo/backend": "workspace:*",

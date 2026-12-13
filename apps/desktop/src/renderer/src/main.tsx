@@ -4,8 +4,11 @@ import { I18nextProvider } from 'react-i18next';
 import { createI18n } from '@videdoo/i18n';
 import { App } from './App';
 import { CrashBoundary } from './lib/error-boundary';
+import { initErrorTracking } from './lib/error-tracking';
 import { systemLanguage } from './lib/language';
 import './styles.css';
+
+initErrorTracking();
 
 // Dark only, no toggle (decision U1). The class is also in index.html for the first paint.
 document.documentElement.classList.add('dark');

@@ -1,9 +1,11 @@
 import { createRouter } from '@tanstack/react-router';
 import { NotFound } from './components/not-found';
 import { RouteError } from './components/route-error';
+import { initErrorTracking } from './lib/error-tracking';
 import { routeTree } from './routeTree.gen';
 
 export function getRouter() {
+  initErrorTracking();
   return createRouter({
     routeTree,
     scrollRestoration: true,

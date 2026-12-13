@@ -53,6 +53,21 @@ describe('buildCsp', () => {
     expect(connect).not.toContain('ws:');
   });
 
+  it('allows the error-report host only when a DSN is set, and only over https', () => {
+    const dsn = 'https://abc123@o1.ingest.sentry.io/42';
+    const connect = (options: Parameters<typeof buildCsp>[0]) =>
+      buildCsp(options)
+        .split('; ')
+        .find((d) => d.startsWith('connect-src'))!;
+    expect(connect({ dev: false })).not.toContain('sentry');
+    expect(connect({ dev: false, sentryDsn: dsn })).toContain('https://o1.ingest.sentry.io');
+    expect(connect({ dev: false, sentryDsn: dsn })).not.toContain('abc123');
+    expect(connect({ dev: false, sentryDsn: 'http://abc@o1.ingest.sentry.io/42' })).not.toContain(
+      'sentry',
+    );
+    expect(connect({ dev: true, sentryDsn: dsn })).toContain('https://o1.ingest.sentry.io');
+  });
+
   it('ignores a Convex url that is plain http on another machine', () => {
     const csp = buildCsp({ dev: false, convexUrl: 'http://convex.example.com' });
     expect(csp).not.toContain('convex.example.com');

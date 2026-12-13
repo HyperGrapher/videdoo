@@ -46,7 +46,11 @@ export default defineConfig({
             tag: 'meta',
             attrs: {
               'http-equiv': 'Content-Security-Policy',
-              content: buildCsp({ dev: false, convexUrl: env['VITE_CONVEX_URL'] }),
+              content: buildCsp({
+                dev: false,
+                convexUrl: env['VITE_CONVEX_URL'],
+                sentryDsn: env['VITE_SENTRY_DSN'],
+              }),
             },
             injectTo: 'head-prepend',
           },
