@@ -60,9 +60,18 @@ export function useLessonCall(lessonId: Id<'lessons'>) {
   // The offset is read once, from the first answer, so the timer agrees on both screens.
   if (room && !clock) setClock(createServerClock(room.serverNow));
 
-  const signals = useQuery(api.signals.forMe, joined ? { lessonId } : 'skip');
+  // Only signals from the newest one seen on come back (the peer drops repeats by id), so the
+  // answer stays small however long the lesson runs.
+  const [signalsAfter, setSignalsAfter] = useState(0);
+  const signals = useQuery(
+    api.signals.forMe,
+    joined ? { lessonId, after: signalsAfter || undefined } : 'skip',
+  );
   useEffect(() => {
-    if (signals && peerRef.current) peerRef.current.handleSignals(signals);
+    if (!signals || !peerRef.current) return;
+    peerRef.current.handleSignals(signals);
+    const newest = signals.reduce((max, signal) => Math.max(max, signal.createdAt), 0);
+    if (newest > 0) setSignalsAfter((current) => Math.max(current, newest));
   }, [signals]);
 
   const record = useCallback(

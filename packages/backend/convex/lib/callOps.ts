@@ -56,6 +56,34 @@ export function compactAttendance(
   };
 }
 
+/** The lesson's attendance row, if any (a lesson that predates the table keeps it on the lesson). */
+async function attendanceRow(ctx: QueryCtx, lessonId: Id<'lessons'>) {
+  return await ctx.db
+    .query('lessonAttendance')
+    .withIndex('by_lesson', (q) => q.eq('lessonId', lessonId))
+    .unique();
+}
+
+export async function attendanceOf(
+  ctx: QueryCtx,
+  lesson: Doc<'lessons'>,
+): Promise<AttendanceState> {
+  const row = await attendanceRow(ctx, lesson._id);
+  return row?.state ?? lesson.attendance ?? emptyAttendance();
+}
+
+/** Saves the attendance in its own row, so the lesson row changes only with its status. */
+export async function saveAttendance(
+  ctx: MutationCtx,
+  lesson: Doc<'lessons'>,
+  state: AttendanceState,
+): Promise<void> {
+  const value = compactAttendance(state);
+  const row = await attendanceRow(ctx, lesson._id);
+  if (row) await ctx.db.patch(row._id, { state: value });
+  else await ctx.db.insert('lessonAttendance', { lessonId: lesson._id, state: value });
+}
+
 /** Folds one ping (or a leave) into the lesson's attendance (plan/03). */
 export async function recordPing(
   ctx: MutationCtx,
@@ -65,7 +93,7 @@ export async function recordPing(
   ended = false,
 ): Promise<void> {
   const { policy } = await windowOf(ctx, lesson);
-  const current: AttendanceState = lesson.attendance ?? emptyAttendance();
+  const current = await attendanceOf(ctx, lesson);
   const next = applyPing(current, side, now, lesson, policy.call, ended);
-  await ctx.db.patch(lesson._id, { attendance: compactAttendance(next) });
+  await saveAttendance(ctx, lesson, next);
 }

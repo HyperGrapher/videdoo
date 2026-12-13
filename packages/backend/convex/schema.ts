@@ -275,7 +275,10 @@ export default defineSchema({
     revision: v.optional(v.number()),
     /** When the room closed: the end plus the grace at most (decision G1). */
     endedAt: v.optional(v.number()),
-    /** Who was connected and for how long, folded from the attendance pings (plan/03). */
+    /**
+     * Deprecated: attendance lives in `lessonAttendance` (a ping used to rewrite this row every
+     * 30 seconds, which re-ran every query that reads the lesson). Only read as a fallback.
+     */
     attendance: v.optional(attendanceValidator),
     /** Both sides were connected for the configured share of the slot. */
     verified: v.optional(v.boolean()),
@@ -364,6 +367,12 @@ export default defineSchema({
     userId: v.id('users'),
     at: v.number(),
   }).index('by_lesson_user', ['lessonId', 'userId']),
+
+  /** Who was connected and for how long, folded from the pings (plan/03). One row per lesson. */
+  lessonAttendance: defineTable({
+    lessonId: v.id('lessons'),
+    state: attendanceValidator,
+  }).index('by_lesson', ['lessonId']),
 
   attendanceEvents: defineTable({
     lessonId: v.id('lessons'),
