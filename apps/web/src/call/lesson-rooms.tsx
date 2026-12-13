@@ -3,6 +3,7 @@ import { useCallStore } from '@videdoo/media';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@videdoo/ui/components/ui/tabs';
+import { LessonNotesPanel, NotebookPanel, useAddToNotebook } from '~/notes/notes-panels';
 import { RoomView } from './call-room';
 import { ChatPanel } from './chat/chat-panel';
 import { useLessonChat } from './chat/use-lesson-chat';
@@ -43,6 +44,7 @@ function TeacherRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
   const call = useLessonCall(lessonId);
   const studio = useStudio(call, lessonId, call.room?.selfName ?? '');
   const chat = useLessonChat(lessonId, 'teacher', useChannel(call));
+  const notebook = useAddToNotebook(lessonId);
   const { compositor } = studio;
 
   return (
@@ -84,6 +86,12 @@ function TeacherRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
               <TabsTrigger value="slides" data-testid="tab-slides">
                 {t('call.studio.tabs.slides')}
               </TabsTrigger>
+              <TabsTrigger value="notes" data-testid="tab-notes">
+                {t('call.studio.tabs.notes')}
+              </TabsTrigger>
+              <TabsTrigger value="notebook" data-testid="tab-notebook">
+                {t('call.studio.tabs.notebook')}
+              </TabsTrigger>
               <TabsTrigger value="chat" data-testid="tab-chat">
                 {t('call.studio.tabs.chat')}
               </TabsTrigger>
@@ -91,12 +99,20 @@ function TeacherRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
             <TabsContent value="slides">
               <SlidePanel studio={studio} />
             </TabsContent>
+            <TabsContent value="notes">
+              <LessonNotesPanel lessonId={lessonId} />
+            </TabsContent>
+            <TabsContent value="notebook">
+              <NotebookPanel lessonId={lessonId} />
+            </TabsContent>
             <TabsContent value="chat">
               <ChatPanel
                 items={chat.items}
                 onSend={chat.send}
                 notice={chat.notice}
                 otherName={call.room?.otherName ?? ''}
+                onAddToNotebook={notebook.addText}
+                notebookStatus={notebook.status}
               />
             </TabsContent>
           </Tabs>
@@ -112,6 +128,7 @@ function StudentRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
   const channel = useChannel(call);
   const slides = useRoomSlides(call, lessonId);
   const chat = useLessonChat(lessonId, 'student', channel);
+  const notebook = useAddToNotebook(lessonId);
   const layout = useCallStore((s) => s.layout);
   const screenShare = useCallStore((s) => s.screenShare);
   const studentPen = useCallStore((s) => s.studentPen);
@@ -183,14 +200,37 @@ function StudentRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
           ) : null}
         </div>
       )}
-      below={
+      sidebar={
         call.joined ? (
-          <ChatPanel
-            items={chat.items}
-            onSend={chat.send}
-            notice={chat.notice}
-            otherName={call.room?.otherName ?? ''}
-          />
+          <Tabs defaultValue="notes">
+            <TabsList aria-label={t('call.studio.tabs.label')}>
+              <TabsTrigger value="notes" data-testid="tab-notes">
+                {t('call.studio.tabs.notes')}
+              </TabsTrigger>
+              <TabsTrigger value="notebook" data-testid="tab-notebook">
+                {t('call.studio.tabs.notebook')}
+              </TabsTrigger>
+              <TabsTrigger value="chat" data-testid="tab-chat">
+                {t('call.studio.tabs.chat')}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="notes">
+              <LessonNotesPanel lessonId={lessonId} />
+            </TabsContent>
+            <TabsContent value="notebook">
+              <NotebookPanel lessonId={lessonId} />
+            </TabsContent>
+            <TabsContent value="chat">
+              <ChatPanel
+                items={chat.items}
+                onSend={chat.send}
+                notice={chat.notice}
+                otherName={call.room?.otherName ?? ''}
+                onAddToNotebook={notebook.addText}
+                notebookStatus={notebook.status}
+              />
+            </TabsContent>
+          </Tabs>
         ) : null
       }
     />

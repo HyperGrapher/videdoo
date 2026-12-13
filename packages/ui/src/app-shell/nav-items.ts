@@ -48,7 +48,7 @@ export function studentNavItems(t: Translate): NavItem[] {
       href: '/app/teachers',
       icon: GraduationCapIcon,
     },
-    { id: 'notebook', label: t('nav.notebook'), href: '/app#notebook', icon: BookOpenIcon },
+    { id: 'notebook', label: t('nav.notebook'), href: '/app/notebooks', icon: BookOpenIcon },
     {
       id: 'messages',
       label: t('nav.messages'),
@@ -85,7 +85,7 @@ export function teacherNavItems(t: Translate): NavItem[] {
       icon: BookOpenIcon,
       tab: true,
     },
-    { id: 'students', label: t('nav.students'), href: '/teach#students', icon: GraduationCapIcon },
+    { id: 'students', label: t('nav.students'), href: '/teach/students', icon: GraduationCapIcon },
     {
       id: 'messages',
       label: t('nav.messages'),

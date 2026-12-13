@@ -1030,7 +1030,9 @@
       "tabs": {
         "label": "Stüdyo panelleri",
         "slides": "Slaytlar",
-        "chat": "Sohbet"
+        "chat": "Sohbet",
+        "notes": "Notlar",
+        "notebook": "Defter"
       },
       "hotkeys": "1 ile 6 arası tuşlar yerleşimi değiştirir. P öğrencinin çizmesine izin verir. Sol ve sağ oklar sayfayı değiştirir."
     },
@@ -1090,7 +1092,71 @@
         "RATE_LIMIT": "Çok hızlı gönderiyorsunuz. Biraz bekleyin.",
         "CONTACT_ONLY": "Mesajınız yalnızca iletişim bilgisi içeriyordu.",
         "UNKNOWN": "Mesaj gönderilemedi."
+      },
+      "addToNotebook": {
+        "label": "Deftere ekle",
+        "vocabulary": "Kelimeler",
+        "corrections": "Düzeltmeler",
+        "homework": "Ödev",
+        "menu": "Bu mesajı deftere ekle"
       }
+    }
+  },
+  "notes": {
+    "loading": "Notlar yükleniyor…",
+    "locked": "Bu notlar artık salt okunur: dersten sonraki 24 saate kadar düzenlenebilirdi.",
+    "editableUntil": "Bu notları {{time}} tarihine kadar düzenleyebilirsiniz.",
+    "lessonLabel": "Ders notları",
+    "notebookLabel": "Defter",
+    "toolbar": {
+      "label": "Metin biçimlendirme",
+      "bold": "Kalın",
+      "italic": "İtalik",
+      "heading": "Başlık",
+      "bullets": "Madde işaretli liste",
+      "numbers": "Numaralı liste",
+      "checklist": "Kontrol listesi",
+      "table": "Tablo ekle"
+    },
+    "addSelection": {
+      "label": "Seçili metni deftere ekle",
+      "vocabulary": "Kelimelere",
+      "corrections": "Düzeltmelere",
+      "done": "Deftere eklendi.",
+      "failed": "Deftere eklenemedi."
+    },
+    "chat": {
+      "saved": "Ders sırasındaki sohbet",
+      "none": "Sohbete kimse yazmadı."
+    },
+    "page": {
+      "title": "Notlar ve sohbet"
+    },
+    "errors": {
+      "FORBIDDEN": "Bu deftere ekleme yapamazsınız.",
+      "NOTEBOOK_SHAPE": "Hiçbir şey eklenmedi: defterin bölümleri değiştirilmiş. Elle yazın."
+    }
+  },
+  "notebooks": {
+    "title": "Defterler",
+    "intro": "Her öğretmen için, onunla ortak bir defter: kelimeler, düzeltmeler ve ödevler. Her derste ve aradaki her zaman açıktır.",
+    "empty": "Defterleriniz ilk onaylı dersinizden sonra görünür.",
+    "open": "Defteri aç",
+    "lessons_one": "{{count}} ders",
+    "lessons_other": "{{count}} ders",
+    "last": "Son ders {{time}}",
+    "with": "{{name}} ile defter",
+    "back": "Tüm defterler",
+    "pastLessons": "Birlikte dersler",
+    "noLessons": "Henüz ders yok.",
+    "learning": "Öğrenme profili",
+    "levelFor": "{{language}}, seviye {{level}}",
+    "noProfile": "Son rezervasyonda öğrenme profili yok.",
+    "notFound": "Bu defter kullanılamıyor.",
+    "students": {
+      "title": "Öğrenciler",
+      "intro": "Ders verdiğiniz öğrenciler ve ortak defterleri.",
+      "empty": "Öğrenciler sizinle ilk onaylı derslerinden sonra görünür."
     }
   }
 }

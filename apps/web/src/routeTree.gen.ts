@@ -37,8 +37,12 @@ import { Route as TeachersIndexRouteImport } from './routes/teachers.index'
 import { Route as TeachersTeacherIdRouteImport } from './routes/teachers.$teacherId'
 import { Route as AdminApplicationsIndexRouteImport } from './routes/admin.applications.index'
 import { Route as AdminApplicationsApplicationIdRouteImport } from './routes/admin.applications.$applicationId'
+import { Route as AppNotebooksIndexRouteImport } from './routes/app.notebooks.index'
+import { Route as AppNotebooksTeacherIdRouteImport } from './routes/app.notebooks.$teacherId'
 import { Route as AppWalletIndexRouteImport } from './routes/app.wallet.index'
 import { Route as AppWalletTopUpRouteImport } from './routes/app.wallet.top-up'
+import { Route as TeachStudentsIndexRouteImport } from './routes/teach.students.index'
+import { Route as TeachStudentsStudentIdRouteImport } from './routes/teach.students.$studentId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -181,6 +185,16 @@ const AdminApplicationsApplicationIdRoute =
     path: '/applications/$applicationId',
     getParentRoute: () => AdminRoute,
   } as any)
+const AppNotebooksIndexRoute = AppNotebooksIndexRouteImport.update({
+  id: '/notebooks/',
+  path: '/notebooks/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotebooksTeacherIdRoute = AppNotebooksTeacherIdRouteImport.update({
+  id: '/notebooks/$teacherId',
+  path: '/notebooks/$teacherId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppWalletIndexRoute = AppWalletIndexRouteImport.update({
   id: '/wallet/',
   path: '/wallet/',
@@ -190,6 +204,16 @@ const AppWalletTopUpRoute = AppWalletTopUpRouteImport.update({
   id: '/wallet/top-up',
   path: '/wallet/top-up',
   getParentRoute: () => AppRoute,
+} as any)
+const TeachStudentsIndexRoute = TeachStudentsIndexRouteImport.update({
+  id: '/students/',
+  path: '/students/',
+  getParentRoute: () => TeachRoute,
+} as any)
+const TeachStudentsStudentIdRoute = TeachStudentsStudentIdRouteImport.update({
+  id: '/students/$studentId',
+  path: '/students/$studentId',
+  getParentRoute: () => TeachRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -220,9 +244,13 @@ export interface FileRoutesByFullPath {
   '/teach/': typeof TeachIndexRoute
   '/teachers/': typeof TeachersIndexRoute
   '/admin/applications/$applicationId': typeof AdminApplicationsApplicationIdRoute
+  '/app/notebooks/$teacherId': typeof AppNotebooksTeacherIdRoute
   '/app/wallet/top-up': typeof AppWalletTopUpRoute
+  '/teach/students/$studentId': typeof TeachStudentsStudentIdRoute
   '/admin/applications/': typeof AdminApplicationsIndexRoute
+  '/app/notebooks/': typeof AppNotebooksIndexRoute
   '/app/wallet/': typeof AppWalletIndexRoute
+  '/teach/students/': typeof TeachStudentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -249,9 +277,13 @@ export interface FileRoutesByTo {
   '/teach': typeof TeachIndexRoute
   '/teachers': typeof TeachersIndexRoute
   '/admin/applications/$applicationId': typeof AdminApplicationsApplicationIdRoute
+  '/app/notebooks/$teacherId': typeof AppNotebooksTeacherIdRoute
   '/app/wallet/top-up': typeof AppWalletTopUpRoute
+  '/teach/students/$studentId': typeof TeachStudentsStudentIdRoute
   '/admin/applications': typeof AdminApplicationsIndexRoute
+  '/app/notebooks': typeof AppNotebooksIndexRoute
   '/app/wallet': typeof AppWalletIndexRoute
+  '/teach/students': typeof TeachStudentsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -282,9 +314,13 @@ export interface FileRoutesById {
   '/teach/': typeof TeachIndexRoute
   '/teachers/': typeof TeachersIndexRoute
   '/admin/applications/$applicationId': typeof AdminApplicationsApplicationIdRoute
+  '/app/notebooks/$teacherId': typeof AppNotebooksTeacherIdRoute
   '/app/wallet/top-up': typeof AppWalletTopUpRoute
+  '/teach/students/$studentId': typeof TeachStudentsStudentIdRoute
   '/admin/applications/': typeof AdminApplicationsIndexRoute
+  '/app/notebooks/': typeof AppNotebooksIndexRoute
   '/app/wallet/': typeof AppWalletIndexRoute
+  '/teach/students/': typeof TeachStudentsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -316,9 +352,13 @@ export interface FileRouteTypes {
     | '/teach/'
     | '/teachers/'
     | '/admin/applications/$applicationId'
+    | '/app/notebooks/$teacherId'
     | '/app/wallet/top-up'
+    | '/teach/students/$studentId'
     | '/admin/applications/'
+    | '/app/notebooks/'
     | '/app/wallet/'
+    | '/teach/students/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -345,9 +385,13 @@ export interface FileRouteTypes {
     | '/teach'
     | '/teachers'
     | '/admin/applications/$applicationId'
+    | '/app/notebooks/$teacherId'
     | '/app/wallet/top-up'
+    | '/teach/students/$studentId'
     | '/admin/applications'
+    | '/app/notebooks'
     | '/app/wallet'
+    | '/teach/students'
   id:
     | '__root__'
     | '/'
@@ -377,9 +421,13 @@ export interface FileRouteTypes {
     | '/teach/'
     | '/teachers/'
     | '/admin/applications/$applicationId'
+    | '/app/notebooks/$teacherId'
     | '/app/wallet/top-up'
+    | '/teach/students/$studentId'
     | '/admin/applications/'
+    | '/app/notebooks/'
     | '/app/wallet/'
+    | '/teach/students/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -595,6 +643,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminApplicationsApplicationIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/app/notebooks/': {
+      id: '/app/notebooks/'
+      path: '/notebooks'
+      fullPath: '/app/notebooks/'
+      preLoaderRoute: typeof AppNotebooksIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/notebooks/$teacherId': {
+      id: '/app/notebooks/$teacherId'
+      path: '/notebooks/$teacherId'
+      fullPath: '/app/notebooks/$teacherId'
+      preLoaderRoute: typeof AppNotebooksTeacherIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/wallet/': {
       id: '/app/wallet/'
       path: '/wallet'
@@ -608,6 +670,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/wallet/top-up'
       preLoaderRoute: typeof AppWalletTopUpRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/teach/students/': {
+      id: '/teach/students/'
+      path: '/students'
+      fullPath: '/teach/students/'
+      preLoaderRoute: typeof TeachStudentsIndexRouteImport
+      parentRoute: typeof TeachRoute
+    }
+    '/teach/students/$studentId': {
+      id: '/teach/students/$studentId'
+      path: '/students/$studentId'
+      fullPath: '/teach/students/$studentId'
+      preLoaderRoute: typeof TeachStudentsStudentIdRouteImport
+      parentRoute: typeof TeachRoute
     }
   }
 }
@@ -635,7 +711,9 @@ interface AppRouteChildren {
   AppTeachersRoute: typeof AppTeachersRoute
   AppWelcomeRoute: typeof AppWelcomeRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppNotebooksTeacherIdRoute: typeof AppNotebooksTeacherIdRoute
   AppWalletTopUpRoute: typeof AppWalletTopUpRoute
+  AppNotebooksIndexRoute: typeof AppNotebooksIndexRoute
   AppWalletIndexRoute: typeof AppWalletIndexRoute
 }
 
@@ -646,7 +724,9 @@ const AppRouteChildren: AppRouteChildren = {
   AppTeachersRoute: AppTeachersRoute,
   AppWelcomeRoute: AppWelcomeRoute,
   AppIndexRoute: AppIndexRoute,
+  AppNotebooksTeacherIdRoute: AppNotebooksTeacherIdRoute,
   AppWalletTopUpRoute: AppWalletTopUpRoute,
+  AppNotebooksIndexRoute: AppNotebooksIndexRoute,
   AppWalletIndexRoute: AppWalletIndexRoute,
 }
 
@@ -659,6 +739,8 @@ interface TeachRouteChildren {
   TeachPricingRoute: typeof TeachPricingRoute
   TeachRequestsRoute: typeof TeachRequestsRoute
   TeachIndexRoute: typeof TeachIndexRoute
+  TeachStudentsStudentIdRoute: typeof TeachStudentsStudentIdRoute
+  TeachStudentsIndexRoute: typeof TeachStudentsIndexRoute
 }
 
 const TeachRouteChildren: TeachRouteChildren = {
@@ -668,6 +750,8 @@ const TeachRouteChildren: TeachRouteChildren = {
   TeachPricingRoute: TeachPricingRoute,
   TeachRequestsRoute: TeachRequestsRoute,
   TeachIndexRoute: TeachIndexRoute,
+  TeachStudentsStudentIdRoute: TeachStudentsStudentIdRoute,
+  TeachStudentsIndexRoute: TeachStudentsIndexRoute,
 }
 
 const TeachRouteWithChildren = TeachRoute._addFileChildren(TeachRouteChildren)
