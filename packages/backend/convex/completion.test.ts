@@ -500,3 +500,273 @@ describe('public reviews', () => {
     expect(summary.reviews).toHaveLength(1);
   });
 });
+
+describe('issues', () => {
+  async function inIssue(
+    s: Awaited<ReturnType<typeof setup>>,
+    opener: 'student' | 'teacher' = 'student',
+    over: Record<string, unknown> = {},
+  ) {
+    const lessonId = await s.heldLesson({ verified: true });
+    const issueId = await s.as[opener].mutation(api.issues.open, {
+      lessonId,
+      reason: 'technical',
+      proposal: 'partial_refund',
+      partialPct: 50,
+      note: 'The sound kept breaking up',
+      ...over,
+    } as never);
+    return { lessonId, issueId };
+  }
+
+  it('moves the lesson to in_issue, stops auto-confirm and asks the other side', async () => {
+    const s = await setup();
+    const { lessonId } = await inIssue(s);
+    expect((await s.lesson(lessonId)).status).toBe('in_issue');
+    expect(await s.notices('teacher')).toContain('issue_opened');
+    const view = await s.as.teacher.query(api.issues.forLesson, { lessonId });
+    expect(view).toMatchObject({
+      status: 'open',
+      proposal: 'partial_refund',
+      partialPct: 50,
+      canRespond: true,
+      canEscalate: false,
+    });
+    expect(await s.as.student.query(api.issues.forLesson, { lessonId })).toMatchObject({
+      canRespond: false,
+    });
+    vi.setSystemTime(END + 80 * HOUR_MS);
+    expect(await s.t.mutation(internal.lessons.autoConfirmDue, {})).toBe(0);
+    expect(await s.balanceOf(accountKeys.escrow(lessonId))).toBe(2000);
+  });
+
+  it('checks who can open one, when, and what it proposes', async () => {
+    const s = await setup();
+    const lessonId = await s.heldLesson({ verified: true });
+    const open = (args: Record<string, unknown>, who: Who = 'student') =>
+      code(
+        s.as[who].mutation(api.issues.open, {
+          lessonId,
+          reason: 'other',
+          proposal: 'full_refund',
+          ...args,
+        } as never),
+      );
+    expect(await open({}, 'admin')).not.toBe('no error');
+    expect(await open({ proposal: 'partial_refund' })).toBe('INVALID_ISSUE');
+    expect(await open({ proposal: 'partial_refund', partialPct: 100 })).toBe('INVALID_ISSUE');
+    expect(await open({ proposal: 'reschedule', rescheduleStartsAt: NOW })).toBe('INVALID_ISSUE');
+    expect(await open({ note: 'call me on +90 555 123 45 67' })).toBe('no error');
+    const view = await s.as.student.query(api.issues.forLesson, { lessonId });
+    expect(view?.note).not.toContain('555');
+    // One at a time: the lesson is in_issue now.
+    expect(await open({})).toBe('WRONG_STATUS');
+    const upcoming = await s.bookLesson(START + 24 * HOUR_MS);
+    expect(
+      await code(
+        s.as.student.mutation(api.issues.open, {
+          lessonId: upcoming,
+          reason: 'other',
+          proposal: 'full_refund',
+        }),
+      ),
+    ).toBe('WRONG_STATUS');
+  });
+
+  it('applies a partial refund when the other side accepts: the student gets half, the teacher is paid for the rest', async () => {
+    const s = await setup();
+    const { lessonId, issueId } = await inIssue(s);
+    await s.as.teacher.mutation(api.issues.respond, { issueId, action: 'accept' });
+    expect(await s.lesson(lessonId)).toMatchObject({ status: 'resolved', completedBy: 'issue' });
+    expect(await s.balanceOf(accountKeys.studentWallet(s.ids.student))).toBe(9000);
+    // The other 1000: 21% commission, 5% holdback, the rest to the teacher.
+    expect(await s.balanceOf(accountKeys.platformRevenue)).toBe(210);
+    expect(await s.balanceOf(accountKeys.holdback(lessonId))).toBe(50);
+    expect(await s.balanceOf(accountKeys.teacherWallet(s.ids.teacher))).toBe(740);
+    expect(await s.balanceOf(accountKeys.escrow(lessonId))).toBe(0);
+    expect(await s.notices('student')).toContain('issue_resolved');
+    expect(await s.as.student.query(api.issues.forLesson, { lessonId })).toMatchObject({
+      status: 'resolved',
+      resolution: { proposal: 'partial_refund', partialPct: 50, by: 'agreement' },
+    });
+    await s.books();
+  });
+
+  it('pays the teacher in full when the proposal is pay_teacher, and refunds in full on full_refund', async () => {
+    const s = await setup();
+    const paid = await inIssue(s, 'teacher', { reason: 'student_absent', proposal: 'pay_teacher' });
+    await s.as.student.mutation(api.issues.respond, { issueId: paid.issueId, action: 'accept' });
+    expect(await s.balanceOf(accountKeys.teacherWallet(s.ids.teacher))).toBe(1480);
+    expect((await s.lesson(paid.lessonId)).status).toBe('resolved');
+
+    const refunded = await s.bookLesson(START + 24 * HOUR_MS);
+    await s.t.run(async (ctx) =>
+      ctx.db.patch(refunded, { status: 'awaiting_confirmation', endedAt: END, verified: true }),
+    );
+    const issueId = await s.as.student.mutation(api.issues.open, {
+      lessonId: refunded,
+      reason: 'teacher_absent',
+      proposal: 'full_refund',
+    });
+    await s.as.teacher.mutation(api.issues.respond, { issueId, action: 'accept' });
+    expect(await s.lesson(refunded)).toMatchObject({ status: 'resolved', teacherAbsent: true });
+    expect(await s.balanceOf(accountKeys.escrow(refunded))).toBe(0);
+    expect(await s.balanceOf(accountKeys.teacherWallet(s.ids.teacher))).toBe(1480);
+    await s.books();
+  });
+
+  it('lets the other side counter, then the first side accept, and keeps the history', async () => {
+    const s = await setup();
+    const { lessonId, issueId } = await inIssue(s);
+    expect(
+      await code(s.as.student.mutation(api.issues.respond, { issueId, action: 'accept' })),
+    ).toBe('FORBIDDEN');
+    expect(
+      await code(s.as.teacher.mutation(api.issues.respond, { issueId, action: 'counter' })),
+    ).toBe('INVALID_ISSUE');
+    await s.as.teacher.mutation(api.issues.respond, {
+      issueId,
+      action: 'counter',
+      proposal: 'partial_refund',
+      partialPct: 20,
+      note: 'It was only the first five minutes',
+    });
+    expect(await s.notices('student')).toContain('issue_updated');
+    const view = await s.as.student.query(api.issues.forLesson, { lessonId });
+    expect(view).toMatchObject({
+      status: 'countered',
+      proposedBy: 'teacher',
+      partialPct: 20,
+      canRespond: true,
+      canEscalate: true,
+    });
+    expect(view?.history).toHaveLength(1);
+    expect(view?.history[0]).toMatchObject({ by: 'student', partialPct: 50 });
+
+    await s.as.student.mutation(api.issues.respond, { issueId, action: 'accept' });
+    expect(await s.balanceOf(accountKeys.studentWallet(s.ids.student))).toBe(8000 + 400);
+    await s.books();
+  });
+
+  it('goes to an admin after three days, or when someone asks after a counter, and the decision is final', async () => {
+    const s = await setup();
+    const { lessonId, issueId } = await inIssue(s);
+    expect(
+      await code(s.as.admin.mutation(api.issues.decide, { issueId, proposal: 'pay_teacher' })),
+    ).toBe('WRONG_STATUS');
+    vi.setSystemTime(END + 6 * MINUTE_MS + 3 * 24 * HOUR_MS - MINUTE_MS);
+    expect(await s.t.mutation(internal.issues.escalateDue, {})).toBe(0);
+    vi.setSystemTime(END + 6 * MINUTE_MS + 3 * 24 * HOUR_MS + MINUTE_MS);
+    expect(await s.t.mutation(internal.issues.escalateDue, {})).toBe(1);
+    expect(await s.as.admin.query(api.issues.adminList, {})).toHaveLength(1);
+    const [row] = await s.as.admin.query(api.issues.adminList, {});
+    expect(row).toMatchObject({
+      teacherName: 'Tara Teacher',
+      studentName: 'Ela Student',
+      openedBy: 'student',
+      lesson: { priceCents: 2000 },
+    });
+
+    expect(
+      await code(s.as.student.mutation(api.issues.decide, { issueId, proposal: 'full_refund' })),
+    ).not.toBe('no error');
+    await s.as.admin.mutation(api.issues.decide, {
+      issueId,
+      proposal: 'full_refund',
+      note: 'Attendance shows the teacher left early',
+    });
+    expect(await s.lesson(lessonId)).toMatchObject({ status: 'resolved' });
+    expect(await s.balanceOf(accountKeys.studentWallet(s.ids.student))).toBe(10_000);
+    expect(await s.notices('student')).toContain('issue_resolved');
+    expect(await s.notices('teacher')).toContain('issue_resolved');
+    expect(await s.as.student.query(api.issues.forLesson, { lessonId })).toMatchObject({
+      status: 'resolved',
+      resolution: { by: 'admin', note: 'Attendance shows the teacher left early' },
+    });
+    expect(
+      await code(s.as.admin.mutation(api.issues.decide, { issueId, proposal: 'pay_teacher' })),
+    ).toBe('WRONG_STATUS');
+    await s.books();
+  });
+
+  it('can ask an admin after a counter-proposal without waiting', async () => {
+    const s = await setup();
+    const { issueId } = await inIssue(s);
+    expect(await code(s.as.student.mutation(api.issues.escalate, { issueId }))).toBe(
+      'WRONG_STATUS',
+    );
+    await s.as.teacher.mutation(api.issues.respond, {
+      issueId,
+      action: 'counter',
+      proposal: 'pay_teacher',
+    });
+    await s.as.student.mutation(api.issues.escalate, { issueId });
+    expect((await s.as.admin.query(api.issues.adminList, {})).map((row) => row.id)).toEqual([
+      issueId,
+    ]);
+  });
+
+  it('puts the lesson back at a new time on a reschedule, keeping the escrow', async () => {
+    const s = await setup();
+    const newStart = START + 3 * 24 * HOUR_MS;
+    const { lessonId, issueId } = await inIssue(s, 'student', {
+      proposal: 'reschedule',
+      partialPct: undefined,
+      rescheduleStartsAt: newStart,
+    });
+    await s.as.teacher.mutation(api.issues.respond, { issueId, action: 'accept' });
+    expect(await s.lesson(lessonId)).toMatchObject({
+      status: 'confirmed',
+      startsAt: newStart,
+      endsAt: newStart + 50 * MINUTE_MS,
+    });
+    expect((await s.lesson(lessonId)).endedAt).toBeUndefined();
+    expect(await s.balanceOf(accountKeys.escrow(lessonId))).toBe(2000);
+    const rows = await s.t.run(async (ctx) => ({
+      attendance: await ctx.db.query('lessonAttendance').collect(),
+      recordings: await ctx.db.query('recordings').collect(),
+    }));
+    expect(rows.attendance).toHaveLength(0);
+    expect(rows.recordings).toHaveLength(0);
+    await s.books();
+  });
+
+  it('refuses a reschedule to a taken slot or when a recording was already uploaded', async () => {
+    const s = await setup();
+    const taken = START + 3 * 24 * HOUR_MS;
+    await s.bookLesson(taken);
+    const first = await inIssue(s, 'student', {
+      proposal: 'reschedule',
+      partialPct: undefined,
+      rescheduleStartsAt: taken,
+    });
+    expect(
+      await code(
+        s.as.teacher.mutation(api.issues.respond, { issueId: first.issueId, action: 'accept' }),
+      ),
+    ).toBe('SLOT_TAKEN');
+    expect((await s.lesson(first.lessonId)).status).toBe('in_issue');
+
+    const second = await s.bookLesson(START + 5 * 24 * HOUR_MS);
+    await s.t.run(async (ctx) => {
+      await ctx.db.patch(second, { status: 'awaiting_confirmation', endedAt: END, verified: true });
+      await ctx.db.insert('recordings', {
+        lessonId: second,
+        teacherId: s.ids.teacher,
+        studentId: s.ids.student,
+        status: 'ready',
+        dueAt: END,
+        late: false,
+      });
+    });
+    const issueId = await s.as.student.mutation(api.issues.open, {
+      lessonId: second,
+      reason: 'other',
+      proposal: 'reschedule',
+      rescheduleStartsAt: START + 8 * 24 * HOUR_MS,
+    });
+    expect(
+      await code(s.as.teacher.mutation(api.issues.respond, { issueId, action: 'accept' })),
+    ).toBe('RECORDING_EXISTS');
+  });
+});

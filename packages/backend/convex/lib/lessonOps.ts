@@ -14,7 +14,12 @@ import { notify } from './notify';
 
 export type LessonEndStatus = Extract<
   LessonStatus,
-  'declined' | 'expired' | 'cancelled_by_student' | 'cancelled_by_teacher' | 'no_show_teacher'
+  | 'declined'
+  | 'expired'
+  | 'cancelled_by_student'
+  | 'cancelled_by_teacher'
+  | 'no_show_teacher'
+  | 'resolved'
 >;
 
 /**
