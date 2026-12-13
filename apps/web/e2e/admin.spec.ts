@@ -54,6 +54,9 @@ test.describe('payouts and the admin pages', () => {
 
   test.afterAll(async () => {
     await convexRun('settings:setOverrides', { values: {} });
+    // Leave no accounts behind: app.spec expects a freshly created admin account without roles.
+    await convexRun('devTools:deleteUser', { clerkId: studentId() });
+    await convexRun('devTools:deleteUser', { clerkId: teacherId() });
   });
 
   test('a teacher requests a payout and the admin pays one and rejects another', async ({
@@ -124,7 +127,7 @@ test.describe('payouts and the admin pages', () => {
     await expect(page.getByTestId('books-status')).toHaveAttribute('data-ok', 'true');
     await noAxeViolations(page);
     await page.getByTestId('ledger-search').fill('Ada Admin');
-    await page.getByRole('button', { name: 'Search' }).click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
     await page.getByTestId('ledger-result').filter({ hasText: 'teacher:' }).click();
     await expect(page.getByTestId('ledger-balance')).toContainText('100');
     await noAxeViolations(page);
@@ -184,7 +187,7 @@ test.describe('payouts and the admin pages', () => {
     await signInAs(page, 'admin', '/admin/users');
     await noAxeViolations(page);
     await page.locator('#user-search').fill('Ela Student');
-    await page.getByRole('button', { name: 'Search' }).click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
     const card = page.getByTestId('admin-user').filter({ hasText: 'Ela Student' });
     await card.getByTestId('suspend-open').click();
     await card.getByLabel('Reason (kept in the audit log)').fill('Testing a suspension');
@@ -197,7 +200,7 @@ test.describe('payouts and the admin pages', () => {
 
     // An admin cannot be suspended: there is no button for the admin's own card.
     await page.locator('#user-search').fill('Ada Admin');
-    await page.getByRole('button', { name: 'Search' }).click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
     const own = page.getByTestId('admin-user').filter({ hasText: 'Ada Admin' });
     await expect(own).toBeVisible();
     await expect(own.getByTestId('suspend-open')).toHaveCount(0);
