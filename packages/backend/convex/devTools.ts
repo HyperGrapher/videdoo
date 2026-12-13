@@ -248,6 +248,19 @@ async function purgeWalletLedger(ctx: MutationCtx, userId: Id<'users'>) {
     for (const row of rows) transactionIds.add(row._id);
     walletKeys.push(accountKeys.package(pkg._id));
   }
+  const payouts = await ctx.db
+    .query('payouts')
+    .withIndex('by_teacher_requestedAt', (q) => q.eq('teacherId', userId))
+    .collect();
+  for (const payout of payouts) {
+    const rows = await ctx.db
+      .query('ledgerTransactions')
+      .withIndex('by_payout', (q) => q.eq('payoutId', payout._id))
+      .collect();
+    for (const row of rows) transactionIds.add(row._id);
+    walletKeys.push(accountKeys.payout(payout._id));
+    await ctx.db.delete(payout._id);
+  }
   for (const lesson of lessons) {
     const signals = await ctx.db
       .query('signals')
@@ -385,7 +398,33 @@ async function purgeWalletLedger(ctx: MutationCtx, userId: Id<'users'>) {
   }
 }
 
-/** Removes commission campaigns with this exact name (the e2e test creates one). */
+/**
+ * Gives a test account credits in its wallet from `platform:promo` (an `admin_adjust` transaction
+ * with a key per call), so the payout and ledger pages can be tried without a whole lesson.
+ */
+export const creditWallet = internalMutation({
+  args: { clerkId: v.string(), cents: v.number(), key: v.string() },
+  handler: async (ctx, { clerkId, cents, key }) => {
+    assertDevTools();
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+      .unique();
+    if (!user) return null;
+    const { transactionId } = await postTransaction(ctx, {
+      type: 'admin_adjust',
+      idempotencyKey: `dev_credit:${user._id}:${key}`,
+      actorId: user._id,
+      reason: 'dev credit',
+      entries: [
+        { accountKey: accountKeys.teacherWallet(user._id), amountCents: cents },
+        { accountKey: accountKeys.platformPromo, amountCents: -cents },
+      ],
+    });
+    return transactionId;
+  },
+});
+
 /**
  * A confirmed lesson between two accounts without a booking or any money, so a studio and a
  * student room can be connected for testing (plan/05 "Screen-share-only mode"). It starts

@@ -199,7 +199,7 @@ function AdjustForm({ accountKey }: { accountKey: string }) {
         try {
           await adjust({
             accountKey,
-            amountCents: Math.round(creditsToCents(values.credits)),
+            amountCents: Math.sign(values.credits) * creditsToCents(Math.abs(values.credits)),
             reason: values.reason,
             requestKey,
           });

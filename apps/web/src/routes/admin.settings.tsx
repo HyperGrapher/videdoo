@@ -61,6 +61,7 @@ function rebuild(template: Json, path: string, texts: Map<string, string>, bad: 
 function AdminSettings() {
   const { t } = useTranslation('common');
   const view = useQuery(api.settings.adminView);
+  const [justSaved, setJustSaved] = useState(false);
   if (view === undefined) {
     return <output className="text-muted-foreground">{t('auth.loading')}</output>;
   }
@@ -70,6 +71,8 @@ function AdminSettings() {
       defaults={view.defaults as unknown as Policy}
       policy={view.policy as unknown as Policy}
       overridden={view.overriddenGroups}
+      justSaved={justSaved}
+      onSavedChange={setJustSaved}
     />
   );
 }
@@ -78,10 +81,15 @@ function SettingsEditor({
   defaults,
   policy,
   overridden,
+  justSaved,
+  onSavedChange,
 }: {
   defaults: Policy;
   policy: Policy;
   overridden: string[];
+  /** Kept by the parent: the editor is mounted again (new key) when a save lands. */
+  justSaved: boolean;
+  onSavedChange: (saved: boolean) => void;
 }) {
   const { t } = useTranslation('common');
   const save = useMutation(api.settings.save);
@@ -95,6 +103,7 @@ function SettingsEditor({
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setMessage(null);
+    onSavedChange(false);
     setProblems([]);
     const bad: string[] = [];
     const values: Record<string, Json> = {};
@@ -110,7 +119,7 @@ function SettingsEditor({
     setBusy(true);
     try {
       await save({ values: values as never });
-      setMessage({ kind: 'ok', text: t('adminSettings.saved') });
+      onSavedChange(true);
     } catch (e) {
       const code = errorCode(e) ?? 'UNKNOWN';
       const list = errorData(e)['problems'];
@@ -185,6 +194,11 @@ function SettingsEditor({
             </Card>
           );
         })}
+        {justSaved && !message ? (
+          <output className="block text-sm" data-testid="settings-message">
+            {t('adminSettings.saved')}
+          </output>
+        ) : null}
         {message ? (
           <p
             className={message.kind === 'error' ? 'text-sm text-destructive' : 'text-sm'}

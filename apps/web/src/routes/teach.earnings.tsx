@@ -30,7 +30,7 @@ function Earnings() {
     <>
       <h1 className="text-2xl font-semibold tracking-tight">{t('earnings.title')}</h1>
       <p className="text-sm text-muted-foreground">{t('earnings.intro')}</p>
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="earnings-summary">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="earnings-summary">
         {(
           [
             ['balance', earnings.balanceCents],
@@ -41,15 +41,15 @@ function Earnings() {
         ).map(([key, cents]) => (
           <Card key={key}>
             <CardContent className="flex flex-col gap-1">
-              <dt className="text-sm text-muted-foreground">{t(`earnings.${key}`)}</dt>
-              <dd className="text-xl font-semibold tabular-nums" data-testid={`earnings-${key}`}>
+              <p className="text-sm text-muted-foreground">{t(`earnings.${key}`)}</p>
+              <p className="text-xl font-semibold tabular-nums" data-testid={`earnings-${key}`}>
                 {money.credits(cents)}
-              </dd>
-              <dd className="text-xs text-muted-foreground">{t(`earnings.${key}Hint`)}</dd>
+              </p>
+              <p className="text-xs text-muted-foreground">{t(`earnings.${key}Hint`)}</p>
             </CardContent>
           </Card>
         ))}
-      </dl>
+      </div>
       <RequestPayout earnings={earnings} />
       <Card>
         <CardHeader>
