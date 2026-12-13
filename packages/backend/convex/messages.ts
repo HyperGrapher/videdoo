@@ -1,6 +1,9 @@
 import { ConvexError, v } from 'convex/values';
 import {
+  DAY_MS,
   MESSAGES_PER_MINUTE,
+  MESSAGES_PER_MINUTE_TOTAL,
+  NEW_CONVERSATIONS_PER_DAY,
   MESSAGE_DIGEST_DELAY_MS,
   MESSAGE_MAX_CHARS,
   REPORT_NOTE_MAX_CHARS,
@@ -131,6 +134,17 @@ export const start = mutation({
       .unique();
     if (existing) return existing._id;
     const now = Date.now();
+    // One account must not open a conversation with every teacher: new conversations with people
+    // the person shares no lesson with are limited per day.
+    if (!asStudent && !asTeacher) {
+      const today = await ctx.db
+        .query('conversations')
+        .withIndex('by_student_createdAt', (q) =>
+          q.eq('studentId', me._id).gte('createdAt', now - DAY_MS),
+        )
+        .take(NEW_CONVERSATIONS_PER_DAY);
+      if (today.length >= NEW_CONVERSATIONS_PER_DAY) throw messageError('TOO_MANY_CONVERSATIONS');
+    }
     return await ctx.db.insert('conversations', {
       studentId,
       teacherId,
@@ -283,6 +297,14 @@ export const send = mutation({
       .filter((q) => q.eq(q.field('senderId'), me._id))
       .take(MESSAGES_PER_MINUTE);
     if (recentOwn.length >= MESSAGES_PER_MINUTE) throw messageError('RATE_LIMIT');
+    // And across all of the sender's conversations.
+    const recentAll = await ctx.db
+      .query('messages')
+      .withIndex('by_sender_createdAt', (q) =>
+        q.eq('senderId', me._id).gte('createdAt', now - 60_000),
+      )
+      .take(MESSAGES_PER_MINUTE_TOTAL);
+    if (recentAll.length >= MESSAGES_PER_MINUTE_TOTAL) throw messageError('RATE_LIMIT');
 
     // Until the pair's first paid lesson, contact details are removed (decision L1).
     let body = raw;

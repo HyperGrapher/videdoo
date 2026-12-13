@@ -856,7 +856,8 @@
       "CONTACT_ONLY": "Mesajınızda yalnızca iletişim bilgisi vardı, bu yüzden gönderilmedi. Lütfen dersleri ve yazışmaları videdoo üzerinde tutun.",
       "RATE_LIMIT": "Çok hızlı mesaj gönderiyorsunuz. Biraz bekleyip tekrar deneyin.",
       "INVALID_MESSAGE": "Mesaj boş ya da çok uzun.",
-      "generic": "Mesaj gönderilemedi. Tekrar deneyin."
+      "generic": "Mesaj gönderilemedi. Tekrar deneyin.",
+      "TOO_MANY_CONVERSATIONS": "Bugün çok fazla yeni konuşma başlattınız. Yarın tekrar deneyin."
     }
   },
   "call": {

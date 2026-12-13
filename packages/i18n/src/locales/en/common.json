@@ -856,7 +856,8 @@
       "CONTACT_ONLY": "Your message only had contact details, so nothing was sent. Please keep lessons and messages on videdoo.",
       "RATE_LIMIT": "You are sending messages too fast. Wait a moment and try again.",
       "INVALID_MESSAGE": "The message is empty or too long.",
-      "generic": "The message could not be sent. Try again."
+      "generic": "The message could not be sent. Try again.",
+      "TOO_MANY_CONVERSATIONS": "You started too many new conversations today. Try again tomorrow."
     }
   },
   "call": {

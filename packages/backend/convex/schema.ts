@@ -342,7 +342,8 @@ export default defineSchema({
   })
     .index('by_student', ['studentId', 'lastMessageAt'])
     .index('by_teacher', ['teacherId', 'lastMessageAt'])
-    .index('by_pair', ['studentId', 'teacherId']),
+    .index('by_pair', ['studentId', 'teacherId'])
+    .index('by_student_createdAt', ['studentId', 'createdAt']),
 
   // The call (plan/02 "Call signaling", plan/05). Signals are deleted after an hour by a cron.
   signals: defineTable({
@@ -379,7 +380,9 @@ export default defineSchema({
     blockedContent: v.boolean(),
     createdAt: v.number(),
     readAt: v.optional(v.number()),
-  }).index('by_conversation_createdAt', ['conversationId', 'createdAt']),
+  })
+    .index('by_conversation_createdAt', ['conversationId', 'createdAt'])
+    .index('by_sender_createdAt', ['senderId', 'createdAt']),
 
   /** `blockerId` does not want messages from `blockedId` (and cannot send to them either). */
   blocks: defineTable({
