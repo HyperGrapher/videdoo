@@ -7,6 +7,7 @@ import { useConvexAuth, useMutation } from 'convex/react';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { createI18n, type Language } from '@videdoo/i18n';
+import { MotionProvider } from '@videdoo/ui/motion';
 import { ThemeProvider, useTheme, type Theme } from '@videdoo/ui/theme';
 import { i18n, isLanguage, readStoredLanguage, storeLanguage } from '~/lib/i18n';
 import { applyLanguage } from '~/lib/language';
@@ -107,7 +108,9 @@ export function Providers({
   );
   return (
     <I18nextProvider i18n={instance}>
-      <ClerkWithLanguage>{children}</ClerkWithLanguage>
+      <MotionProvider>
+        <ClerkWithLanguage>{children}</ClerkWithLanguage>
+      </MotionProvider>
     </I18nextProvider>
   );
 }

@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
 import { createI18n } from '@videdoo/i18n';
+import { MotionProvider } from '@videdoo/ui/motion';
 import { App } from './App';
 import { CrashBoundary } from './lib/error-boundary';
 import { initErrorTracking } from './lib/error-tracking';
@@ -19,9 +20,11 @@ if (!root) throw new Error('Missing #root');
 createRoot(root).render(
   <StrictMode>
     <I18nextProvider i18n={createI18n(systemLanguage())}>
-      <CrashBoundary>
-        <App />
-      </CrashBoundary>
+      <MotionProvider>
+        <CrashBoundary>
+          <App />
+        </CrashBoundary>
+      </MotionProvider>
     </I18nextProvider>
   </StrictMode>,
 );
