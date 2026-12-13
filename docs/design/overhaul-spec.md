@@ -1,8 +1,8 @@
 # Design and layout overhaul
 
-Status: proposal, December 13, 2026. Written from the mockups in [`mockups/`](../../mockups/index.html), the plan in [`docs/plan/08-web-app.md`](../plan/08-web-app.md), decisions U1/U2 and the code on `dev` at `fff1e23`. The phase prompts that implement it are in [`prompts/`](prompts/).
+Status: proposal, December 13, 2026 (colours updated the same day: blue-700 brand on the shadcn gray scale). Written from the mockups in [`mockups/`](../../mockups/index.html), the plan in [`docs/plan/08-web-app.md`](../plan/08-web-app.md), decisions U1/U2 and the code on `dev` at `fff1e23`. The phase prompts that implement it are in [`prompts/`](prompts/).
 
-Goal: a premium SaaS web app with a Facebook-app feel (top bar with icon tabs, grey canvas, white rounded cards, avatars everywhere, quick inline actions), our own brand, clear separation between learning and teaching, and small, quiet motion everywhere.
+Goal: a premium SaaS web app with a Facebook-app feel (top bar with icon tabs, gray canvas, white rounded cards, avatars everywhere, quick inline actions), our own brand, clear separation between learning and teaching, and small, quiet motion everywhere.
 
 Contents
 
@@ -32,7 +32,7 @@ Contents
 | `/app` and `/teach` already have separate shells (`AppFrame area="student"` and `area="teacher"`) but nothing ties them together, and Settings for teachers opens `/app/settings` in the student shell | A **mode switcher** ("Switch to teaching" / "Switch to learning") in the top bar and account menu; each mode has its own tabs, home and right-side pill; Settings, Messages and Notifications open inside the current mode | Prevents the "which hat am I wearing" confusion; same pattern as Airbnb hosting and Facebook profile switching |
 | Student home: four plain cards (balance, packages, notifications, a dev health check) | Mockup home: next-lesson hero with countdown and Join, "Needs your attention", upcoming lessons, right rail (wallet, packages, my teachers, learning profile, calendar feed) | The mockup is the agreed content |
 | Teacher home: one placeholder card | Mockup dashboard: upload banner, four KPI tiles, booking requests with countdowns, today's timeline, recordings, earnings | Same |
-| Neutral shadcn theme, white page, no motion beyond Base UI defaults | Grey canvas with white cards, a tuned token set (status colours, elevation, motion), and one motion library | "Premium" comes mostly from spacing, elevation, hierarchy and motion consistency |
+| Neutral shadcn theme with an indigo brand, white page, no motion beyond Base UI defaults | Blue-700 brand on the shadcn gray scale, gray canvas with white cards, a tuned token set (status colours, elevation, motion), and one motion library | "Premium" comes mostly from spacing, elevation, hierarchy and motion consistency |
 
 Decision U2 (left nav) is **replaced** by this document's shell. Phase 1 updates `docs/decisions.md` (new decision U3) and `docs/plan/08-web-app.md#look-and-layout` in the same commit series, as `CLAUDE.md` requires.
 
@@ -62,27 +62,48 @@ All tokens live in `packages/ui/src/styles/globals.css` as CSS variables, expose
 
 ### 3.1 Colour
 
-Keep shadcn's neutral scale and the indigo `--brand`. Add a **canvas** (page background), status colours with soft variants, and a few semantic extras. Values are OKLCH; the hex in brackets is for orientation only.
+The brand colour is **Tailwind/shadcn `blue-700`** and every surface and text colour comes from the **shadcn `gray` base** (Tailwind's `gray` scale, slightly cool, replacing today's `neutral`). Status colours get soft variants, and a few semantic extras are added. Values are OKLCH (the exact Tailwind v4 values); the Tailwind name and hex in brackets are for orientation only.
+
+**Surfaces and text (gray base):**
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `--background` | `oklch(0.972 0.003 264)` (#f2f3f6) | `oklch(0.145 0 0)` | Page canvas behind cards (was white) |
-| `--card` | `oklch(1 0 0)` | `oklch(0.205 0 0)` | Cards, top bar, menus |
-| `--popover` | `oklch(1 0 0)` | `oklch(0.235 0 0)` | Menus and popovers sit one step above cards in dark |
-| `--muted` | `oklch(0.955 0.003 264)` | `oklch(0.269 0 0)` | Hover fills, input backgrounds, icon buttons |
-| `--border` | `oklch(0.915 0.004 264)` | `oklch(1 0 0 / 9%)` | Hairlines |
-| `--brand` | `oklch(0.511 0.262 276.966)` (#4f46e5) | `oklch(0.585 0.233 277)` (lighter, for contrast on dark) | Primary actions, active tab, links |
-| `--brand-hover` | `oklch(0.457 0.24 277)` | `oklch(0.64 0.21 277)` | Hover of brand buttons |
-| `--brand-soft` / `--brand-soft-foreground` | unchanged | unchanged | Active tab pill, selected chips |
+| `--background` | `oklch(0.967 0.003 264.542)` (gray-100, #f3f4f6) | `oklch(0.13 0.028 261.692)` (gray-950, #030712) | Page canvas behind cards (was white) |
+| `--foreground` | `oklch(0.13 0.028 261.692)` (gray-950) | `oklch(0.985 0.002 247.839)` (gray-50) | Main text |
+| `--card` / `--card-foreground` | `oklch(1 0 0)` (white) / gray-950 | `oklch(0.21 0.034 264.665)` (gray-900, #111827) / gray-50 | Cards, top bar, bottom tab bar |
+| `--popover` / `--popover-foreground` | white / gray-950 | `oklch(0.278 0.033 256.848)` (gray-800, #1f2937) / gray-50 | Menus and popovers sit one step above cards in dark |
+| `--muted`, `--secondary`, `--accent` | `oklch(0.967 0.003 264.542)` (gray-100) | `oklch(0.278 0.033 256.848)` (gray-800) | Hover fills, input backgrounds, icon buttons, secondary buttons (used inside cards, since gray-100 is also the canvas) |
+| `--muted-foreground` | `oklch(0.446 0.03 256.802)` (gray-600, #4b5563) | `oklch(0.707 0.022 261.325)` (gray-400, #9ca3af) | Secondary text. Gray-600 rather than shadcn's gray-500 because gray-500 on the gray-100 canvas is 4.4:1, under AA |
+| `--border` / `--input` | `oklch(0.928 0.006 264.531)` (gray-200, #e5e7eb) | `oklch(1 0 0 / 10%)` / `oklch(1 0 0 / 15%)` | Hairlines and input borders |
+| `--primary` / `--primary-foreground` | `oklch(0.21 0.034 264.665)` (gray-900) / gray-50 | `oklch(0.928 0.006 264.531)` (gray-200) / gray-900 | shadcn's default (dark) button; brand buttons use `--brand` |
+| `--ring` | `oklch(0.707 0.022 261.325)` (gray-400) | `oklch(0.551 0.027 264.364)` (gray-500) | Focus ring |
+
+**Brand (blue-700):**
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--brand` / `--brand-foreground` | `oklch(0.488 0.243 264.376)` (blue-700, #1d4ed8) / white | same blue-700 / white | Brand fills: primary buttons, my chat bubbles, count badges, the logo mark. White on blue-700 is 6.7:1 |
+| `--brand-hover` | `oklch(0.424 0.199 265.638)` (blue-800, #1e40af) | `oklch(0.546 0.245 262.881)` (blue-600, #2563eb) | Hover of brand buttons (darker on light, lighter on dark) |
+| `--brand-emphasis` (new) | blue-700 | `oklch(0.707 0.165 254.624)` (blue-400, #60a5fa) | Brand as **text or line on a surface**: active tab icon and label, the moving tab indicator, links, the "new" dot. Blue-700 on gray-900 is only 2.3:1, so dark uses blue-400 (6.8:1) |
+| `--brand-soft` / `--brand-soft-foreground` | `oklch(0.97 0.014 254.604)` (blue-50, #eff6ff) / `oklch(0.424 0.199 265.638)` (blue-800) | `oklch(0.282 0.091 267.935)` (blue-950, #172554) / `oklch(0.809 0.105 251.813)` (blue-300, #93c5fd) | Teach chip, active tab pill on phones, selected chips and rows, hero gradient start |
+| `--teach` | same as `--brand` (decision D1) | same | Accent in teacher mode: no second hue, teacher mode is marked by the "Teach" chip |
+
+**Status and extras:**
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
 | `--success` / `--success-soft` / `--success-soft-foreground` | `oklch(0.627 0.17 149)` / `oklch(0.962 0.044 157)` / `oklch(0.393 0.095 152)` | `oklch(0.696 0.17 162)` / `oklch(0.262 0.051 160)` / `oklch(0.845 0.143 164)` | Confirmed, uploaded, paid |
 | `--warning` / `--warning-soft` / `--warning-soft-foreground` | `oklch(0.666 0.179 58)` / `oklch(0.962 0.059 95)` / `oklch(0.414 0.112 46)` | `oklch(0.769 0.188 70)` / `oklch(0.279 0.077 46)` / `oklch(0.879 0.169 91)` | Waiting, expiring, held |
-| `--info-soft` / `--info-soft-foreground` | `oklch(0.951 0.026 236)` / `oklch(0.391 0.09 240)` | `oklch(0.293 0.066 243)` / `oklch(0.828 0.111 230)` | Neutral notices ("credits are simulated") |
+| `--info-soft` / `--info-soft-foreground` | `oklch(0.977 0.013 236.62)` (sky-50) / `oklch(0.443 0.11 240.79)` (sky-800) | `oklch(0.293 0.066 243.157)` (sky-950) / `oklch(0.828 0.111 230.318)` (sky-300) | Neutral notices ("credits are simulated"). Sky, not blue, so a notice doesn't look like a selected brand item |
 | `--destructive-soft` / `--destructive-soft-foreground` | `oklch(0.936 0.032 17)` / `oklch(0.444 0.177 26)` | `oklch(0.258 0.092 26)` / `oklch(0.808 0.114 19)` | Declined, failed, missed |
-| `--live` | `oklch(0.637 0.237 25)` | same | REC dot, "live now" |
-| `--student-ink` | `oklch(0.546 0.245 262)` | `oklch(0.623 0.214 259)` | Student pen (decision S1) |
-| `--teach` | same as `--brand` (see decision D1) | same | Accent in teacher mode |
+| `--live` | `oklch(0.637 0.237 25)` (red-500) | same | REC dot, "live now" |
+| `--student-ink` | `oklch(0.546 0.245 262.881)` (blue-600) | `oklch(0.623 0.214 259.815)` (blue-500) | Student pen (decision S1, "Your ink is blue"). Only drawn on the board in the lesson room, so being close to the brand blue doesn't matter |
 
-Every text/background pair must reach 4.5:1 (3:1 for large text and UI parts) in both themes; the existing axe tests check this.
+The mockups and today's `globals.css` still use the old indigo brand and the neutral scale; this table replaces both.
+
+The `--sidebar-*` and `--chart-*` tokens move to the gray scale too (the sidebar ones can go once nothing uses them). Set `"baseColor": "gray"` in `packages/ui/components.json` so new shadcn components come in with gray.
+
+Every text/background pair must reach 4.5:1 (3:1 for large text and UI parts) in both themes; the existing axe tests check this. Rule of thumb: brand as a **fill** uses `--brand`, brand as **text, icon or line** uses `--brand-emphasis`.
 
 Status → tone map (one place, `packages/ui/src/lib/status-tone.ts`): `requested` → warning, `confirmed` → brand, `live` → live, `completed`/`confirmed by student` → success, `cancelled`/`declined`/`expired` → neutral muted, `issue`/`no-show` → destructive. Used by `StatusBadge` everywhere so a status has one colour app-wide.
 
@@ -161,14 +182,14 @@ The motion presets live in `packages/ui/src/motion/` (`transitions.ts`, `variant
 | --- | --- | --- |
 | Press | All buttons, tabs, chips | `scale(0.97)` for `--duration-instant` on pointer down; no scale on keyboard activation |
 | Hover lift | Clickable cards (teacher cards, my teachers, lesson rows) | `translateY(-1px)`, shadow `xs → md`, border slightly darker, 150 ms |
-| Active tab indicator | Top bar tabs, segmented controls, settings sub-nav | 3 px brand bar under the active tab moves with `layoutId` and spring `snappy` |
+| Active tab indicator | Top bar tabs, segmented controls, settings sub-nav | 3 px `--brand-emphasis` bar under the active tab moves with `layoutId` and spring `snappy` |
 | Count badge | Messages, notifications, requests tab | Pops in (`scale 0.6 → 1`, spring) when the count goes from 0 to more; number changes cross-fade |
 | Number roll | Wallet balance, earnings, booking total, KPIs | Digits slide up/down on change (`AnimatedNumber`, 320 ms); instant under reduced motion |
 | Card enter | Dashboard cards, lists | Fade + 6 px rise, 220 ms, stagger 30 ms for at most the first 8 items; only on first load, never on refetch |
 | Presence collapse | Accept / decline a request, dismiss an attention item, remove a vocabulary row | Height and opacity to 0 with `AnimatePresence`, then a toast with Undo where the action allows it |
 | Countdown | Next lesson hero, request expiry, notes edit window | Ring or chip that changes tone (neutral → warning under 1 h → destructive under 10 min); digits use tabular numbers |
 | Live dot | REC, "live now", presence ("Anna is here") | Soft pulse 1.6 s; static under reduced motion |
-| Skeleton shimmer | Loading cards | Gradient sweep 1.4 s; static grey under reduced motion; skeleton shows only after 150 ms so fast loads don't flash |
+| Skeleton shimmer | Loading cards | Gradient sweep 1.4 s; static gray under reduced motion; skeleton shows only after 150 ms so fast loads don't flash |
 | Success | Booking sent, payout requested, lesson confirmed | Check mark path draws in 400 ms inside a soft success circle, plus a toast |
 | Menus and popovers | Account menu, More menu, overflow menus | Scale 0.96 → 1 and fade from the trigger's origin, 180 ms; exit 120 ms |
 | Sheet | Mobile menu, filter sheet, booking on phones | Slides from its edge, 320 ms, with backdrop fade |
@@ -222,7 +243,7 @@ Height 60 px, `bg-card`, bottom border, fixed, shadow after scroll. Three zones:
 | Zone | Content |
 | --- | --- |
 | Left (≈ 280 px) | Logo (links to the mode's home). In teacher mode a **"Teach" chip** (brand-soft) sits after the logo; in admin mode an **"Admin" chip** |
-| Centre | **Primary tabs**: icon + label at ≥ 1280 px, icon only with a tooltip at 768–1279 px. Each tab is ~96 px wide (icon-only ~64 px) and 60 px tall; hover fills a rounded `bg-muted` pill inside the tab; the active tab has brand-coloured icon and label and the moving 3 px indicator at the bottom. A tab may carry a count badge. The last item is **More** (grid icon) when the mode has more destinations |
+| Centre | **Primary tabs**: icon + label at ≥ 1280 px, icon only with a tooltip at 768–1279 px. Each tab is ~96 px wide (icon-only ~64 px) and 60 px tall; hover fills a rounded `bg-muted` pill inside the tab; the active tab has its icon and label in `--brand-emphasis` and the moving 3 px indicator at the bottom. A tab may carry a count badge. The last item is **More** (grid icon) when the mode has more destinations |
 | Right | Mode pill (see §7), balance pill (wallet in student mode, available earnings in teacher mode; hidden below 1024 px, then it's in the menu), Messages icon button with unread badge, Notifications bell, account avatar menu |
 
 Primary tabs per mode:
@@ -252,7 +273,7 @@ Opened from the avatar (40 px, photo or initials). Width 320 px, `rounded-xl`, `
 ### 6.3 Phones (< 768 px)
 
 - Top bar 56 px: logo (+ mode chip), then bell and avatar at the right. No centre tabs, no messages icon (it's a tab).
-- **Bottom tab bar** (already exists; keep it): five items, 64 px tall plus the safe-area inset, icon + short label, active item in brand colour with a small pill behind the icon.
+- **Bottom tab bar** (already exists; keep it): five items, 64 px tall plus the safe-area inset, icon + short label, active item in `--brand-emphasis` with a small `--brand-soft` pill behind the icon.
   - Student: Home, Find, Lessons, Messages, Menu.
   - Teacher: Dashboard, Requests, Lessons, Messages, Menu.
   - Admin: Overview, Applications, Issues, Users, Menu.
@@ -538,8 +559,8 @@ Defaults are used in the prompts unless you change them.
 
 | # | Question | Default (recommended) |
 | --- | --- | --- |
-| D1 | Should teacher mode use a different accent colour? | No. Same indigo brand everywhere; teacher mode is marked by the "Teach" chip next to the logo, its own tabs and the earnings pill. A second hue makes the brand weaker and doubles the contrast work |
-| D2 | Grey page canvas with white cards (Facebook-like) or white page? | Grey canvas in the light theme (§3.1). It's what makes cards read as cards |
+| D1 | Should teacher mode use a different accent colour? | No. Same blue-700 brand everywhere; teacher mode is marked by the "Teach" chip next to the logo, its own tabs and the earnings pill. A second hue makes the brand weaker and doubles the contrast work |
+| D2 | Gray page canvas with white cards (Facebook-like) or white page? | Settled (Dec 13): gray-100 canvas with white cards in light, gray-950 canvas with gray-900 cards in dark (§3.1) |
 | D3 | Remember the last mode per device or on the account? | Per device (`localStorage`), no schema change. Moving it to the user record later is one field |
 | D4 | Booking on its own page `/app/book/:teacherId` (mockup and plan) or keep the panel on the profile? | Own page. The profile's rail buttons link to it with the length, kind and slot preselected |
 | D5 | Admin layout | Same top bar with tabs + More, no sidebar, so there is one shell |

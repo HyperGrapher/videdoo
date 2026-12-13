@@ -5,7 +5,7 @@ Read CLAUDE.md, docs/progress/README.md, docs/progress/D1.md to D9.md and docs/d
 
 This phase changes no layouts. It makes the whole app consistent.
 
-1. Token audit: search apps/web, packages/ui and packages/call for hard-coded colours, shadows, radii, font sizes and durations; replace them with the tokens. List anything left on purpose in D10.md.
+1. Token audit: search apps/web, packages/ui and packages/call for hard-coded colours, shadows, radii, font sizes and durations; replace them with the tokens. Check that nothing still uses the old indigo or the neutral scale, and that brand-coloured text, icons and lines use `--brand-emphasis` rather than `--brand`. List anything left on purpose in D10.md.
 2. Motion audit against spec §4.3: every pattern used where the spec says, nothing longer than 400 ms (except skeleton and live dot), no animation on refetch, everything still correct with prefers-reduced-motion (check with Playwright's reducedMotion option).
 3. Dark theme pass on every page: contrast of soft status colours, card edges, popovers, video and image placeholders.
 4. Phone pass at 375 × 812 and 390 × 844: tab bar, Menu sheet, sticky action bars, sheets, two-pane pages, no horizontal scroll, 24 px targets.
