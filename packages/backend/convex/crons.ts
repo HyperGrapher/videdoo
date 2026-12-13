@@ -11,6 +11,8 @@ crons.interval('delete unattached uploads', { hours: 24 }, internal.uploads.clea
 crons.interval('close finished rooms', { minutes: 5 }, internal.lessons.closeDueRooms);
 // Recordings past their deadline become missed; teachers get the 12 h and 2 h reminders.
 crons.interval('recording deadlines', { minutes: 10 }, internal.recordings.processDeadlines);
+// Recordings are deleted 7 days after upload, and a student's delete once the issue window is over.
+crons.interval('delete expired recordings', { hours: 1 }, internal.recordings.sweepRecordings);
 crons.interval('clean call signals', { minutes: 10 }, internal.signals.cleanup);
 
 export default crons;

@@ -69,3 +69,23 @@ export async function onTimeUploadRate(
   }
   return { onTime, settled, rate: settled === 0 ? null : onTime / settled };
 }
+
+/** The lesson statuses during which a student's delete request waits: the issue window is open (A3). */
+export const ISSUE_WINDOW_STATUSES = ['awaiting_confirmation', 'in_issue'] as const;
+
+export type RecordingView =
+  'none' | 'pending' | 'uploading' | 'ready' | 'missed' | 'expired' | 'deleted';
+
+/**
+ * What the lesson page says about the recording. A recording the student asked to delete is
+ * "deleted" for both at once, and a ready one past its 7 days is "expired" before the hourly job
+ * has removed the file.
+ */
+export function viewOf(row: Doc<'recordings'> | null, now: number): RecordingView {
+  if (!row) return 'none';
+  if (row.deleteRequestedAt !== undefined && row.status === 'ready') return 'deleted';
+  if (row.status === 'deleted') return row.deletedBy === 'student' ? 'deleted' : 'expired';
+  if (row.status === 'ready' && row.expiresAt !== undefined && row.expiresAt <= now)
+    return 'expired';
+  return row.status;
+}

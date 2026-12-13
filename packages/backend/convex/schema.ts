@@ -504,10 +504,20 @@ export default defineSchema({
     remindedAt2: v.optional(v.number()),
     /** When the deadline passed without a ready recording. */
     missedAt: v.optional(v.number()),
+    /**
+     * The student asked to delete the recording (M12). It disappears for both at once; the R2
+     * object goes once the issue window has closed and no issue is open (decision A3).
+     */
+    deleteRequestedAt: v.optional(v.number()),
+    /** Who or what removed the file: the student, or the 7-day retention. */
+    deletedBy: v.optional(v.union(v.literal('student'), v.literal('expiry'))),
+    deletedAt: v.optional(v.number()),
   })
     .index('by_lesson', ['lessonId'])
     .index('by_status_dueAt', ['status', 'dueAt'])
-    .index('by_teacher_status', ['teacherId', 'status']),
+    .index('by_teacher_status', ['teacherId', 'status'])
+    .index('by_status_expiresAt', ['status', 'expiresAt'])
+    .index('by_status_deleteRequestedAt', ['status', 'deleteRequestedAt']),
   auditLog: defineTable({
     actorId: v.id('users'),
     action: v.string(),

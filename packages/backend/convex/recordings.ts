@@ -1,9 +1,10 @@
 import { ConvexError, v } from 'convex/values';
-import { HOUR_MS } from '@videdoo/shared';
+import { HOUR_MS, mediaLinkExpiry, mediaUrl } from '@videdoo/shared';
 import { internal } from './_generated/api';
-import type { Doc } from './_generated/dataModel';
+import type { Doc, Id } from './_generated/dataModel';
 import {
   action,
+  internalAction,
   internalMutation,
   internalQuery,
   mutation,
@@ -14,7 +15,7 @@ import { requireRole, requireUser } from './lib/auth';
 import { loadParticipant, windowOf } from './lib/callOps';
 import { settleHoldback } from './lib/holdback';
 import { lessonError, notify } from './lib/lessonOps';
-import { r2Config } from './lib/r2';
+import { presign, r2Config } from './lib/r2';
 import {
   abortMultipartUpload,
   completeMultipartUpload,
@@ -26,11 +27,13 @@ import {
   MAX_PARTS,
 } from './lib/r2Multipart';
 import {
+  ISSUE_WINDOW_STATUSES,
   REMINDER_HOURS,
   RETENTION_DAYS,
   ensureRecording,
   onTimeUploadRate,
   recordingOf,
+  viewOf,
 } from './lib/recordingOps';
 
 /** A studio clock further off than this from the server's is not trusted for `startedAt`. */
@@ -456,4 +459,193 @@ export const myPending = query({
 export const onTimeStats = internalQuery({
   args: { teacherId: v.id('users') },
   handler: async (ctx, { teacherId }) => await onTimeUploadRate(ctx, teacherId),
+});
+
+const DOWNLOAD_NAME = 'videdoo-lesson.mp4';
+const LINK_SECONDS = 2 * 60 * 60;
+const LINK_BUCKET_SECONDS = 10 * 60;
+
+/**
+ * A short-lived link to a ready recording, or null. The media Worker's signed link when
+ * `R2_PUBLIC_MEDIA_BASE` and `MEDIA_TOKEN_SECRET` are set (plan/07); otherwise a presigned R2 read
+ * URL, which works without the Worker but exposes the R2 account's address. Links made within the
+ * same ten minutes are identical, so the query result is stable and the browser can cache.
+ */
+async function playbackLinks(
+  key: string,
+  now: number,
+): Promise<{ url: string; downloadUrl: string; expiresAt: number; via: 'worker' | 'r2' } | null> {
+  const base = process.env.R2_PUBLIC_MEDIA_BASE;
+  const secret = process.env.MEDIA_TOKEN_SECRET;
+  if (base && secret) {
+    const expiresAt = mediaLinkExpiry(now);
+    const url = await mediaUrl(base, secret, key, expiresAt);
+    return { url, downloadUrl: `${url}&download=1`, expiresAt, via: 'worker' };
+  }
+  const config = r2Config();
+  if (!config) return null;
+  const options = {
+    method: 'GET' as const,
+    expiresSeconds: LINK_SECONDS,
+    bucketSeconds: LINK_BUCKET_SECONDS,
+    now,
+  };
+  return {
+    url: await presign(config, key, options),
+    downloadUrl: await presign(config, key, {
+      ...options,
+      query: { 'response-content-disposition': `attachment; filename="${DOWNLOAD_NAME}"` },
+    }),
+    expiresAt:
+      Math.floor(now / (LINK_BUCKET_SECONDS * 1000)) * LINK_BUCKET_SECONDS * 1000 +
+      LINK_SECONDS * 1000,
+    via: 'r2',
+  };
+}
+
+/**
+ * The recording of a lesson for its two people: the status line, and the links while it is ready.
+ * `playback` is false when this deployment has neither the media Worker nor R2 set up, so the page
+ * can say so instead of showing a player that cannot work.
+ */
+export const view = query({
+  args: { lessonId: v.id('lessons') },
+  handler: async (ctx, { lessonId }) => {
+    const user = await requireUser(ctx);
+    const { lesson, side } = await loadParticipant(ctx, lessonId, user);
+    const row = await recordingOf(ctx, lessonId);
+    const now = Date.now();
+    const state = viewOf(row, now);
+    const links =
+      row && state === 'ready' && row.r2Key ? await playbackLinks(row.r2Key, now) : null;
+    return {
+      side,
+      state,
+      /** Share of the file that has arrived, for "Uploading (62%)". */
+      percent:
+        row && state === 'uploading' && row.bytesTotal
+          ? Math.min(99, Math.floor(((row.bytesUploaded ?? 0) / row.bytesTotal) * 100))
+          : null,
+      /** When a ready recording is deleted (UTC ms). */
+      expiresAt: state === 'ready' ? (row?.expiresAt ?? null) : null,
+      /** Wall-clock time of the first recorded frame; chat times are counted from it (G5). */
+      startedAt: row?.startedAt ?? null,
+      durationSec: row?.durationSec ?? null,
+      late: row?.late ?? false,
+      url: links?.url ?? null,
+      downloadUrl: links?.downloadUrl ?? null,
+      linkExpiresAt: links?.expiresAt ?? null,
+      /** True when the student may still delete it (ready, not asked yet). */
+      canDelete: side === 'student' && state === 'ready',
+      /** Only a recording that is ready and has a place to be read from can be played. */
+      playback: state !== 'ready' ? true : links !== null,
+      lessonEnded: lesson.endedAt !== undefined,
+    };
+  },
+});
+
+/**
+ * The student deletes the recording. It disappears for both at once; the file stays in R2 until
+ * the lesson's issue window has closed and no issue is open (decision A3), then `sweepRecordings`
+ * removes it. Asking twice is fine.
+ */
+export const requestDelete = mutation({
+  args: { lessonId: v.id('lessons') },
+  handler: async (ctx, { lessonId }) => {
+    const user = await requireRole(ctx, 'student');
+    const { side } = await loadParticipant(ctx, lessonId, user);
+    if (side !== 'student') throw lessonError('FORBIDDEN');
+    const row = await recordingOf(ctx, lessonId);
+    if (!row) throw lessonError('NOT_FOUND');
+    if (row.deleteRequestedAt !== undefined) return { deleted: false as const };
+    if (row.status !== 'ready') throw lessonError('WRONG_STATUS');
+    await ctx.db.patch(row._id, { deleteRequestedAt: Date.now() });
+    // Nothing else waits on it: an issue-free lesson has its file removed by the next hourly run.
+    return { deleted: true as const };
+  },
+});
+
+const SWEEP_BATCH = 50;
+
+/** The files that should go now: expired ones, and the student's requests whose issue window closed. */
+export const listDeletable = internalQuery({
+  args: { now: v.number() },
+  handler: async (ctx, { now }) => {
+    const out: { id: Id<'recordings'>; key: string; by: 'student' | 'expiry' }[] = [];
+    const expired = await ctx.db
+      .query('recordings')
+      .withIndex('by_status_expiresAt', (q) => q.eq('status', 'ready').lte('expiresAt', now))
+      .take(SWEEP_BATCH);
+    for (const row of expired) {
+      const lesson = await ctx.db.get(row.lessonId);
+      // An open issue keeps the evidence; the bucket's own 8-day rule is the last resort.
+      if (lesson?.status === 'in_issue') continue;
+      if (!row.r2Key) continue;
+      out.push({
+        id: row._id,
+        key: row.r2Key,
+        by: row.deleteRequestedAt === undefined ? 'expiry' : 'student',
+      });
+    }
+    const asked = await ctx.db
+      .query('recordings')
+      .withIndex('by_status_deleteRequestedAt', (q) =>
+        q.eq('status', 'ready').gt('deleteRequestedAt', 0),
+      )
+      .take(SWEEP_BATCH);
+    for (const row of asked) {
+      if (out.some((entry) => entry.id === row._id) || !row.r2Key) continue;
+      const lesson = await ctx.db.get(row.lessonId);
+      if (!lesson || (ISSUE_WINDOW_STATUSES as readonly string[]).includes(lesson.status)) continue;
+      out.push({ id: row._id, key: row.r2Key, by: 'student' });
+    }
+    return out;
+  },
+});
+
+export const markDeleted = internalMutation({
+  args: { id: v.id('recordings'), by: v.union(v.literal('student'), v.literal('expiry')) },
+  handler: async (ctx, { id, by }) => {
+    const row = await ctx.db.get(id);
+    if (!row || row.status === 'deleted') return;
+    await ctx.db.patch(id, {
+      status: 'deleted',
+      deletedBy: by,
+      deletedAt: Date.now(),
+      r2Key: undefined,
+      uploadId: undefined,
+    });
+  },
+});
+
+/**
+ * Hourly: removes the R2 object of every recording that has expired (7 days after upload) or that
+ * the student deleted once its issue window closed, then marks the row `deleted`. A row stays when
+ * R2 refuses, so the next run tries again.
+ */
+export const sweepRecordings = internalAction({
+  args: {},
+  handler: async (ctx): Promise<{ deleted: number; failed: number }> => {
+    const config = r2Config();
+    if (!config) return { deleted: 0, failed: 0 };
+    const due = await ctx.runQuery(internal.recordings.listDeletable, { now: Date.now() });
+    let deleted = 0;
+    let failed = 0;
+    for (const { id, key, by } of due) {
+      try {
+        const url = await presign(config, key, { method: 'DELETE', expiresSeconds: 60 });
+        const response = await fetch(url, { method: 'DELETE' });
+        // R2 answers 204 for an existing object and for one that is already gone.
+        if (response.ok || response.status === 404) {
+          await ctx.runMutation(internal.recordings.markDeleted, { id, by });
+          deleted += 1;
+        } else {
+          failed += 1;
+        }
+      } catch {
+        failed += 1;
+      }
+    }
+    return { deleted, failed };
+  },
 });
