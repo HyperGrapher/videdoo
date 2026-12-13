@@ -11,7 +11,8 @@ function walk(value: unknown, path: string, visit: (path: string, number: number
   if (typeof value === 'number') visit(path, value);
   else if (Array.isArray(value)) value.forEach((item, i) => walk(item, `${path}[${i}]`, visit));
   else if (value && typeof value === 'object') {
-    for (const [key, item] of Object.entries(value)) walk(item, path ? `${path}.${key}` : key, visit);
+    for (const [key, item] of Object.entries(value))
+      walk(item, path ? `${path}.${key}` : key, visit);
   }
 }
 

@@ -31,6 +31,7 @@ import trayIcon from '../../resources/tray.png?asset';
 import { AuthService } from './auth';
 import { readConfig } from './config';
 import { buildCsp } from './csp';
+import { initErrorTracking } from './error-tracking';
 import { DESKTOP_PROTOCOL, findDeepLinkArg, parseDeepLink } from './deep-link';
 import { registerIpc } from './ipc';
 import { RecordingFiles } from './recordings';
@@ -57,6 +58,14 @@ import {
 const config = readConfig({
   VITE_CONVEX_URL: import.meta.env.VITE_CONVEX_URL,
   VITE_WEB_URL: import.meta.env.VITE_WEB_URL,
+});
+// Before anything else runs, so an error while starting up is reported too (off without a DSN).
+initErrorTracking({
+  dsn: import.meta.env.VITE_SENTRY_DSN,
+  environment:
+    import.meta.env.VITE_APP_ENV ??
+    (process.env['ELECTRON_RENDERER_URL'] ? 'development' : 'production'),
+  release: app.getVersion(),
 });
 const devServerUrl = process.env['ELECTRON_RENDERER_URL'];
 const rendererFile = join(__dirname, '../renderer/index.html');
@@ -433,7 +442,13 @@ if (!app.requestSingleInstanceLock()) {
         callback({
           responseHeaders: {
             ...details.responseHeaders,
-            'Content-Security-Policy': [buildCsp({ dev: true, convexUrl: config.convexUrl })],
+            'Content-Security-Policy': [
+              buildCsp({
+                dev: true,
+                convexUrl: config.convexUrl,
+                sentryDsn: import.meta.env.VITE_SENTRY_DSN,
+              }),
+            ],
           },
         });
       });

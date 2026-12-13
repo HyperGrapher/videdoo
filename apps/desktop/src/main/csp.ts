@@ -2,6 +2,8 @@ export interface CspOptions {
   dev: boolean;
   /** The Convex deployment (https://x.convex.cloud): the studio talks to it over https and wss. A local backend (loopback http) is allowed too. */
   convexUrl?: string;
+  /** The Sentry DSN, if error tracking is on: the renderer sends its reports to that host. */
+  sentryDsn?: string;
 }
 
 /** R2 presigned links for lesson files (decks, photos, recordings later). */
@@ -28,14 +30,25 @@ function convexOrigins(url: string | undefined): string[] {
   return [];
 }
 
+/** The https origin an error report goes to, from a DSN like https://key@o1.ingest.sentry.io/42. */
+export function sentryOrigin(dsn: string | undefined): string[] {
+  if (!dsn) return [];
+  try {
+    const parsed = new URL(dsn);
+    return parsed.protocol === 'https:' ? [parsed.origin] : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Content-Security-Policy for the renderer.
  * Production: scripts only from the app itself, no plugins, no frames; connections only to the
  * Convex deployment and R2 links. Dev: Vite's HMR needs an inline preamble, websockets and the
  * dev server origin.
  */
-export function buildCsp({ dev, convexUrl }: CspOptions): string {
-  const remote = convexOrigins(convexUrl);
+export function buildCsp({ dev, convexUrl, sentryDsn }: CspOptions): string {
+  const remote = [...convexOrigins(convexUrl), ...sentryOrigin(sentryDsn)];
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     'script-src': dev ? ["'self'", "'unsafe-inline'"] : ["'self'"],

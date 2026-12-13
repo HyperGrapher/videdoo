@@ -1,0 +1,17 @@
+# The release build: the same installer as electron-builder.yml, signed with a code-signing
+# certificate. Run it on Windows with the certificate in the environment (plan/06, "Code signing"):
+#
+#   WIN_CSC_LINK          path or https URL of the .pfx file (or its base64)
+#   WIN_CSC_KEY_PASSWORD  the file's password
+#
+#   pnpm --filter @videdoo/desktop dist:win:signed
+#
+# An EV certificate on a hardware token or a cloud service (for example Azure Trusted Signing)
+# needs `win.azureSignOptions` (or a `win.signtoolOptions.sign` hook) instead of a file; add it here
+# once the account exists. Unsigned test builds keep using electron-builder.yml.
+extends: electron-builder.yml
+win:
+  # electron-builder only signs when it also edits the exe (icon, version info), which needs
+  # Windows (or wine); the base file turns this off so the container can build.
+  signAndEditExecutable: true
+  verifyUpdateCodeSignature: true

@@ -15,7 +15,8 @@
     "e2e": "node scripts/e2e.mjs",
     "dist:win": "electron-vite build && electron-builder --win --publish never",
     "dist:dir": "electron-vite build && electron-builder --dir --publish never",
-    "postinstall": "install-electron"
+    "postinstall": "install-electron",
+    "dist:win:signed": "electron-vite build && electron-builder --win --publish never --config electron-builder.signed.yml"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
@@ -49,6 +50,8 @@
     "zustand": "^5.1.0"
   },
   "dependencies": {
+    "@sentry/electron": "^8.5.0",
+    "@sentry/react": "^11.27.0",
     "effect": "^4.2.1",
     "electron-updater": "^6.8.11",
     "mediabunny": "^1.66.7"

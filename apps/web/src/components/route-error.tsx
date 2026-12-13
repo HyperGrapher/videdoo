@@ -2,6 +2,7 @@ import { useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@videdoo/ui/components/ui/button';
+import { reportError } from '~/lib/error-tracking';
 
 /** Shown when a route throws while rendering (instead of the router's unstyled default). */
 export function RouteError({ error, reset }: ErrorComponentProps) {
@@ -9,6 +10,7 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     console.error('Route error', error);
+    reportError(error);
   }, [error]);
   return (
     <main className="mx-auto flex min-h-dvh max-w-[680px] flex-col justify-center gap-3 px-4">

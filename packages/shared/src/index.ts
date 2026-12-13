@@ -26,3 +26,4 @@ export * from './ink';
 export * from './notes';
 export * from './tech-check';
 export * from './media-token';
+export * from './error-report';

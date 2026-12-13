@@ -81,8 +81,20 @@ describe('rankingScore', () => {
   const now = Date.UTC(2026, 11, 14);
   const old = now - 400 * DAY;
   it('puts many good ratings above a few perfect ones', () => {
-    const many = rankingScore({ ratingAvg: 4.8, ratingCount: 80, onTimeUploadRate: 1, registeredAt: old, now });
-    const few = rankingScore({ ratingAvg: 5, ratingCount: 1, onTimeUploadRate: 1, registeredAt: old, now });
+    const many = rankingScore({
+      ratingAvg: 4.8,
+      ratingCount: 80,
+      onTimeUploadRate: 1,
+      registeredAt: old,
+      now,
+    });
+    const few = rankingScore({
+      ratingAvg: 5,
+      ratingCount: 1,
+      onTimeUploadRate: 1,
+      registeredAt: old,
+      now,
+    });
     expect(many).toBeGreaterThan(few);
   });
   it('counts reliability and fades the new-teacher boost out over 30 days', () => {
@@ -96,8 +108,20 @@ describe('rankingScore', () => {
     expect(month).toBeCloseTo(rankingScore({ ...base, onTimeUploadRate: 1 }), 6);
   });
   it('stays between 0 and 1', () => {
-    const top = rankingScore({ ratingAvg: 5, ratingCount: 1000, onTimeUploadRate: 1, registeredAt: now, now });
-    const bottom = rankingScore({ ratingAvg: 1, ratingCount: 1000, onTimeUploadRate: 0, registeredAt: old, now });
+    const top = rankingScore({
+      ratingAvg: 5,
+      ratingCount: 1000,
+      onTimeUploadRate: 1,
+      registeredAt: now,
+      now,
+    });
+    const bottom = rankingScore({
+      ratingAvg: 1,
+      ratingCount: 1000,
+      onTimeUploadRate: 0,
+      registeredAt: old,
+      now,
+    });
     expect(top).toBeLessThanOrEqual(1);
     expect(bottom).toBeGreaterThanOrEqual(0);
   });

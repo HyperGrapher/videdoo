@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@videdoo/ui/components/ui/button';
+import { reportError } from './error-tracking';
 
 function CrashScreen() {
   const { t } = useTranslation('common');
@@ -27,6 +28,7 @@ export class CrashBoundary extends Component<{ children: ReactNode }, { failed: 
 
   override componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Renderer crashed', error, info.componentStack);
+    reportError(error);
   }
 
   override render() {

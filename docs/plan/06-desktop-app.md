@@ -78,7 +78,7 @@ A mock implementation (`packages/media/mock-bridge.ts`) lets the studio run in C
 
 - electron-builder → NSIS installer, `latest.yml` on GitHub Releases or an R2 bucket; `electron-updater`.
 - Never install an update during a lesson or while uploading; install on next quit or prompt the teacher.
-- Code signing: needed before real teachers (SmartScreen warnings otherwise). Options: Azure Trusted Signing or an OV/EV certificate. Unsigned builds are fine for Burak's own testing.
+- Code signing: needed before real teachers (SmartScreen warnings otherwise). Options: Azure Trusted Signing or an OV/EV certificate. Unsigned builds are fine for Burak's own testing. **As built (M15):** `electron-builder.signed.yml` and `pnpm dist:win:signed` sign with a certificate from `WIN_CSC_LINK` and `WIN_CSC_KEY_PASSWORD` (on Windows); the account or certificate itself is still to be bought, and the signature is unverified.
 - CI: GitHub Actions `windows-latest` job builds the installer on tags.
 
 ## macOS later

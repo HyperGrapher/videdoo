@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { MINUTE_MS } from '@videdoo/shared';
 import { mutation } from './_generated/server';
 import { requireUser } from './lib/auth';
 import { loadParticipant, recordPing, windowOf } from './lib/callOps';
@@ -40,7 +41,10 @@ export const leave = mutation({
   },
 });
 
-/** Connection events kept as evidence for issues (decision G2). */
+/** Connection events a person can log per lesson and minute; a normal call logs a few in total. */
+export const EVENTS_PER_MINUTE = 30;
+
+/** Connection events kept as evidence for issues (decision G2). Over the limit they are dropped. */
 export const logEvent = mutation({
   args: {
     lessonId: v.id('lessons'),
@@ -50,11 +54,13 @@ export const logEvent = mutation({
     const user = await requireUser(ctx);
     const { lesson } = await loadParticipant(ctx, lessonId, user);
     if (lesson.status !== 'live') return;
-    await ctx.db.insert('attendanceEvents', {
-      lessonId,
-      userId: user._id,
-      type,
-      at: Date.now(),
-    });
+    const now = Date.now();
+    const recent = await ctx.db
+      .query('attendanceEvents')
+      .withIndex('by_lesson', (q) => q.eq('lessonId', lessonId).gte('at', now - MINUTE_MS))
+      .filter((q) => q.eq(q.field('userId'), user._id))
+      .take(EVENTS_PER_MINUTE);
+    if (recent.length >= EVENTS_PER_MINUTE) return;
+    await ctx.db.insert('attendanceEvents', { lessonId, userId: user._id, type, at: now });
   },
 });
