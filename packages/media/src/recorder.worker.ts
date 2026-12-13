@@ -30,10 +30,52 @@ const AUDIO_CODECS: AudioCodec[] = ['aac', 'opus'];
 let started = false;
 let stopping = false;
 let nextChunk = 1;
-const pendingWrites = new Map<number, { resolve: () => void; reject: (error: Error) => void }>();
 const readers: ReadableStreamDefaultReader<VideoFrame | AudioData>[] = [];
 let finish: (() => Promise<void>) | null = null;
 let bytesWritten = 0;
+/** Pieces made but not yet confirmed by the page, in order; `inFlight` is the one being written. */
+const outbox: { id: number; data: Uint8Array<ArrayBuffer>; position: number }[] = [];
+let inFlight = false;
+let outboxBytes = 0;
+/** More than this waiting means the disk cannot keep up: the recording stops with an error. */
+const MAX_OUTBOX_BYTES = 128 * 1024 * 1024;
+
+function sendNext(): void {
+  if (inFlight) return;
+  const next = outbox[0];
+  if (!next) return;
+  inFlight = true;
+  scope.postMessage({ type: 'chunk', id: next.id, data: next.data, position: next.position }, [
+    next.data.buffer,
+  ]);
+}
+
+function enqueue(data: Uint8Array<ArrayBuffer>, position: number): void {
+  const id = nextChunk++;
+  bytesWritten = Math.max(bytesWritten, position + data.byteLength);
+  outboxBytes += data.byteLength;
+  if (outboxBytes > MAX_OUTBOX_BYTES) throw new Error('WRITE_FAILED');
+  outbox.push({ id, data, position });
+  sendNext();
+}
+
+/** The page has (or has not) put the piece on disk. */
+function acknowledge(id: number, ok: boolean): void {
+  const done = outbox.shift();
+  inFlight = false;
+  if (!done || done.id !== id) {
+    fail(new Error('out-of-order acknowledgement'));
+    return;
+  }
+  outboxBytes -= done.data.byteLength;
+  if (!ok) {
+    fail(new Error('WRITE_FAILED'));
+    return;
+  }
+  sendNext();
+  if (outbox.length === 0) drained?.();
+}
+let drained: (() => void) | null = null;
 
 function fail(error: unknown): void {
   scope.postMessage({
@@ -63,20 +105,22 @@ async function start(
     : null;
   if (audioStream && !audioCodec) throw new Error('NO_AUDIO_ENCODER');
 
-  // Pieces go to the page one at a time; the next is not made until the page says it is on disk,
-  // so a slow disk slows the encoder instead of filling memory.
-  const writable = new WritableStream<{ type: 'write'; data: Uint8Array<ArrayBuffer>; position: number }>(
+  // Pieces go to the page one at a time, and the next is not sent until the page says the last is
+  // on disk. The waiting happens in `outbox`, not in the stream: the stream's queue is big enough
+  // that Mediabunny never has to wait for the sink (a slow disk is caught by MAX_OUTBOX_BYTES).
+  const writable = new WritableStream<{
+    type: 'write';
+    data: Uint8Array<ArrayBuffer>;
+    position: number;
+  }>(
     {
-      write: (chunk) =>
-        new Promise<void>((resolve, reject) => {
-          const id = nextChunk++;
-          bytesWritten = Math.max(bytesWritten, chunk.position + chunk.data.byteLength);
-          pendingWrites.set(id, { resolve, reject });
-          scope.postMessage({ type: 'chunk', id, data: chunk.data, position: chunk.position }, [
-            chunk.data.buffer,
-          ]);
-        }),
+      write: (chunk) => {
+        // A copy: the piece is handed to the page by transfer, which empties the buffer, and
+        // Mediabunny reads the piece's length again after this call to know where the next goes.
+        enqueue(chunk.data.slice(), chunk.position);
+      },
     },
+    new CountQueuingStrategy({ highWaterMark: 1_000_000 }),
   );
   const output = new Output({
     format: new Mp4OutputFormat({
@@ -115,6 +159,14 @@ async function start(
     return (now - zero) / 1000;
   };
 
+  // One add at a time across both tracks: the muxer then never sees two packets at once.
+  let lock: Promise<unknown> = Promise.resolve();
+  const exclusively = <T>(run: () => Promise<T>): Promise<T> => {
+    const result = lock.then(run, run);
+    lock = result.catch(() => {});
+    return result;
+  };
+
   const pumps: Promise<void>[] = [];
   const videoReader = videoStream.getReader();
   readers.push(videoReader);
@@ -133,7 +185,7 @@ async function start(
         const duration = frame.duration ? frame.duration / 1e6 : 1 / config.fps;
         const sample = new VideoSample(frame, { timestamp, duration });
         try {
-          await videoSource.add(sample);
+          await exclusively(() => videoSource.add(sample));
           endSec = Math.max(endSec, timestamp + duration);
         } finally {
           sample.close();
@@ -159,7 +211,7 @@ async function start(
           const sample = new AudioSample(data);
           sample.setTimestamp(Math.max(0, base.offset + (data.timestamp - base.ts) / 1e6));
           try {
-            await audioSource.add(sample);
+            await exclusively(() => audioSource.add(sample));
             endSec = Math.max(endSec, sample.timestamp + sample.duration);
           } finally {
             sample.close();
@@ -175,6 +227,8 @@ async function start(
     await Promise.allSettled(readers.map((reader) => reader.cancel()));
     await Promise.allSettled(pumps);
     await output.finalize();
+    // Everything made has to be on disk before the page is told it is over.
+    if (outbox.length > 0) await new Promise<void>((resolve) => (drained = resolve));
     scope.postMessage({ type: 'stopped', durationSec: endSec, bytes: bytesWritten });
   };
   // A failing pump (the encoder broke, the page could not write) ends the recording with an error.
@@ -187,10 +241,7 @@ scope.onmessage = (event) => {
     if (started) return;
     start(message.video, message.audio, message.config).catch(fail);
   } else if (message.type === 'ack') {
-    const pending = pendingWrites.get(message.id);
-    pendingWrites.delete(message.id);
-    if (message.ok) pending?.resolve();
-    else pending?.reject(new Error('WRITE_FAILED'));
+    acknowledge(message.id, message.ok);
   } else if (message.type === 'stop') {
     if (!finish) {
       scope.postMessage({ type: 'stopped', durationSec: 0, bytes: 0 });

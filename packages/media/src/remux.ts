@@ -23,12 +23,20 @@ import {
 
 export interface RecordingSummary {
   durationSec: number;
-  video: { codec: VideoCodec; width: number; height: number; packets: number } | null;
+  video: {
+    codec: VideoCodec;
+    width: number;
+    height: number;
+    packets: number;
+    /** When the track's last packet ends, in seconds. */
+    endSec: number;
+  } | null;
   audio: {
     codec: AudioCodec;
     sampleRate: number;
     channels: number;
     packets: number;
+    endSec: number;
   } | null;
 }
 
@@ -156,6 +164,7 @@ export async function joinToFastStart(sources: Source[], target: Target): Promis
             width: lead.video.displayWidth,
             height: lead.video.displayHeight,
             packets: counts.video,
+            endSec: offset,
           }
         : null,
       audio: lead.audio
@@ -164,6 +173,7 @@ export async function joinToFastStart(sources: Source[], target: Target): Promis
             sampleRate: lead.audio.sampleRate,
             channels: lead.audio.numberOfChannels,
             packets: counts.audio,
+            endSec: offset,
           }
         : null,
     };
@@ -190,6 +200,7 @@ export async function summarizeRecording(source: Source): Promise<RecordingSumma
             width: video.displayWidth,
             height: video.displayHeight,
             packets: (await video.computePacketStats()).packetCount,
+            endSec: await video.computeDuration(),
           }
         : null,
       audio: audio
@@ -198,6 +209,7 @@ export async function summarizeRecording(source: Source): Promise<RecordingSumma
             sampleRate: audio.sampleRate,
             channels: audio.numberOfChannels,
             packets: (await audio.computePacketStats()).packetCount,
+            endSec: await audio.computeDuration(),
           }
         : null,
     };

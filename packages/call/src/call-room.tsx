@@ -23,6 +23,7 @@ import { ConnectionDetails } from './connection-details';
 import { DeviceCheck } from './device-check';
 import { useCallTimer } from './use-call-timer';
 import type { LocalDevices, OutgoingTracks, useLessonCall } from './use-lesson-call';
+import { RecordingStatus } from './studio/recording-status';
 import { VideoTile } from './video-tile';
 
 const ENDED_STATUSES = new Set([
@@ -130,6 +131,7 @@ export function RoomView({
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold">{t('call.ended')}</h1>
           <p className="text-muted-foreground">{t('call.endedBody')}</p>
+          {role === 'teacher' ? <RecordingStatus /> : null}
           {backLink({
             to: back,
             className: 'text-primary underline underline-offset-4',

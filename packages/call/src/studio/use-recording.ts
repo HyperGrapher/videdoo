@@ -56,7 +56,10 @@ export function useRecording({
     const current = running.current;
     if (!bridge || !current) return;
     running.current = null;
-    store.getState().set({ recordingStatus: 'finalizing', recording: false });
+    // A recording that broke stays reported as broken, even though what reached the disk is kept.
+    const broken = store.getState().recordingStatus === 'failed';
+    if (!broken) store.getState().set({ recordingStatus: 'finalizing' });
+    store.getState().set({ recording: false });
     announceRef.current(false);
     try {
       await current.recorder.stop();
@@ -65,7 +68,10 @@ export function useRecording({
     }
     try {
       const result = await bridge.finalize(current.handle);
-      store.getState().set({ recordingStatus: 'saved', recordingSavedSec: result.durationSec });
+      store.getState().set({
+        recordingSavedSec: result.durationSec,
+        ...(broken ? {} : { recordingStatus: 'saved' as const }),
+      });
     } catch (error) {
       store.getState().set({
         recordingStatus: 'failed',
@@ -110,6 +116,7 @@ export function useRecording({
             void markStarted({ lessonId, startedAt: at }).catch(() => {});
           },
           onError: (message) => {
+            console.error('Recording failed:', message);
             store.getState().set({
               recordingStatus: 'failed',
               recordingFailure: failureCode(new Error(message)),
