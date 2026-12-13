@@ -20,7 +20,7 @@ function HealthStatus() {
         </>
       ) : parsed.success ? (
         <>
-          <CheckCircle2Icon aria-hidden="true" className="size-4 text-brand" />
+          <CheckCircle2Icon aria-hidden="true" className="size-4 text-brand-emphasis" />
           <span data-testid="health-result">{t('hello.backendOk')}</span>
         </>
       ) : (
