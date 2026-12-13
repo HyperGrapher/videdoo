@@ -93,7 +93,8 @@
       "waitingHint": "Girişi web sitesinde tamamla. Bu uygulama kendiliğinden yeniden açılır.",
       "failed": "Giriş yapılamadı. Tekrar dene.",
       "timeout": "Giriş çok uzun sürdü. Tekrar dene.",
-      "teachersOnly": "Bu uygulama öğretmenler içindir. Önce web sitesinde öğretmenlik için başvur."
+      "teachersOnly": "Bu uygulama öğretmenler içindir. Önce web sitesinde öğretmenlik için başvur.",
+      "noConfig": "Bu sürümde sunucu adresi yok. Kök .env.local dosyasında VITE_CONVEX_URL değerini ayarla ve yeniden derle."
     },
     "home": {
       "title": "Derslerin",
@@ -143,7 +144,7 @@
       "loadFailed": "Ekranların listesi alınamadı."
     },
     "studio": {
-      "back": "Derslere dön"
+      "back": "Tüm dersler"
     }
   },
   "notFound": {

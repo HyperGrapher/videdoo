@@ -1,29 +1,31 @@
 export interface CspOptions {
   dev: boolean;
-  /** The Convex deployment (https://x.convex.cloud): the studio talks to it over https and wss. */
+  /** The Convex deployment (https://x.convex.cloud): the studio talks to it over https and wss. A local backend (loopback http) is allowed too. */
   convexUrl?: string;
 }
 
 /** R2 presigned links for lesson files (decks, photos, recordings later). */
 const R2_ORIGINS = ['https://*.r2.cloudflarestorage.com', 'https://*.r2.dev'];
 
-function websocketOrigin(httpsUrl: string): string | null {
-  try {
-    const url = new URL(httpsUrl);
-    return url.protocol === 'https:' ? `wss://${url.host}` : null;
-  } catch {
-    return null;
-  }
-}
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
-function httpsOrigin(url: string | undefined): string | null {
-  if (!url) return null;
+/**
+ * The page origin and socket origin of the Convex deployment: https and wss, or, for a local
+ * backend on this machine (development and the e2e tests), http and ws. Any other plain-http
+ * address is ignored.
+ */
+function convexOrigins(url: string | undefined): string[] {
+  if (!url) return [];
   try {
     const parsed = new URL(url);
-    return parsed.protocol === 'https:' ? parsed.origin : null;
+    if (parsed.protocol === 'https:') return [parsed.origin, `wss://${parsed.host}`];
+    if (parsed.protocol === 'http:' && LOOPBACK_HOSTS.has(parsed.hostname)) {
+      return [parsed.origin, `ws://${parsed.host}`];
+    }
   } catch {
-    return null;
+    // Not a url: nothing to allow.
   }
+  return [];
 }
 
 /**
@@ -33,9 +35,7 @@ function httpsOrigin(url: string | undefined): string | null {
  * dev server origin.
  */
 export function buildCsp({ dev, convexUrl }: CspOptions): string {
-  const convex = httpsOrigin(convexUrl);
-  const convexSocket = convex ? websocketOrigin(convex) : null;
-  const remote = [...(convex ? [convex] : []), ...(convexSocket ? [convexSocket] : [])];
+  const remote = convexOrigins(convexUrl);
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     'script-src': dev ? ["'self'", "'unsafe-inline'"] : ["'self'"],

@@ -65,7 +65,9 @@ describe('Lifecycle', () => {
 
   it('lets the next quit and close through after allowQuit', () => {
     const { life: lifecycle, deps } = setup();
+    expect(lifecycle.isQuitting).toBe(false);
     lifecycle.allowQuit();
+    expect(lifecycle.isQuitting).toBe(true);
     const close = { preventDefault: vi.fn() };
     lifecycle.onWindowClose(close);
     lifecycle.onBeforeQuit(close);

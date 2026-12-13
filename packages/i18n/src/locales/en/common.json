@@ -93,7 +93,8 @@
       "waitingHint": "Finish signing in on the website. This app opens again by itself.",
       "failed": "Signing in did not work. Try again.",
       "timeout": "Signing in took too long. Try again.",
-      "teachersOnly": "This app is for teachers. Apply to teach on the website first."
+      "teachersOnly": "This app is for teachers. Apply to teach on the website first.",
+      "noConfig": "This build has no server address. Set VITE_CONVEX_URL in the root .env.local and build again."
     },
     "home": {
       "title": "Your lessons",
@@ -143,7 +144,7 @@
       "loadFailed": "Could not list your screens."
     },
     "studio": {
-      "back": "Back to lessons"
+      "back": "All lessons"
     }
   },
   "notFound": {

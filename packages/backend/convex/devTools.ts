@@ -13,6 +13,7 @@ import { sendViaResend } from './emails';
 import { renderEmail } from './lib/email';
 import { presign, r2Config, uploadUrl } from './lib/r2';
 import { roleValidator } from './lib/validators';
+import { newFeedToken } from './users';
 
 // Internal functions: not callable from the browser, only with a deploy key
 // (`npx convex run devTools:setRoles ...`). Used by the e2e tests, which cannot click through
@@ -25,6 +26,36 @@ import { roleValidator } from './lib/validators';
 export function assertDevTools(env: Record<string, string | undefined> = process.env): void {
   if (env['DEV_TOOLS'] !== 'on') throw new ConvexError({ code: 'DISABLED' });
 }
+
+/**
+ * An account that has no Clerk user behind it (`clerkId` is any string you choose), for tests that
+ * sign in some other way, such as the desktop app's code exchange. Does nothing when it exists.
+ */
+export const createUser = internalMutation({
+  args: { clerkId: v.string(), displayName: v.string() },
+  handler: async (ctx, { clerkId, displayName }) => {
+    assertDevTools();
+    const existing = await ctx.db
+      .query('users')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+      .unique();
+    if (existing) return existing._id;
+    return await ctx.db.insert('users', {
+      clerkId,
+      email: `delivered+${clerkId}@resend.dev`,
+      displayName,
+      roles: ['student'],
+      uiLanguage: 'en',
+      timeZone: 'Europe/Istanbul',
+      displayCurrency: 'USD',
+      birthDateConfirmed18: true,
+      learning: [],
+      calendarFeedToken: newFeedToken(),
+      status: 'active',
+      createdAt: Date.now(),
+    });
+  },
+});
 
 export const setRoles = internalMutation({
   args: { clerkId: v.string(), roles: v.array(roleValidator) },

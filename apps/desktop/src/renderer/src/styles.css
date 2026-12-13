@@ -2,3 +2,4 @@
 
 /* Tailwind does not scan workspace packages on its own. */
 @source '../../../../packages/ui/src';
+@source '../../../../packages/call/src';

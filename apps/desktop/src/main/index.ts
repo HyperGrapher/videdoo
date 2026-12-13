@@ -351,6 +351,9 @@ if (!app.requestSingleInstanceLock()) {
     }
   });
 
-  // A tray app: closing every window does not quit (the window only hides).
-  app.on('window-all-closed', () => undefined);
+  // A tray app: the window only hides, so this fires only while quitting. Electron does not go on
+  // to `will-quit` by itself once a listener exists, so finish the quit here.
+  app.on('window-all-closed', () => {
+    if (lifecycle.isQuitting) app.quit();
+  });
 }

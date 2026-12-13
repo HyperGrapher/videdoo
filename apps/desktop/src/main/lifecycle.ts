@@ -27,6 +27,11 @@ export class Lifecycle {
 
   constructor(private readonly deps: LifecycleDeps) {}
 
+  /** A quit has been agreed: the windows really close and the app really ends. */
+  get isQuitting(): boolean {
+    return this.quitting;
+  }
+
   get inLesson(): boolean {
     return this.lessonActive;
   }

@@ -53,9 +53,15 @@ describe('buildCsp', () => {
     expect(connect).not.toContain('ws:');
   });
 
-  it('ignores a Convex url that is not https', () => {
+  it('ignores a Convex url that is plain http on another machine', () => {
+    const csp = buildCsp({ dev: false, convexUrl: 'http://convex.example.com' });
+    expect(csp).not.toContain('convex.example.com');
+  });
+
+  it('allows a local Convex backend on this machine (development and e2e)', () => {
     const csp = buildCsp({ dev: false, convexUrl: 'http://127.0.0.1:3210' });
-    expect(csp).not.toContain('127.0.0.1');
+    expect(csp).toContain('http://127.0.0.1:3210');
+    expect(csp).toContain('ws://127.0.0.1:3210');
   });
 
   it('is looser only in dev', () => {
