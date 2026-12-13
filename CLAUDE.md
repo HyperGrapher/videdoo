@@ -45,6 +45,7 @@ Progress per milestone, with differences from the plan and what is unverified: d
 - Forms: React Hook Form + zodResolver + the shadcn form components from packages/ui. Zod schemas shared across apps live in packages/shared/schemas. Convex function args use Convex v validators.
 - Use Effect only in the desktop main process (uploader, recording files) and in Convex actions that call outside APIs. Everything else is plain TypeScript.
 - apps/desktop uses electron-vite + electron-builder; don't switch to a template repo or Electron Forge.
+- `nitro` (Vercel build output for apps/web) is pinned to `3.0.261211-rc`. As of 2026-12-13 that is the only 3.x release on npm (every other 3.x is an older beta or rc), so there is no newer stable one to move to; move when a stable 3.x is published and the web build and e2e pass with it.
 - Don't add PeerJS or tRPC: signaling and the API both run through Convex.
 - No secrets in code; env var names are listed in docs/plan/01-monorepo-and-stack.md.
 - This container can't run the Windows app or real devices. For Windows-only behaviour, write unit tests with mocked Electron APIs and list manual checks in the PR description.
