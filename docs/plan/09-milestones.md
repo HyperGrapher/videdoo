@@ -152,6 +152,8 @@ Container check: Worker unit tests (token validation, Range); convex-test for ex
 
 ## M13. Completion, issues, reviews, reliability
 
+**Status: done in the container (real mailbox and real-lesson checks pending). See [docs/progress/M13.md](../progress/M13.md).**
+
 - End-of-lesson → `awaiting_confirmation`, confirm/rate, auto-confirm jobs (24 h verified / 72 h), no-show buttons after 15 min.
 - A lesson the teacher never joined (M6 moves it to `awaiting_confirmation` unverified) is refunded to the student, not auto-confirmed: the 72 h auto-confirm must not pay out a lesson without attendance by the teacher. Releasing the first paid lesson of a pair calls `markFirstPaidLesson` (M5), which lifts the contact filter.
 - Issues flow with 3-day response and admin decision; resolutions as ledger transactions.

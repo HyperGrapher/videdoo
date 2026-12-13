@@ -121,6 +121,8 @@ See [04](04-credits-and-ledger.md).
 
 **issues**: `lessonId`, `openedBy`, `reason`: `"teacher_absent" | "student_absent" | "technical" | "shorter" | "other"`, `proposal`: `"full_refund" | "partial_refund" | "reschedule" | "pay_teacher"`, `partialPct?`, `note`, `status`: `"open" | "accepted" | "countered" | "escalated" | "resolved"`, `respondBy` (opened + 3 days), `resolution?`, `resolvedBy?`, `createdAt`. Index `by_status_respondBy`, `by_lesson`.
 
+*As built (M13):* `lessonRatings` has no `tags`. `reviews` also has `blockedContent` and `hiddenBy`. `issues` has `proposedBy`, `rescheduleStartsAt?`, `history[]` (earlier proposals) and `resolution?` `{proposal, partialPct?, rescheduleStartsAt?, by: "agreement" | "admin", decidedBy?, note?, at}`; its status is `"open" | "countered" | "escalated" | "resolved"` (an accepted issue is resolved at once), index `by_status_respondBy` and `by_lesson`. `lessons` gained `completedAt`, `completedBy`, `teacherAbsent`, `teacherShortReschedules`; `teacherProfiles` gained `hiddenByReliability` and `reliability` (the last check's numbers).
+
 **reports** (abuse): `reporterId`, `targetUserId`, `context` (`message` / `review` / `lesson`), `contextId`, `note`, `status`. Index `by_status`.
 
 ## Content

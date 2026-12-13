@@ -113,3 +113,10 @@ Computed daily for teachers with 5+ bookings in the window:
 - On-time recording upload rate (shown, and used in ranking)
 
 Below a threshold → `visible = false` (hidden from search, existing students can still book), restored automatically when numbers recover. Thresholds follow Preply's Tutoring Standards Policy (see [research/09](../research/09-platform-research.md)).
+
+## As built (M13)
+
+- Policy: `completion` and `reliability` groups in the settings document (defaults in `packages/shared/src/completion.ts`). Code: `convex/lib/completion.ts` (release, split, refund), `convex/issues.ts`, `convex/reviews.ts`, `convex/lib/teacherStats.ts` (the daily job) and `lessons.confirm`, `reportAbsence`, `autoConfirmDue`.
+- A lesson the teacher never joined is refunded at auto-confirm, not paid. An open issue moves the lesson to `in_issue`, which auto-confirm ignores.
+- Reliability hides a teacher with `teacherProfiles.hiddenByReliability` (not `visible`, which an admin sets by hand); existing students can still book. Ranking: `rankingScore` in shared.
+- The reschedule resolution is refused once a recording is `ready`. Details and the rest in [progress/M13](../progress/M13.md).
