@@ -112,6 +112,8 @@ Container check: two browser contexts editing the same doc converge; access deni
 
 ## M9. Electron shell
 
+**Status: done in the container (Windows checks pending). See [docs/progress/M9.md](../progress/M9.md).**
+
 - Wrap the studio in Electron: `backgroundThrottling: false`, own screen/window picker via `setDisplayMediaRequestHandler` + `desktopCapturer` (with system audio loopback option), preload `desktopBridge`.
 - Clerk deep-link sign-in (`videdoo://`), single-instance, tray with next-lesson reminders, hide-on-close, start at login, electron-updater wiring.
 - Desktop home screen (today's lessons, "Start lesson").

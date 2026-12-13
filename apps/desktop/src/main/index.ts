@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
@@ -178,9 +179,13 @@ const reminders = new ReminderScheduler({
   },
 });
 
+// electron-builder writes `app-update.yml` next to the app only when the build has a publish
+// target (`publish` in electron-builder.yml). Without it there is no feed to check.
+const hasUpdateFeed = app.isPackaged && existsSync(join(process.resourcesPath, 'app-update.yml'));
+
 const updates = new UpdateService({
   updater: autoUpdater,
-  enabled: app.isPackaged,
+  enabled: hasUpdateFeed,
   inLesson: () => lifecycle.inLesson,
 });
 

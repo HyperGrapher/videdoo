@@ -12,6 +12,7 @@ Progress per milestone, with differences from the plan and what is unverified: d
 - apps/desktop: Electron (main = Node: tray, uploader, files; renderer = React studio; preload = desktopBridge)
 - packages/backend: Convex (schema, functions, crons)
 - packages/shared: pure TS types and business rules (money, policy, currency, time zones). No DOM or Node imports.
+- packages/call: the lesson room and teacher studio (React), shared by apps/web and apps/desktop; the host injects the back link and the screen picker
 - packages/media: browser media (WebRTC, signaling client, compositor, recorder, data channel protocol)
 - packages/ui: shadcn/ui (Base UI primitives) + shared React components
 - packages/i18n: i18next, locales tr and en
