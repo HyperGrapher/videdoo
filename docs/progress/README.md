@@ -15,8 +15,8 @@ What has been built, per milestone, and what is left. The plan is in [docs/plan]
 | [M8. Shared notes and the notebook](M8.md) | Done in the container | Merged into `master` (PR #11) |
 | [M9. Electron shell](M9.md) | Done in the container; the Windows checks in M9.md are for you | Pull request open |
 | [M10. Recording](M10.md) | Done in the container; the Windows checks in M10.md are for you | Pull request open |
-| [M11. Upload and deadline](M11.md) | Done in the container; the Windows checks in M11.md are for you | Pull request open |
-| M12. Playback, download, retention | Next | |
+| [M11. Upload and deadline](M11.md) | Done in the container; the Windows checks in M11.md are for you | Merged |
+| [M12. Playback, download, retention](M12.md) | Done in the container; deploying the media Worker and the checks in M12.md are for you | Pull request open |
 
 ## Working agreement
 

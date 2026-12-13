@@ -19,6 +19,15 @@ Details and what is unverified: [progress/M10.md](../progress/M10.md).
 - **Files:** `recordings/<lessonId>/recording.part.mp4` (more parts are numbered `recording.part.2.mp4`, …). `finalize` joins every part, and an earlier `lesson.mp4`, into a new `lesson.mp4` with the metadata at the start (the packets are copied, not decoded), checks it and removes the parts. Free space is `fs.statfs`; the studio warns below 2 GB before the lesson.
 - **`startedAt`:** `recordings.markStarted` (teacher, room open, first call wins) creates the `recordings` row with `dueAt = endsAt + 24 h`.
 
+### As built (M12)
+
+Details, differences and what is unverified: [progress/M12.md](../progress/M12.md).
+
+- **Links:** `packages/shared/src/media-token.ts` signs `<key>\n<expiry>` with HMAC-SHA256; `recordings.view` returns `url` and `downloadUrl` (the Worker's when `R2_PUBLIC_MEDIA_BASE` and `MEDIA_TOKEN_SECRET` are set, otherwise presigned R2 reads) plus the status. It is called `view`, not `playbackUrl`.
+- **Worker:** `apps/media-worker` (deploy with `npx wrangler deploy`; steps in M12.md). Only `recordings/` keys, signature checked before the bucket is read, single `Range`, `?download=1` for `Content-Disposition`.
+- **Retention:** `recordings.sweepRecordings` (hourly) deletes the object and marks the row `deleted`; a student's delete (`requestDelete`) hides the recording at once and the file goes when the lesson has left `awaiting_confirmation` and `in_issue`. An expired file of a lesson that is `in_issue` is kept.
+- **Page:** `RecordingSection` and `RecordingPlayer` in `packages/call/src/notes`, at the top of the page a lesson shows after it ends; chat messages inside the file show a time button that seeks the video.
+
 ### As built (M11)
 
 Details, differences and what is unverified: [progress/M11.md](../progress/M11.md).

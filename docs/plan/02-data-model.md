@@ -88,10 +88,10 @@ Free slots are computed (not stored): expand rules in the teacher's zone for the
 - `status`: `"pending" | "uploading" | "ready" | "missed" | "deleted"`
 - `startedAt?` (wall-clock time of the first recorded frame, sent by the studio; turns chat times into video offsets, decision G5)
 - `dueAt` (lesson end + 24 h), `uploadId?`, `r2Key?`, `partSizeBytes?`, `bytesTotal?`, `bytesUploaded?`, `durationSec?`
-- `uploadedAt?`, `expiresAt?` (uploadedAt + 7 days), `deletedBy?`, `deleteRequestedAt?`
+- `uploadedAt?`, `expiresAt?` (uploadedAt + 7 days), `deletedBy?` (`"student" | "expiry"`), `deletedAt?`, `deleteRequestedAt?` (the student asked; the file goes after the issue window)
 - `late`: bool (uploaded after `dueAt`)
-- M11 also keeps `remindedAt12?`, `remindedAt2?` (when the 12 h and 2 h reminders went out) and `missedAt?`. `deletedBy?` and `deleteRequestedAt?` come with M12.
-- Indexes: `by_lesson`, `by_status_dueAt`, `by_status_expiresAt`, `by_teacher_status`. (M10 creates the table and the row, with `startedAt` and `dueAt`, when the studio writes its first frame; the upload fields and `by_status_expiresAt` come with M11 and M12.)
+- M11 also keeps `remindedAt12?`, `remindedAt2?` (when the 12 h and 2 h reminders went out) and `missedAt?`.
+- Indexes: `by_lesson`, `by_status_dueAt`, `by_status_expiresAt`, `by_status_deleteRequestedAt`, `by_teacher_status`. (M10 creates the table and the row, with `startedAt` and `dueAt`, when the studio writes its first frame; the upload fields come with M11 and the delete fields and indexes with M12.)
 
 ## Money
 

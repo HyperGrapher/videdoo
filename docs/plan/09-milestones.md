@@ -142,6 +142,8 @@ Container check: uploader integration test against a local S3-compatible server 
 
 ## M12. Playback, download, retention
 
+**Status: done in the container (deploying the Worker and the real-browser checks pending). See [docs/progress/M12.md](../progress/M12.md).**
+
 - Media Worker (Cloudflare) with signed tokens and Range support; `playbackUrl` query; player with watermark; download.
 - Saved chat beside the player with clickable times from `recordings.startedAt` (decision G5; the studio sends `startedAt` in M10).
 - Student delete (deferred physical delete), 7-day expiry cron, R2 lifecycle rule, local file cleanup in desktop.
