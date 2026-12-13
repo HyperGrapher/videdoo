@@ -57,6 +57,42 @@ export const createUser = internalMutation({
   },
 });
 
+/**
+ * A teacher application for an account (a draft; `passedTechCheck` also stores a passing tech
+ * check), so tests can reach the tech check and the wizard's review step without filling it in.
+ */
+export const seedApplication = internalMutation({
+  args: { clerkId: v.string(), passedTechCheck: v.optional(v.boolean()) },
+  handler: async (ctx, { clerkId, passedTechCheck }) => {
+    assertDevTools();
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+      .unique();
+    if (!user) return false;
+    const now = Date.now();
+    const techCheck = passedTechCheck
+      ? { passedAt: now, uploadMbps: 12.5, turnOk: true }
+      : undefined;
+    const existing = await ctx.db
+      .query('teacherApplications')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .unique();
+    if (existing) {
+      await ctx.db.patch(existing._id, { techCheck, updatedAt: now });
+    } else {
+      await ctx.db.insert('teacherApplications', {
+        userId: user._id,
+        status: 'draft',
+        techCheck,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    return true;
+  },
+});
+
 export const setRoles = internalMutation({
   args: { clerkId: v.string(), roles: v.array(roleValidator) },
   handler: async (ctx, { clerkId, roles }) => {

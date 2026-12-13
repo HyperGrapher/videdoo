@@ -22,3 +22,4 @@ export * from './strokes';
 export * from './slides';
 export * from './ink';
 export * from './notes';
+export * from './tech-check';

@@ -5,7 +5,9 @@ export type DeepLink =
   /** `videdoo://auth?code=…&state=…`: the web sign-in page hands the one-time code back. */
   | { type: 'auth'; code: string; state: string }
   /** `videdoo://lesson/<id>`: open that lesson's studio (reminders and the web app link to it). */
-  | { type: 'lesson'; lessonId: string };
+  | { type: 'lesson'; lessonId: string }
+  /** `videdoo://tech-check`: the website's application page opens the app for the tech check. */
+  | { type: 'tech-check' };
 
 const CODE = /^[A-Za-z0-9_-]{16,200}$/;
 const STATE = /^[A-Za-z0-9_-]{16,128}$/;
@@ -34,6 +36,7 @@ export function parseDeepLink(raw: string): DeepLink | null {
     const lessonId = url.pathname.replace(/^\/+|\/+$/g, '');
     return LESSON_ID.test(lessonId) ? { type: 'lesson', lessonId } : null;
   }
+  if (target === 'tech-check') return { type: 'tech-check' };
   return null;
 }
 

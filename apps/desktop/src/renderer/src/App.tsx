@@ -7,7 +7,8 @@ import { useShell } from './lib/shell-store';
 import { useAuthStatus } from './lib/use-auth-status';
 import { HomeScreen } from './screens/home';
 import { ScreenPicker } from './screens/screen-picker';
-import { SignInScreen, TeachersOnlyScreen } from './screens/sign-in';
+import { ApplicantScreen } from './screens/applicant';
+import { SignInScreen } from './screens/sign-in';
 import { StudioScreen } from './screens/studio';
 
 const CONVEX_URL = import.meta.env.VITE_CONVEX_URL ?? '';
@@ -53,7 +54,9 @@ function SignedIn() {
   const lessonId = useShell((state) => state.lessonId);
 
   if (isLoading || !isAuthenticated || user === undefined) return <Loading />;
-  if (user === null || !user.roles.includes('teacher')) return <TeachersOnlyScreen />;
+  if (user === null) return <ApplicantScreen />;
+  // Not a teacher yet: an applicant can run the tech check, anyone else is pointed to the website.
+  if (!user.roles.includes('teacher')) return <ApplicantScreen />;
   if (lessonId) return <StudioScreen lessonId={lessonId} />;
   return <HomeScreen timeZone={user.timeZone} />;
 }

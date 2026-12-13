@@ -48,6 +48,7 @@ import type * as slides from "../slides.js";
 import type * as teacher from "../teacher.js";
 import type * as teacherApplications from "../teacherApplications.js";
 import type * as teachers from "../teachers.js";
+import type * as techCheck from "../techCheck.js";
 import type * as turn from "../turn.js";
 import type * as uploads from "../uploads.js";
 import type * as users from "../users.js";
@@ -100,6 +101,7 @@ declare const fullApi: ApiFromModules<{
   teacher: typeof teacher;
   teacherApplications: typeof teacherApplications;
   teachers: typeof teachers;
+  techCheck: typeof techCheck;
   turn: typeof turn;
   uploads: typeof uploads;
   users: typeof users;

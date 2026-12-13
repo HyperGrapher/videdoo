@@ -25,6 +25,7 @@ import { readConfig } from './config';
 import { buildCsp } from './csp';
 import { DESKTOP_PROTOCOL, findDeepLinkArg, parseDeepLink } from './deep-link';
 import { registerIpc } from './ipc';
+import { runUploadProbe } from './probe';
 import { Lifecycle } from './lifecycle';
 import { ReminderScheduler } from './reminders';
 import { ScreenPicker } from './screens';
@@ -219,6 +220,8 @@ async function handleDeepLink(raw: string): Promise<void> {
   const link = parseDeepLink(raw);
   if (!link) return;
   showWindow();
+  // The tech check link only needs the window in front; the signed-in applicant lands there.
+  if (link.type === 'tech-check') return;
   if (link.type === 'auth')
     await authService.handleAuthLink({ code: link.code, state: link.state });
   else send(IPC.openLesson, link.lessonId);
@@ -319,6 +322,13 @@ if (!app.requestSingleInstanceLock()) {
             if (updates.status.state === 'ready' && !lifecycle.inLesson) lifecycle.allowQuit();
             updates.install();
           },
+        },
+        techCheck: {
+          uploadProbe: (request) =>
+            runUploadProbe(request, {
+              fetch: (url, init) => fetch(url, init),
+              now: () => performance.now(),
+            }),
         },
         openExternal: (url) => {
           if (!isSafeExternalUrl(url)) return false;

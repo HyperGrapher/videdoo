@@ -362,6 +362,12 @@ export default defineSchema({
     .index('by_lesson_to_createdAt', ['lessonId', 'toUserId', 'createdAt'])
     .index('by_createdAt', ['createdAt']),
 
+  /** One row per tech check started in the desktop app, to cap them per person and day. */
+  techChecks: defineTable({
+    userId: v.id('users'),
+    at: v.number(),
+  }).index('by_user_at', ['userId', 'at']),
+
   /** One row per request for TURN credentials, to cap them per person and lesson. */
   turnRequests: defineTable({
     lessonId: v.id('lessons'),

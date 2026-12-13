@@ -83,34 +83,44 @@ export function parseIceServers(body: unknown): IceServer[] {
 }
 
 /**
- * Short-lived ICE servers for one lesson (plan/05 "Connection"): STUN plus Cloudflare TURN over UDP,
- * TCP and TLS 443, valid until an hour after the signaling window (at most 4 hours), from 5 minutes before the room opens, 10 requests per person and lesson. The keys never leave the server;
- * the client gets only the temporary username and credential. Without the Cloudflare keys, or when
- * the API fails, it answers with public STUN and `turn: false`, so a dev setup still connects.
+ * Asks Cloudflare for temporary ICE servers (STUN plus TURN over UDP, TCP and TLS 443) valid for
+ * `ttlSeconds`. Without the Cloudflare keys, or when the API fails, it answers with public STUN
+ * and `turn: false`, so a dev setup still connects. The keys never leave the server.
+ */
+export async function requestIceServers(
+  ttlSeconds: number,
+): Promise<{ iceServers: IceServer[]; turn: boolean }> {
+  const keyId = process.env.CF_TURN_KEY_ID;
+  const token = process.env.CF_TURN_API_TOKEN;
+  if (!keyId || !token) return { iceServers: FALLBACK_ICE_SERVERS, turn: false };
+  try {
+    const response = await fetch(
+      `${TURN_API}/${encodeURIComponent(keyId)}/credentials/generate-ice-servers`,
+      {
+        method: 'POST',
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ ttl: ttlSeconds }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      },
+    );
+    if (!response.ok) return { iceServers: FALLBACK_ICE_SERVERS, turn: false };
+    const iceServers = parseIceServers(await response.json());
+    if (iceServers.length === 0) return { iceServers: FALLBACK_ICE_SERVERS, turn: false };
+    return { iceServers, turn: iceServers.some((server) => server.username !== undefined) };
+  } catch {
+    return { iceServers: FALLBACK_ICE_SERVERS, turn: false };
+  }
+}
+
+/**
+ * Short-lived ICE servers for one lesson (plan/05 "Connection"): valid until an hour after the
+ * signaling window (at most 4 hours), from 5 minutes before the room opens, 10 requests per person
+ * and lesson. The client gets only the temporary username and credential.
  */
 export const credentials = action({
   args: { lessonId: v.id('lessons') },
   handler: async (ctx, { lessonId }): Promise<{ iceServers: IceServer[]; turn: boolean }> => {
     const { ttlSeconds } = await ctx.runMutation(internal.turn.authorize, { lessonId });
-    const keyId = process.env.CF_TURN_KEY_ID;
-    const token = process.env.CF_TURN_API_TOKEN;
-    if (!keyId || !token) return { iceServers: FALLBACK_ICE_SERVERS, turn: false };
-    try {
-      const response = await fetch(
-        `${TURN_API}/${encodeURIComponent(keyId)}/credentials/generate-ice-servers`,
-        {
-          method: 'POST',
-          headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-          body: JSON.stringify({ ttl: ttlSeconds }),
-          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        },
-      );
-      if (!response.ok) return { iceServers: FALLBACK_ICE_SERVERS, turn: false };
-      const iceServers = parseIceServers(await response.json());
-      if (iceServers.length === 0) return { iceServers: FALLBACK_ICE_SERVERS, turn: false };
-      return { iceServers, turn: iceServers.some((server) => server.username !== undefined) };
-    } catch {
-      return { iceServers: FALLBACK_ICE_SERVERS, turn: false };
-    }
+    return await requestIceServers(ttlSeconds);
   },
 });

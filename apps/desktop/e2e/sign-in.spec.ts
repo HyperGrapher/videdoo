@@ -140,3 +140,75 @@ test.describe('desktop sign-in through the videdoo:// link', () => {
     await expect(page.getByRole('alert')).toContainText('This app is for teachers');
   });
 });
+
+const APPLICANT = 'desktop-e2e-applicant';
+
+test.describe('tech check for an applicant', () => {
+  test.skip(!hasConvex, 'needs VITE_CONVEX_URL (at build and run time) and CONVEX_DEPLOY_KEY');
+  let applicantApp: ElectronApplication;
+
+  test.beforeAll(async () => {
+    await convexRun('devTools:deleteUser', { clerkId: APPLICANT });
+    await convexRun('devTools:createUser', {
+      clerkId: APPLICANT,
+      displayName: 'Desktop Applicant',
+    });
+    await convexRun('devTools:seedApplication', { clerkId: APPLICANT });
+    applicantApp = await electron.launch({
+      cwd: appDir,
+      args: [
+        appDir,
+        `--user-data-dir=${mkdtempSync(join(tmpdir(), 'videdoo-e2e-'))}`,
+        // Fake camera and microphone, answered without a prompt (our page is allowed to use them).
+        '--use-fake-device-for-media-stream',
+        '--use-fake-ui-for-media-stream',
+        ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+      ],
+    });
+  });
+
+  test.afterAll(async () => {
+    await applicantApp?.close();
+    await convexRun('devTools:deleteUser', { clerkId: APPLICANT });
+  });
+
+  test('an applicant who is not a teacher yet gets the tech check and its results', async () => {
+    const page = await applicantApp.firstWindow();
+    await applicantApp.evaluate(({ shell }) => {
+      (globalThis as { __opened?: string }).__opened = '';
+      shell.openExternal = async (url: string) => {
+        (globalThis as { __opened?: string }).__opened = url;
+      };
+    });
+    await page.getByRole('button', { name: 'Sign in in the browser' }).click();
+    const opened = await applicantApp.evaluate(
+      () => (globalThis as { __opened?: string }).__opened ?? '',
+    );
+    const url = new URL(opened);
+    const code = (await convexRun('devTools:desktopLinkFor', {
+      clerkId: APPLICANT,
+      challenge: url.searchParams.get('challenge'),
+    })) as string;
+    await applicantApp.evaluate(
+      ({ app: electronApp }, link) => {
+        electronApp.emit('second-instance', {}, ['videdoo.exe', link], '', {});
+      },
+      `videdoo://auth?code=${encodeURIComponent(code)}&state=${encodeURIComponent(url.searchParams.get('state') ?? '')}`,
+    );
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Tech check' })).toBeVisible({
+      timeout: 30_000,
+    });
+    await page.getByRole('button', { name: 'Run the tech check' }).click();
+    await expect(page.getByTestId('tech-check-verdict')).toBeVisible({ timeout: 60_000 });
+
+    // The fake camera and microphone open, the server answers, and no relay is configured on a
+    // local backend (a warning, which never blocks). The upload goes to R2, which a test run may
+    // not reach, so the upload row only has to say something.
+    await expect(page.getByTestId('check-camera')).toContainText('Your camera works.');
+    await expect(page.getByTestId('check-microphone')).toContainText('Your microphone works.');
+    await expect(page.getByTestId('check-network')).toContainText('ms to videdoo');
+    await expect(page.getByTestId('check-turn')).toContainText('No relay was found');
+    await expect(page.getByTestId('check-upload')).toContainText(/Mbps|Too slow/);
+  });
+});

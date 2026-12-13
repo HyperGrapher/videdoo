@@ -7,6 +7,7 @@ import {
   desktopSettingsSchema,
   screenSourceSchema,
   updateStatusSchema,
+  uploadProbeResultSchema,
   type DesktopBridge,
 } from '@videdoo/shared/desktop-bridge';
 import { z } from 'zod';
@@ -72,6 +73,10 @@ const desktopBridge: DesktopBridge = {
     install: async () => {
       await ipcRenderer.invoke(IPC.installUpdate);
     },
+  },
+  techCheck: {
+    uploadProbe: async (request) =>
+      uploadProbeResultSchema.parse(await ipcRenderer.invoke(IPC.uploadProbe, request)),
   },
   openExternal: async (url) => {
     await ipcRenderer.invoke(IPC.openExternal, url);

@@ -27,6 +27,7 @@ function setup() {
       set: vi.fn(async (patch) => ({ startAtLogin: true, lessonReminders: true, ...patch })),
     },
     updates: { status: vi.fn(() => ({ state: 'idle' as const })), install: vi.fn() },
+    techCheck: { uploadProbe: vi.fn(async () => ({ ok: true, seconds: 1 })) },
     openExternal: vi.fn(() => true),
   } satisfies IpcServices;
   registerIpc(ipc, services, trusted);
@@ -85,6 +86,16 @@ describe('registerIpc', () => {
     services.openExternal.mockReturnValueOnce(false);
     expect(() => call(IPC.openExternal, 'file:///C:/x')).toThrow('link not allowed');
     expect(() => call(IPC.openExternal, 42)).toThrow('link not allowed');
+  });
+
+  it('validates the upload probe request before the main process sends anything', async () => {
+    const { call, services } = setup();
+    const request = { url: 'https://a.r2.cloudflarestorage.com/x', headers: {}, bytes: 100 };
+    expect(await call(IPC.uploadProbe, request)).toEqual({ ok: true, seconds: 1 });
+    expect(services.techCheck.uploadProbe).toHaveBeenCalledWith(request);
+    expect(() => call(IPC.uploadProbe, { ...request, bytes: 1e9 })).toThrow();
+    expect(() => call(IPC.uploadProbe, { ...request, url: 'not a url' })).toThrow();
+    expect(services.techCheck.uploadProbe).toHaveBeenCalledTimes(1);
   });
 
   it('takes the lesson list and the active flag as fire-and-forget messages', () => {

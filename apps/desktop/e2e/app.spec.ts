@@ -36,6 +36,7 @@ test('exposes window.desktopBridge and its version() call works', async () => {
     'lessons',
     'settings',
     'updates',
+    'techCheck',
     'openExternal',
   ]);
 

@@ -4,6 +4,7 @@ import {
   desktopSettingsSchema,
   screenChoiceSchema,
   upcomingLessonSchema,
+  uploadProbeRequestSchema,
   type AppVersion,
   type AuthStatus,
   type AuthToken,
@@ -12,6 +13,7 @@ import {
   type ScreenSource,
   type UpcomingLesson,
   type UpdateStatus,
+  type UploadProbeResult,
 } from '@videdoo/shared/desktop-bridge';
 import { z } from 'zod';
 
@@ -49,6 +51,13 @@ export interface IpcServices {
   updates: {
     status(): UpdateStatus;
     install(): void;
+  };
+  techCheck: {
+    uploadProbe(request: {
+      url: string;
+      headers: Record<string, string>;
+      bytes: number;
+    }): Promise<UploadProbeResult>;
   };
   /** Opens an https link in the system browser. Returns false when the link is not allowed. */
   openExternal(url: string): boolean;
@@ -95,6 +104,9 @@ export function registerIpc(
   handle(IPC.settingsSet, (raw) => services.settings.set(settingsPatchSchema.parse(raw)));
   handle(IPC.updateStatus, () => services.updates.status());
   handle(IPC.installUpdate, () => services.updates.install());
+  handle(IPC.uploadProbe, (raw) =>
+    services.techCheck.uploadProbe(uploadProbeRequestSchema.parse(raw)),
+  );
   handle(IPC.openExternal, (raw) => {
     if (typeof raw !== 'string' || !services.openExternal(raw)) {
       throw new Error('link not allowed');

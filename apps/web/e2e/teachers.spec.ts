@@ -134,6 +134,13 @@ test.describe('teachers', () => {
 
     await fillWizard(page, { type: 'community', withAxe: true });
     await expect(page.getByTestId('apply-review')).toContainText('Friendly Turkish for travellers');
+    // The desktop app's tech check has not been done: the review says so and links to the app.
+    const techNote = page.getByTestId('tech-check-note');
+    await expect(techNote).toContainText('Not done yet');
+    await expect(techNote.getByRole('link', { name: 'Open the desktop app' })).toHaveAttribute(
+      'href',
+      'videdoo://tech-check',
+    );
     await page.getByRole('button', { name: 'Submit application' }).click();
     await expect(page.getByTestId('apply-submitted')).toBeVisible();
 
@@ -300,6 +307,23 @@ test.describe('teachers', () => {
     await expect(page.getByRole('checkbox', { name: 'German' })).toBeChecked();
     await continueStep(page);
     await expect(page.getByLabel('Headline')).toHaveValue('Friendly Turkish for travellers');
+  });
+
+  test('the review shows a passed tech check from the desktop app', async ({ page }) => {
+    await mockR2(page);
+    await signInAs(page, 'student', '/teach/apply');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Teacher application' }),
+    ).toBeVisible();
+    await convexRun('devTools:seedApplication', {
+      clerkId: process.env['E2E_STUDENT_ID'],
+      passedTechCheck: true,
+    });
+    await page.reload();
+    await fillWizard(page, { type: 'community' });
+    await expect(page.getByTestId('tech-check-note')).toContainText('Passed on');
+    await expect(page.getByTestId('tech-check-note')).toContainText('12.5 Mbps');
+    await expect(page.getByRole('link', { name: 'Open the desktop app' })).toHaveCount(0);
   });
 
   test('search filters and sorting', async ({ page, browser, baseURL }) => {

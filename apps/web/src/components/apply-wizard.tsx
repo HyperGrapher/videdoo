@@ -432,7 +432,10 @@ export function ApplyWizard({ draft }: { draft: ApplicationDraft | null }) {
           ) : null}
 
           {step === 'review' ? (
-            <Review values={getValues()} names={names} credentialNames={credentialNames} />
+            <>
+              <Review values={getValues()} names={names} credentialNames={credentialNames} />
+              <TechCheckNote check={draft?.techCheck} />
+            </>
           ) : null}
           {message ? (
             <p role="alert" className="text-sm text-destructive">
@@ -533,5 +536,45 @@ function Review({
         ))}
       </dl>
     </div>
+  );
+}
+
+/** What the desktop app's tech check found. Optional for now: it never blocks the submission. */
+function TechCheckNote({
+  check,
+}: {
+  check: { passedAt: number; uploadMbps: number; turnOk: boolean } | undefined;
+}) {
+  const { t, i18n } = useTranslation('common');
+  return (
+    <section
+      aria-labelledby="tech-check-title"
+      data-testid="tech-check-note"
+      className="flex flex-col gap-2 rounded-lg border p-3 text-sm"
+    >
+      <h3 id="tech-check-title" className="font-medium">
+        {t('apply.techCheck.title')}
+      </h3>
+      {check ? (
+        <p>
+          {t('apply.techCheck.done', {
+            date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
+              check.passedAt,
+            ),
+            mbps: check.uploadMbps,
+          })}
+        </p>
+      ) : (
+        <>
+          <p className="text-muted-foreground">{t('apply.techCheck.todo')}</p>
+          <a
+            href="videdoo://tech-check"
+            className="self-start text-brand-soft-foreground underline underline-offset-4"
+          >
+            {t('apply.techCheck.open')}
+          </a>
+        </>
+      )}
+    </section>
   );
 }

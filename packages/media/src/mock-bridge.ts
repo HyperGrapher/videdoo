@@ -73,6 +73,7 @@ export function createMockBridge(overrides: Partial<DesktopBridge> = {}): Deskto
         updateChanged.emit(update);
       },
     },
+    techCheck: { uploadProbe: async () => ({ ok: true, seconds: 1 }) },
     openExternal: async () => undefined,
     ...overrides,
   };

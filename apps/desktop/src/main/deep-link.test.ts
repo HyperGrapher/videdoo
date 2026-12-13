@@ -52,4 +52,10 @@ describe('findDeepLinkArg and signInPageUrl', () => {
     expect(url.searchParams.get('challenge')).toBe('abc');
     expect(url.searchParams.get('state')).toBe('def');
   });
+
+  it('reads the tech check link and nothing else after the host', () => {
+    expect(parseDeepLink('videdoo://tech-check')).toEqual({ type: 'tech-check' });
+    expect(parseDeepLink('videdoo://tech-check/')).toEqual({ type: 'tech-check' });
+    expect(parseDeepLink('videdoo://tech-checks')).toBeNull();
+  });
 });

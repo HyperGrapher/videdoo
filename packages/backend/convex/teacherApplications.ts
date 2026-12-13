@@ -92,6 +92,8 @@ export const mine = query({
         })),
         reviewNote: application.reviewNote,
         submittedAt: application.submittedAt,
+        /** Saved by the desktop app's tech check (convex/techCheck.ts). */
+        techCheck: application.techCheck,
       },
     };
   },

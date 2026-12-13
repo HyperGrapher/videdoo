@@ -145,6 +145,60 @@
     },
     "studio": {
       "back": "Tüm dersler"
+    },
+    "techCheck": {
+      "title": "Teknik kontrol",
+      "intro": "Ders vermeye başlamadan önce kameranı, mikrofonunu ve bağlantını kontrol eder. Yaklaşık yarım dakika sürer.",
+      "results": "Sonuçlar",
+      "run": "Teknik kontrolü çalıştır",
+      "again": "Yeniden çalıştır",
+      "running": "Kontrol ediliyor…",
+      "step": {
+        "camera": "Kameran ve mikrofonun açılıyor…",
+        "microphone": "Mikrofonun açılıyor…",
+        "network": "videdoo bağlantısı ölçülüyor…",
+        "turn": "Röle sunucusu deneniyor…",
+        "upload": "Yükleme hızın ölçülüyor…"
+      },
+      "rows": {
+        "camera": {
+          "name": "Kamera",
+          "pass": "Kameran çalışıyor.",
+          "warn": "Kameran çalışıyor.",
+          "fail": "Hiçbir kamera açılamadı. Bir kamera tak ve erişime izin ver."
+        },
+        "microphone": {
+          "name": "Mikrofon",
+          "pass": "Mikrofonun çalışıyor.",
+          "warn": "Mikrofonun çalışıyor.",
+          "fail": "Hiçbir mikrofon açılamadı. Bir mikrofon tak ve erişime izin ver."
+        },
+        "network": {
+          "name": "Bağlantı",
+          "pass": "videdoo'ya {{ms}} ms. İyi.",
+          "warn": "videdoo'ya {{ms}} ms. Kullanılabilir, ama kablolu bağlantı daha iyi olur.",
+          "fail": "videdoo bağlantısı çok yavaş ya da yanıt vermedi."
+        },
+        "turn": {
+          "name": "Röle sunucusu",
+          "pass": "Aramalar sıkı güvenlik duvarlarının arkasındaki öğrencilere de ulaşır.",
+          "warn": "Röle bulunamadı. Sıkı güvenlik duvarının arkasındaki öğrencilerde aramalar başarısız olabilir.",
+          "fail": "Röle bulunamadı."
+        },
+        "upload": {
+          "name": "Yükleme hızı",
+          "pass": "{{mbps}} Mbps. Ders kayıtlarını yüklemek için fazlasıyla yeterli.",
+          "warn": "{{mbps}} Mbps. Yeterli, ama kayıtların yüklenmesi biraz sürer.",
+          "fail": "Kayıtları zamanında yüklemek için çok yavaş (en az 2 Mbps gerekir) ya da test bitmedi."
+        }
+      },
+      "passed": "Teknik kontrolü geçtin.",
+      "passedSaved": "Teknik kontrolü geçtin. Sonuç başvurunda kaydedildi.",
+      "failed": "Teknik kontrol geçilemedi. İşaretli olanları düzeltip yeniden çalıştır.",
+      "limit": "Bugün teknik kontrolü çok kez çalıştırdın. Yarın yeniden dene.",
+      "error": "Teknik kontrol çalışamadı. Bağlantını kontrol edip yeniden dene.",
+      "savedBefore": "En son {{date}} tarihinde geçti (yükleme {{mbps}} Mbps).",
+      "backToApplication": "Başvurama dön"
     }
   },
   "notFound": {
@@ -517,6 +571,12 @@
       "rejectedBody": "Ekip şu notu bıraktı:",
       "edit": "Düzenle ve yeniden gönder",
       "alreadyTeacher": "Hesabın zaten öğretmen rolüne sahip."
+    },
+    "techCheck": {
+      "title": "Teknik kontrol (masaüstü uygulaması)",
+      "done": "{{date}} tarihinde geçti. Yükleme hızı: {{mbps}} Mbps.",
+      "todo": "Henüz yapılmadı. Şimdilik onsuz da başvurabilirsin. Yapmak için videdoo masaüstü uygulamasını kur, giriş yap ve teknik kontrolü izle.",
+      "open": "Masaüstü uygulamasını aç"
     }
   },
   "pricing": {

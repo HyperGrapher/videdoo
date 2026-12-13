@@ -75,6 +75,24 @@ export const updateStatusSchema = z.discriminatedUnion('state', [
 ]);
 export type UpdateStatus = z.infer<typeof updateStatusSchema>;
 
+/**
+ * An upload speed probe: the page cannot send it itself (the packaged page has no web origin R2
+ * could allow), so the main process does, to a signed R2 URL the server made for the check.
+ */
+export const uploadProbeRequestSchema = z.object({
+  url: z.string().url().max(4000),
+  headers: z.record(z.string(), z.string()),
+  bytes: z.number().int().min(1).max(10_000_000),
+});
+export type UploadProbeRequest = z.infer<typeof uploadProbeRequestSchema>;
+
+export const uploadProbeResultSchema = z.object({
+  ok: z.boolean(),
+  /** How long the upload took. */
+  seconds: z.number(),
+});
+export type UploadProbeResult = z.infer<typeof uploadProbeResultSchema>;
+
 /** IPC channel names, shared by main and preload so they cannot drift apart. */
 export const IPC = {
   version: 'desktop:version',
@@ -94,6 +112,7 @@ export const IPC = {
   updateChanged: 'desktop:update:changed',
   installUpdate: 'desktop:update:install',
   openLesson: 'desktop:open-lesson',
+  uploadProbe: 'desktop:tech-check:upload-probe',
 } as const;
 
 /**
@@ -134,6 +153,10 @@ export interface DesktopBridge {
     onChange(callback: (status: UpdateStatus) => void): () => void;
     /** Quits and installs a downloaded update (the teacher chose to). */
     install(): Promise<void>;
+  };
+  techCheck: {
+    /** Sends `bytes` of throwaway data to the signed URL and times it. Never rejects for a network error: `ok` is false. */
+    uploadProbe(request: UploadProbeRequest): Promise<UploadProbeResult>;
   };
   /** Opens a page of the web app (profile, availability, wallet, ...) in the system browser. */
   openExternal(url: string): Promise<void>;
