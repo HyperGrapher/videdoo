@@ -882,6 +882,7 @@
       "microphone": "Mikrofon",
       "level": "Mikrofon seviyesi",
       "defaultDevice": "Varsayılan",
+      "checking": "Kameranız ve mikrofonunuz kontrol ediliyor…",
       "noCamera": "Kamerasız devam et",
       "noMicrophone": "Mikrofonsuz devam et",
       "retry": "Tekrar dene",

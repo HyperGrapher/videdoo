@@ -442,6 +442,35 @@ test.describe('call', () => {
     }
   });
 
+  test('waits for a slow camera before joining, so the call never starts without it', async ({
+    browser,
+    baseURL,
+  }) => {
+    const rig = await openRig(browser, baseURL!);
+    try {
+      // The browser is slow to answer (for example, the camera permission prompt is still open).
+      await rig.teacherContext.addInitScript(() => {
+        const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        navigator.mediaDevices.getUserMedia = async (constraints) => {
+          await new Promise((resolve) => setTimeout(resolve, 4000));
+          return original(constraints);
+        };
+      });
+      await rig.teacher.goto(`/studio/${rig.lessonId}`);
+      await expect(rig.teacher.getByTestId('devices-checking')).toBeVisible();
+      await expect(rig.teacher.getByTestId('join-lesson')).toBeDisabled();
+      await expect(rig.teacher.getByTestId('join-lesson')).toBeEnabled({ timeout: 20_000 });
+      await expect(rig.teacher.getByTestId('devices-checking')).toHaveCount(0);
+      await rig.teacher.getByTestId('join-lesson').click();
+      await joinStudent(rig);
+      await expectConnected(rig.student);
+      // The student sees the teacher's camera: it was attached before the call began.
+      await expectFramesFlowing(rig.student);
+    } finally {
+      await closeRig(rig);
+    }
+  });
+
   test('never blocks on devices: a student with no camera or microphone joins and receives', async ({
     browser,
     baseURL,
