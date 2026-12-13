@@ -19,6 +19,10 @@ What has been built, per milestone, and what is left. The plan is in [docs/plan]
 - One milestone at a time. After each one: update this folder, say what could not be checked, name the next milestone, stop.
 - Before every commit: `pnpm lint && pnpm typecheck && pnpm test`. Before finishing a milestone: `pnpm e2e`.
 
+## Tooling notes
+
+- **e2e against a local Convex backend (branch `convex`):** the e2e suite and CI no longer use the cloud dev deployment. `node packages/backend/scripts/local-backend.mjs start|stop|run` starts an anonymous local backend (no account), sets `CLERK_JWT_ISSUER_DOMAIN` (taken from the publishable key), `DEV_TOOLS=on`, `APP_URL` and R2 values, pushes the functions and prints the URL and admin key. `pnpm e2e:local` wraps `pnpm e2e` with it. Not checked: the CI job itself (it needs a pull request), Windows, and the R2 round-trip test against a real bucket on the local backend.
+
 ## How to start a new session
 
 1. Read `CLAUDE.md`, then [docs/plan/00-overview.md](../plan/00-overview.md), then the plan document for the area.

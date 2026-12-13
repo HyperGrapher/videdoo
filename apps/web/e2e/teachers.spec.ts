@@ -423,6 +423,10 @@ test.describe('teachers', () => {
 test.describe('R2 round trip', () => {
   test('a signed URL accepts the signed file, refuses another size, and the file can be read and deleted', async () => {
     test.skip(!hasAuthEnv(), 'needs CONVEX_DEPLOY_KEY');
+    test.skip(
+      process.env['E2E_R2_FAKE'] === '1',
+      'the local backend has dummy R2 settings; set the R2_* variables to run this round trip',
+    );
     const name = `e2e-${Date.now()}.txt`;
     const probe = (await convexRun('devTools:r2Probe', { name, size: 11 })) as {
       put: { url: string; headers: Record<string, string> };
