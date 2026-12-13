@@ -58,6 +58,10 @@ export function DeviceCheck({
   const [mic, setMic] = useState<MediaStream | null>(null);
   const [cameraFailure, setCameraFailure] = useState<DeviceFailure | null>(null);
   const [micFailure, setMicFailure] = useState<DeviceFailure | null>(null);
+  // True while a device is being opened (the browser may be asking permission). Joining then would
+  // send the call without that device and never pick it up later, so Join waits for the answer.
+  const [cameraOpening, setCameraOpening] = useState(true);
+  const [micOpening, setMicOpening] = useState(true);
   const [skipCamera, setSkipCamera] = useState(false);
   const [skipMic, setSkipMic] = useState(false);
   const [devices, setDevices] = useState<DeviceList>({ microphones: [], cameras: [] });
@@ -66,10 +70,12 @@ export function DeviceCheck({
   const startCamera = useCallback(
     async (deviceId?: string) => {
       held.close('camera');
+      setCameraOpening(true);
       const result = await openDevice('video', deviceId);
       held.set('camera', result.stream);
       setCamera(result.stream);
       setCameraFailure(result.failure);
+      setCameraOpening(false);
       setDevices(await listDevices());
     },
     [held],
@@ -77,10 +83,12 @@ export function DeviceCheck({
   const startMic = useCallback(
     async (deviceId?: string) => {
       held.close('mic');
+      setMicOpening(true);
       const result = await openDevice('audio', deviceId);
       held.set('mic', result.stream);
       setMic(result.stream);
       setMicFailure(result.failure);
+      setMicOpening(false);
       setDevices(await listDevices());
     },
     [held],
@@ -100,6 +108,9 @@ export function DeviceCheck({
     if (skipMic) stopStream(mic);
     onJoin({ camera: skipCamera ? null : camera, mic: skipMic ? null : mic });
   };
+
+  // A device that failed or is skipped counts as answered: the check never blocks on a missing device.
+  const checking = (cameraOpening && !skipCamera) || (micOpening && !skipMic);
 
   const cameraTrackId = camera?.getVideoTracks()[0]?.getSettings().deviceId;
   const micTrackId = mic?.getAudioTracks()[0]?.getSettings().deviceId;
@@ -221,13 +232,18 @@ export function DeviceCheck({
         <Button
           type="button"
           size="lg"
-          disabled={!canJoin || joining}
+          disabled={!canJoin || joining || checking}
           onClick={join}
           data-testid="join-lesson"
         >
           {joining ? t('call.joining') : t('call.join')}
         </Button>
         {joinNote ? <p className="text-sm text-muted-foreground">{joinNote}</p> : null}
+        {checking && canJoin ? (
+          <output className="text-sm text-muted-foreground" data-testid="devices-checking">
+            {t('call.deviceCheck.checking')}
+          </output>
+        ) : null}
       </div>
     </section>
   );

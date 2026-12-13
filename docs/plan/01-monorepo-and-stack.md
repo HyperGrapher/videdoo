@@ -55,7 +55,7 @@ Rules:
 | Validation | Zod (forms, shared schemas, data channel messages); Convex `v` validators for function arguments |
 | Effects and retries | Effect (`effect`), only in the desktop main process and in Convex actions that call outside APIs |
 | Tests | Vitest (unit), convex-test (backend), Playwright (web e2e, Chromium with fake media devices; built Electron app via `_electron`) |
-| CI | GitHub Actions: lint, typecheck, test on Linux; Windows runner builds the desktop installer |
+| CI | GitHub Actions on pull requests: lint, typecheck, test on Linux; e2e on Linux against an empty local Convex backend started by `packages/backend/scripts/local-backend.mjs` (Clerk dev instance stays shared; optional `R2_*` secrets enable the R2 round-trip test); Windows runner builds the desktop installer |
 
 ## Libraries and where they go
 

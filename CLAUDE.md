@@ -23,6 +23,7 @@ Progress per milestone, with differences from the plan and what is unverified: d
 - pnpm lint && pnpm typecheck && pnpm test ← run before every commit
 - pnpm e2e (Playwright, Chromium with fake media devices; builds first, then runs the web tests and the Electron `_electron` tests, which use xvfb-run on Linux)
 - In Claude Code Web, run `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm e2e` (the pre-installed Chromium; don't run `playwright install`). The web build needs `VITE_CONVEX_URL` and `VITE_CLERK_PUBLISHABLE_KEY` from the environment; the signed-in tests also need `CLERK_SECRET_KEY` and `CONVEX_DEPLOY_KEY` (without them they are skipped).
+- `pnpm e2e:local` runs the same suite against a throwaway, empty Convex backend on this machine (`packages/backend/scripts/local-backend.mjs`, no account or deploy key; Clerk stays the shared dev instance). CI does the same, so seed data in the cloud dev deployment never breaks the tests. The first start downloads the backend binary. It sets aside a `packages/backend/.env.local` while it runs and puts it back. Without the four `R2_*` variables the R2 round-trip test skips itself.
 - `pnpm --filter @videdoo/backend codegen` runs `convex dev --once` with `CONVEX_DEPLOY_KEY` and refreshes `convex/_generated`, which is committed.
 
 ## Environment files

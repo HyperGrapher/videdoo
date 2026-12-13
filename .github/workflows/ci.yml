@@ -34,17 +34,17 @@ jobs:
     runs-on: ubuntu-latest
     needs: check
     timeout-minutes: 30
-    # The tests create and delete the same two Clerk users and use one shared Convex dev deployment,
-    # so only one e2e job may run at a time (a push and its pull request would otherwise collide).
+    # The tests create and delete the same two Clerk users (a shared Clerk dev instance), so only one
+    # e2e job may run at a time (a push and its pull request would otherwise collide). Convex is not
+    # shared: each run starts its own empty local backend (packages/backend/scripts/local-backend.mjs).
     concurrency:
       group: e2e-shared-dev-services
       cancel-in-progress: false
-    # The web app talks to the Convex dev deployment and Clerk, so it needs their public values.
-    # The signed-in tests also need the two secrets below; without them those tests are skipped.
-    if: ${{ vars.VITE_CONVEX_URL != '' && vars.VITE_CLERK_PUBLISHABLE_KEY != '' }}
+    # The web app needs the public Clerk key; the signed-in tests also need the Clerk secret below.
+    # Without the secret those tests are skipped.
+    if: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY != '' }}
     env:
       CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
-      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -56,18 +56,40 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: apps/web
       - run: sudo apt-get update && sudo apt-get install -y xvfb
+      # An empty Convex backend on this runner. It trusts the Clerk instance named by the publishable
+      # key, and hands the next steps its URL and admin key through the environment.
+      - name: Start local Convex backend
+        run: node packages/backend/scripts/local-backend.mjs start --github-env
+        env:
+          # Optional. With all four set, the backend uses the real bucket and the R2 round-trip test
+          # runs; without them it uses dummy values and that one test skips itself.
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
       # Separate steps (not `pnpm e2e`): Turborepo groups the output of parallel tasks, so the log
       # would stay silent until the slow web suite ends. Each step also shows its own time.
       - run: pnpm build
+        env:
+          VITE_CONVEX_URL: ${{ env.LOCAL_CONVEX_URL }}
       - name: Desktop e2e (Electron)
         run: pnpm --filter @videdoo/desktop e2e
       - name: Web e2e
         run: pnpm --filter @videdoo/web e2e
+        env:
+          VITE_CONVEX_URL: ${{ env.LOCAL_CONVEX_URL }}
+          CONVEX_DEPLOY_KEY: ${{ env.LOCAL_CONVEX_ADMIN_KEY }}
+          E2E_R2_FAKE: ${{ env.LOCAL_CONVEX_R2_FAKE }}
+      - name: Stop local Convex backend
+        if: always()
+        run: node packages/backend/scripts/local-backend.mjs stop
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report
-          path: apps/web/playwright-report
+          path: |
+            apps/web/playwright-report
+            packages/backend/.convex/local-backend.log
           if-no-files-found: ignore
 
   desktop-windows:

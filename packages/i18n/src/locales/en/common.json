@@ -882,6 +882,7 @@
       "microphone": "Microphone",
       "level": "Microphone level",
       "defaultDevice": "Default",
+      "checking": "Checking your camera and microphone…",
       "noCamera": "Continue without camera",
       "noMicrophone": "Continue without microphone",
       "retry": "Try again",
