@@ -35,11 +35,36 @@ test.describe('keyboard only', () => {
     expect(trapped.length).toBeLessThanOrEqual(1);
   });
 
-  test('the public pages', async ({ page }) => {
-    for (const path of ['/', '/sign-in', '/sign-up', '/teachers']) {
-      await page.goto(path);
-      await expect(page.locator('main')).toBeVisible();
-      expectGoodWalk(await tabThrough(page), { skipLink: true });
+  test('the public pages, with a teacher in the list', async ({ browser, baseURL }) => {
+    // A listed teacher, so /teachers has a card to walk through (a card shows its focus on the card).
+    await convexRun('devTools:deleteUser', { clerkId: process.env['E2E_ADMIN_ID'] });
+    const signedIn = await browser.newContext({ baseURL });
+    const first = await signedIn.newPage();
+    await signInAs(first, 'admin', '/app');
+    await expect(first.locator('main h1')).toBeVisible();
+    await signedIn.close();
+    await convexRun('devTools:makeTeacher', {
+      clerkId: process.env['E2E_ADMIN_ID'],
+      headline: 'Friendly Turkish for travellers',
+      lesson25Cents: 1000,
+      lesson50Cents: 2000,
+      alwaysAvailable: true,
+    });
+    const context = await browser.newContext({ baseURL });
+    const page = await context.newPage();
+    try {
+      for (const path of ['/', '/sign-in', '/sign-up', '/teachers']) {
+        await page.goto(path);
+        await expect(page.locator('main')).toBeVisible();
+        const stops = await tabThrough(page);
+        if (path === '/teachers') {
+          expect(stops.some((stop) => stop.where.includes('Ada Admin'))).toBe(true);
+        }
+        expectGoodWalk(stops, { skipLink: true });
+      }
+    } finally {
+      await context.close();
+      await convexRun('devTools:deleteUser', { clerkId: process.env['E2E_ADMIN_ID'] });
     }
   });
 

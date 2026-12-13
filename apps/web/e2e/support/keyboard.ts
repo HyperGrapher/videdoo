@@ -50,6 +50,25 @@ export async function tabThrough(page: Page, maxTabs = 120): Promise<FocusStop[]
       const style = getComputedStyle(el);
       const outline = style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) > 0;
       const ring = style.boxShadow !== 'none' && style.boxShadow !== '';
+      // A "stretched link" shows the focus on its card (`focus-within:ring`): compare how the
+      // element and its three nearest parents look with and without the focus.
+      const chain = [
+        el,
+        el.parentElement,
+        el.parentElement?.parentElement,
+        el.parentElement?.parentElement?.parentElement,
+      ].filter((node): node is HTMLElement => node !== null && node !== undefined);
+      const look = (node: HTMLElement) => {
+        const s = getComputedStyle(node);
+        return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.boxShadow, s.borderColor].join(
+          '|',
+        );
+      };
+      const focused = chain.map(look);
+      el.blur();
+      const unfocused = chain.map(look);
+      el.focus({ focusVisible: true } as FocusOptions);
+      const parentShows = focused.some((value, index) => value !== unfocused[index]);
       const rect = el.getBoundingClientRect();
       const visible =
         rect.width > 0 &&
@@ -63,7 +82,7 @@ export async function tabThrough(page: Page, maxTabs = 120): Promise<FocusStop[]
         tag: el.tagName.toLowerCase(),
         role: el.getAttribute('role'),
         name,
-        indicator: outline || ring,
+        indicator: outline || ring || parentShows,
         visible,
         where: `${el.tagName.toLowerCase()}${id}${testId ? `[data-testid=${testId}]` : ''} "${name.slice(0, 40)}"`,
       };
