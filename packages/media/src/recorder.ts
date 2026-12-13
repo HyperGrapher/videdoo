@@ -36,10 +36,14 @@ export interface RecorderStopped {
  */
 export class Recorder {
   private readonly worker: Worker;
-  private starting: { resolve: (value: RecorderStarted) => void; reject: (e: Error) => void } | null =
-    null;
-  private stopping: { resolve: (value: RecorderStopped) => void; reject: (e: Error) => void } | null =
-    null;
+  private starting: {
+    resolve: (value: RecorderStarted) => void;
+    reject: (e: Error) => void;
+  } | null = null;
+  private stopping: {
+    resolve: (value: RecorderStopped) => void;
+    reject: (e: Error) => void;
+  } | null = null;
   private writes: Promise<unknown> = Promise.resolve();
   private failed = false;
   private done = false;

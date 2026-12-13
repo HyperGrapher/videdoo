@@ -162,7 +162,14 @@ export const UPLOAD = {
  * - waiting: the network or the sign-in failed, it tries again by itself;
  * - done: the recording is ready on the server; failed: it needs help (a code says why).
  */
-export const uploadStateSchema = z.enum(['queued', 'uploading', 'paused', 'waiting', 'done', 'failed']);
+export const uploadStateSchema = z.enum([
+  'queued',
+  'uploading',
+  'paused',
+  'waiting',
+  'done',
+  'failed',
+]);
 export type UploadState = z.infer<typeof uploadStateSchema>;
 
 export const uploadItemSchema = z.object({
