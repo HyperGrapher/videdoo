@@ -14,7 +14,9 @@
     "typecheck": "tsc -p convex/tsconfig.json",
     "test": "vitest run",
     "seed": "node scripts/seed.mjs seed",
-    "seed:clear": "node scripts/seed.mjs clear"
+    "seed:clear": "node scripts/seed.mjs clear",
+    "seed:accounts": "node scripts/seed-accounts.mjs seed",
+    "seed:accounts:clear": "node scripts/seed-accounts.mjs clear"
   },
   "dependencies": {
     "@convex-dev/prosemirror-sync": "^0.3.0",

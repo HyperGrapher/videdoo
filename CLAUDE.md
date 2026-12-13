@@ -20,6 +20,7 @@ Progress per milestone, with differences from the plan and what is unverified: d
 
 - pnpm install
 - pnpm dev (web + Convex), pnpm dev:desktop
+- pnpm seed (demo marketplace, accounts that cannot sign in), pnpm seed:accounts (a student, a teacher and an admin you can sign in with; see docs/progress/M8.md), `:clear` variants remove them
 - pnpm lint && pnpm typecheck && pnpm test ← run before every commit
 - pnpm e2e (Playwright, Chromium with fake media devices; builds first, then runs the web tests and the Electron `_electron` tests, which use xvfb-run on Linux)
 - In Claude Code Web, run `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm e2e` (the pre-installed Chromium; don't run `playwright install`). The web build needs `VITE_CONVEX_URL` and `VITE_CLERK_PUBLISHABLE_KEY` from the environment; the signed-in tests also need `CLERK_SECRET_KEY` and `CONVEX_DEPLOY_KEY` (without them they are skipped).
