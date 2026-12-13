@@ -50,7 +50,11 @@ export async function signInAs(
     if (state.origins.length > 0) {
       await page.addInitScript((origins) => {
         const entries = origins.find((o) => o.origin === location.origin)?.localStorage ?? [];
-        for (const { name, value } of entries) localStorage.setItem(name, value);
+        // The script runs on every navigation: only fill in what the page has not set itself, so
+        // a value the app changed during the test (the remembered mode, say) is kept.
+        for (const { name, value } of entries) {
+          if (localStorage.getItem(name) === null) localStorage.setItem(name, value);
+        }
       }, state.origins);
     }
   } else {

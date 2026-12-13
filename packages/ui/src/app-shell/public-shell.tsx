@@ -10,6 +10,8 @@ export interface PublicShellProps {
   linkComponent?: ShellLink;
   /** Sign in / sign up buttons, or the link back to the app. */
   actions?: React.ReactNode;
+  /** Where the logo points: the landing page, or /home for signed-in people. */
+  homeHref?: string;
   children: React.ReactNode;
 }
 
@@ -23,6 +25,7 @@ export function PublicShell({
   onLanguageChange,
   linkComponent: Link = PlainLink,
   actions,
+  homeHref = '/',
   children,
 }: PublicShellProps) {
   const { t } = useTranslation('common');
@@ -36,7 +39,7 @@ export function PublicShell({
       </a>
       <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between gap-2 border-b bg-card px-3 sm:px-4">
         <Link
-          href="/"
+          href={homeHref}
           aria-label="videdoo"
           className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >

@@ -32,12 +32,21 @@
     "availability": "Müsaitlik",
     "reviews": "Değerlendirmeler",
     "platformSettings": "Platform ayarları",
-    "audit": "Denetim kaydı"
+    "audit": "Denetim kaydı",
+    "find": "Bul",
+    "notebooks": "Defterler",
+    "dashboard": "Panel",
+    "overview": "Genel bakış",
+    "more": "Daha fazla",
+    "menu": "Menü",
+    "menuDescription": "Hesabın, tüm sayfalara kısayollar, dil ve tema.",
+    "shortcuts": "Kısayollar",
+    "publicProfile": "Herkese açık profilim",
+    "requestsWaiting_one": "Yanıt bekleyen {{count}} talep",
+    "requestsWaiting_other": "Yanıt bekleyen {{count}} talep"
   },
   "shell": {
     "skipToContent": "İçeriğe geç",
-    "search": "Ara",
-    "searchPlaceholder": "Öğretmen ara",
     "notifications": "Bildirimler",
     "account": "Hesap menüsü",
     "language": "Dil",
@@ -48,7 +57,9 @@
     "signIn": "Giriş yap",
     "signUp": "Kayıt ol",
     "messagesUnread": "Mesajlar, {{count}} okunmamış",
-    "notificationsUnread": "Bildirimler, {{count}} okunmamış"
+    "notificationsUnread": "Bildirimler, {{count}} okunmamış",
+    "modeTeach": "Öğret",
+    "modeAdmin": "Yönetim"
   },
   "theme": {
     "light": "Açık",
@@ -332,7 +343,9 @@
       "resetHint": "Eski bağlantı hemen çalışmaz olur.",
       "resetDone": "Yeni bağlantı oluşturuldu. Takviminize yeniden ekleyin.",
       "note": "Takvim uygulamaları değişiklikleri kendi takvimine göre kontrol eder; Google birkaç saat sürebilir. Hızlı bildirim için e-postalar devam eder."
-    }
+    },
+    "teachingTitle": "Öğretme",
+    "teachingBody": "Fiyatların ve haftalık saatlerin kendi sayfalarında."
   },
   "learning": {
     "language": "Dil",
@@ -1083,6 +1096,13 @@
       "INVALID_MESSAGE": "Mesaj boş ya da çok uzun.",
       "generic": "Mesaj gönderilemedi. Tekrar deneyin.",
       "TOO_MANY_CONVERSATIONS": "Bugün çok fazla yeni konuşma başlattınız. Yarın tekrar deneyin."
+    },
+    "filter": {
+      "label": "Konuşmaları göster",
+      "all": "Tümü",
+      "learning": "Öğrenme",
+      "teaching": "Öğretme",
+      "empty": "Burada konuşma yok. Başka bir filtre dene."
     }
   },
   "call": {
@@ -1787,5 +1807,27 @@
     "intro": "Her yönetici işlemi, en yeniden başlayarak.",
     "filter": "İşleme göre süz",
     "empty": "Kayıt yok."
+  },
+  "mode": {
+    "switchToTeaching": "Öğretmeye geç",
+    "switchToLearning": "Öğrenmeye geç",
+    "teachingDescription": "Panel, talepler ve kazançlar",
+    "learningDescription": "Dersler, öğretmenler ve defterler",
+    "becomeTeacher": "Öğretmen ol",
+    "becomeTeacherDescription": "Dilini videdoo'da öğret",
+    "applicationInReview": "Öğretmen başvurusu · İnceleniyor",
+    "admin": "Yönetim",
+    "enteredTeaching": "Öğretme modundasın",
+    "enteredLearning": "Öğrenme modundasın",
+    "switchedTeaching": "Öğretme moduna geçildi",
+    "switchedLearning": "Öğrenme moduna geçildi",
+    "requestsWaiting_one": "Öğretmede bekleyen {{count}} talep",
+    "requestsWaiting_other": "Öğretmede bekleyen {{count}} talep",
+    "lessonSoon": "Bir saat içinde öğrenci olarak dersin var",
+    "approvedTitle": "Başvurun onaylandı",
+    "approvedBody": "Fiyat ve müsaitlik ayarlamak için öğretmeye geç."
+  },
+  "toast": {
+    "close": "Kapat"
   }
 }

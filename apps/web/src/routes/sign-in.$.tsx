@@ -19,7 +19,7 @@ function SignInPage() {
           routing="path"
           path="/sign-in"
           signUpUrl="/sign-up"
-          fallbackRedirectUrl={safeRedirect(redirect)}
+          fallbackRedirectUrl={safeRedirect(redirect, '/home')}
         />
       </div>
     </PublicFrame>

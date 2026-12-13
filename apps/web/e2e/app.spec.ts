@@ -20,9 +20,22 @@ test.describe('student', () => {
     await signInAs(page, 'student');
     await expect(page.getByRole('heading', { level: 1, name: /^Hello, / })).toBeVisible();
     await expect(page.getByTestId('health-result')).toContainText('Convex is reachable');
+    // Top tabs (design spec §6.1): Settings, Wallet and Messages are not tabs any more.
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
-    await expect(nav.getByRole('link', { name: 'Find teachers' })).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Settings' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link')).toHaveText([
+      'Home',
+      'Find teachers',
+      'Lessons',
+      'My teachers',
+      'Notebooks',
+    ]);
+    await expect(nav.getByRole('link', { name: 'Settings' })).toHaveCount(0);
+    // Settings and Wallet are in the account menu.
+    await page.getByRole('button', { name: 'Account menu' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeVisible();
+    await expect(page.getByTestId('account-balance-row')).toContainText('Wallet');
+    await page.keyboard.press('Escape');
   });
 
   test('has no teacher or admin access, enforced by the server', async ({ page }) => {
@@ -107,10 +120,21 @@ test.describe('student', () => {
       await expect(page.getByRole('complementary')).toHaveCount(0);
     });
 
-    test('a phone gets the bottom tab bar', async ({ page }) => {
+    test('a phone gets the bottom tab bar and the Menu sheet', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 800 });
       await signInAs(page, 'student');
-      await expect(page.getByRole('navigation', { name: 'Main sections' })).toBeVisible();
+      const bar = page.getByRole('navigation', { name: 'Main sections' });
+      await expect(bar).toBeVisible();
+      await expect(bar.getByRole('link')).toHaveText(['Home', 'Find', 'Lessons', 'Messages']);
+      // No centre tabs and no messages icon in the phone top bar.
+      await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeHidden();
+      await expect(page.getByTestId('messages-link')).toBeHidden();
+      await bar.getByRole('button', { name: 'Menu' }).click();
+      const menu = page.getByRole('dialog', { name: 'Menu' });
+      await expect(menu.getByRole('link', { name: 'Wallet' })).toBeVisible();
+      await menu.getByRole('link', { name: 'Settings' }).click();
+      await expect(page).toHaveURL(/\/app\/settings/);
+      await expect(page.getByRole('dialog', { name: 'Menu' })).toHaveCount(0);
     });
   });
 

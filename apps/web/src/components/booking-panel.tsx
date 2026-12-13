@@ -224,7 +224,7 @@ function BookingForm({ teacher }: { teacher: Teacher }) {
                     value={k}
                     checked={kind === k}
                     onChange={() => pickKind(k)}
-                    className="size-4 accent-[var(--brand)]"
+                    className="size-4 accent-brand-emphasis"
                   />
                   <span>
                     {k === 'package'
@@ -269,7 +269,7 @@ function BookingForm({ teacher }: { teacher: Teacher }) {
                     setValue('durationMin', d);
                     resetField('startsAt');
                   }}
-                  className="size-4 accent-[var(--brand)]"
+                  className="size-4 accent-brand-emphasis"
                 />
                 {t('booking.minutes', { count: d })}
               </label>

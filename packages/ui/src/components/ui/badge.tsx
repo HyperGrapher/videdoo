@@ -18,6 +18,14 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // Tones (spec §3.1); StatusBadge maps statuses onto these.
+        brand: "bg-brand-soft text-brand-soft-foreground",
+        success: "bg-success-soft text-success-soft-foreground",
+        warning: "bg-warning-soft text-warning-soft-foreground",
+        info: "bg-info-soft text-info-soft-foreground",
+        danger: "bg-destructive-soft text-destructive-soft-foreground",
+        muted: "bg-muted text-muted-foreground",
+        live: "bg-destructive-soft font-semibold text-destructive-soft-foreground",
       },
     },
     defaultVariants: {

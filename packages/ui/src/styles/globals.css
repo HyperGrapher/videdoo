@@ -8,14 +8,6 @@
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: 'Geist Variable', sans-serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -23,8 +15,23 @@
   --color-chart-1: var(--chart-1);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-emphasis: var(--brand-emphasis);
   --color-brand-soft: var(--brand-soft);
   --color-brand-soft-foreground: var(--brand-soft-foreground);
+  --color-teach: var(--teach);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-info-soft: var(--info-soft);
+  --color-info-soft-foreground: var(--info-soft-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-soft-foreground: var(--destructive-soft-foreground);
+  --color-live: var(--live);
+  --color-student-ink: var(--student-ink);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -50,83 +57,189 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* Elevation (spec §3.3): the values change with the theme, the class names don't. */
+  --shadow-xs: var(--elevation-xs);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+  --shadow-xl: var(--elevation-xl);
+  /* Motion easings (spec §4.2): ease-out-soft, ease-in-soft, ease-in-out-soft. */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-soft: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
+/* Type scale (spec §3.2): text-display … text-caption; text-overline is a utility below. */
+@theme {
+  --text-display: 2.5rem;
+  --text-display--line-height: 2.75rem;
+  --text-display--font-weight: 650;
+  --text-display--letter-spacing: -0.025em;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.125rem;
+  --text-title--font-weight: 650;
+  --text-title--letter-spacing: -0.02em;
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.75rem;
+  --text-heading--font-weight: 600;
+  --text-heading--letter-spacing: -0.015em;
+  --text-subheading: 1rem;
+  --text-subheading--line-height: 1.5rem;
+  --text-subheading--font-weight: 600;
+  --text-subheading--letter-spacing: -0.01em;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.3125rem;
+  --text-body-lg: 0.9375rem;
+  --text-body-lg--line-height: 1.375rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 500;
+}
+
+@utility text-overline {
+  font-size: 0.6875rem;
+  line-height: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Times, money and counters line up. */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+@utility duration-instant {
+  transition-duration: var(--duration-instant);
+}
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+@utility duration-base {
+  transition-duration: var(--duration-base);
+}
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+}
+
+/*
+ * Colours (spec §3.1): blue-700 brand on shadcn's gray base. Brand as a fill uses --brand,
+ * brand as text, icon or line uses --brand-emphasis (blue-700 is too dark on gray-900).
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.967 0.003 264.542);
+  --foreground: oklch(0.13 0.028 261.692);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.13 0.028 261.692);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.13 0.028 261.692);
+  --primary: oklch(0.21 0.034 264.665);
+  --primary-foreground: oklch(0.985 0.002 247.839);
+  --secondary: oklch(0.967 0.003 264.542);
+  --secondary-foreground: oklch(0.21 0.034 264.665);
+  --muted: oklch(0.967 0.003 264.542);
+  --muted-foreground: oklch(0.446 0.03 256.802);
+  --accent: oklch(0.967 0.003 264.542);
+  --accent-foreground: oklch(0.21 0.034 264.665);
   --destructive: oklch(0.505 0.213 27.518);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --border: oklch(0.928 0.006 264.531);
+  --input: oklch(0.928 0.006 264.531);
+  --ring: oklch(0.707 0.022 261.325);
+  --chart-1: oklch(0.872 0.01 258.338);
+  --chart-2: oklch(0.551 0.027 264.364);
+  --chart-3: oklch(0.446 0.03 256.802);
+  --chart-4: oklch(0.373 0.034 259.733);
+  --chart-5: oklch(0.278 0.033 256.848);
   --radius: 0.625rem;
-  --brand: oklch(0.511 0.262 276.966);
-  --brand-foreground: oklch(0.985 0 0);
-  --brand-soft: oklch(0.962 0.018 272.314);
-  --brand-soft-foreground: oklch(0.398 0.195 277.366);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+
+  --brand: oklch(0.488 0.243 264.376);
+  --brand-foreground: oklch(1 0 0);
+  --brand-hover: oklch(0.424 0.199 265.638);
+  --brand-emphasis: oklch(0.488 0.243 264.376);
+  --brand-soft: oklch(0.97 0.014 254.604);
+  --brand-soft-foreground: oklch(0.424 0.199 265.638);
+  --teach: var(--brand);
+
+  --success: oklch(0.627 0.17 149);
+  --success-soft: oklch(0.962 0.044 157);
+  --success-soft-foreground: oklch(0.393 0.095 152);
+  --warning: oklch(0.666 0.179 58);
+  --warning-soft: oklch(0.962 0.059 95);
+  --warning-soft-foreground: oklch(0.414 0.112 46);
+  --info-soft: oklch(0.977 0.013 236.62);
+  --info-soft-foreground: oklch(0.443 0.11 240.79);
+  --destructive-soft: oklch(0.936 0.032 17);
+  --destructive-soft-foreground: oklch(0.444 0.177 26);
+  --live: oklch(0.637 0.237 25);
+  --student-ink: oklch(0.546 0.245 262.881);
+
+  --elevation-xs: 0 1px 2px oklch(0 0 0 / 5%);
+  --elevation-sm: 0 1px 3px oklch(0 0 0 / 7%), 0 1px 2px oklch(0 0 0 / 4%);
+  --elevation-md: 0 4px 12px -2px oklch(0 0 0 / 8%), 0 2px 4px oklch(0 0 0 / 4%);
+  --elevation-lg: 0 12px 28px -6px oklch(0 0 0 / 14%);
+  --elevation-xl: 0 24px 48px -12px oklch(0 0 0 / 22%);
+
+  /* Motion durations (spec §4.2); the springs are in packages/ui/src/motion. */
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 320ms;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.13 0.028 261.692);
+  --foreground: oklch(0.985 0.002 247.839);
+  --card: oklch(0.21 0.034 264.665);
+  --card-foreground: oklch(0.985 0.002 247.839);
+  --popover: oklch(0.278 0.033 256.848);
+  --popover-foreground: oklch(0.985 0.002 247.839);
+  --primary: oklch(0.928 0.006 264.531);
+  --primary-foreground: oklch(0.21 0.034 264.665);
+  --secondary: oklch(0.278 0.033 256.848);
+  --secondary-foreground: oklch(0.985 0.002 247.839);
+  --muted: oklch(0.278 0.033 256.848);
+  --muted-foreground: oklch(0.707 0.022 261.325);
+  --accent: oklch(0.278 0.033 256.848);
+  --accent-foreground: oklch(0.985 0.002 247.839);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --brand: oklch(0.511 0.262 276.966);
-  --brand-foreground: oklch(0.985 0 0);
-  --brand-soft: oklch(0.257 0.09 281.288);
-  --brand-soft-foreground: oklch(0.87 0.065 274.039);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.872 0.01 258.338);
+  --chart-2: oklch(0.551 0.027 264.364);
+  --chart-3: oklch(0.446 0.03 256.802);
+  --chart-4: oklch(0.373 0.034 259.733);
+  --chart-5: oklch(0.278 0.033 256.848);
+
+  --brand: oklch(0.488 0.243 264.376);
+  --brand-foreground: oklch(1 0 0);
+  --brand-hover: oklch(0.546 0.245 262.881);
+  --brand-emphasis: oklch(0.707 0.165 254.624);
+  --brand-soft: oklch(0.282 0.091 267.935);
+  --brand-soft-foreground: oklch(0.809 0.105 251.813);
+
+  --success: oklch(0.696 0.17 162);
+  --success-soft: oklch(0.262 0.051 160);
+  --success-soft-foreground: oklch(0.845 0.143 164);
+  --warning: oklch(0.769 0.188 70);
+  --warning-soft: oklch(0.279 0.077 46);
+  --warning-soft-foreground: oklch(0.879 0.169 91);
+  --info-soft: oklch(0.293 0.066 243.157);
+  --info-soft-foreground: oklch(0.828 0.111 230.318);
+  --destructive-soft: oklch(0.258 0.092 26);
+  --destructive-soft-foreground: oklch(0.808 0.114 19);
+  --live: oklch(0.637 0.237 25);
+  --student-ink: oklch(0.623 0.214 259.815);
+
+  /* Shadows barely show on dark: a top inner highlight plus a deeper shadow carry the elevation. */
+  --elevation-xs: inset 0 1px 0 oklch(1 0 0 / 5%);
+  --elevation-sm: inset 0 1px 0 oklch(1 0 0 / 5%), 0 1px 3px oklch(0 0 0 / 40%);
+  --elevation-md: inset 0 1px 0 oklch(1 0 0 / 6%), 0 4px 12px -2px oklch(0 0 0 / 50%);
+  --elevation-lg: inset 0 1px 0 oklch(1 0 0 / 6%), 0 12px 28px -6px oklch(0 0 0 / 60%);
+  --elevation-xl: inset 0 1px 0 oklch(1 0 0 / 6%), 0 24px 48px -12px oklch(0 0 0 / 70%);
 }
 
 @layer base {

@@ -32,7 +32,7 @@ function Landing() {
               </RouterLink>
             </Show>
             <Show when="signed-in">
-              <RouterLink href="/app" className={buttonVariants({ size: 'lg' })}>
+              <RouterLink href="/home" className={buttonVariants({ size: 'lg' })}>
                 {t('landing.openApp')}
               </RouterLink>
             </Show>

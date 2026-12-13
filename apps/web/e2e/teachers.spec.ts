@@ -373,10 +373,9 @@ test.describe('teachers', () => {
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await expect(page.getByTestId('teacher-count')).toHaveText('2 teachers');
 
-    // The top-bar search goes to the same page.
-    await page.getByRole('searchbox', { name: 'Search' }).fill('Exam');
-    await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/teachers\?q=Exam/);
+    // The top-bar search is gone (design spec §6.1); /teachers?q= still filters by name and specialty.
+    await expect(page.getByRole('banner').getByRole('searchbox')).toHaveCount(0);
+    await page.goto('/teachers?q=Exam');
     await expect(names).toHaveText(['Ada Admin']);
   });
 

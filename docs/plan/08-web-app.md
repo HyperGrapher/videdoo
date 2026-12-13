@@ -12,6 +12,12 @@ TanStack Start app in `apps/web`. All UI text through i18next (`tr`, `en`). Time
 | `/become-a-teacher` | Explains types and requirements |
 | `/legal/terms`, `/legal/privacy`, `/legal/recording` | Legal texts (TR/EN) |
 
+## Signed in, any mode
+
+| Route | Content |
+|---|---|
+| `/home` | Redirect: people with the teacher role whose last mode on this device was teaching go to `/teach`, everyone else to `/app` (design spec §7.3). Sign-in's fallback, "Open app" and the public logo for signed-in people point here; sign-up still goes to `/app/welcome` |
+
 ## Student
 
 | Route | Content |
@@ -25,7 +31,7 @@ TanStack Start app in `apps/web`. All UI text through i18next (`tr`, `en`). Time
 | `/app/messages` | Conversations (`?c=` opens one); teachers use `/teach/messages` |
 | `/app/teachers` | **My teachers**: each teacher taught by, with Book again, package balance and expiry, next lesson, notebook link, Message |
 | `/app/notebooks` | One notebook per teacher (vocabulary, corrections, homework), editable |
-| `/app/settings` | Language, time zone, display currency, e-mail on/off, calendar feed, learning profile, become a teacher (teachers use this page too) |
+| `/app/settings` | Language, time zone, display currency, e-mail on/off, calendar feed, learning profile, become a teacher |
 
 ## Teacher (web part)
 
@@ -38,7 +44,7 @@ TanStack Start app in `apps/web`. All UI text through i18next (`tr`, `en`). Time
 | `/teach/lessons` | Lessons with attendance and recording status |
 | `/teach/slides` | Slide library: PDFs, images/worksheets, boards |
 | `/teach/students` | Students taught; per student the learning profile, shared notebook and past lessons |
-| `/teach/settings` | Notifications, calendar feed (the same user-level feed as students) |
+| `/teach/settings` | The same settings page in the teaching shell: preferences, notifications, calendar feed (the same user-level feed as students), a Teaching section linking to Pricing and Calendar; no learning profile |
 | `/teach/earnings` | Teacher wallet, holdbacks, payout request (min 30), history |
 | `/teach/reviews` | Ratings summary and public reviews |
 | `/download` | Desktop app download (Windows installer) |
@@ -93,18 +99,20 @@ Decision G3. One private iCal feed per user, covering all their lessons as stude
 
 ## Look and layout
 
-Decisions U1 and U2.
+Decisions U1, U2 and U3 (U3 replaces U2's left nav and top-bar search). The full design is in [design/overhaul-spec.md](../design/overhaul-spec.md); progress per phase is in [progress/D1.md](../progress/D1.md) onwards.
 
 - **Themes:** light and dark from shadcn's CSS variables, switched by a `dark` class on `<html>`. Toggle in the account menu: Light, Dark, System (default). The choice is saved in `localStorage` for signed-out visitors and on the user (`users.theme`) once signed in, and an inline script sets the class before the first paint so the page doesn't flash.
-- **Shell** (`AppShell` in `packages/ui`), used by `/app`, `/teach` and `/admin`:
-  - **Top bar**, fixed, full width: logo at the left, search in the middle (teachers, and later messages and lessons), at the right Messages, Notifications (the bell from [Notifications](#notifications)), wallet balance, and the account menu (profile, settings, language TR/EN, theme, sign out).
-  - **Left nav**, about 280 px: the sections of the role (student: Home, Find teachers, My lessons, My teachers, Notebook, Messages, Wallet, Settings; teacher: Home, Requests, Calendar, Lessons, Students, Earnings, Settings), with icons and labels; collapses to icons below 1280 px and to a drawer below 1024 px.
-  - **Center column**, max about 680 px, centered: the page itself, built as a stack of cards (next lesson, requests, recordings ready, messages) like a feed.
-  - **Right rail**, about 320 px, hidden below 1280 px: context panels such as upcoming lessons, wallet and packages, My teachers, the calendar feed link.
-  - On phones: top bar, content, and a bottom tab bar with the main 4–5 sections.
-- **Not in the shell:** the public pages (landing, teacher search and profiles use their own full-width layout with the same top bar), and the student lesson room, which is full screen.
-- **Own look, not Facebook's:** our logo, name and accent color (the indigo `--brand` from the [mockups](../../mockups/index.html)), shadcn's neutral base colors, rounded cards, no blue Facebook bar and nothing copied from its icons or wording.
-- The [mockups](../../mockups/index.html) show the content of each page; their page frame (a top header only) is replaced by this shell.
+- **Colours and tokens:** blue-700 brand (`--brand`, `--brand-hover`; `--brand-emphasis` when the brand is text, an icon or a line, blue-400 in dark), shadcn's **gray** base, a gray-100 canvas with white cards (gray-950 canvas and gray-900 cards in dark), soft status pairs (success, warning, info, destructive), elevation shadows, a type scale and motion durations. All in `packages/ui/src/styles/globals.css`; spec §3.
+- **Motion:** Motion for React (`motion/react`, the `m` component under `LazyMotion`) for layout, presence and numbers, CSS transitions for menus and hovers; reduced motion is respected. Presets in `packages/ui/src/motion`; spec §4.
+- **Shell** (`AppShell` in `packages/ui`), used by `/app` (student mode), `/teach` (teacher mode) and `/admin`:
+  - **Top bar**, fixed, full width, 60 px: logo at the left (with a "Teach" or "Admin" chip in those modes); **icon tabs in the centre** (`<nav aria-label="Main navigation">`; icon and label from 1280 px, icon only with a tooltip from 768 px, a 3 px indicator that slides to the active tab) and a **More** menu where the mode has more destinations; at the right the balance pill (student wallet, from 1024 px), Messages with the unread count, Notifications (the bell from [Notifications](#notifications)) and the account menu (person, Wallet with the balance, Settings, Language, Theme, Sign out). No search in the top bar: `/teachers` has its own.
+  - **Tabs:** student: Home, Find teachers, Lessons, My teachers, Notebooks. Teacher: Dashboard, Requests (with the count to answer), Lessons, Calendar, Students; More: Pricing, Earnings, Reviews, My public profile. Admin: Overview, Applications, Issues, Payouts, Users; More: Lessons, Ledger, Reviews, Campaigns, Platform settings, Audit log.
+  - **Page layouts** (a route sets `staticData: { layout }`): `feed` (one column, 680 px), `wide` (1200 px), `dashboard` (main + 340 px right rail), `filter` (260 px filter column + results), `two-pane` (320 px list + detail).
+  - **Modes** (design spec §7): the route sets the mode (`/app` learning, `/teach` teaching, `/admin` admin); switching navigates. Teachers get a "Switch to teaching" / "Switch to learning" pill in the top bar (from 1024 px), with a dot when the other mode needs them (requests to answer; a lesson as a student within the hour); the account menu and the phone Menu sheet carry the same switch, "Become a teacher" or "Teacher application · In review" for others, and Admin for admins. A mode change shows a toast. The last of learning/teaching is kept in `localStorage` (`videdoo.lastMode`); signed-in `/teachers` pages use that mode's shell. Settings and Messages open inside the current mode; for people with both roles the conversation list has All · Learning · Teaching chips. In teaching mode the account menu shows Earnings instead of Wallet.
+  - **Phones** (below 768 px): a compact top bar (logo, bell, avatar), the content, and a bottom tab bar with four sections and **Menu**, a full-height sheet with every other destination, language, theme and sign out.
+- **Not in the shell:** the public pages (landing, sign in and sign up, and teacher search and profiles for visitors) use their own top bar, and the student lesson room is full screen.
+- **Own look, not Facebook's:** our logo, name and blue brand, rounded cards, no blue Facebook bar and nothing copied from its icons or wording.
+- The [mockups](../../mockups/index.html) show the content of each page (their indigo brand and neutral scale are replaced by the tokens above); their page frame (a top header only) is replaced by this shell.
 
 ## Accessibility
 
