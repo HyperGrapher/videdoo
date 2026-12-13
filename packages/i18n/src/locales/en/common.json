@@ -964,6 +964,128 @@
       "FORBIDDEN": "This lesson is not yours.",
       "NOT_FOUND": "This lesson does not exist.",
       "UNKNOWN": "Something went wrong. Try again."
+    },
+    "ink": {
+      "label": "Drawing tools",
+      "pen": "Pen",
+      "highlighter": "Highlighter",
+      "eraser": "Eraser",
+      "thin": "Thin",
+      "thick": "Thick",
+      "color": "Colour",
+      "undo": "Undo",
+      "colors": {
+        "red": "Red",
+        "green": "Green",
+        "black": "Black",
+        "orange": "Orange",
+        "purple": "Purple"
+      }
+    },
+    "studio": {
+      "program": "Lesson picture",
+      "programNote": "This is what the student sees.",
+      "studentCamera": "Student",
+      "layout": {
+        "label": "Layout",
+        "slides_face": "Slides and face",
+        "screen_face": "Screen and face",
+        "notebook_face": "Notebook and face",
+        "face_only": "Face only",
+        "side_by_side": "Side by side",
+        "screen_only": "Screen only"
+      },
+      "sources": {
+        "label": "Picture sources",
+        "camera2": "Second camera",
+        "startCamera2": "Add second camera",
+        "stopCamera2": "Remove second camera",
+        "share": "Share screen",
+        "stopShare": "Stop sharing",
+        "shareFailed": "Could not start screen sharing."
+      },
+      "camera": {
+        "label": "Camera settings",
+        "crop": "Crop",
+        "rotate": "Rotate",
+        "contrast": "Contrast",
+        "reset": "Reset",
+        "target": "Camera",
+        "main": "Main camera",
+        "second": "Second camera"
+      },
+      "pen": {
+        "switch": "Let student draw",
+        "on": "The student can draw on the slide.",
+        "off": "The student cannot draw.",
+        "hidden": "The student cannot draw while a screen is shared."
+      },
+      "clearPage": "Clear page",
+      "clearStudentInk": "Clear student ink",
+      "tabs": {
+        "label": "Studio panels",
+        "slides": "Slides",
+        "chat": "Chat"
+      },
+      "hotkeys": "Keys 1 to 6 switch the layout. P lets the student draw. Left and right arrows change the page."
+    },
+    "slides": {
+      "library": "Slide library",
+      "upload": "Upload slides",
+      "uploadHint": "PDF up to 25 MB, or a PNG, JPEG or WebP image up to 10 MB.",
+      "uploading": "Uploading…",
+      "uploadFailed": "The upload failed. Try again.",
+      "empty": "No slides yet. Upload a PDF or open a board.",
+      "open": "Open",
+      "close": "Close",
+      "opened": "Open now",
+      "rename": "Rename",
+      "delete": "Delete",
+      "confirmDelete": "Delete this deck?",
+      "pages": "{{count}} pages",
+      "page": "Page {{page}} of {{count}}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "boards": "Boards",
+      "newPage": "New page",
+      "board": {
+        "blank": "Blank board",
+        "lined": "Lined board",
+        "squared": "Squared board"
+      },
+      "waiting": "Your teacher has not opened any slides yet.",
+      "failed": "These slides could not be shown.",
+      "loading": "Loading slides…",
+      "errors": {
+        "UPLOAD_TOO_LARGE": "This file is too large.",
+        "UPLOAD_TYPE": "This file type is not allowed.",
+        "DAILY_LIMIT": "You reached today's upload limit.",
+        "LIBRARY_FULL": "Your slide library is full.",
+        "TOO_MANY_PAGES": "This deck has too many pages.",
+        "UNKNOWN": "Something went wrong. Try again."
+      }
+    },
+    "studentPen": {
+      "allowed": "Your teacher let you draw. Your ink is blue.",
+      "label": "Draw on the slide",
+      "undo": "Undo your last stroke"
+    },
+    "chat": {
+      "label": "Lesson chat",
+      "log": "Chat messages",
+      "empty": "No messages yet.",
+      "you": "You",
+      "blocked": "Contact details were removed from your message. Please keep the conversation on videdoo.",
+      "input": "Message",
+      "placeholder": "Write a message",
+      "send": "Send",
+      "errors": {
+        "ROOM_CLOSED": "The room is closed.",
+        "INVALID_MESSAGE": "This message cannot be sent.",
+        "RATE_LIMIT": "You are sending too fast. Wait a moment.",
+        "CONTACT_ONLY": "Your message contained only contact details.",
+        "UNKNOWN": "The message could not be sent."
+      }
     }
   }
 }

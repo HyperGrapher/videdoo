@@ -4,7 +4,7 @@
  * Both sides feed the same `stroke.*` messages into a `StrokeBoard`, so they end up with the same
  * ink. Points are normalised 0-1 to the slide: [x, y, pressure, t].
  */
-import type { DataChannelMessage } from './schemas/data-channel';
+import { DATA_CHANNEL_VERSION, type DataChannelMessage } from './schemas/data-channel';
 
 export type StrokeAuthor = 'teacher' | 'student';
 export type StrokeTool = 'pen' | 'highlighter' | 'eraser';
@@ -184,6 +184,38 @@ export class StrokeBoard {
   private find(page: number, id: string): Stroke | undefined {
     return this.pages.get(page)?.find((s) => s.id === id);
   }
+}
+
+/**
+ * The messages that rebuild the ink of one page: sent to a student who joins late or rejoins.
+ * Long strokes are split in batches of at most 200 points, the limit of the protocol.
+ */
+export function snapshotMessages(strokes: readonly Stroke[], page: number): DataChannelMessage[] {
+  const out: DataChannelMessage[] = [];
+  for (const stroke of strokes) {
+    const [first, ...rest] = [stroke.points.slice(0, 200), stroke.points.slice(200)];
+    out.push({
+      v: DATA_CHANNEL_VERSION,
+      type: 'stroke.begin',
+      id: stroke.id,
+      page,
+      author: stroke.author,
+      tool: stroke.tool,
+      color: stroke.color,
+      width: stroke.width,
+      points: first!,
+    });
+    for (let i = 0; i < rest[0]!.length; i += 200) {
+      out.push({
+        v: DATA_CHANNEL_VERSION,
+        type: 'stroke.points',
+        id: stroke.id,
+        points: rest[0]!.slice(i, i + 200),
+      });
+    }
+    if (stroke.done) out.push({ v: DATA_CHANNEL_VERSION, type: 'stroke.end', id: stroke.id });
+  }
+  return out;
 }
 
 // --- The studio is the authority for student ink (decision S1) ---

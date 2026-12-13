@@ -30,6 +30,10 @@ export interface CallState {
   joined: boolean;
   /** The studio says it is recording (shown to the student). */
   recording: boolean;
+  /** What the studio's `state` message says: the layout preset, screen share and the student pen. */
+  layout: string;
+  screenShare: boolean;
+  studentPen: boolean;
   set: (patch: Partial<Omit<CallState, 'set' | 'reset'>>) => void;
   reset: () => void;
 }
@@ -53,6 +57,9 @@ const initial: Omit<CallState, 'set' | 'reset'> = {
   audioPacketsReceived: 0,
   joined: false,
   recording: false,
+  layout: 'face_only',
+  screenShare: false,
+  studentPen: false,
 };
 
 export const useCallStore = create<CallState>((set) => ({

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { DataChannelMessage } from './schemas/data-channel';
 import {
   acceptStudentMessage,
+  snapshotMessages,
   PointRateLimiter,
   StrokeBoard,
   type PenGate,
@@ -10,7 +11,7 @@ import {
 } from './strokes';
 
 const V = 1 as const;
-const p = (x: number, y: number): StrokePoint => [x, y, 0.5, 0];
+const p = (x: number, y = 0.5): StrokePoint => [x, y, 0.5, 0];
 
 function begin(
   id: string,
@@ -217,5 +218,24 @@ describe('acceptStudentMessage', () => {
     expect(acceptStudentMessage(burst(8), gate, limiter, 5000)).toBe(true);
     expect(acceptStudentMessage(burst(8), gate, limiter, 5200)).toBe(false);
     expect(acceptStudentMessage(burst(8), gate, limiter, 6300)).toBe(true);
+  });
+});
+
+describe('snapshotMessages', () => {
+  it('rebuilds the same ink on a fresh board, including long strokes and both authors', () => {
+    const source = new StrokeBoard();
+    source.openDeck('deck', 2);
+    const long = Array.from({ length: 450 }, (_, i) => p(i / 450, 0.3));
+    draw(source, 'long', 'teacher', long);
+    draw(source, 'mine', 'student', [p(0.1, 0.8), p(0.2, 0.8)], 2);
+    source.apply(begin('open', 'teacher', [p(0.5, 0.5)]));
+
+    const messages = snapshotMessages(source.strokes(), 2);
+    expect(messages.every((m) => m.type !== 'stroke.points' || m.points.length <= 200)).toBe(true);
+
+    const copy = new StrokeBoard();
+    copy.openDeck('deck', 2);
+    for (const message of messages) copy.apply(message);
+    expect(copy.strokes()).toEqual(source.strokes());
   });
 });
