@@ -30,7 +30,9 @@
     "users": "Users",
     "pricing": "Pricing",
     "availability": "Availability",
-    "reviews": "Reviews"
+    "reviews": "Reviews",
+    "platformSettings": "Platform settings",
+    "audit": "Audit log"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -389,7 +391,8 @@
       "issue_split": "Issue resolution",
       "payout_request": "Payout requested",
       "payout_paid": "Payout paid",
-      "admin_adjust": "Adjustment by support"
+      "admin_adjust": "Adjustment by support",
+      "payout_reject": "Payout rejected"
     },
     "checkout": {
       "title": "Checkout",
@@ -1004,7 +1007,9 @@
       "lesson_no_show": "The lesson on {{time}} was marked as missed. {{name}} reported it.",
       "issue_opened": "{{name}} reported a problem with the lesson on {{time}}. Please answer within 3 days.",
       "issue_updated": "{{name}} answered the problem with the lesson on {{time}} with a new proposal.",
-      "issue_resolved": "The problem with the lesson on {{time}} is settled."
+      "issue_resolved": "The problem with the lesson on {{time}} is settled.",
+      "payout_paid": "Your payout request was paid.",
+      "payout_rejected": "Your payout request was rejected. The credits are back in your wallet."
     }
   },
   "email": {
@@ -1036,7 +1041,9 @@
       "lesson_no_show": "A lesson was marked as missed",
       "issue_opened": "A problem was reported with a lesson",
       "issue_updated": "There is a new proposal for your lesson problem",
-      "issue_resolved": "Your lesson problem is settled"
+      "issue_resolved": "Your lesson problem is settled",
+      "payout_paid": "Your payout was paid",
+      "payout_rejected": "Your payout request was rejected"
     }
   },
   "messages": {
@@ -1580,5 +1587,205 @@
     },
     "hide": "Hide",
     "show": "Show again"
+  },
+  "earnings": {
+    "title": "Earnings",
+    "intro": "What you have earned, what is held back, and your payout requests. Credits are simulated in this version.",
+    "balance": "Available",
+    "balanceHint": "You can request this as a payout.",
+    "heldBack": "Held back",
+    "heldBackHint": "Released after the upload deadline of each lesson.",
+    "requested": "Payout requested",
+    "requestedHint": "Waiting for the team.",
+    "paid": "Paid out",
+    "paidHint": "Total of payouts marked as paid.",
+    "requestTitle": "Request a payout",
+    "amount": "Amount (credits)",
+    "amountHint": "Whole credits, from {{min}} to {{max}}.",
+    "belowMinimum": "You can request a payout from {{min}} credits. Available now: {{balance}}.",
+    "submit": "Request payout",
+    "requestSent": "Payout requested. The credits left your balance and are waiting for the team.",
+    "payoutsTitle": "Payout requests",
+    "noPayouts": "You have not requested a payout yet.",
+    "status": {
+      "requested": "Requested",
+      "paid": "Paid",
+      "rejected": "Rejected"
+    },
+    "movementsTitle": "Recent movements",
+    "noMovements": "Nothing yet.",
+    "errors": {
+      "required": "Enter an amount.",
+      "whole": "Enter whole credits.",
+      "min": "The minimum is {{min}} credits.",
+      "max": "You have {{max}} credits available.",
+      "INVALID_AMOUNT": "Enter a whole number of credits.",
+      "BELOW_MINIMUM": "The minimum payout is {{min}} credits.",
+      "INSUFFICIENT_FUNDS": "You do not have that many credits available."
+    }
+  },
+  "adminPayouts": {
+    "title": "Payouts",
+    "intro": "Requests from teachers. Pay them outside the app, then mark them as paid. A rejected request returns the credits to the teacher.",
+    "tabs": {
+      "requested": "Waiting",
+      "paid": "Paid",
+      "rejected": "Rejected"
+    },
+    "empty": "Nothing here.",
+    "requestedAt": "Requested {{time}}",
+    "paidAt": "paid {{time}}",
+    "markPaid": "Mark as paid",
+    "reject": "Reject",
+    "reference": "Payment reference (optional)",
+    "reason": "Reason for the teacher",
+    "confirmPaid": "Confirm paid",
+    "confirmReject": "Confirm rejection",
+    "cancel": "Cancel",
+    "errors": {
+      "WRONG_STATUS": "This request was already settled.",
+      "REASON_REQUIRED": "Write a reason.",
+      "NOT_FOUND": "This request does not exist."
+    }
+  },
+  "adminLedger": {
+    "title": "Ledger",
+    "intro": "Look up any account and see its movements. Corrections are made on wallets only and are written to the audit log.",
+    "booksOk": "The books balance: every transaction adds up to zero.",
+    "booksBroken": "The books do not balance. Check the ledger.",
+    "search": "Find an account",
+    "searchHint": "A person's name or e-mail, an account key, or a lesson, package or payout id.",
+    "searchButton": "Search",
+    "noResults": "No account found.",
+    "noAccount": "This account has no movements yet.",
+    "movements": "Movements",
+    "noMovements": "No movements.",
+    "adjustTitle": "Correct this wallet",
+    "adjustAmount": "Credits (negative takes credits away)",
+    "adjustHint": "Use a decimal point, for example 5 or -2.50.",
+    "adjustReason": "Reason (kept in the audit log)",
+    "adjustSubmit": "Post correction",
+    "adjusted": "Correction posted.",
+    "errors": {
+      "INVALID_AMOUNT": "Enter an amount that is not zero.",
+      "REASON_REQUIRED": "Write a reason of at least 5 characters.",
+      "INSUFFICIENT_FUNDS": "The wallet cannot go below zero.",
+      "INVALID_ACCOUNT": "Only wallets can be corrected."
+    }
+  },
+  "adminLessons": {
+    "title": "Lessons",
+    "intro": "Find a lesson and see its attendance, recording, chat and every money movement.",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "person": "Teacher or student",
+    "empty": "No lessons found.",
+    "notFound": "Lesson not found.",
+    "yes": "Yes",
+    "no": "No",
+    "late": "late",
+    "money": "Money",
+    "noMoney": "No money has moved for this lesson.",
+    "events": "Attendance events",
+    "chat": "Lesson chat",
+    "noChat": "No messages.",
+    "attendanceValue": "teacher {{teacher}} min, student {{student}} min, both {{both}} min",
+    "fields": {
+      "status": "Status",
+      "startsAt": "Starts",
+      "price": "Price",
+      "commission": "Commission",
+      "verified": "Verified",
+      "attendance": "Attendance",
+      "escrow": "In escrow",
+      "holdback": "Held back",
+      "recording": "Recording",
+      "issue": "Issue"
+    }
+  },
+  "adminUsers": {
+    "title": "Users and reports",
+    "intro": "Suspend accounts, hide teachers from search, and handle reports.",
+    "tabs": {
+      "users": "Users",
+      "reports": "Reports"
+    },
+    "search": "Name or e-mail",
+    "empty": "No users found.",
+    "roles": {
+      "student": "Student",
+      "teacher": "Teacher",
+      "admin": "Admin"
+    },
+    "suspended": "Suspended",
+    "hidden": "Hidden from search",
+    "hiddenByReliability": "Hidden by reliability check",
+    "suspend": "Suspend",
+    "unsuspend": "Remove suspension",
+    "hideTeacher": "Hide from search",
+    "showTeacher": "Show in search",
+    "reason": "Reason (kept in the audit log)",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "reportsIntro": "Open reports, oldest first. Reviews are handled in",
+    "noReports": "No open reports.",
+    "reportLine": "{{reporter}} reported {{target}}",
+    "contexts": {
+      "message": "A message",
+      "review": "A review",
+      "lesson": "A lesson"
+    },
+    "actioned": "Action taken",
+    "dismissed": "Dismiss",
+    "reportStatus": {
+      "open": "Open",
+      "actioned": "Action taken",
+      "dismissed": "Dismissed"
+    },
+    "errors": {
+      "FORBIDDEN": "An admin account cannot be suspended.",
+      "REASON_REQUIRED": "Write a reason.",
+      "NOT_FOUND": "Not found."
+    }
+  },
+  "adminSettings": {
+    "title": "Platform settings",
+    "intro": "The numbers that run bookings, calls, completion, commissions and payouts. Only changed groups are stored; the rest follow the built-in defaults.",
+    "groups": {
+      "booking": "Booking",
+      "call": "Calls",
+      "completion": "Completion and issues",
+      "reliability": "Reliability",
+      "commissionBp": "Commission (basis points)",
+      "holdbackBp": "Holdback (basis points)",
+      "priceLimitsCents": "Price limits (credit cents)",
+      "payoutMinCents": "Minimum payout (credit cents)",
+      "topUpPacksCredits": "Top-up packs (credits)",
+      "currencyRates": "Currency rates",
+      "maxPackageDiscountPct": "Largest package discount (percent)"
+    },
+    "changed": "(changed)",
+    "default": "Default: {{value}}",
+    "save": "Save settings",
+    "resetAll": "Fill in all defaults",
+    "saved": "Settings saved.",
+    "problems": {
+      "not_a_number": "Enter a number.",
+      "not_whole": "Must be a whole number.",
+      "negative": "Cannot be negative.",
+      "too_large": "Too large.",
+      "order": "The values are in the wrong order.",
+      "list": "Check the list.",
+      "rate": "Must be greater than zero."
+    },
+    "errors": {
+      "INVALID_SETTINGS": "Some values are not valid. Fix the marked fields."
+    }
+  },
+  "adminAudit": {
+    "title": "Audit log",
+    "intro": "Every admin action, newest first.",
+    "filter": "Filter by action",
+    "empty": "Nothing recorded."
   }
 }

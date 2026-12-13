@@ -76,6 +76,7 @@ Example: single 50-min lesson at 20 credits (2000), commission 21%.
 | `issue_split` (partial refund 50%) | `escrow` −2000, `student wallet` +1000, then release the remaining 1000 as above |
 | `payout_request` | `teacher wallet` −5000, `payout` +5000 |
 | `payout_paid` | `payout` −5000, `clearing:simulated` +5000 |
+| `payout_reject` | `payout` −5000, `teacher wallet` +5000 |
 | `admin_adjust` | any accounts, with `reason` and `actorId` |
 
 **Implementation notes (M2).** `postTransaction` in `packages/backend/convex/lib/ledger.ts` is the only writer. Wallets, packages, escrow, holdback, payout and `platform:revenue` can never go below zero; only `clearing:*` and `platform:promo` can. The browser sends one key per top-up attempt (ledger key `topup:<userId>:<key>`). `npx convex run ledger:verify` re-adds the ledger and reports anything that does not balance.
@@ -102,6 +103,7 @@ Unit-test this exhaustively; it's the only place money is split.
 
 - Teacher requests a payout of at least **30 credits** from the teacher wallet.
 - Admin sees requests in the admin panel and presses **Mark paid** (or **Reject**, which returns the credits).
+- **As built (M14):** whole credits only; a request key makes retries safe; Reject posts `payout_reject` and needs a reason that the teacher sees; wallet corrections by an admin are `admin_adjust` against `platform:promo`, on wallets only, with a reason of at least 5 characters, and write the audit log. See [docs/progress/M14.md](../progress/M14.md).
 
 ## Plugging in real payments later
 

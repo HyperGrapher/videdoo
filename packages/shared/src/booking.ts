@@ -65,6 +65,8 @@ export const NOTIFICATION_KINDS = [
   'issue_opened',
   'issue_updated',
   'issue_resolved',
+  'payout_paid',
+  'payout_rejected',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

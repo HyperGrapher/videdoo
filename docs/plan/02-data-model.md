@@ -103,7 +103,7 @@ See [04](04-credits-and-ledger.md).
 
 **ledgerEntries**: `transactionId`, `accountKey`, `amountCents` (+/-), `createdAt`. Index `by_account_createdAt`, `by_transaction`.
 
-**payouts**: `teacherId`, `amountCents`, `method` (`"simulated"`), `status`: `"requested" | "paid" | "rejected"`, `requestedAt`, `paidAt?`, `paidBy?`. Index `by_status`, `by_teacher`.
+**payouts**: `teacherId`, `amountCents`, `method` (`"simulated"`), `status`: `"requested" | "paid" | "rejected"`, `requestKey` (one per attempt, makes a retry safe), `requestedAt`, `paidAt?`, `paidBy?`, `externalRef?` (the bank reference), `rejectedAt?`, `rejectedBy?`, `rejectReason?`. Index `by_status_requestedAt`, `by_teacher_requestedAt`. `ledgerTransactions.payoutId?` (index `by_payout`) links the transactions of a payout.
 
 **commissionCampaigns**: `name`, `startsAt`, `endsAt`, `eligibility`: `{ teacherRegisteredWithinDays?: number, studentRegisteredWithinDays?: number }` (at least one set; when both are set, both must match), `rates`: `{ trial, single, pack5, pack10, pack15, pack20 }` (basis points), `active`. Index `by_active_startsAt`.
 

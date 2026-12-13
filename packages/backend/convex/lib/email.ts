@@ -24,6 +24,8 @@ const EMAIL_KINDS = new Set<NotificationKind>([
   'issue_opened',
   'issue_updated',
   'issue_resolved',
+  'payout_paid',
+  'payout_rejected',
 ]);
 
 export function kindSendsEmail(kind: NotificationKind): boolean {

@@ -74,6 +74,7 @@ export const ledgerTransactionTypeValidator = v.union(
   v.literal('issue_split'),
   v.literal('payout_request'),
   v.literal('payout_paid'),
+  v.literal('payout_reject'),
   v.literal('admin_adjust'),
 );
 export const ledgerAccountKindValidator = v.union(
@@ -301,6 +302,8 @@ export const notificationKindValidator = v.union(
   v.literal('issue_opened'),
   v.literal('issue_updated'),
   v.literal('issue_resolved'),
+  v.literal('payout_paid'),
+  v.literal('payout_rejected'),
 );
 
 export const reportContextValidator = v.union(

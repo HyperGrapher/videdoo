@@ -164,6 +164,8 @@ Container check: convex-test for every path with fake timers.
 
 ## M14. Payouts and admin completion
 
+**Status: done in the container (Turkish text and real-mailbox checks pending). See [docs/progress/M14.md](../progress/M14.md).**
+
 - Payout request (min 30), admin mark paid/reject.
 - Admin lessons, issues, ledger lookup/adjust, users/reports, settings editor, audit log.
 
