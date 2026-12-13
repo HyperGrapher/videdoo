@@ -21,6 +21,25 @@ What has been built, per milestone, and what is left. The plan is in [docs/plan]
 | [M14. Payouts and admin completion](M14.md) | Done in the container; Turkish text and real-mailbox checks are for you | Merged into `master` (PR #17) |
 | [M15. Hardening before real users](M15.md) | Hardening items done in the container; legal pages, account deletion/export, load run and a signed installer are open | Pull request into `master` open |
 
+## Design overhaul (D1 to D10)
+
+Spec: [design/overhaul-spec.md](../design/overhaul-spec.md). One phase per session, prompts in [design/prompts/](../design/prompts/), run in order on `dev` (D1 first, D3 before the page phases).
+
+| Phase | Status | Notes |
+| --- | --- | --- |
+| [D1. Foundation and top navbar](D1.md) | Done in the container | Tokens, Motion, primitives, top navbar shell, account menu, phone Menu sheet, page layouts, decision U3 |
+| D2. Role modes | Next | [prompt](../design/prompts/02-role-modes.md) |
+| D3. Shared patterns | Not started | [prompt](../design/prompts/03-shared-patterns.md) |
+| D4. Student home and lessons | Not started | [prompt](../design/prompts/04-student-home-and-lessons.md) |
+| D5. Discovery and booking | Not started | [prompt](../design/prompts/05-discovery-and-booking.md) |
+| D6. Student pages | Not started | [prompt](../design/prompts/06-student-pages.md) |
+| D7. Teacher dashboard, requests, lessons | Not started | [prompt](../design/prompts/07-teacher-dashboard-requests-lessons.md) |
+| D8. Teacher pages | Not started | [prompt](../design/prompts/08-teacher-pages.md) |
+| D9. Public, room, admin | Not started | [prompt](../design/prompts/09-public-room-admin.md) |
+| D10. Polish pass | Not started | [prompt](../design/prompts/10-polish-pass.md) |
+
+To continue in a new session: read `CLAUDE.md`, the spec, the latest `D*.md` here ("Differences from the spec" and "Not verified"), then paste the next phase's prompt.
+
 ## Working agreement
 
 - All work happens on `dev`. A pull request goes from `dev` to `master` at the end of each milestone (a pull request may hold the commits of a whole milestone).
