@@ -28,3 +28,20 @@ export function parseBookingSearch(search: Record<string, unknown>): BookingSear
     ...(Number.isSafeInteger(slot) && slot > 0 ? { slot } : {}),
   };
 }
+
+/**
+ * "Book again" with a teacher: the booking page opens on what the student last used with them, a
+ * lesson from their package when one is left, else a single lesson at the length it is priced in.
+ */
+export function bookAgainHref(teacher: {
+  profileId: string;
+  lessonPrice: { minutes: number } | null;
+  package: { lessonsLeft: number; durationMin: number } | null;
+}): string {
+  const pkg = teacher.package && teacher.package.lessonsLeft > 0 ? teacher.package : null;
+  const length = pkg?.durationMin ?? teacher.lessonPrice?.minutes;
+  return bookingHref(teacher.profileId, {
+    kind: pkg ? 'package' : 'single',
+    ...(length === 25 || length === 50 ? { length } : {}),
+  });
+}

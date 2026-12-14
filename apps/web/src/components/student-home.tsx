@@ -35,6 +35,7 @@ import {
   SkeletonRow,
   StatusBadge,
 } from '@videdoo/ui/patterns';
+import { bookAgainHref, bookingHref } from '~/lib/booking-link';
 import { useLanguageNames } from '~/lib/language-names';
 import { useMoney } from '~/lib/use-money';
 import {
@@ -45,6 +46,7 @@ import {
   joinOpensAt,
   relativeDay,
 } from '~/lib/student-lessons';
+import { cardBooking } from './teacher-card';
 import { RouterLink } from './router-link';
 import {
   DateBlock,
@@ -156,7 +158,7 @@ export function FirstTrialCard({ learning }: { learning?: string }) {
                   meta={teacher.teachingLanguages.map((entry) => names(entry.code)).join(', ')}
                   trailing={
                     <RouterLink
-                      href={`/teachers/${teacher._id}`}
+                      href={bookingHref(teacher._id, cardBooking(teacher))}
                       className={buttonVariants({ variant: 'outline', size: 'sm' })}
                       aria-label={t('home.firstTrial.bookWith', { name: teacher.displayName })}
                     >
@@ -538,7 +540,7 @@ export function MyTeachersRailCard() {
                   }
                   trailing={
                     <RouterLink
-                      href={`/teachers/${teacher.profileId}`}
+                      href={bookAgainHref(teacher)}
                       className={linkClass}
                       aria-label={t('home.teachers.bookAgainWith', { name: teacher.displayName })}
                     >
