@@ -69,10 +69,13 @@ export function usePickScreen(): PickScreen | undefined {
   return useContext(HostContext).pickScreen;
 }
 
-/** The host's recording, else the desktop app's; undefined where nothing can be recorded. */
+/**
+ * Where the recording goes: the desktop app's bridge when the page runs inside it, else the host's
+ * own backend (the browser studio); undefined where nothing can be recorded.
+ */
 export function useRecordingBackend(): RecordingBackend | undefined {
   const host = useContext(HostContext);
-  return useMemo(() => host.recording ?? desktopRecordingBackend(), [host.recording]);
+  return useMemo(() => desktopRecordingBackend() ?? host.recording, [host.recording]);
 }
 
 /** True when this host must record but cannot (a browser without the pieces it needs). */
