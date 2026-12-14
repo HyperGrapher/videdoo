@@ -125,7 +125,7 @@ test.describe('teachers', () => {
     test.setTimeout(180_000);
     await mockR2(page);
     await signInAs(page, 'student', '/become-a-teacher');
-    await page.getByRole('link', { name: 'Start your application' }).click();
+    await page.getByRole('link', { name: 'Start your application' }).first().click();
     await expect(page).toHaveURL(/\/teach\/apply/);
     // The page is outside the teacher area: a student can open it and keeps the student navigation.
     await expect(
