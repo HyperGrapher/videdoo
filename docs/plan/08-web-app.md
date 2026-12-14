@@ -22,16 +22,16 @@ TanStack Start app in `apps/web`. All UI text through i18next (`tr`, `en`). Time
 
 | Route | Content |
 |---|---|
-| `/app/welcome` | After sign-up: learning profile (language(s), self-rated level A1–C2 or "Not sure", goals), skippable (decision G4) |
+| `/app/welcome` | After sign-up: learning profile (language(s), self-rated level A1–C2 or "Not sure", goals), skippable (decision G4). A centred card in three steps (Languages, Level, Goals) with a stepper, progress bar, Back / Continue and Skip for now; a success check, then `/app` (design spec §8.12) |
 | `/app` | Dashboard (design spec §8.1): greeting with date and time zone; first-run cards (learning profile, first trial with three teachers); next lesson today or tomorrow with countdown, Join from 10 minutes before and a device check; Needs your attention (confirm, teacher proposals, open requests, problems, recordings, packages ending within 14 days), sorted by deadline; next five lessons. Rail: wallet with the amount held for booked lessons, packages, my teachers, learning profile, calendar feed. Service status is in Settings → About |
 | `/app/book/:teacherId` | Booking (design spec §8.4, decision D4): three step cards (lesson type and length; a 7-day strip with free times grouped Morning, Afternoon and Evening in own time zone, both zones named; learning profile summary with Edit and the optional note) and a summary rail with the total, the wallet check, and Add credits that comes back to the booking. Search parameters `kind` (`trial`, `single`, `package`), `length` (`25`, `50`) and `slot` (UTC ms) preselect; the profile's buttons and the time chips on search cards use them. Packages can be bought on the same page (`#packages`). A taken time is an inline error on step 2; after booking the page shows View lesson, Add to calendar and Back to home |
 | `/app/lessons` | Tabs Upcoming · Requests · Past · Cancelled with counts (`?tab=`; without it, the first tab that has lessons), day groups with sticky headers, compact rows with one primary action (Join, Confirm and rate, Open) and a menu (Reschedule, Cancel, Report a problem, Message teacher, Add to calendar); cancel and reschedule in dialogs, the refund in the cancel title. Teacher time proposals and the teacher-absence report stay in the row. Rail: packages, wallet, calendar feed |
 | `/lesson/:id` | Lesson room (doc 05). A lesson already over when the page opens is shown in the student shell (design spec §8.6): breadcrumb, status, Message teacher; recording (chat marks on the timeline, download, delete) and notes (edit-window countdown); confirm and rate or the problem report, and the saved chat, in the rail. A lesson that ends during the call keeps the room's ended view |
-| `/app/wallet` | Balance, top-up (simulated), transaction history, packages and expiry |
-| `/app/messages` | Conversations (`?c=` opens one); teachers use `/teach/messages` |
-| `/app/teachers` | **My teachers**: each teacher taught by, with Book again, package balance and expiry, next lesson, notebook link, Message |
-| `/app/notebooks` | One notebook per teacher (vocabulary, corrections, homework), editable |
-| `/app/settings` | Language, time zone, display currency, e-mail on/off, calendar feed, learning profile, become a teacher |
+| `/app/wallet` | Wallet (design spec §8.10): the credit rate and a display-currency switch, a simulated-credits banner, tiles for available, held for booked lessons (with requests waiting) and credits in packages, and the history with tabs All · Lessons · Top-ups · Refunds (a table with the balance after each row on wide screens, a list on phones). Rail: pack chips that open the checkout, and packages with Extend. `/app/wallet/top-up` is a centred checkout card (simulated) with the packs and a success check |
+| `/app/messages` | Conversations (`?c=` opens one; design spec §8.9): list and thread side by side at full height (one at a time on phones). List with role chips for dual-role people, search, unread dots; thread with View profile, a menu with Report and Block, bubbles grouped by sender and day, and a composer where Enter sends. Teachers use `/teach/messages` |
+| `/app/teachers` | **My teachers**: a grid of cards, one per teacher taught by: type, languages, lessons together since, next lesson, package left and expiry (or the single price), Book again, Notebook, Message |
+| `/app/notebooks` | One notebook per teacher (vocabulary, corrections, homework), editable. List and notebook side by side; `/app/notebooks` opens the latest one on wide screens, phones show the list and open `/app/notebooks/:teacherId` with a back link |
+| `/app/settings` | A section list (a select on phones) and sections: Account (read-only name and e-mail), Preferences (language, time zone, display currency, theme), E-mails, Calendar feed, Learning profile, Become a teacher, About (service status, build). Sections save on their own, show unsaved changes with Discard, and confirm with a toast; Reset link asks first. `/teach/settings` shows Teaching instead of the learning profile |
 
 ## Teacher (web part)
 
@@ -68,7 +68,7 @@ Every admin action writes `auditLog`.
 
 - Student ↔ teacher conversations (Convex realtime), started from a profile or a lesson.
 - **Contact filter:** until `firstPaidLessonAt` is set for the pair, a server-side filter strips emails, phone numbers, URLs (except our own) and common handles (`@name`, Skype/WhatsApp/Telegram mentions) and marks the message `blockedContent`, with a note to the sender. Terms forbid moving lessons or payment off the platform.
-- Block and report buttons (reports are stored; the admin queue comes later). A person who cannot write sees why instead of the composer. Limits: 2000 characters, 20 messages a minute.
+- Block (in the thread's menu) and Report (under each message from the other side, and for the last one in the menu); reports go to the admin queue. A person who cannot write sees why instead of the composer. Limits: 2000 characters, 20 messages a minute.
 
 ## Notifications
 
@@ -93,7 +93,7 @@ Decision G3. One private iCal feed per user, covering all their lessons as stude
 
 - URL: `https://<convex-site>/calendar/<calendarFeedToken>.ics`, served by a Convex **HTTP action** with `Content-Type: text/calendar`.
 - Contains lessons from 30 days ago to 6 months ahead in `requested`, `confirmed` and finished states; cancelled, declined and expired lessons are sent with `STATUS:CANCELLED` for 7 days so calendars remove them. Each event has a stable `UID` (`lesson-<id>@videdoo`), a `SEQUENCE` that goes up on every change, the title "videdoo: {language} with {name}", a link to the lesson page (no secrets), and alarms 10 min before.
-- Settings show the URL with **Copy**, buttons that open Google Calendar's and Outlook's "add by URL" pages, and **Reset link** (new token; the old one stops working at once).
+- Settings show the URL with **Copy**, buttons that open Google Calendar's and Outlook's "add by URL" pages, and **Reset link** behind a confirmation (new token; the old one stops working at once).
 - The feed is one-way. Calendar apps fetch it on their own schedule (Google can take several hours), so the emails with ICS attachments stay as the immediate notice.
 - Two-way Google Calendar (busy time blocking bookings) is later.
 
