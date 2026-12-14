@@ -202,6 +202,9 @@ function AddCredits() {
   );
 }
 
+/** Rows per read of the history. */
+const HISTORY_PAGE = 10;
+
 function History({ highlightFirst }: { highlightFirst: boolean }) {
   const { t } = useTranslation('common');
   const money = useMoney();
@@ -210,8 +213,17 @@ function History({ highlightFirst }: { highlightFirst: boolean }) {
   const { results, status, loadMore } = usePaginatedQuery(
     api.wallet.history,
     filter === 'all' ? {} : { filter },
-    { initialNumItems: 10 },
+    { initialNumItems: HISTORY_PAGE },
   );
+  // A tab filters each page after it is read, so a page can come back short or empty while older
+  // matching rows exist: keep reading until the tab has a page's worth or the history ends.
+  const searching =
+    filter !== 'all' &&
+    results.length < HISTORY_PAGE &&
+    (status === 'CanLoadMore' || status === 'LoadingMore');
+  useEffect(() => {
+    if (searching && status === 'CanLoadMore') loadMore(HISTORY_PAGE);
+  }, [searching, status, loadMore]);
   // The newest row glows for 2 s after a top-up (spec §8.10 "Motion").
   const [glow, setGlow] = useState(highlightFirst);
   useEffect(() => {
@@ -253,7 +265,7 @@ function History({ highlightFirst }: { highlightFirst: boolean }) {
         </Tabs>
       </div>
       <Loadable
-        loading={status === 'LoadingFirstPage'}
+        loading={status === 'LoadingFirstPage' || (searching && results.length === 0)}
         skeleton={
           <div className="flex flex-col gap-3">
             {[0, 1, 2].map((index) => (
@@ -262,7 +274,7 @@ function History({ highlightFirst }: { highlightFirst: boolean }) {
           </div>
         }
       >
-        {results.length === 0 ? (
+        {results.length === 0 && status === 'Exhausted' ? (
           <div data-testid="wallet-history-empty">
             <EmptyState
               icon={ReceiptTextIcon}
@@ -270,7 +282,7 @@ function History({ highlightFirst }: { highlightFirst: boolean }) {
               headingLevel={3}
             />
           </div>
-        ) : (
+        ) : results.length === 0 ? null : (
           <div data-testid="wallet-history">
             {/* Wider screens: a table. */}
             <table className="hidden w-full text-sm md:table">
@@ -361,7 +373,7 @@ function History({ highlightFirst }: { highlightFirst: boolean }) {
               variant="outline"
               size="sm"
               disabled={status === 'LoadingMore'}
-              onClick={() => loadMore(10)}
+              onClick={() => loadMore(HISTORY_PAGE)}
             >
               {t('wallet.history.loadMore')}
               <ArrowRightIcon aria-hidden />
