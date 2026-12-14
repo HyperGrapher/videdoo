@@ -321,6 +321,52 @@ describe('notebook lists', () => {
     expect(await s.as.other.query(api.notes.myNotebooks, {})).toEqual([]);
   });
 
+  it('shows the teacher the next lesson of a student, and none once it has passed', async () => {
+    const s = await setup();
+    const startsAt = (await s.t.run(
+      async (ctx) => (await ctx.db.get(s.lessonId))!.startsAt,
+    )) as number;
+    const [upcoming] = await s.as.teacher.query(api.notes.myStudents, {});
+    expect(upcoming?.nextAt).toBe(startsAt);
+    // Nothing has been taught yet: the one lesson is still to come.
+    expect(upcoming?.lastPastAt).toBeUndefined();
+
+    // A second, earlier confirmed lesson becomes the next one.
+    const earlier = startsAt - 60 * 60_000;
+    await s.t.run(async (ctx) => {
+      const row = (await ctx.db.get(s.lessonId))!;
+      const { _id, _creationTime, ...copy } = row;
+      void _id;
+      void _creationTime;
+      await ctx.db.insert('lessons', { ...copy, startsAt: earlier, endsAt: earlier + 25 * 60_000 });
+    });
+    const [two] = await s.as.teacher.query(api.notes.myStudents, {});
+    expect(two?.lessons).toBe(2);
+    expect(two?.nextAt).toBe(earlier);
+
+    // Nothing is upcoming once both have started.
+    await s.t.run(async (ctx) => {
+      for (const row of await ctx.db.query('lessons').collect()) {
+        await ctx.db.patch(row._id, { status: 'completed', startsAt: Date.now() - 3_600_000 });
+      }
+    });
+    const [past] = await s.as.teacher.query(api.notes.myStudents, {});
+    expect(past?.nextAt).toBeUndefined();
+    expect(past?.lastPastAt).toBeLessThan(Date.now());
+  });
+
+  it("gives the teacher the student's time zone and the student nothing", async () => {
+    const s = await setup();
+    const asTeacher = await s.as.teacher.query(api.notes.notebookWith, {
+      otherUserId: s.ids.student,
+    });
+    const asStudent = await s.as.student.query(api.notes.notebookWith, {
+      otherUserId: s.ids.teacher,
+    });
+    expect(typeof asTeacher.otherTimeZone).toBe('string');
+    expect(asStudent.otherTimeZone).toBeNull();
+  });
+
   it('opens a notebook by the other person from either side', async () => {
     const s = await setup();
     const asStudent = await s.as.student.query(api.notes.notebookWith, {

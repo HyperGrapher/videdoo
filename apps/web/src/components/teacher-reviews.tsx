@@ -136,6 +136,43 @@ function ReviewSkeleton() {
   );
 }
 
+/** The average as a big number with its stars, beside the 1 to 5 star bars (spec §8.3 and §9.8). */
+export function RatingSummary({
+  ratingAvg,
+  ratingCount,
+  counts,
+  total,
+}: {
+  ratingAvg: number;
+  ratingCount: number;
+  /** How many ratings each star count has; undefined while it loads. */
+  counts: number[] | undefined;
+  total: number;
+}) {
+  const { t, i18n } = useTranslation('common');
+  return (
+    <div className="grid gap-4 sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)] sm:gap-6">
+      <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/50 p-4 text-center">
+        <p className="text-display leading-none tabular-nums" data-testid="rating-average">
+          {new Intl.NumberFormat(i18n.language, {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          }).format(ratingAvg)}
+        </p>
+        <RatingStars value={ratingAvg} size="md" />
+        <p className="text-caption text-muted-foreground">
+          {t('reviews.ratingCount', { count: ratingCount })}
+        </p>
+      </div>
+      {counts === undefined ? (
+        <DistributionSkeleton />
+      ) : (
+        <Distribution counts={counts} total={total} />
+      )}
+    </div>
+  );
+}
+
 const SHOWN_REVIEWS = 3;
 
 /**
@@ -153,7 +190,7 @@ export function TeacherReviews({
   ratingAvg: number;
   ratingCount: number;
 }) {
-  const { t, i18n } = useTranslation('common');
+  const { t } = useTranslation('common');
   const reviews = useQuery(api.reviews.listForTeacher, { teacherId: teacherUserId });
   const distribution = useQuery(api.reviews.distribution, { teacherId: teacherUserId });
   const [all, setAll] = useState(false);
@@ -167,25 +204,12 @@ export function TeacherReviews({
       </div>
       <CardContent className="flex flex-col gap-5">
         {ratingCount > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)] sm:gap-6">
-            <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/50 p-4 text-center">
-              <p className="text-display leading-none tabular-nums" data-testid="rating-average">
-                {new Intl.NumberFormat(i18n.language, {
-                  minimumFractionDigits: 1,
-                  maximumFractionDigits: 1,
-                }).format(ratingAvg)}
-              </p>
-              <RatingStars value={ratingAvg} size="md" />
-              <p className="text-caption text-muted-foreground">
-                {t('reviews.ratingCount', { count: ratingCount })}
-              </p>
-            </div>
-            {distribution === undefined ? (
-              <DistributionSkeleton />
-            ) : (
-              <Distribution counts={distribution.counts} total={distribution.total} />
-            )}
-          </div>
+          <RatingSummary
+            ratingAvg={ratingAvg}
+            ratingCount={ratingCount}
+            counts={distribution?.counts}
+            total={distribution?.total ?? ratingCount}
+          />
         ) : null}
         {reviews === undefined ? (
           <div className="flex flex-col gap-4">

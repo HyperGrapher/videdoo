@@ -2,7 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { api } from '@videdoo/backend/api';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMutation, useQuery } from 'convex/react';
-import { useEffect, useState } from 'react';
+import { CheckCircle2Icon, EyeOffIcon } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -19,8 +20,7 @@ import {
   type PricingFormValues,
   type PricingIssue,
 } from '@videdoo/shared';
-import { Button } from '@videdoo/ui/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
+import { PageLayout } from '@videdoo/ui/app-shell';
 import { Checkbox } from '@videdoo/ui/components/ui/checkbox';
 import {
   Field,
@@ -30,10 +30,18 @@ import {
   FieldLabel,
 } from '@videdoo/ui/components/ui/field';
 import { Input } from '@videdoo/ui/components/ui/input';
+import { Loadable, PageHeader, SectionCard, SkeletonCard } from '@videdoo/ui/patterns';
+import { BookingRail, offeredLengths } from '~/components/profile/booking-rail';
+import { RecordingBanner } from '~/components/recording-banner';
+import { UnsavedBar } from '~/components/unsaved-bar';
 import { errorCode } from '~/lib/errors';
+import { percentOf, youEarnCents } from '~/lib/pricing-earn';
 import { useMoney } from '~/lib/use-money';
 
-export const Route = createFileRoute('/teach/pricing')({ component: Pricing });
+export const Route = createFileRoute('/teach/pricing')({
+  component: Pricing,
+  staticData: { layout: 'dashboard' },
+});
 
 const amount = z.number().optional();
 const pricingFormSchema = z.object({
@@ -77,13 +85,28 @@ function Pricing() {
   const profile = useQuery(api.teachers.mine);
   const policy = useQuery(api.settings.get);
 
-  if (profile === undefined || policy === undefined) {
-    return <output className="text-muted-foreground">{t('auth.loading')}</output>;
-  }
   if (profile === null) {
-    return <p role="alert">{t('pricing.noProfile')}</p>;
+    return (
+      <PageLayout layout="dashboard">
+        <PageHeader title={t('pricing.title')} subtitle={t('pricing.body')} />
+        <p role="alert">{t('pricing.noProfile')}</p>
+      </PageLayout>
+    );
   }
-  return <PricingForm profile={profile} policy={policy} />;
+  return (
+    <Loadable
+      loading={profile === undefined || policy === undefined}
+      skeleton={
+        <PageLayout layout="dashboard" rail={<SkeletonCard rows={4} />}>
+          <PageHeader title={t('pricing.title')} subtitle={t('pricing.body')} />
+          <SkeletonCard rows={4} />
+          <SkeletonCard rows={4} />
+        </PageLayout>
+      }
+    >
+      {profile && policy ? <PricingForm profile={profile} policy={policy} /> : null}
+    </Loadable>
+  );
 }
 
 function PricingForm({
@@ -97,6 +120,7 @@ function PricingForm({
   const money = useMoney();
   const update = useMutation(api.teachers.updatePricing);
   const [status, setStatus] = useState<'idle' | 'saved' | 'failed'>('idle');
+  const [railLength, setRailLength] = useState<25 | 50>(25);
 
   const limits = priceLimitsFor(policy, profile.type);
   const maxDiscount = policy.maxPackageDiscountPct;
@@ -140,7 +164,7 @@ function PricingForm({
   const price = (
     name: 'lesson25' | 'lesson50' | 'trial25' | 'trial50',
     label: string,
-    hint?: string,
+    earned?: { amount: string; percent: number },
   ) => (
     <Field data-invalid={!!errors[name]}>
       <FieldLabel htmlFor={`price-${name}`}>{label}</FieldLabel>
@@ -154,166 +178,226 @@ function PricingForm({
         />
         <span className="text-sm text-muted-foreground">{t('pricing.credits')}</span>
       </div>
-      {hint ? <FieldDescription>{hint}</FieldDescription> : null}
+      {earned ? (
+        <FieldDescription data-testid={`earn-${name}`}>
+          {earned.percent === 0
+            ? t('pricing.youEarnAll', { amount: earned.amount })
+            : t('pricing.youEarn', { amount: earned.amount, percent: earned.percent })}
+        </FieldDescription>
+      ) : null}
       {fieldError(name) ? <FieldError>{fieldError(name)}</FieldError> : null}
     </Field>
   );
 
-  const unit25 =
-    values.lesson25 === undefined || Number.isNaN(values.lesson25)
-      ? undefined
-      : creditsToCents(values.lesson25);
-  const unit50 =
-    values.lesson50 === undefined || Number.isNaN(values.lesson50)
-      ? undefined
-      : creditsToCents(values.lesson50);
+  const cents = (credits: number | undefined) =>
+    credits === undefined || Number.isNaN(credits) ? undefined : creditsToCents(credits);
+  const unit25 = cents(values.lesson25);
+  const unit50 = cents(values.lesson50);
+
+  // What the booking card on the teacher's profile would show for the prices in the form.
+  const preview = useMemo(() => {
+    const prices = {
+      lesson25: cents(values.lesson25),
+      lesson50: cents(values.lesson50),
+      trial25: values.offersTrial ? cents(values.trial25) : undefined,
+      trial50: values.offersTrial ? cents(values.trial50) : undefined,
+    };
+    const packageDiscounts: Record<string, number | undefined> = {};
+    for (const size of PACKAGE_SIZES) {
+      const key = packageDiscountKey(size);
+      const discount = values[key];
+      packageDiscounts[key] =
+        discount !== undefined &&
+        Number.isInteger(discount) &&
+        discount > 0 &&
+        discount <= maxDiscount
+          ? discount
+          : undefined;
+    }
+    return { prices, offersTrial: !!values.offersTrial, packageDiscounts };
+  }, [values, maxDiscount]);
+  const lengths = offeredLengths(preview.prices);
+  const previewLength = lengths.includes(railLength) ? railLength : (lengths[0] ?? railLength);
+
+  const earn = (priceCredits: number | undefined, kind: 'single' | 'trial') => {
+    const price = cents(priceCredits);
+    if (price === undefined || price <= 0) return undefined;
+    const bp = policy.commissionBp[kind];
+    return {
+      amount: money.credits(youEarnCents(price, bp, policy.holdbackBp)),
+      percent: percentOf(bp),
+    };
+  };
+
+  const onSubmit = handleSubmit(async (formValues) => {
+    setStatus('idle');
+    const input = pricingFromForm(formValues);
+    const issues = validatePricing(input, limits, maxDiscount);
+    if (issues.length > 0) {
+      for (const issue of issues) {
+        const name = (
+          issue.field === 'lesson' ? 'lesson25' : issue.field
+        ) as keyof PricingFormValues;
+        setError(name, { message: message(issue) });
+      }
+      return;
+    }
+    try {
+      await update({
+        prices: Object.fromEntries(Object.entries(input.prices).filter(([, v]) => v !== undefined)),
+        packageDiscounts: Object.fromEntries(
+          Object.entries(input.discounts).filter(([, v]) => v !== undefined),
+        ),
+        offersTrial: input.offersTrial,
+      });
+      setStatus('saved');
+    } catch (error) {
+      setStatus('failed');
+      void errorCode(error);
+    }
+  });
 
   return (
-    <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('pricing.title')}</h1>
-      <p className="text-sm text-muted-foreground">{t('pricing.body')}</p>
-      <output
-        className="block rounded-lg border bg-brand-soft p-3 text-sm text-brand-soft-foreground"
-        data-testid="pricing-listed"
-      >
-        {profile.listed ? t('pricing.listed') : t('pricing.notListed')}
-      </output>
-      <form
-        noValidate
-        className="flex flex-col gap-4"
-        onSubmit={handleSubmit(async (formValues) => {
-          setStatus('idle');
-          const input = pricingFromForm(formValues);
-          const issues = validatePricing(input, limits, maxDiscount);
-          if (issues.length > 0) {
-            for (const issue of issues) {
-              const name = (
-                issue.field === 'lesson' ? 'lesson25' : issue.field
-              ) as keyof PricingFormValues;
-              setError(name, { message: message(issue) });
-            }
-            return;
-          }
-          try {
-            await update({
-              prices: Object.fromEntries(
-                Object.entries(input.prices).filter(([, v]) => v !== undefined),
-              ),
-              packageDiscounts: Object.fromEntries(
-                Object.entries(input.discounts).filter(([, v]) => v !== undefined),
-              ),
-              offersTrial: input.offersTrial,
-            });
-            setStatus('saved');
-          } catch (error) {
-            setStatus('failed');
-            void errorCode(error);
-          }
-        })}
-      >
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h2>{t('pricing.lessonsTitle')}</h2>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <FieldGroup>
-              <p className="text-sm text-muted-foreground">
-                {t('pricing.lessonsHint', { min: fmt(limits.min), max: fmt(limits.max) })}
-              </p>
-              {price('lesson25', t('pricing.lesson25'))}
-              {price('lesson50', t('pricing.lesson50'))}
-              <Controller
-                control={control}
-                name="offersTrial"
-                render={({ field }) => (
-                  <Field orientation="horizontal">
-                    <Checkbox
-                      id="offers-trial"
-                      checked={field.value}
-                      onCheckedChange={(checked) => field.onChange(checked === true)}
-                    />
-                    <FieldLabel htmlFor="offers-trial">{t('pricing.trialToggle')}</FieldLabel>
-                  </Field>
-                )}
-              />
-              {offersTrial ? (
-                <>
-                  <p className="text-sm text-muted-foreground">{t('pricing.trialHint')}</p>
-                  {price('trial25', t('pricing.trial25'))}
-                  {price('trial50', t('pricing.trial50'))}
-                </>
-              ) : null}
-            </FieldGroup>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h2>{t('pricing.packagesTitle')}</h2>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <FieldGroup>
-              <p className="text-sm text-muted-foreground">
-                {t('pricing.packagesHint', { max: maxDiscount })}
-              </p>
-              {PACKAGE_SIZES.map((size) => {
-                const key = packageDiscountKey(size);
-                const discount = values[key];
-                const valid = discount !== undefined && Number.isInteger(discount) && discount > 0;
-                return (
-                  <Field key={size} data-invalid={!!errors[key]}>
-                    <FieldLabel htmlFor={`discount-${key}`}>
-                      {t('pricing.packDiscount', { count: size })}
-                    </FieldLabel>
-                    <Input
-                      id={`discount-${key}`}
-                      inputMode="numeric"
-                      className="max-w-40"
-                      aria-invalid={!!errors[key]}
-                      {...register(key, { setValueAs: numberField })}
-                    />
-                    {valid
-                      ? (
-                          [
-                            [unit25, 25],
-                            [unit50, 50],
-                          ] as const
-                        ).map(([unit, minutes]) =>
-                          unit === undefined ? null : (
-                            <FieldDescription key={minutes}>
-                              {t('pricing.packPrice', {
-                                count: size,
-                                minutes,
-                                price: money.credits(packagePrice(unit, size, discount).priceCents),
-                              })}
-                            </FieldDescription>
-                          ),
-                        )
-                      : null}
-                    {fieldError(key) ? <FieldError>{fieldError(key)}</FieldError> : null}
-                  </Field>
-                );
-              })}
-            </FieldGroup>
-          </CardContent>
-        </Card>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={formState.isSubmitting}>
-            {formState.isSubmitting ? t('pricing.saving') : t('pricing.save')}
-          </Button>
-          <output className="text-sm" data-testid="pricing-status">
-            {status === 'saved' ? t('pricing.saved') : null}
-            {status === 'failed' ? (
-              <span className="text-destructive">{t('pricing.saveFailed')}</span>
+    <PageLayout
+      layout="dashboard"
+      rail={
+        <section aria-labelledby="pricing-preview-title" className="flex flex-col gap-2">
+          <div className="flex flex-col gap-0.5 px-1">
+            <h2 id="pricing-preview-title" className="text-subheading">
+              {t('pricing.previewTitle')}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t('pricing.previewBody')}</p>
+          </div>
+          {lengths.length > 0 ? (
+            <BookingRail
+              preview
+              teacher={preview}
+              length={previewLength}
+              onLengthChange={setRailLength}
+              canMessage={false}
+            />
+          ) : (
+            <p
+              className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground"
+              data-testid="pricing-preview-empty"
+            >
+              {t('pricing.previewEmpty')}
+            </p>
+          )}
+        </section>
+      }
+    >
+      <PageHeader title={t('pricing.title')} subtitle={t('pricing.body')} />
+      <RecordingBanner />
+      <div className="flex flex-wrap items-center gap-3">
+        <output
+          className="inline-flex items-center gap-2 rounded-full border bg-brand-soft px-3 py-1.5 text-sm text-brand-soft-foreground"
+          data-testid="pricing-listed"
+        >
+          {profile.listed ? (
+            <CheckCircle2Icon aria-hidden="true" className="size-4" />
+          ) : (
+            <EyeOffIcon aria-hidden="true" className="size-4" />
+          )}
+          {profile.listed ? t('pricing.listed') : t('pricing.notListed')}
+        </output>
+        <output className="text-sm" data-testid="pricing-status">
+          {status === 'saved' && !formState.isDirty ? (
+            <span className="text-success-soft-foreground">{t('pricing.saved')}</span>
+          ) : null}
+        </output>
+      </div>
+      <form noValidate className="flex flex-col gap-4 pb-24" onSubmit={onSubmit}>
+        <SectionCard
+          title={t('pricing.lessonsTitle')}
+          description={t('pricing.lessonsHint', { min: fmt(limits.min), max: fmt(limits.max) })}
+        >
+          <FieldGroup>
+            {price('lesson25', t('pricing.lesson25'), earn(values.lesson25, 'single'))}
+            {price('lesson50', t('pricing.lesson50'), earn(values.lesson50, 'single'))}
+            <Controller
+              control={control}
+              name="offersTrial"
+              render={({ field }) => (
+                <Field orientation="horizontal">
+                  <Checkbox
+                    id="offers-trial"
+                    checked={field.value}
+                    onCheckedChange={(checked) => field.onChange(checked === true)}
+                  />
+                  <FieldLabel htmlFor="offers-trial">{t('pricing.trialToggle')}</FieldLabel>
+                </Field>
+              )}
+            />
+            {offersTrial ? (
+              <>
+                <p className="text-sm text-muted-foreground">{t('pricing.trialHint')}</p>
+                {price('trial25', t('pricing.trial25'), earn(values.trial25, 'trial'))}
+                {price('trial50', t('pricing.trial50'), earn(values.trial50, 'trial'))}
+              </>
             ) : null}
-          </output>
-        </div>
+          </FieldGroup>
+        </SectionCard>
+
+        <SectionCard
+          title={t('pricing.packagesTitle')}
+          description={t('pricing.packagesHint', { max: maxDiscount })}
+        >
+          <FieldGroup>
+            {PACKAGE_SIZES.map((size) => {
+              const key = packageDiscountKey(size);
+              const discount = values[key];
+              const valid = discount !== undefined && Number.isInteger(discount) && discount > 0;
+              return (
+                <Field key={size} data-invalid={!!errors[key]}>
+                  <FieldLabel htmlFor={`discount-${key}`}>
+                    {t('pricing.packDiscount', { count: size })}
+                  </FieldLabel>
+                  <Input
+                    id={`discount-${key}`}
+                    inputMode="numeric"
+                    className="max-w-40"
+                    aria-invalid={!!errors[key]}
+                    {...register(key, { setValueAs: numberField })}
+                  />
+                  {valid
+                    ? (
+                        [
+                          [unit25, 25],
+                          [unit50, 50],
+                        ] as const
+                      ).map(([unit, minutes]) =>
+                        unit === undefined ? null : (
+                          <FieldDescription key={minutes}>
+                            {t('pricing.packPrice', {
+                              count: size,
+                              minutes,
+                              price: money.credits(packagePrice(unit, size, discount).priceCents),
+                            })}
+                          </FieldDescription>
+                        ),
+                      )
+                    : null}
+                  {fieldError(key) ? <FieldError>{fieldError(key)}</FieldError> : null}
+                </Field>
+              );
+            })}
+          </FieldGroup>
+        </SectionCard>
+
+        <UnsavedBar
+          dirty={formState.isDirty}
+          saving={formState.isSubmitting}
+          failed={status === 'failed'}
+          error={status === 'failed' ? t('pricing.saveFailed') : undefined}
+          onDiscard={() => {
+            setStatus('idle');
+            reset(initialValues(profile));
+          }}
+          saveLabel={t('pricing.save')}
+          saveTestId="pricing-save"
+        />
       </form>
-    </>
+    </PageLayout>
   );
 }

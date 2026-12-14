@@ -165,16 +165,31 @@ export const myStudents = query({
     const counted = rows.filter((row) => !NO_PAIR_STATUSES.has(row.status));
     const byStudent = new Map<
       Id<'users'>,
-      { lessons: number; lastAt: number; language: string; level?: string }
+      {
+        lessons: number;
+        lastAt: number;
+        language: string;
+        level?: string;
+        nextAt?: number;
+        lastPastAt?: number;
+      }
     >();
+    const now = Date.now();
     for (const row of counted) {
       const entry = byStudent.get(row.studentId);
+      // The next lesson is the earliest one still to come; rows are newest first, so keep the
+      // smallest start that is not in the past.
+      const upcoming = row.status === 'confirmed' && row.startsAt >= now;
       byStudent.set(row.studentId, {
         lessons: (entry?.lessons ?? 0) + 1,
         lastAt: Math.max(entry?.lastAt ?? 0, row.startsAt),
         // Rows come newest first: the first one is the latest.
         language: entry?.language ?? row.language,
         level: entry?.level ?? row.learningSnapshot?.level,
+        nextAt: upcoming ? Math.min(entry?.nextAt ?? row.startsAt, row.startsAt) : entry?.nextAt,
+        // The latest lesson that has started: `lastAt` also counts one still to come.
+        lastPastAt:
+          row.startsAt < now ? Math.max(entry?.lastPastAt ?? 0, row.startsAt) : entry?.lastPastAt,
       });
     }
     const users = await usersById(ctx, [...byStudent.keys()]);
@@ -211,6 +226,9 @@ export const notebookWith = query({
     return {
       docId: notebookDocId(teacherId, studentId),
       otherName: other.displayName,
+      // The teacher sees the student's local time (the header of the student page); a student
+      // does not get the teacher's zone from here.
+      otherTimeZone: teacherId === me._id ? other.timeZone : null,
       myRole: teacherId === me._id ? ('teacher' as const) : ('student' as const),
       learning:
         teacherId === me._id

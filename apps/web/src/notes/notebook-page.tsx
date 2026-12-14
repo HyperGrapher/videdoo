@@ -17,7 +17,7 @@ import { NotebookEditor } from '@videdoo/call';
 interface NotebookPageProps {
   otherUserId: string;
   backHref: string;
-  /** The back link's text; defaults by role ("All notebooks" or "Students"). */
+  /** The back link's text; defaults to "All notebooks". */
   backLabel?: string;
   /** Classes for the back link, e.g. `md:hidden` when the list is beside the notebook. */
   backClassName?: string;
@@ -43,8 +43,8 @@ export function NotebookPageSkeleton() {
 }
 
 /**
- * One notebook outside lessons: for the student in the right pane of /app/notebooks, for the
- * teacher at /teach/students/:id. The editor and its sync are the same as in the lesson.
+ * One notebook outside lessons, for the student in the right pane of /app/notebooks. The teacher
+ * has the same notebook (the same editor and sync) on the student's page, `StudentDetail`.
  */
 export function NotebookPage({
   otherUserId,
@@ -72,8 +72,7 @@ export function NotebookPage({
             data-testid="notebook-back"
           >
             <ArrowLeftIcon className="size-4" aria-hidden />
-            {backLabel ??
-              (book.myRole === 'teacher' ? t('notebooks.students.title') : t('notebooks.back'))}
+            {backLabel ?? t('notebooks.back')}
           </RouterLink>
           <header className="flex min-w-0 items-center gap-3">
             <PersonAvatar person={{ name: book.otherName }} size="lg" />
@@ -102,22 +101,6 @@ export function NotebookPage({
               <NotebookEditor docId={book.docId} name={book.otherName} />
             </CardContent>
           </Card>
-          {book.myRole === 'teacher' ? (
-            <SectionCard title={t('notebooks.learning')}>
-              <div className="text-sm" data-testid="learning-profile">
-                {book.learning ? (
-                  <p>
-                    {t('notebooks.levelFor', {
-                      language: names(book.learning.language),
-                      level: book.learning.level,
-                    })}
-                  </p>
-                ) : (
-                  <p className="text-muted-foreground">{t('notebooks.noProfile')}</p>
-                )}
-              </div>
-            </SectionCard>
-          ) : null}
           <SectionCard title={t('notebooks.pastLessons')}>
             {book.lessons.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t('notebooks.noLessons')}</p>

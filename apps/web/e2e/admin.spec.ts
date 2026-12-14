@@ -34,9 +34,14 @@ async function seedPeople(browser: Browser, baseURL: string) {
   });
 }
 
-async function requestPayout(page: Page, credits: string) {
+/** Fills the amount and asks; `confirm` answers the confirmation that states it. */
+async function requestPayout(page: Page, credits: string, confirm = false) {
   await page.locator('#payout-credits').fill(credits);
   await page.getByTestId('payout-submit').click();
+  if (confirm) {
+    await expect(page.getByTestId('confirm-dialog')).toContainText(`${credits} credits`);
+    await page.getByTestId('payout-request-confirm').click();
+  }
 }
 
 test.describe('payouts and the admin pages', () => {
@@ -74,7 +79,7 @@ test.describe('payouts and the admin pages', () => {
     await expect(page.getByText('The minimum is 30 credits.')).toBeVisible();
     await expect(page.getByTestId('no-payouts')).toBeVisible();
 
-    await requestPayout(page, '40');
+    await requestPayout(page, '40', true);
     await expect(page.getByTestId('payout-message')).toContainText('Payout requested');
     await expect(page.getByTestId('payout-row')).toHaveAttribute('data-status', 'requested');
     await expect(page.getByTestId('earnings-balance')).toContainText('60');
@@ -98,7 +103,7 @@ test.describe('payouts and the admin pages', () => {
     // A second request, rejected: the credits come back.
     await page.goto('/teach/earnings');
     await expect(page.getByTestId('earnings-paid')).toContainText('40');
-    await requestPayout(page, '30');
+    await requestPayout(page, '30', true);
     await expect(page.getByTestId('earnings-balance')).toContainText('30');
     await page.goto('/admin/payouts');
     await page.getByTestId('reject').click();

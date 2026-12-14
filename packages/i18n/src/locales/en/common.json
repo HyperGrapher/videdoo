@@ -683,7 +683,6 @@
   "apply": {
     "title": "Teacher application",
     "intro": "Tell us about you. You can leave and come back; your answers are saved when you continue.",
-    "stepOf": "Step {{current}} of {{total}}: {{name}}",
     "steps": {
       "type": "Type and languages",
       "profile": "Your profile",
@@ -810,6 +809,15 @@
       "done": "Passed on {{date}}. Upload speed: {{mbps}} Mbps.",
       "todo": "Not done yet. You can submit without it for now. To run it, install the videdoo desktop app, sign in and follow the tech check.",
       "open": "Open the desktop app"
+    },
+    "stepsLabel": "Application steps",
+    "progress": "Application progress",
+    "draft": {
+      "saving": "Saving your draft…",
+      "saved": "Draft saved",
+      "failed": "Could not save the draft. Try Continue again.",
+      "resumed": "Your saved draft is loaded. Answers are saved when you continue.",
+      "hint": "Your answers are saved as a draft when you continue."
     }
   },
   "pricing": {
@@ -843,7 +851,12 @@
       "trialRequired": "Set at least one trial price.",
       "discountInvalid": "Enter a whole percent.",
       "discountHigh": "At most {{max}} percent."
-    }
+    },
+    "previewTitle": "How students see it",
+    "previewBody": "The booking card on your profile, with the prices below.",
+    "previewEmpty": "Set a lesson price to see your booking card.",
+    "youEarn": "You earn {{amount}} after {{percent}}% commission.",
+    "youEarnAll": "You earn {{amount}}: no commission on trial lessons."
   },
   "adminApps": {
     "title": "Teacher applications",
@@ -1164,7 +1177,23 @@
       "weekday": "Check the day.",
       "minutes": "Check the times.",
       "order": "The end must be after the start."
-    }
+    },
+    "subtitle": "Your hours are in {{zone}}",
+    "subtitleLoading": "Loading your schedule…",
+    "settings": "Booking settings",
+    "zoneLine": "Your hours are in {{zone}} time.",
+    "gridHint": "The week as students book it, in {{zone}} time. It follows the hours you edit on the right.",
+    "panelTitle": "Edit weekly hours",
+    "addExceptionOpen": "Add exception",
+    "addExceptionTitle": "Add a day off or extra hours",
+    "exceptionAdded": "Exception added",
+    "noExceptionsBody": "Add a day off for a holiday, or extra hours for a one-off lesson.",
+    "previewTitle": "How students see it",
+    "previewBody": "Your saved hours for the next seven days in the time zone you choose. Minimum notice, breaks and booked lessons are applied when a student books.",
+    "previewZone": "Show in time zone",
+    "previewShown": "Times in {{zone}}",
+    "previewNone": "Not available",
+    "gridEmpty": "No weekly hours yet. Add hours on the right and they appear here."
   },
   "campaigns": {
     "title": "Commission campaigns",
@@ -1663,7 +1692,23 @@
     "students": {
       "title": "Students",
       "intro": "The students you teach, with their shared notebook.",
-      "empty": "Students appear after their first confirmed lesson with you."
+      "empty": "Students appear after their first confirmed lesson with you.",
+      "emptyTitle": "No students yet",
+      "searchLabel": "Search students",
+      "searchPlaceholder": "Search by name",
+      "noMatch": "No student matches “{{query}}”.",
+      "nextLabel": "Next lesson",
+      "noNext": "None booked",
+      "lastLabel": "Last lesson",
+      "tabsLabel": "Student sections",
+      "tabNotebook": "Notebook",
+      "tabLessons": "Lessons",
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "goals": "Goals: {{goals}}",
+      "localTime": "{{zone}} · {{time}} there",
+      "sameTime": "{{zone}} · same time as you",
+      "noLast": "None yet"
     },
     "languageWith": "{{language}} with {{name}}",
     "shared": "You and {{name}} both edit this notebook. Changes save as you type.",
@@ -1820,7 +1865,12 @@
     "distributionRow": "{{stars}} stars: {{count}} ratings",
     "showAll": "Show all {{count}} reviews",
     "showFewer": "Show fewer reviews",
-    "noneWritten": "No written reviews yet."
+    "noneWritten": "No written reviews yet.",
+    "emptyTitle": "No reviews yet",
+    "emptyBody": "Reviews appear after confirmed lessons.",
+    "filterLabel": "Filter reviews by stars",
+    "noneAtStars_one": "No {{count}}-star reviews.",
+    "noneAtStars_other": "No {{count}}-star reviews."
   },
   "adminIssues": {
     "title": "Issues",
@@ -1894,6 +1944,21 @@
       "INVALID_AMOUNT": "Enter a whole number of credits.",
       "BELOW_MINIMUM": "The minimum payout is {{min}} credits.",
       "INSUFFICIENT_FUNDS": "You do not have that many credits available."
+    },
+    "railNote": "Payouts are simulated in this version: the team pays them by hand and marks them as paid.",
+    "confirmTitle": "Request a payout of {{amount}}?",
+    "confirmBody": "{{amount}} leave your available balance now and wait for the team. If a request is rejected, the credits come back.",
+    "filterLabel": "Filter movements",
+    "groups": {
+      "earned": "Earned",
+      "payouts": "Payouts",
+      "other": "Other"
+    },
+    "noMovementsInGroup": "No movements of this kind.",
+    "columns": {
+      "type": "Movement",
+      "date": "Date",
+      "amount": "Amount"
     }
   },
   "adminPayouts": {

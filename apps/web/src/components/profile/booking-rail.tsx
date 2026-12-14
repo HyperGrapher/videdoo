@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { PACKAGE_SIZES, packageDiscountKey, type LessonPrices } from '@videdoo/shared';
-import { buttonVariants } from '@videdoo/ui/components/ui/button';
+import { Button, buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card } from '@videdoo/ui/components/ui/card';
 import { cn } from '@videdoo/ui/lib/utils';
 import { MoneyText, SectionCard, SegmentedControl } from '@videdoo/ui/patterns';
@@ -11,6 +11,9 @@ import { bookingHref } from '~/lib/booking-link';
 import { useMoney } from '~/lib/use-money';
 
 type Teacher = TeacherCardData & { packageDiscounts: Record<string, number | undefined> };
+/** What the card needs: the pricing page's preview has prices but no profile card yet. */
+type RailTeacher = Pick<Teacher, 'prices' | 'offersTrial' | 'packageDiscounts'> &
+  Partial<Pick<Teacher, '_id' | 'userId'>>;
 
 /** The lengths the teacher offers, for the 25 / 50 switch. */
 export function offeredLengths(prices: LessonPrices): (25 | 50)[] {
@@ -38,11 +41,14 @@ export function BookingRail({
   length,
   onLengthChange,
   canMessage,
+  preview = false,
 }: {
-  teacher: Teacher;
+  teacher: RailTeacher;
   length: 25 | 50;
   onLengthChange: (length: 25 | 50) => void;
   canMessage: boolean;
+  /** Read-only, as on the pricing page: the buttons do nothing and there is no message button. */
+  preview?: boolean;
 }) {
   const { t } = useTranslation('common');
   const money = useMoney();
@@ -63,7 +69,12 @@ export function BookingRail({
         : undefined;
 
   return (
-    <Card as="section" aria-labelledby="rail-title" className="gap-4" data-testid="booking-panel">
+    <Card
+      as="section"
+      aria-labelledby="rail-title"
+      className="gap-4"
+      data-testid={preview ? 'pricing-preview' : 'booking-panel'}
+    >
       <div className="flex flex-col gap-3 px-(--card-spacing)">
         <h2 id="rail-title" className="text-subheading">
           {t('teachers.profile.bookTitle')}
@@ -111,12 +122,18 @@ export function BookingRail({
           <ul className="flex flex-wrap gap-2">
             {packages.map(({ size, discount }) => (
               <li key={size}>
-                <RouterLink
-                  href={bookingHref(teacher._id, { length }, 'packages')}
-                  className="inline-flex h-8 items-center rounded-full border bg-card px-3 text-sm font-medium tabular-nums outline-none transition-colors duration-fast hover:bg-brand-soft hover:text-brand-soft-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  {t('teachers.profile.packageChip', { count: size, discount })}
-                </RouterLink>
+                {preview || teacher._id === undefined ? (
+                  <span className="inline-flex h-8 items-center rounded-full border bg-card px-3 text-sm font-medium tabular-nums">
+                    {t('teachers.profile.packageChip', { count: size, discount })}
+                  </span>
+                ) : (
+                  <RouterLink
+                    href={bookingHref(teacher._id, { length }, 'packages')}
+                    className="inline-flex h-8 items-center rounded-full border bg-card px-3 text-sm font-medium tabular-nums outline-none transition-colors duration-fast hover:bg-brand-soft hover:text-brand-soft-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    {t('teachers.profile.packageChip', { count: size, discount })}
+                  </RouterLink>
+                )}
               </li>
             ))}
           </ul>
@@ -126,30 +143,47 @@ export function BookingRail({
 
       <div className="flex flex-col gap-2 px-(--card-spacing)">
         {trialLength !== undefined ? (
-          <RouterLink
-            href={bookingHref(teacher._id, { kind: 'trial', length: trialLength })}
-            className={cn(buttonVariants({ variant: 'brand', size: 'lg' }), 'w-full')}
-            data-testid="book-trial"
-          >
-            {t('teachers.profile.bookTrial')}
-          </RouterLink>
+          preview || teacher._id === undefined ? (
+            <Button variant="brand" size="lg" className="w-full" disabled>
+              {t('teachers.profile.bookTrial')}
+            </Button>
+          ) : (
+            <RouterLink
+              href={bookingHref(teacher._id, { kind: 'trial', length: trialLength })}
+              className={cn(buttonVariants({ variant: 'brand', size: 'lg' }), 'w-full')}
+              data-testid="book-trial"
+            >
+              {t('teachers.profile.bookTrial')}
+            </RouterLink>
+          )
         ) : null}
         {single !== undefined ? (
-          <RouterLink
-            href={bookingHref(teacher._id, { kind: 'single', length })}
-            className={cn(
-              buttonVariants({
-                variant: trialLength !== undefined ? 'outline' : 'brand',
-                size: 'lg',
-              }),
-              'w-full',
-            )}
-            data-testid="book-lesson"
-          >
-            {t('teachers.profile.bookLesson')}
-          </RouterLink>
+          preview || teacher._id === undefined ? (
+            <Button
+              variant={trialLength !== undefined ? 'outline' : 'brand'}
+              size="lg"
+              className="w-full"
+              disabled
+            >
+              {t('teachers.profile.bookLesson')}
+            </Button>
+          ) : (
+            <RouterLink
+              href={bookingHref(teacher._id, { kind: 'single', length })}
+              className={cn(
+                buttonVariants({
+                  variant: trialLength !== undefined ? 'outline' : 'brand',
+                  size: 'lg',
+                }),
+                'w-full',
+              )}
+              data-testid="book-lesson"
+            >
+              {t('teachers.profile.bookLesson')}
+            </RouterLink>
+          )
         ) : null}
-        {canMessage ? (
+        {canMessage && !preview && teacher.userId !== undefined ? (
           <MessageButton userId={teacher.userId} area="app" variant="ghost" className="w-full" />
         ) : null}
         <p className="pt-1 text-caption text-muted-foreground">{t('teachers.profile.policy')}</p>

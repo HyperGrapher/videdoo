@@ -37,17 +37,17 @@ TanStack Start app in `apps/web`. All UI text through i18next (`tr`, `en`). Time
 
 | Route | Content |
 |---|---|
-| `/teach/apply` | Application wizard: type, languages, photo, intro video upload (R2), about, specialties, credentials (professional), tech check (opens the desktop app via deep link; result saved) |
+| `/teach/apply` | Application wizard (design spec §9.10, feed width): a stepper (Type and languages, Your profile, Photo and video, Credentials for professionals, Review), a progress bar and a draft indicator (saving, saved, failed); type, languages, photo and intro video upload (R2, with a progress bar and the photo preview), about, specialties, credentials (professional), tech check note (opens the desktop app via deep link; result saved). Status screens for submitted, approved (success check, Set your prices) and rejected (the reviewer's note, Edit and resubmit) |
 | `/teach` | Dashboard (design spec §9.1): greeting with date and time zone, instant booking chip (links to Calendar), upload banner, setup checklist (prices, weekly hours, desktop app sign-in, slides; hideable), KPI tiles (requests to answer, lessons this week, available to pay out, recordings on time in 90 days), up to three request cards. Rail: Today with Start in desktop app, Recordings, Earnings, notifications |
 | `/teach/requests` | Request cards (design spec §9.2): student, badges, learning profile, note, time in both zones, price and what the teacher earns, expiry ring; Accept, Suggest another time, Decline with an optional reason the student sees. Filters Trials and Expiring soon (6 h), sorted by expiry |
-| `/teach/availability` | Weekly schedule editor in own time zone, exceptions, minimum notice, buffer, instant booking toggle |
-| `/teach/pricing` | 25/50 prices, trial prices, package discounts, validation against limits |
+| `/teach/availability` | Calendar (design spec §9.4, wide): a settings strip (instant booking, minimum notice, buffer, time zone), the weekly hours drawn as a week grid with the same inputs in a side panel, exceptions with an Add dialog, and "How students see it" (the next seven days in a chosen zone). One form with an unsaved bar (Save, Discard) |
+| `/teach/pricing` | Prices (design spec §9.5, dashboard with a rail): 25/50 and trial prices with limits and "You earn" under each (price minus commission from the settings), package discounts, the "Listed in search" chip, an unsaved bar when the form differs, validation against limits. Rail: the booking card as students see it, live from the form and read-only |
 | `/teach/lessons` | Tabs Upcoming · Past · Cancelled (`?tab=`), day groups, rows with attendance (both joined, student late or absent) and recording status, Start in desktop app (`videdoo://lesson/:id`) inside the start window, a menu (Suggest another time, Message, Add to calendar, Cancel). Rail: Recordings, Earnings |
 | `/teach/slides` | Slide library: PDFs, images/worksheets, boards |
-| `/teach/students` | Students taught; per student the learning profile, shared notebook and past lessons |
+| `/teach/students` | Students taught (design spec §9.6): a searchable list (name, accents ignored) with language and level, lessons together, next and last lesson, Open notebook and Message. `/teach/students/:id`: header with avatar, local time of the student and Message, the learning profile with goals, tabs Notebook (the shared notebook) · Lessons (upcoming and past) |
 | `/teach/settings` | The same settings page in the teaching shell: preferences, notifications, calendar feed (the same user-level feed as students), a Teaching section linking to Pricing and Calendar; no learning profile |
-| `/teach/earnings` | Teacher wallet, holdbacks, payout request (min 30), history |
-| `/teach/reviews` | Ratings summary and public reviews |
+| `/teach/earnings` | Teacher wallet (design spec §9.7, dashboard): tiles for available, held back, requested and paid out; payout requests with status badges; movements as a table with chips Earned · Payouts · Other. Rail: Request payout (minimum from the settings, 30 credits by default; the amount starts as the whole balance; a confirmation states it; success check); the payouts are simulated |
+| `/teach/reviews` | Ratings and reviews (design spec §9.8, feed): the average with stars and the 1 to 5 star bars (the same summary as the profile), chips to filter the public reviews by stars, the list; empty state "No reviews yet. Reviews appear after confirmed lessons." |
 | `/download` | Desktop app download (Windows installer) |
 
 ## Admin

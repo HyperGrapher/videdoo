@@ -683,7 +683,6 @@
   "apply": {
     "title": "Öğretmen başvurusu",
     "intro": "Kendini anlat. İstediğinde çıkıp sonra dönebilirsin; devam ettikçe yanıtların kaydedilir.",
-    "stepOf": "{{total}} adımın {{current}}. adımı: {{name}}",
     "steps": {
       "type": "Tür ve diller",
       "profile": "Profilin",
@@ -810,6 +809,15 @@
       "done": "{{date}} tarihinde geçti. Yükleme hızı: {{mbps}} Mbps.",
       "todo": "Henüz yapılmadı. Şimdilik onsuz da başvurabilirsin. Yapmak için videdoo masaüstü uygulamasını kur, giriş yap ve teknik kontrolü izle.",
       "open": "Masaüstü uygulamasını aç"
+    },
+    "stepsLabel": "Başvuru adımları",
+    "progress": "Başvuru ilerlemesi",
+    "draft": {
+      "saving": "Taslağın kaydediliyor…",
+      "saved": "Taslak kaydedildi",
+      "failed": "Taslak kaydedilemedi. Tekrar Devam'a bas.",
+      "resumed": "Kayıtlı taslağın yüklendi. Cevapların devam ettikçe kaydedilir.",
+      "hint": "Cevapların devam ettikçe taslak olarak kaydedilir."
     }
   },
   "pricing": {
@@ -843,7 +851,12 @@
       "trialRequired": "En az bir deneme fiyatı belirle.",
       "discountInvalid": "Tam sayı bir yüzde gir.",
       "discountHigh": "En fazla yüzde {{max}}."
-    }
+    },
+    "previewTitle": "Öğrenciler nasıl görüyor",
+    "previewBody": "Profilindeki rezervasyon kartı, aşağıdaki fiyatlarla.",
+    "previewEmpty": "Rezervasyon kartını görmek için bir ders fiyatı gir.",
+    "youEarn": "%{{percent}} komisyondan sonra {{amount}} kazanırsın.",
+    "youEarnAll": "{{amount}} kazanırsın: deneme derslerinde komisyon yok."
   },
   "adminApps": {
     "title": "Öğretmen başvuruları",
@@ -1164,7 +1177,23 @@
       "weekday": "Günü kontrol edin.",
       "minutes": "Saatleri kontrol edin.",
       "order": "Bitiş, başlangıçtan sonra olmalı."
-    }
+    },
+    "subtitle": "Saatleriniz {{zone}} saatine göre",
+    "subtitleLoading": "Takviminiz yükleniyor…",
+    "settings": "Rezervasyon ayarları",
+    "zoneLine": "Saatleriniz {{zone}} saatine göre.",
+    "gridHint": "Öğrencilerin rezervasyon yaptığı haliyle hafta, {{zone}} saatiyle. Sağda düzenlediğiniz saatleri izler.",
+    "panelTitle": "Haftalık saatleri düzenle",
+    "addExceptionOpen": "İstisna ekle",
+    "addExceptionTitle": "İzin günü veya ek saat ekle",
+    "exceptionAdded": "İstisna eklendi",
+    "noExceptionsBody": "Tatil için bir izin günü ya da tek seferlik bir ders için ek saat ekleyin.",
+    "previewTitle": "Öğrenciler nasıl görüyor",
+    "previewBody": "Kayıtlı saatlerinizin önümüzdeki yedi günü, seçtiğiniz saat diliminde. En az bildirim süresi, aralar ve alınmış dersler öğrenci rezervasyon yaparken uygulanır.",
+    "previewZone": "Saat dilimi",
+    "previewShown": "Saatler {{zone}} diliminde",
+    "previewNone": "Müsait değil",
+    "gridEmpty": "Henüz haftalık saat yok. Sağdan saat ekleyin, burada görünür."
   },
   "campaigns": {
     "title": "Komisyon kampanyaları",
@@ -1663,7 +1692,23 @@
     "students": {
       "title": "Öğrenciler",
       "intro": "Ders verdiğiniz öğrenciler ve ortak defterleri.",
-      "empty": "Öğrenciler sizinle ilk onaylı derslerinden sonra görünür."
+      "empty": "Öğrenciler sizinle ilk onaylı derslerinden sonra görünür.",
+      "emptyTitle": "Henüz öğrencin yok",
+      "searchLabel": "Öğrenci ara",
+      "searchPlaceholder": "İsimle ara",
+      "noMatch": "“{{query}}” ile eşleşen öğrenci yok.",
+      "nextLabel": "Sonraki ders",
+      "noNext": "Planlanmış yok",
+      "lastLabel": "Son ders",
+      "tabsLabel": "Öğrenci bölümleri",
+      "tabNotebook": "Defter",
+      "tabLessons": "Dersler",
+      "upcoming": "Yaklaşan",
+      "past": "Geçmiş",
+      "goals": "Hedefler: {{goals}}",
+      "localTime": "{{zone}} · orada saat {{time}}",
+      "sameTime": "{{zone}} · senin saatinle aynı",
+      "noLast": "Henüz yok"
     },
     "languageWith": "{{name}} ile {{language}}",
     "shared": "Bu defteri {{name}} ile birlikte düzenliyorsunuz. Değişiklikler yazarken kaydedilir.",
@@ -1820,7 +1865,12 @@
     "distributionRow": "{{stars}} yıldız: {{count}} puan",
     "showAll": "{{count}} yorumun hepsini göster",
     "showFewer": "Daha az yorum göster",
-    "noneWritten": "Henüz yazılı yorum yok."
+    "noneWritten": "Henüz yazılı yorum yok.",
+    "emptyTitle": "Henüz yorum yok",
+    "emptyBody": "Yorumlar onaylanan derslerden sonra görünür.",
+    "filterLabel": "Yorumları yıldıza göre filtrele",
+    "noneAtStars_one": "{{count}} yıldızlı yorum yok.",
+    "noneAtStars_other": "{{count}} yıldızlı yorum yok."
   },
   "adminIssues": {
     "title": "Sorunlar",
@@ -1894,6 +1944,21 @@
       "INVALID_AMOUNT": "Tam sayı olarak kredi girin.",
       "BELOW_MINIMUM": "En düşük ödeme {{min}} kredidir.",
       "INSUFFICIENT_FUNDS": "Bu kadar kullanılabilir krediniz yok."
+    },
+    "railNote": "Bu sürümde ödemeler simüle edilir: ekip elle öder ve ödendi olarak işaretler.",
+    "confirmTitle": "{{amount}} ödeme talep edilsin mi?",
+    "confirmBody": "{{amount}} şimdi kullanılabilir bakiyenden çıkar ve ekibi bekler. Talep reddedilirse krediler geri döner.",
+    "filterLabel": "Hareketleri filtrele",
+    "groups": {
+      "earned": "Kazanç",
+      "payouts": "Ödemeler",
+      "other": "Diğer"
+    },
+    "noMovementsInGroup": "Bu türde hareket yok.",
+    "columns": {
+      "type": "Hareket",
+      "date": "Tarih",
+      "amount": "Tutar"
     }
   },
   "adminPayouts": {
