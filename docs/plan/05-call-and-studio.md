@@ -168,6 +168,9 @@ Decision G2. Lessons can't move to Zoom or Skype (decision L1), so the call has 
 - **No download or record control during the call.** A small watermark with the student's name over the video (HTML overlay).
 - After: confirm + rate, notes (read-only after 24 h), recording status → player.
 
+### Room layout (design overhaul D9)
+Visual restyle only; signaling, media, timers, recording, the student pen and the data channel are unchanged. The room (and the browser studio) is wrapped in a `dark` scope, so it keeps its dark look in both themes. Top strip (`room-chrome.tsx`): logo, title and date, REC pill with a pulsing dot, timer pill (`lesson-timer`, `data-tone` neutral, warning from 5 minutes, destructive from 1 minute and over time), connection pill with a word (`quality-badge`), Audio only (`audio-only`) and Rejoin (`rejoin`), the sound toggle. Banners slide in under the strip (5 minute notice with Dismiss, weak connection with Switch to audio only, reconnecting, connection lost, audio only). Floating dock at the bottom centre: Mute, Camera, then Leave (student) or End lesson (teacher, `end-lesson`), each with a tooltip; labels show from 1100 px. Side panel 360 px (sticky on wide screens) with tabs Notes · Notebook · Chat (the studio adds Slides); Chat shows an unread count for the other person's messages that arrived while another tab was open. On phones the panel stacks below the stage (no sheet yet).
+
 ## Tablet companion (later)
 
 Not in v1. The design in [research/01](../research/01-teacher-writing-surface.md) (QR pairing, tablet as a second peer, strokes over a data channel) fits this protocol: tablet strokes use the same `stroke.*` messages with `author: "teacher"`.

@@ -35,8 +35,8 @@ Spec: [design/overhaul-spec.md](../design/overhaul-spec.md). One phase per sessi
 | [D6. Student pages](D6.md) | Done, merged | My teachers grid, two-pane Notebooks and Messages, wallet dashboard and top-up card, Settings sections, Welcome steps, `wallet.overview`, `buttonVariants` merge fix |
 | [D7. Teacher dashboard, requests, lessons](D7.md) | Done in the container; PR open (merge once CI passes) | Dashboard with KPIs, setup checklist and rail, RequestCard and Requests filters, teacher Lessons tabs, `teacher.dashboard`, `teacher.lessonDetails`, decline reason |
 | [D8. Teacher pages](D8.md) | Done in the container; PR open (merge once CI passes) | Calendar with week grid and preview, Pricing with live booking card and you-earn, Students list and detail, Earnings with payout confirmation, Reviews with star filter, Apply stepper and status screens, `UnsavedBar`, `notes.myStudents` next and last lesson |
-| D9. Public, room, admin | Next: start from [NEXT-SESSION.md](NEXT-SESSION.md) | [prompt](../design/prompts/09-public-room-admin.md) |
-| D10. Polish pass | Not started | [prompt](../design/prompts/10-polish-pass.md) |
+| [D9. Public, room, admin](D9.md) | Done in the container; PR open (merge once CI passes) | Public top bar and footer, landing with hero lesson card, Become a teacher, room strip, banners, dock and side panel with unread badge, admin overview tiles and tables with density, `admin.overview` |
+| D10. Polish pass | Next: start from [NEXT-SESSION.md](NEXT-SESSION.md) | [prompt](../design/prompts/10-polish-pass.md) |
 
 To continue in a new session: read `CLAUDE.md`, the spec, the latest `D*.md` here ("Differences from the spec" and "Not verified"), then paste the next phase's prompt.
 

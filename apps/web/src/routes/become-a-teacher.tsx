@@ -44,7 +44,7 @@ function BecomeATeacher() {
       <div className="mx-auto flex max-w-5xl flex-col gap-14 px-4 py-12 sm:px-6 lg:py-16">
         <Stagger className="flex flex-col items-start gap-4">
           <StaggerItem>
-            <span className="inline-flex rounded-full bg-brand/10 px-3 py-1 text-sm font-medium text-brand">
+            <span className="inline-flex rounded-full bg-brand/10 px-3 py-1 text-sm font-medium text-brand-emphasis">
               {t('become.eyebrow')}
             </span>
           </StaggerItem>

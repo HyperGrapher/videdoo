@@ -49,7 +49,7 @@ function Landing() {
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-20">
         <Stagger className="flex flex-col items-start gap-5">
           <StaggerItem>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-sm font-medium text-brand">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-sm font-medium text-brand-emphasis">
               <SparklesIcon className="size-4" aria-hidden="true" />
               {t('landing.eyebrow')}
             </span>

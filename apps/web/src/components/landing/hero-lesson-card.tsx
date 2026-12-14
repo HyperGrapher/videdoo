@@ -80,7 +80,7 @@ export function HeroLessonCard() {
                     index === 0
                       ? 'inline-block min-w-8 rounded border-b-2 border-destructive text-center font-medium text-destructive'
                       : index === 1
-                        ? 'inline-block min-w-8 rounded border-b-2 border-brand text-center font-medium text-brand'
+                        ? 'inline-block min-w-8 rounded border-b-2 border-brand text-center font-medium text-brand-emphasis'
                         : 'inline-block min-w-8 border-b-2 border-dashed border-muted-foreground'
                   }
                 >
