@@ -12,6 +12,7 @@ import { Stagger, StaggerItem } from '@videdoo/ui/motion';
 import { EmptyState, Loadable, PageHeader, SkeletonRow } from '@videdoo/ui/patterns';
 import { CardBoundary } from '~/components/card-boundary';
 import { RecordingBanner } from '~/components/recording-banner';
+import { BrowserZoneNote } from '~/components/zone-note';
 import { RouterLink } from '~/components/router-link';
 import { useTimeZone } from '~/components/student-lesson-parts';
 import { EarningsCard, RecordingsCard } from '~/components/teacher-dashboard';
@@ -83,6 +84,7 @@ function TeacherLessons() {
           ) : undefined
         }
       />
+      <BrowserZoneNote />
       <RecordingBanner />
       <Tabs
         value={tab}
@@ -150,11 +152,7 @@ function TeacherLessons() {
                       </h2>
                       <div className="flex flex-col divide-y">
                         {group.rows.map((lesson) => (
-                          <TeacherLessonRow
-                            key={lesson._id}
-                            lesson={lesson}
-                            now={now}
-                          />
+                          <TeacherLessonRow key={lesson._id} lesson={lesson} now={now} />
                         ))}
                       </div>
                     </section>

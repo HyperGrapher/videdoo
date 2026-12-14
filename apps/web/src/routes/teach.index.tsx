@@ -13,6 +13,7 @@ import { NotificationsCard } from '~/components/notifications-card';
 import { RecordingBanner } from '~/components/recording-banner';
 import { RequestCardSkeleton } from '~/components/request-card';
 import { RequestList } from '~/components/request-list';
+import { BrowserZoneNote } from '~/components/zone-note';
 import { RouterLink } from '~/components/router-link';
 import {
   EarningsCard,
@@ -23,6 +24,7 @@ import {
 } from '~/components/teacher-dashboard';
 import { greetingKey } from '~/lib/student-lessons';
 import { openRequests } from '~/lib/teacher-lessons';
+import { useViewerZone } from '~/lib/use-viewer-zone';
 import { useNow } from '~/lib/use-now';
 import { useShareProfile } from '~/lib/use-share-profile';
 
@@ -43,7 +45,7 @@ function TeacherHome() {
   const { t, i18n } = useTranslation('common');
   const state = useCurrentUser();
   const user = state.status === 'ready' ? state.user : null;
-  const timeZone = user?.timeZone ?? 'UTC';
+  const timeZone = useViewerZone();
   const now = useNow(30_000);
   const lessons = useQuery(api.lessons.listTeaching);
   const details = useQuery(api.teacher.lessonDetails);
@@ -107,6 +109,7 @@ function TeacherHome() {
             ) : null
           }
         />
+        <BrowserZoneNote />
         <RecordingBanner />
         <SetupChecklist dashboard={dashboard} />
         <CardBoundary>

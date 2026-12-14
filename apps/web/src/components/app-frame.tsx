@@ -15,6 +15,7 @@ import {
 } from '@videdoo/ui/app-shell';
 import { applyLanguage, isLanguage, languageOptions } from '~/lib/language';
 import { useMoney } from '~/lib/use-money';
+import { ZoneOverrideContext } from '~/lib/zone-override';
 import {
   ModeMenuCard,
   ModeMenuRows,
@@ -40,6 +41,7 @@ function useTeacherNavData(enabled: boolean) {
     requestsCount,
     publicProfileHref: profile?.visible ? `/teachers/${profile._id}` : undefined,
     photoUrl: profile?.photoUrl ?? undefined,
+    timeZone: profile?.timeZone,
   };
 }
 
@@ -107,61 +109,65 @@ function FrameBody({
   const modeProps = { mode, roles: user.roles, applicationStatus, dot };
 
   return (
-    <AppShell
-      mode={mode}
-      nav={nav}
-      activeNavId={active}
-      settingsHref={settingsHref}
-      modeSwitched={modeSwitched}
-      modePill={isTeacher ? <ModePill mode={mode} dot={dot} /> : undefined}
-      modeMenuRows={<ModeMenuRows {...modeProps} />}
-      modeMenuCard={<ModeMenuCard {...modeProps} />}
-      layout={routeLayout ?? layoutFromContentWidth(contentWidth)}
-      messagesHref={
-        mode === 'admin' ? undefined : mode === 'teacher' ? '/teach/messages' : '/app/messages'
-      }
-      messagesUnread={messagesUnread}
-      notifications={<NotificationsBell />}
-      language={i18n.language}
-      languages={languageOptions}
-      onLanguageChange={(language) => {
-        if (!isLanguage(language)) return;
-        applyLanguage(language as Language);
-        void updateSettings({ uiLanguage: language }).catch(() => undefined);
-      }}
-      linkComponent={RouterLink}
-      profileHref={mode === 'teacher' ? teacherData.publicProfileHref : undefined}
-      user={{
-        id: user._id,
-        name: user.displayName,
-        email: user.email,
-        // Teaching shows the profile photo students see; otherwise the account's own picture.
-        avatarUrl:
-          (mode === 'teacher' ? teacherData.photoUrl : undefined) ??
-          (clerkUser?.hasImage ? clerkUser.imageUrl : undefined),
-      }}
-      onSignOut={() => void signOut({ redirectUrl: '/' })}
-      balance={showWallet ? <WalletBadge active={active === 'wallet'} /> : undefined}
-      balanceRow={
-        showWallet
-          ? {
-              href: '/app/wallet',
-              label: t('nav.wallet'),
-              icon: WalletIcon,
-              value: wallet ? formatCredits(wallet.balanceCents, money.locale) : undefined,
-            }
-          : showEarnings
-            ? {
-                href: '/teach/earnings',
-                label: t('nav.earnings'),
-                icon: BanknoteIcon,
-                value: earnings ? formatCredits(earnings.balanceCents, money.locale) : undefined,
-              }
-            : undefined
-      }
+    <ZoneOverrideContext.Provider
+      value={mode === 'teacher' ? (teacherData.timeZone ?? null) : null}
     >
-      {children(user)}
-    </AppShell>
+      <AppShell
+        mode={mode}
+        nav={nav}
+        activeNavId={active}
+        settingsHref={settingsHref}
+        modeSwitched={modeSwitched}
+        modePill={isTeacher ? <ModePill mode={mode} dot={dot} /> : undefined}
+        modeMenuRows={<ModeMenuRows {...modeProps} />}
+        modeMenuCard={<ModeMenuCard {...modeProps} />}
+        layout={routeLayout ?? layoutFromContentWidth(contentWidth)}
+        messagesHref={
+          mode === 'admin' ? undefined : mode === 'teacher' ? '/teach/messages' : '/app/messages'
+        }
+        messagesUnread={messagesUnread}
+        notifications={<NotificationsBell />}
+        language={i18n.language}
+        languages={languageOptions}
+        onLanguageChange={(language) => {
+          if (!isLanguage(language)) return;
+          applyLanguage(language as Language);
+          void updateSettings({ uiLanguage: language }).catch(() => undefined);
+        }}
+        linkComponent={RouterLink}
+        profileHref={mode === 'teacher' ? teacherData.publicProfileHref : undefined}
+        user={{
+          id: user._id,
+          name: user.displayName,
+          email: user.email,
+          // Teaching shows the profile photo students see; otherwise the account's own picture.
+          avatarUrl:
+            (mode === 'teacher' ? teacherData.photoUrl : undefined) ??
+            (clerkUser?.hasImage ? clerkUser.imageUrl : undefined),
+        }}
+        onSignOut={() => void signOut({ redirectUrl: '/' })}
+        balance={showWallet ? <WalletBadge active={active === 'wallet'} /> : undefined}
+        balanceRow={
+          showWallet
+            ? {
+                href: '/app/wallet',
+                label: t('nav.wallet'),
+                icon: WalletIcon,
+                value: wallet ? formatCredits(wallet.balanceCents, money.locale) : undefined,
+              }
+            : showEarnings
+              ? {
+                  href: '/teach/earnings',
+                  label: t('nav.earnings'),
+                  icon: BanknoteIcon,
+                  value: earnings ? formatCredits(earnings.balanceCents, money.locale) : undefined,
+                }
+              : undefined
+        }
+      >
+        {children(user)}
+      </AppShell>
+    </ZoneOverrideContext.Provider>
   );
 }
 

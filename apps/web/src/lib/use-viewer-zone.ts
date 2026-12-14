@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { useCurrentUser } from '~/components/current-user';
+import { useZoneOverride } from './zone-override';
 
 /**
  * The zone times are shown in: the account's, or the browser's for visitors without one. A visitor
@@ -7,12 +8,13 @@ import { useCurrentUser } from '~/components/current-user';
  */
 export function useViewerZone(): string {
   const state = useCurrentUser();
+  const override = useZoneOverride();
   const browserZone = useSyncExternalStore(
     () => () => undefined,
     () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
     () => 'UTC',
   );
-  return state.status === 'ready' ? state.user.timeZone : browserZone;
+  return override ?? (state.status === 'ready' ? state.user.timeZone : browserZone);
 }
 
 /** "Europe/Istanbul (GMT+3)": the zone's name and its offset now, for sentences that name a zone. */

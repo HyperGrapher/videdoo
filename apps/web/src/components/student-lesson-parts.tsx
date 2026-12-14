@@ -46,12 +46,14 @@ import { useLanguageNames } from '~/lib/language-names';
 import { downloadLessonIcs } from '~/lib/lesson-ics';
 import { useMoney } from '~/lib/use-money';
 import type { StudentLesson } from '~/lib/student-lessons';
+import { useZoneOverride } from '~/lib/zone-override';
 import { useCurrentUser } from './current-user';
 
 /** The student's time zone, UTC until the account has loaded. */
 export function useTimeZone(): string {
   const state = useCurrentUser();
-  return state.status === 'ready' ? state.user.timeZone : 'UTC';
+  const override = useZoneOverride();
+  return override ?? (state.status === 'ready' ? state.user.timeZone : 'UTC');
 }
 
 /** "German with Anna Schmidt" and "German · 50 min · Trial". */

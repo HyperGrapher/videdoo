@@ -2420,6 +2420,9 @@
     },
     "confirmAndRate": "Confirm and rate"
   },
+  "zoneNote": {
+    "differs": "Times here are in {{zone}}, your teaching time zone. Your browser is in {{browser}}."
+  },
   "lessonPage": {
     "breadcrumb": "Lessons",
     "confirmTitle": "How was the lesson?",

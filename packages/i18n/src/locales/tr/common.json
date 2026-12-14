@@ -2420,6 +2420,9 @@
     },
     "confirmAndRate": "Onayla ve puanla"
   },
+  "zoneNote": {
+    "differs": "Buradaki saatler öğretmenlik saat diliminde: {{zone}}. Tarayıcın {{browser}} diliminde."
+  },
   "lessonPage": {
     "breadcrumb": "Dersler",
     "confirmTitle": "Ders nasıldı?",

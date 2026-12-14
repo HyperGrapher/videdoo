@@ -150,6 +150,8 @@ export const mine = query({
       offersTrial: profile.offersTrial,
       visible: profile.visible,
       listed: profile.listed,
+      /** The zone the calendar hours are in; teaching pages show times in it. */
+      timeZone: profile.timeZone,
       /** The profile photo, for the avatar in the top bar (null without one or without R2). */
       photoUrl: await publicReadUrl(r2Config(), profile.photoKey),
     };
