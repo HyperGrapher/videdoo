@@ -23,7 +23,9 @@ import {
   FieldSet,
 } from '@videdoo/ui/components/ui/field';
 import { Textarea } from '@videdoo/ui/components/ui/textarea';
+import { toast } from '@videdoo/ui/components/ui/toast';
 import { OptionSelect } from './option-select';
+import { SaveBar } from './save-bar';
 
 interface LearningProfileFormProps {
   initial: LearningEntry[];
@@ -31,6 +33,8 @@ interface LearningProfileFormProps {
   onSaved?: () => void;
   /** Extra button next to Save, e.g. "Skip for now" on the welcome page. */
   secondaryAction?: React.ReactNode;
+  /** Settings: Save only when changed, Discard, and a toast instead of the inline status. */
+  saveBar?: boolean;
 }
 
 /** The learning profile (decision G4): languages, self-rated level and goals. Used by /app/welcome and /app/settings. */
@@ -39,12 +43,13 @@ export function LearningProfileForm({
   submitLabel,
   onSaved,
   secondaryAction,
+  saveBar = false,
 }: LearningProfileFormProps) {
   const { t, i18n } = useTranslation('common');
   const setLearningProfile = useMutation(api.users.setLearningProfile);
   const [saved, setSaved] = useState<'idle' | 'saved' | 'failed'>('idle');
 
-  const { control, register, handleSubmit, formState } = useForm<LearningProfileInput>({
+  const { control, register, handleSubmit, formState, reset } = useForm<LearningProfileInput>({
     resolver: zodResolver(learningProfileSchema),
     defaultValues: { learning: initial },
   });
@@ -75,6 +80,10 @@ export function LearningProfileForm({
         try {
           await setLearningProfile({ learning: values.learning });
           setSaved('saved');
+          if (saveBar) {
+            reset(values);
+            toast({ title: t('settings.savedToast') });
+          }
           onSaved?.();
         } catch {
           setSaved('failed');
@@ -179,16 +188,29 @@ export function LearningProfileForm({
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" disabled={formState.isSubmitting}>
-          {submitLabel}
-        </Button>
-        {secondaryAction}
-        <output className="text-sm text-muted-foreground">
-          {saved === 'saved' ? t('settings.saved') : null}
-          {saved === 'failed' ? t('settings.saveFailed') : null}
-        </output>
-      </div>
+      {saveBar ? (
+        <SaveBar
+          dirty={formState.isDirty}
+          saving={formState.isSubmitting}
+          failed={saved === 'failed'}
+          saveLabel={submitLabel}
+          onDiscard={() => {
+            setSaved('idle');
+            reset();
+          }}
+        />
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="submit" disabled={formState.isSubmitting}>
+            {submitLabel}
+          </Button>
+          {secondaryAction}
+          <output className="text-sm text-muted-foreground">
+            {saved === 'saved' ? t('settings.saved') : null}
+            {saved === 'failed' ? t('settings.saveFailed') : null}
+          </output>
+        </div>
+      )}
     </form>
   );
 }

@@ -228,7 +228,9 @@ test.describe('e-mail and calendar settings', () => {
       /outlook\.live\.com.*addfromweb/,
     );
 
+    // Reset asks first: the old link stops working.
     await page.getByRole('button', { name: 'Reset link' }).click();
+    await page.getByTestId('calendar-reset-confirm').click();
     await expect(page.getByTestId('calendar-status')).toContainText('New link created');
     await expect(url).not.toHaveValue(first);
     expect((await request.get(first)).status()).toBe(404);

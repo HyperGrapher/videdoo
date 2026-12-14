@@ -329,7 +329,8 @@
     "email": {
       "title": "E-postalar",
       "label": "Dersler, paketler ve yeni mesajlar için bana e-posta gönder",
-      "body": "Uygulama içi bildirimler her zaman açık kalır."
+      "body": "Uygulama içi bildirimler her zaman açık kalır.",
+      "address": "E-posta"
     },
     "calendar": {
       "title": "Takvim",
@@ -342,12 +343,33 @@
       "reset": "Bağlantıyı yenile",
       "resetHint": "Eski bağlantı hemen çalışmaz olur.",
       "resetDone": "Yeni bağlantı oluşturuldu. Takviminize yeniden ekleyin.",
-      "note": "Takvim uygulamaları değişiklikleri kendi takvimine göre kontrol eder; Google birkaç saat sürebilir. Hızlı bildirim için e-postalar devam eder."
+      "note": "Takvim uygulamaları değişiklikleri kendi takvimine göre kontrol eder; Google birkaç saat sürebilir. Hızlı bildirim için e-postalar devam eder.",
+      "resetTitle": "Takvim bağlantısı sıfırlansın mı?",
+      "keep": "Bağlantıyı koru"
     },
     "teachingTitle": "Öğretme",
     "teachingBody": "Fiyatların ve haftalık saatlerin kendi sayfalarında.",
     "aboutTitle": "Hakkında",
-    "serviceStatus": "Hizmet durumu"
+    "serviceStatus": "Hizmet durumu",
+    "subtitle": "Hesabınız, tercihleriniz ve bildirimleriniz. Her bölüm ayrı kaydedilir.",
+    "sectionsLabel": "Ayar bölümleri",
+    "sections": {
+      "account": "Hesap",
+      "preferences": "Tercihler",
+      "notifications": "Bildirimler",
+      "calendar": "Takvim akışı",
+      "learning": "Öğrenme profili",
+      "teaching": "Öğretmenlik",
+      "about": "Hakkında",
+      "becomeTeacher": "Öğretmen olun"
+    },
+    "accountBody": "Adınız ve e-postanız oturum açma hesabınızdan gelir.",
+    "name": "Ad",
+    "version": "Sürüm",
+    "savedToast": "Kaydedildi",
+    "unsaved": "Kaydedilmemiş değişiklikler",
+    "discard": "Vazgeç",
+    "saving": "Kaydediliyor…"
   },
   "learning": {
     "language": "Dil",

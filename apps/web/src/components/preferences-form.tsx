@@ -9,18 +9,19 @@ import {
   accountSettingsSchema,
   type AccountSettingsInput,
 } from '@videdoo/shared';
-import { Button } from '@videdoo/ui/components/ui/button';
+import { toast } from '@videdoo/ui/components/ui/toast';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { applyLanguage, languageOptions } from '~/lib/language';
 import { OptionSelect } from './option-select';
+import { SaveBar } from './save-bar';
 
 /** Language, time zone and display currency (the account section of /app/settings). */
 export function PreferencesForm({ initial }: { initial: AccountSettingsInput }) {
   const { t } = useTranslation('common');
   const updateSettings = useMutation(api.users.updateSettings);
-  const [status, setStatus] = useState<'idle' | 'saved' | 'failed'>('idle');
+  const [failed, setFailed] = useState(false);
 
-  const { control, handleSubmit, formState } = useForm<AccountSettingsInput>({
+  const { control, handleSubmit, formState, reset } = useForm<AccountSettingsInput>({
     resolver: zodResolver(accountSettingsSchema),
     defaultValues: initial,
   });
@@ -36,13 +37,14 @@ export function PreferencesForm({ initial }: { initial: AccountSettingsInput }) 
       noValidate
       className="flex flex-col gap-4"
       onSubmit={handleSubmit(async (values) => {
-        setStatus('idle');
+        setFailed(false);
         try {
           await updateSettings(values);
           applyLanguage(values.uiLanguage);
-          setStatus('saved');
+          reset(values);
+          toast({ title: t('settings.savedToast') });
         } catch {
-          setStatus('failed');
+          setFailed(true);
         }
       })}
     >
@@ -95,15 +97,15 @@ export function PreferencesForm({ initial }: { initial: AccountSettingsInput }) 
           )}
         />
       </FieldGroup>
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={formState.isSubmitting}>
-          {t('settings.save')}
-        </Button>
-        <output className="text-sm text-muted-foreground">
-          {status === 'saved' ? t('settings.saved') : null}
-          {status === 'failed' ? t('settings.saveFailed') : null}
-        </output>
-      </div>
+      <SaveBar
+        dirty={formState.isDirty}
+        saving={formState.isSubmitting}
+        failed={failed}
+        onDiscard={() => {
+          setFailed(false);
+          reset();
+        }}
+      />
     </form>
   );
 }

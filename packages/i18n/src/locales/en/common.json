@@ -329,7 +329,8 @@
     "email": {
       "title": "E-mails",
       "label": "E-mail me about lessons, packages and new messages",
-      "body": "Notifications in the app always stay on."
+      "body": "Notifications in the app always stay on.",
+      "address": "E-mail"
     },
     "calendar": {
       "title": "Calendar",
@@ -342,12 +343,33 @@
       "reset": "Reset link",
       "resetHint": "The old link stops working at once.",
       "resetDone": "New link created. Add it to your calendar again.",
-      "note": "Calendar apps check for changes on their own schedule; Google can take several hours. The e-mails stay the quick notice."
+      "note": "Calendar apps check for changes on their own schedule; Google can take several hours. The e-mails stay the quick notice.",
+      "resetTitle": "Reset the calendar link?",
+      "keep": "Keep the link"
     },
     "teachingTitle": "Teaching",
     "teachingBody": "Your prices and weekly hours have their own pages.",
     "aboutTitle": "About",
-    "serviceStatus": "Service status"
+    "serviceStatus": "Service status",
+    "subtitle": "Your account, preferences and notifications. Each section saves on its own.",
+    "sectionsLabel": "Settings sections",
+    "sections": {
+      "account": "Account",
+      "preferences": "Preferences",
+      "notifications": "Notifications",
+      "calendar": "Calendar feed",
+      "learning": "Learning profile",
+      "teaching": "Teaching",
+      "about": "About",
+      "becomeTeacher": "Become a teacher"
+    },
+    "accountBody": "Your name and e-mail come from your sign-in account.",
+    "name": "Name",
+    "version": "Version",
+    "savedToast": "Saved",
+    "unsaved": "Unsaved changes",
+    "discard": "Discard",
+    "saving": "Saving…"
   },
   "learning": {
     "language": "Language",

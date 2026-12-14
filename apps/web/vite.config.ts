@@ -26,7 +26,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     envDir,
-    define: { __TEST_UI__: JSON.stringify(testUi) },
+    define: {
+      __TEST_UI__: JSON.stringify(testUi),
+      // Settings → About: the commit Vercel builds, else "dev".
+      __APP_VERSION__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev').slice(0, 7)),
+    },
     server: { port: 3000 },
     resolve: { tsconfigPaths: true },
     plugins: [
