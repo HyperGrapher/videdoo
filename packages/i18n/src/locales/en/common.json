@@ -1500,7 +1500,8 @@
       "weak": "weak",
       "bad": "poor",
       "tip": "Close other apps or tabs that use the internet.",
-      "suggest": "Your connection is poor. Try Audio only."
+      "suggest": "Your connection is poor. Try Audio only.",
+      "switch": "Switch to audio only"
     },
     "recording": "Recording",
     "selfView": "You",
@@ -1688,6 +1689,12 @@
         "homework": "Homework",
         "menu": "Add this message to the notebook"
       }
+    },
+    "banner": {
+      "dismiss": "Dismiss"
+    },
+    "tabs": {
+      "unread": "{{count}} unread"
     }
   },
   "notes": {

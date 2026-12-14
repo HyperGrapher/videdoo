@@ -1,7 +1,7 @@
 import type { Id } from '@videdoo/backend/dataModel';
 import { useCallStore } from '@videdoo/media';
-import { endNeedsConfirm, formatClock, formatCountdown } from '@videdoo/shared';
-import { Mic, MicOff, PhoneOff, RefreshCw, Video, VideoOff, Volume2, VolumeX } from 'lucide-react';
+import { endNeedsConfirm, formatCountdown } from '@videdoo/shared';
+import { Mic, MicOff, PhoneOff, Video, VideoOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -14,7 +14,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@videdoo/ui/components/ui/alert-dialog';
-import { Badge } from '@videdoo/ui/components/ui/badge';
 import { Button } from '@videdoo/ui/components/ui/button';
 import { useBackLink } from './host';
 import { errorCode } from './lib/errors';
@@ -24,6 +23,7 @@ import { DeviceCheck } from './device-check';
 import { useCallTimer } from './use-call-timer';
 import type { LocalDevices, OutgoingTracks, useLessonCall } from './use-lesson-call';
 import { RecordingStatus } from './studio/recording-status';
+import { Dock, DockButton, RoomBanner, RoomBanners, RoomStrip } from './room-chrome';
 import { VideoTile } from './video-tile';
 
 const ENDED_STATUSES = new Set([
@@ -36,6 +36,11 @@ const ENDED_STATUSES = new Set([
 ]);
 
 type Call = ReturnType<typeof useLessonCall>;
+
+/** The room keeps its dark-first look in both themes: video reads best on dark (spec §10.2). */
+function RoomFrame({ children }: { children: React.ReactNode }) {
+  return <div className="dark min-h-dvh bg-background text-foreground">{children}</div>;
+}
 
 /** Renders the teacher's video; `className` sizes the tile (a full picture or a small corner one). */
 export type RemoteTile = (className: string) => React.ReactNode;
@@ -81,6 +86,8 @@ export function RoomView({
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  /** The time notice the person dismissed; the next notice shows again. */
+  const [dismissedNotice, setDismissedNotice] = useState<number | null>(null);
   const timer = useCallTimer(room, clock, soundOn);
   const store = useCallStore();
 
@@ -124,115 +131,103 @@ export function RoomView({
 
   if (ended) {
     return (
-      <main
-        className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 p-6"
-        data-testid="call-ended"
-      >
-        <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold">{t('call.ended')}</h1>
-          <p className="text-muted-foreground">{t('call.endedBody')}</p>
-          {role === 'teacher' ? <RecordingStatus /> : null}
-          {backLink({
-            to: back,
-            className: 'text-primary underline underline-offset-4',
-            children: t('call.backToLessons'),
-          })}
-        </div>
-        <LessonRecord lessonId={lessonId} />
-      </main>
+      <RoomFrame>
+        <main
+          className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 p-6"
+          data-testid="call-ended"
+        >
+          <div className="flex flex-col gap-2">
+            <h1 className="text-2xl font-semibold">{t('call.ended')}</h1>
+            <p className="text-muted-foreground">{t('call.endedBody')}</p>
+            {role === 'teacher' ? <RecordingStatus /> : null}
+            {backLink({
+              to: back,
+              className: 'text-primary underline underline-offset-4',
+              children: t('call.backToLessons'),
+            })}
+          </div>
+          <LessonRecord lessonId={lessonId} />
+        </main>
+      </RoomFrame>
     );
   }
 
   if (closedForJoin && !call.joined) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-4 p-6">
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        <p className="text-muted-foreground" data-testid="room-closed">
-          {t('call.roomClosed')}
-        </p>
-        {backLink({
-          to: back,
-          className: 'text-primary underline underline-offset-4',
-          children: t('call.backToLessons'),
-        })}
-      </main>
+      <RoomFrame>
+        <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-4 p-6">
+          <h1 className="text-2xl font-semibold">{title}</h1>
+          <p className="text-muted-foreground" data-testid="room-closed">
+            {t('call.roomClosed')}
+          </p>
+          {backLink({
+            to: back,
+            className: 'text-primary underline underline-offset-4',
+            children: t('call.backToLessons'),
+          })}
+        </main>
+      </RoomFrame>
     );
   }
 
-  const header = (
-    <header className="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 className="text-xl font-semibold">{title}</h1>
-        {role === 'teacher' ? (
-          <p className="text-sm text-muted-foreground">{t('call.studioNote')}</p>
-        ) : null}
-        <p className="text-sm text-muted-foreground">{money.format(room.startsAt)}</p>
-      </div>
-      {call.joined ? (
-        <div className="flex flex-wrap items-center gap-2">
-          {store.recording ? <Badge variant="destructive">{t('call.recording')}</Badge> : null}
-          <Badge
-            variant={store.quality === 'good' ? 'secondary' : 'outline'}
-            data-testid="quality-badge"
-            data-level={store.quality}
-          >
-            {t('call.quality.label', { level: t(`call.quality.${store.quality}`) })}
-          </Badge>
-          {timer.left ? (
-            <Badge variant="outline" data-testid="lesson-timer">
-              {timer.left.overtime
-                ? t('call.timer.over', { clock: formatClock(timer.left.ms) })
-                : t('call.timer.left', { clock: formatClock(timer.left.ms) })}
-            </Badge>
-          ) : null}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-pressed={soundOn}
-            aria-label={t(soundOn ? 'call.timer.soundOn' : 'call.timer.soundOff')}
-            onClick={() => setSoundOn((value) => !value)}
-          >
-            {soundOn ? <Volume2 /> : <VolumeX />}
-          </Button>
-        </div>
-      ) : null}
-    </header>
+  const subtitle = money.format(room.startsAt);
+  const strip = (
+    <RoomStrip
+      title={title}
+      subtitle={subtitle}
+      studioNote={role === 'teacher' ? t('call.studioNote') : undefined}
+      live={
+        call.joined
+          ? {
+              recording: store.recording,
+              quality: store.quality,
+              left: timer.left,
+              soundOn,
+              onSoundToggle: () => setSoundOn((value) => !value),
+              audioOnly: store.audioOnly,
+              onAudioOnly: () => call.setAudioOnly(!store.audioOnly),
+              onRejoin: () => void call.rejoin(),
+            }
+          : undefined
+      }
+    />
   );
 
   if (!call.joined) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-6 p-4 md:p-6">
-        {header}
-        {opensIn > 0 ? (
-          <div className="rounded-lg border p-4" data-testid="countdown">
-            <p className="text-lg font-medium">
-              {t('call.startsIn', { time: formatCountdown(room.startsAt - (timer.now ?? 0)) })}
+      <RoomFrame>
+        {strip}
+        <main className="mx-auto flex max-w-4xl flex-col gap-6 p-4 md:p-6">
+          {opensIn > 0 ? (
+            <div className="rounded-lg border p-4" data-testid="countdown">
+              <p className="text-lg font-medium">
+                {t('call.startsIn', { time: formatCountdown(room.startsAt - (timer.now ?? 0)) })}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {t('call.roomOpens', {
+                  minutes: Math.round((room.startsAt - room.window.opensAt) / 60_000),
+                })}
+              </p>
+            </div>
+          ) : null}
+          {joinNotice}
+          <DeviceCheck
+            canJoin={canJoin}
+            joining={joining}
+            joinNote={
+              opensIn > 0
+                ? t('call.joinFrom', { time: money.format(room.window.opensAt) })
+                : undefined
+            }
+            onJoin={(devices) => void onJoin(devices)}
+          />
+          {joinError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {joinError}
             </p>
-            <p className="text-sm text-muted-foreground">
-              {t('call.roomOpens', {
-                minutes: Math.round((room.startsAt - room.window.opensAt) / 60_000),
-              })}
-            </p>
-          </div>
-        ) : null}
-        {joinNotice}
-        <DeviceCheck
-          canJoin={canJoin}
-          joining={joining}
-          joinNote={
-            opensIn > 0
-              ? t('call.joinFrom', { time: money.format(room.window.opensAt) })
-              : undefined
-          }
-          onJoin={(devices) => void onJoin(devices)}
-        />
-        {joinError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {joinError}
-          </p>
-        ) : null}
-      </main>
+          ) : null}
+        </main>
+      </RoomFrame>
     );
   }
 
@@ -271,165 +266,162 @@ export function RoomView({
     }
   };
 
+  const noticeShown = timer.notice !== null && dismissedNotice !== timer.notice;
   return (
-    <main
-      className={`mx-auto flex min-h-dvh flex-col gap-4 p-4 md:p-6 ${sidebar ? 'max-w-7xl' : 'max-w-5xl'}`}
-    >
-      {header}
-      <div
-        className={
-          sidebar ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start' : 'contents'
-        }
+    <RoomFrame>
+      {strip}
+      <main
+        className={`mx-auto flex w-full flex-col gap-4 px-4 pt-4 pb-28 md:px-6 ${sidebar ? 'max-w-[96rem]' : 'max-w-5xl'}`}
       >
-        <div className="flex min-w-0 flex-col gap-4">
-          {timer.notice !== null ? (
-            <output
-              className="block rounded-lg bg-muted px-3 py-2 text-sm font-medium"
-              data-testid="timer-notice"
-            >
-              {t(`call.timer.notice${timer.notice}`)}
-            </output>
-          ) : null}
-          {store.link === 'reconnecting' ? (
-            <output
-              className="block rounded-lg bg-muted px-3 py-2 text-sm"
-              data-testid="reconnecting"
-            >
-              {t('call.reconnecting')}
-            </output>
-          ) : null}
-          {store.link === 'failed' ? (
-            <p
-              role="alert"
-              className="rounded-lg bg-muted px-3 py-2 text-sm"
-              data-testid="connection-failed"
-            >
-              {t('call.connectionLost')}
-            </p>
-          ) : null}
-          {store.suggestAudioOnly && !store.audioOnly ? (
-            <output className="block rounded-lg bg-muted px-3 py-2 text-sm">
-              {t('call.quality.suggest')} {t('call.quality.tip')}
-            </output>
-          ) : null}
-          {audioOnly ? (
-            <output
-              className="block rounded-lg bg-muted px-3 py-2 text-sm"
-              data-testid="audio-only-note"
-            >
-              {t('call.audioOnlyActive')}
-            </output>
-          ) : null}
+        <div
+          className={
+            sidebar ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:items-start' : 'contents'
+          }
+        >
+          <div className="flex min-w-0 flex-col gap-4">
+            <RoomBanners>
+              {noticeShown ? (
+                <RoomBanner
+                  key="timer-notice"
+                  tone={timer.notice === 1 ? 'destructive' : 'warning'}
+                  testId="timer-notice"
+                  action={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setDismissedNotice(timer.notice)}
+                    >
+                      {t('call.banner.dismiss')}
+                    </Button>
+                  }
+                >
+                  {t(`call.timer.notice${timer.notice}`)}
+                </RoomBanner>
+              ) : null}
+              {store.link === 'reconnecting' ? (
+                <RoomBanner key="reconnecting" testId="reconnecting">
+                  {t('call.reconnecting')}
+                </RoomBanner>
+              ) : null}
+              {store.link === 'failed' ? (
+                <RoomBanner key="failed" role="alert" tone="destructive" testId="connection-failed">
+                  {t('call.connectionLost')}
+                </RoomBanner>
+              ) : null}
+              {store.suggestAudioOnly && !store.audioOnly ? (
+                <RoomBanner
+                  key="weak"
+                  tone="warning"
+                  action={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => call.setAudioOnly(true)}
+                    >
+                      {t('call.quality.switch')}
+                    </Button>
+                  }
+                >
+                  {t('call.quality.suggest')} {t('call.quality.tip')}
+                </RoomBanner>
+              ) : null}
+              {audioOnly ? (
+                <RoomBanner key="audio-only" testId="audio-only-note">
+                  {t('call.audioOnlyActive')}
+                </RoomBanner>
+              ) : null}
+            </RoomBanners>
 
-          {stage ? (
-            stage(remoteTile)
-          ) : (
-            <div className="relative">
-              {remoteTile('aspect-video w-full')}
-              <VideoTile
-                stream={call.localStream}
-                label={t('call.selfView')}
-                muted
-                mirrored={!call.sharing}
-                testId="self-video"
-                className="absolute right-3 bottom-3 aspect-video w-32 border shadow-sm md:w-48"
-              />
-            </div>
-          )}
-
-          <div
-            role="toolbar"
-            aria-label={t('call.controls.label')}
-            className="flex flex-wrap items-center gap-2"
-          >
-            <Button
-              type="button"
-              variant={store.micOn ? 'outline' : 'secondary'}
-              aria-pressed={!store.micOn}
-              onClick={() => call.setMic(!store.micOn)}
-            >
-              {store.micOn ? <Mic /> : <MicOff />}
-              {t(store.micOn ? 'call.controls.mute' : 'call.controls.unmute')}
-            </Button>
-            <Button
-              type="button"
-              variant={store.cameraOn ? 'outline' : 'secondary'}
-              aria-pressed={!store.cameraOn}
-              onClick={() => call.setCamera(!store.cameraOn)}
-            >
-              {store.cameraOn ? <Video /> : <VideoOff />}
-              {t(store.cameraOn ? 'call.controls.cameraOff' : 'call.controls.cameraOn')}
-            </Button>
-            <Button
-              type="button"
-              variant={store.audioOnly ? 'secondary' : 'outline'}
-              aria-pressed={store.audioOnly}
-              data-testid="audio-only"
-              onClick={() => call.setAudioOnly(!store.audioOnly)}
-            >
-              {store.audioOnly ? t('call.controls.audioOnlyOff') : t('call.controls.audioOnly')}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              data-testid="rejoin"
-              onClick={() => void call.rejoin()}
-            >
-              <RefreshCw />
-              {t('call.controls.rejoin')}
-            </Button>
-            {role === 'teacher' ? (
-              <Button
-                type="button"
-                variant="destructive"
-                data-testid="end-lesson"
-                onClick={() =>
-                  timer.now !== null && endNeedsConfirm(timer.now, room.endsAt)
-                    ? setConfirmEnd(true)
-                    : void endDirect(true)
-                }
-              >
-                <PhoneOff />
-                {t('call.end.button')}
-              </Button>
+            {stage ? (
+              stage(remoteTile)
             ) : (
-              <Button type="button" variant="outline" onClick={() => call.leave()}>
-                <PhoneOff />
-                {t('call.controls.leave')}
-              </Button>
+              <div className="relative">
+                {remoteTile('aspect-video w-full')}
+                <VideoTile
+                  stream={call.localStream}
+                  label={t('call.selfView')}
+                  muted
+                  mirrored={!call.sharing}
+                  testId="self-video"
+                  className="absolute right-3 bottom-3 aspect-video w-32 border shadow-sm md:w-48"
+                />
+              </div>
             )}
+
+            <ConnectionDetails />
+            {below}
           </div>
-
-          <ConnectionDetails />
-          {below}
-        </div>
-        {sidebar ? (
-          <aside aria-label={t('call.studio.tabs.label')} className="flex min-w-0 flex-col gap-4">
-            {sidebar}
-          </aside>
-        ) : null}
-      </div>
-
-      <AlertDialog open={confirmEnd} onOpenChange={setConfirmEnd}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('call.end.title')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('call.end.body')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('call.end.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              data-testid="confirm-end"
-              onClick={() => {
-                setConfirmEnd(false);
-                void endDirect(true);
-              }}
+          {sidebar ? (
+            <aside
+              aria-label={t('call.studio.tabs.label')}
+              className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20"
             >
-              {t('call.end.confirm')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </main>
+              {sidebar}
+            </aside>
+          ) : null}
+        </div>
+
+        <Dock label={t('call.controls.label')}>
+          <DockButton
+            label={t(store.micOn ? 'call.controls.mute' : 'call.controls.unmute')}
+            icon={store.micOn ? Mic : MicOff}
+            pressed={!store.micOn}
+            active={!store.micOn}
+            onClick={() => call.setMic(!store.micOn)}
+          />
+          <DockButton
+            label={t(store.cameraOn ? 'call.controls.cameraOff' : 'call.controls.cameraOn')}
+            icon={store.cameraOn ? Video : VideoOff}
+            pressed={!store.cameraOn}
+            active={!store.cameraOn}
+            onClick={() => call.setCamera(!store.cameraOn)}
+          />
+          <span aria-hidden="true" className="mx-1 h-8 w-px bg-border" />
+          {role === 'teacher' ? (
+            <DockButton
+              label={t('call.end.button')}
+              icon={PhoneOff}
+              destructive
+              testId="end-lesson"
+              onClick={() =>
+                timer.now !== null && endNeedsConfirm(timer.now, room.endsAt)
+                  ? setConfirmEnd(true)
+                  : void endDirect(true)
+              }
+            />
+          ) : (
+            <DockButton
+              label={t('call.controls.leave')}
+              icon={PhoneOff}
+              destructive
+              onClick={() => call.leave()}
+            />
+          )}
+        </Dock>
+
+        <AlertDialog open={confirmEnd} onOpenChange={setConfirmEnd}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t('call.end.title')}</AlertDialogTitle>
+              <AlertDialogDescription>{t('call.end.body')}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t('call.end.cancel')}</AlertDialogCancel>
+              <AlertDialogAction
+                data-testid="confirm-end"
+                onClick={() => {
+                  setConfirmEnd(false);
+                  void endDirect(true);
+                }}
+              >
+                {t('call.end.confirm')}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </main>
+    </RoomFrame>
   );
 }

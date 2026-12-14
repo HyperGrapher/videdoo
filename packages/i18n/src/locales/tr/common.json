@@ -1500,7 +1500,8 @@
       "weak": "zayıf",
       "bad": "kötü",
       "tip": "İnterneti kullanan diğer uygulamaları veya sekmeleri kapatın.",
-      "suggest": "Bağlantınız kötü. Yalnızca ses'i deneyin."
+      "suggest": "Bağlantınız kötü. Yalnızca ses'i deneyin.",
+      "switch": "Yalnızca sese geç"
     },
     "recording": "Kayıt",
     "selfView": "Siz",
@@ -1688,6 +1689,12 @@
         "homework": "Ödev",
         "menu": "Bu mesajı deftere ekle"
       }
+    },
+    "banner": {
+      "dismiss": "Kapat"
+    },
+    "tabs": {
+      "unread": "{{count}} okunmamış"
     }
   },
   "notes": {
