@@ -445,6 +445,10 @@
     "savedToast": "Kaydedildi",
     "unsaved": "Kaydedilmemiş değişiklikler",
     "discard": "Vazgeç",
+    "leaveTitle": "Kaydetmeden çıkılsın mı?",
+    "leaveBody": "Bu sayfadaki değişiklikler kaydedilmedi. Şimdi çıkarsan kaybolur.",
+    "leave": "Sayfadan çık",
+    "stay": "Düzenlemeye devam",
     "saving": "Kaydediliyor…"
   },
   "learning": {

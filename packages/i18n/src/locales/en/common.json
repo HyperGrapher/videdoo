@@ -445,6 +445,10 @@
     "savedToast": "Saved",
     "unsaved": "Unsaved changes",
     "discard": "Discard",
+    "leaveTitle": "Leave without saving?",
+    "leaveBody": "Your changes on this page have not been saved. If you leave now, they are lost.",
+    "leave": "Leave page",
+    "stay": "Keep editing",
     "saving": "Saving…"
   },
   "learning": {
