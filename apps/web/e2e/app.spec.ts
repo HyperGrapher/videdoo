@@ -69,7 +69,7 @@ test.describe('student', () => {
     await page.getByLabel('Display currency').click();
     await page.getByRole('option', { name: 'TRY' }).click();
     await preferencesForm(page).getByRole('button', { name: 'Save changes' }).click();
-    await expect(page.getByText('Saved').first()).toBeVisible();
+    await expect(page.getByText('Saved', { exact: true }).first()).toBeVisible();
 
     await page.reload();
     await expect(page.getByLabel('Display currency')).toContainText('TRY');

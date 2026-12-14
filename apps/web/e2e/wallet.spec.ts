@@ -78,7 +78,7 @@ test.describe('wallet', () => {
       .filter({ hasText: 'Display currency' })
       .getByRole('button', { name: 'Save changes' })
       .click();
-    await expect(page.getByText('Saved').first()).toBeVisible();
+    await expect(page.getByText('Saved', { exact: true }).first()).toBeVisible();
 
     await page.goto('/app/wallet');
     await expect(page.getByRole('link', { name: /^10 credits.*₺\s?500/ })).toBeVisible();

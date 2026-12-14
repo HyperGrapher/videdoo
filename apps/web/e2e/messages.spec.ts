@@ -54,7 +54,10 @@ test.describe('messages', () => {
       .click();
     await page.getByTestId('message-button').click();
     await expect(page).toHaveURL(/\/app\/messages\?c=/);
-    await expect(thread(page)).toContainText('Conversation with Ada Admin');
+    await expect(thread(page)).toContainText('Ada Admin');
+    await expect(
+      thread(page).getByRole('log', { name: 'Conversation with Ada Admin' }),
+    ).toBeVisible();
     await expect(thread(page)).toContainText('Until your first paid lesson together');
     // "View profile" opens the teacher's public profile (it links to the profile, not the user).
     await thread(page).getByRole('link', { name: 'View profile' }).click();
@@ -208,7 +211,7 @@ test.describe('e-mail and calendar settings', () => {
     await page.reload();
     await expect(emails).not.toBeChecked();
 
-    const url = page.getByLabel('Calendar link');
+    const url = page.getByLabel('Calendar link', { exact: true });
     await expect(url).toHaveValue(/\/calendar\/[0-9a-f]{64}\.ics$/);
     const first = await url.inputValue();
     expect((await request.get(first)).status()).toBe(200);

@@ -86,11 +86,12 @@ function Welcome() {
                       </Button>
                     ) : null}
                     {last ? (
-                      <Button type="submit" variant="brand" disabled={submitting}>
+                      <Button key="save" type="submit" variant="brand" disabled={submitting}>
                         {t('welcome.save')}
                       </Button>
                     ) : (
                       <Button
+                        key="continue"
                         type="button"
                         variant="brand"
                         onClick={() =>
