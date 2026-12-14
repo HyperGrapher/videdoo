@@ -423,8 +423,9 @@ describe('answering a request', () => {
   it('refunds the student when the teacher declines', async () => {
     const s = await setup();
     const { lessonId } = await s.book();
-    await s.as.teacher.mutation(api.lessons.decline, { lessonId });
+    await s.as.teacher.mutation(api.lessons.decline, { lessonId, reason: '  Fully booked  ' });
     expect((await s.lesson(lessonId)).status).toBe('declined');
+    expect((await s.lesson(lessonId)).cancelReason).toBe('Fully booked');
     expect(await s.balance('student')).toBe(10_000);
     expect(await s.escrow(lessonId)).toBe(0);
     expect(await s.notices('student')).toEqual(['lesson_declined']);
