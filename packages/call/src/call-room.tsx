@@ -60,6 +60,8 @@ export interface RoomViewProps {
   joinNotice?: React.ReactNode;
   /** Below the controls (the student's chat). */
   below?: React.ReactNode;
+  /** The person cannot join from here (a teacher whose browser cannot record the lesson). */
+  joinBlocked?: boolean;
 }
 
 /**
@@ -78,6 +80,7 @@ export function RoomView({
   sidebar,
   below,
   joinNotice,
+  joinBlocked,
 }: RoomViewProps) {
   const { t, i18n } = useTranslation('common');
   const { room, clock } = call;
@@ -113,7 +116,7 @@ export function RoomView({
     name: room.otherName,
   });
   const opensIn = room.window.opensAt - (timer.now ?? 0);
-  const canJoin = !ended && !closedForJoin && opensIn <= 0;
+  const canJoin = !ended && !closedForJoin && opensIn <= 0 && !joinBlocked;
 
   const onJoin = async (devices: LocalDevices) => {
     setJoining(true);

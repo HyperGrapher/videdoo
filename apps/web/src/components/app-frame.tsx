@@ -15,6 +15,7 @@ import {
 } from '@videdoo/ui/app-shell';
 import { applyLanguage, isLanguage, languageOptions } from '~/lib/language';
 import { useMoney } from '~/lib/use-money';
+import { BrowserUploads } from '~/components/browser-uploads';
 import { ZoneOverrideContext } from '~/lib/zone-override';
 import {
   ModeMenuCard,
@@ -166,6 +167,7 @@ function FrameBody({
         }
       >
         {children(user)}
+        {mode === 'teacher' && isTeacher ? <BrowserUploads /> : null}
       </AppShell>
     </ZoneOverrideContext.Provider>
   );

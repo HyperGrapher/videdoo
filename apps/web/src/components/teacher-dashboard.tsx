@@ -333,15 +333,21 @@ export function TodayCard({
                       ].join(' · ')}
                     </p>
                     {inStartWindow(lesson, now) ? (
-                      <a
-                        href={desktopLessonLink(lesson._id)}
-                        className={cn(
-                          buttonVariants({ variant: 'brand', size: 'xs' }),
-                          'self-start',
-                        )}
-                      >
-                        {t('dashboard.today.start')}
-                      </a>
+                      <div className="flex flex-wrap gap-2">
+                        <a
+                          href={desktopLessonLink(lesson._id)}
+                          className={buttonVariants({ variant: 'brand', size: 'xs' })}
+                        >
+                          {t('dashboard.today.start')}
+                        </a>
+                        <RouterLink
+                          href={`/studio/${lesson._id}`}
+                          className={buttonVariants({ variant: 'outline', size: 'xs' })}
+                          data-testid="today-start-browser"
+                        >
+                          {t('dashboard.today.startBrowser')}
+                        </RouterLink>
+                      </div>
                     ) : (
                       <span className="text-caption text-muted-foreground">
                         {t(`lessons.status.${lesson.status}`)}

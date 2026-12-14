@@ -1,12 +1,12 @@
 import { useCallStore } from '@videdoo/media';
-import { desktopBridge } from '../lib/desktop';
+import { useRecordingBackend, useRecordingUnsupported } from '../host';
 import { formatClock } from '@videdoo/shared';
 import { RECORDING } from '@videdoo/shared/desktop-bridge';
 import { HardDrive } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** The teacher's own view of the recording (desktop app only): running, saving, saved or broken. */
+/** The teacher's own view of the recording: running, saving, saved or broken. */
 export function RecordingStatus() {
   const { t } = useTranslation('common');
   const status = useCallStore((s) => s.recordingStatus);
@@ -58,11 +58,13 @@ export function RecordingStatus() {
 /** Before the lesson: warns when the disk where recordings go is nearly full (plan/07). */
 export function DiskSpaceNotice() {
   const { t } = useTranslation('common');
+  const backend = useRecordingBackend();
+  const unsupported = useRecordingUnsupported();
   const [freeBytes, setFreeBytes] = useState<number | null>(null);
   useEffect(() => {
     let cancelled = false;
-    void desktopBridge()
-      ?.recording.diskSpace()
+    void backend
+      ?.diskSpace?.()
       .then((space) => {
         if (!cancelled) setFreeBytes(space.freeBytes);
       })
@@ -70,7 +72,19 @@ export function DiskSpaceNotice() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [backend]);
+  if (unsupported) {
+    return (
+      <div
+        role="alert"
+        data-testid="recording-unsupported"
+        className="flex items-start gap-2 rounded-lg border border-destructive/50 p-3 text-sm text-destructive"
+      >
+        <HardDrive aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <p>{t('call.studio.recording.unsupported')}</p>
+      </div>
+    );
+  }
   if (freeBytes === null || freeBytes >= RECORDING.minFreeBytes) return null;
   return (
     <div

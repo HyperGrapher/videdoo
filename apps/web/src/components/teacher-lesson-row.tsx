@@ -9,6 +9,7 @@ import {
   MonitorPlayIcon,
   MoreHorizontalIcon,
   UsersIcon,
+  GlobeIcon,
   XCircleIcon,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -42,13 +43,7 @@ const AFTER = new Set(['awaiting_confirmation', 'completed', 'in_issue', 'resolv
  * One lesson on the teacher's Lessons page (spec §9.3): the student's row shape plus attendance
  * and the recording, Start in desktop app inside the start window, the rest in the menu.
  */
-export function TeacherLessonRow({
-  lesson,
-  now,
-}: {
-  lesson: TeacherLesson;
-  now: number;
-}) {
+export function TeacherLessonRow({ lesson, now }: { lesson: TeacherLesson; now: number }) {
   const { t } = useTranslation('common');
   const money = useMoney();
   const names = useLanguageNames();
@@ -92,15 +87,14 @@ export function TeacherLessonRow({
           <MonitorPlayIcon aria-hidden="true" />
           {t('teachLessons.startDesktop')}
         </a>
-        {__TEST_UI__ ? (
-          <RouterLink
-            href={`/studio/${lesson._id}`}
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
-            data-testid="join-room"
-          >
-            {t('lessons.joinRoom')}
-          </RouterLink>
-        ) : null}
+        <RouterLink
+          href={`/studio/${lesson._id}`}
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          data-testid="start-browser"
+        >
+          <GlobeIcon aria-hidden="true" />
+          {t('teachLessons.startBrowser')}
+        </RouterLink>
       </>
     );
   } else if (AFTER.has(lesson.status)) {

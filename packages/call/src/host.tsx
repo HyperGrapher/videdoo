@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { desktopRecordingBackend, type RecordingBackend } from './lib/recording-backend';
 
 export interface BackLinkProps {
   /** Where a link goes when the host has pages: `/teach/lessons` or `/app/lessons`. */
@@ -22,6 +23,13 @@ interface Host {
   backLink: RenderBackLink;
   /** Absent on the web, where the browser shows its own picker. */
   pickScreen?: PickScreen;
+  /**
+   * Where the teacher's recording goes. Absent: the desktop app's bridge when there is one, and
+   * otherwise nothing is recorded (the plain browser studio of the tests).
+   */
+  recording?: RecordingBackend;
+  /** The teacher's browser cannot record, so a lesson cannot start here (decision 19). */
+  recordingUnsupported?: boolean;
 }
 
 const HostContext = createContext<Host>({ backLink: plainBackLink });
@@ -36,13 +44,20 @@ const HostContext = createContext<Host>({ backLink: plainBackLink });
 export function CallHostProvider({
   backLink,
   pickScreen,
+  recording,
+  recordingUnsupported,
   children,
 }: {
   backLink: RenderBackLink;
   pickScreen?: PickScreen;
+  recording?: RecordingBackend;
+  recordingUnsupported?: boolean;
   children: ReactNode;
 }) {
-  const value = useMemo(() => ({ backLink, pickScreen }), [backLink, pickScreen]);
+  const value = useMemo(
+    () => ({ backLink, pickScreen, recording, recordingUnsupported }),
+    [backLink, pickScreen, recording, recordingUnsupported],
+  );
   return <HostContext.Provider value={value}>{children}</HostContext.Provider>;
 }
 
@@ -52,4 +67,15 @@ export function useBackLink(): RenderBackLink {
 
 export function usePickScreen(): PickScreen | undefined {
   return useContext(HostContext).pickScreen;
+}
+
+/** The host's recording, else the desktop app's; undefined where nothing can be recorded. */
+export function useRecordingBackend(): RecordingBackend | undefined {
+  const host = useContext(HostContext);
+  return useMemo(() => host.recording ?? desktopRecordingBackend(), [host.recording]);
+}
+
+/** True when this host must record but cannot (a browser without the pieces it needs). */
+export function useRecordingUnsupported(): boolean {
+  return useContext(HostContext).recordingUnsupported === true;
 }
