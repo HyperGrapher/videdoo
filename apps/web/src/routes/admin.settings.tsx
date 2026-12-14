@@ -4,12 +4,16 @@ import { useMutation, useQuery } from 'convex/react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@videdoo/ui/components/ui/button';
+import { PageHeader } from '@videdoo/ui/patterns';
 import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { Input } from '@videdoo/ui/components/ui/input';
 import { errorCode, errorData } from '~/lib/errors';
 
-export const Route = createFileRoute('/admin/settings')({ component: AdminSettings });
+export const Route = createFileRoute('/admin/settings')({
+  component: AdminSettings,
+  staticData: { layout: 'wide' },
+});
 
 type Json = number | number[] | { [key: string]: Json };
 type Policy = Record<string, Json>;
@@ -139,9 +143,12 @@ function SettingsEditor({
   const problemPaths = new Set(problems.map((problem) => problem.path));
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('adminSettings.title')}</h1>
-      <p className="text-sm text-muted-foreground">{t('adminSettings.intro')}</p>
-      <form className="flex flex-col gap-4" onSubmit={onSubmit} data-testid="settings-form">
+      <PageHeader title={t('adminSettings.title')} subtitle={t('adminSettings.intro')} />
+      <form
+        className="flex max-w-3xl flex-col gap-4"
+        onSubmit={onSubmit}
+        data-testid="settings-form"
+      >
         {groups.map((group) => {
           const paths = [...defaultTexts.keys()].filter(
             (path) => path === group || path.startsWith(`${group}.`),

@@ -6,6 +6,7 @@ import { type ApplicationStatus } from '@videdoo/shared';
 import { buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent } from '@videdoo/ui/components/ui/card';
 import { cn } from '@videdoo/ui/lib/utils';
+import { PageHeader } from '@videdoo/ui/patterns';
 import { RouterLink } from '~/components/router-link';
 import { useLanguageNames } from '~/lib/language-names';
 import { useMoney } from '~/lib/use-money';
@@ -14,6 +15,7 @@ const TABS = ['submitted', 'approved', 'rejected'] as const satisfies readonly A
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute('/admin/applications/')({
+  staticData: { layout: 'wide' },
   validateSearch: (search: Record<string, unknown>): { status: Tab } => ({
     status: TABS.find((tab) => tab === search['status']) ?? 'submitted',
   }),
@@ -29,7 +31,7 @@ function Applications() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('adminApps.title')}</h1>
+      <PageHeader title={t('adminApps.title')} />
       <nav aria-label={t('adminApps.title')} className="flex gap-2">
         {TABS.map((tab) => (
           <RouterLink

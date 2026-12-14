@@ -9,6 +9,7 @@ import { Badge } from '@videdoo/ui/components/ui/badge';
 import { Card, CardContent } from '@videdoo/ui/components/ui/card';
 import { cn } from '@videdoo/ui/lib/utils';
 import { IssueForm } from '~/components/issue-form';
+import { PageHeader } from '@videdoo/ui/patterns';
 import { RouterLink } from '~/components/router-link';
 import { errorCode } from '~/lib/errors';
 import { useMoney } from '~/lib/use-money';
@@ -17,6 +18,7 @@ const TABS = ['escalated', 'open', 'resolved'] as const;
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute('/admin/issues')({
+  staticData: { layout: 'wide' },
   validateSearch: (search: Record<string, unknown>): { status: Tab } => ({
     status: TABS.find((tab) => tab === search['status']) ?? 'escalated',
   }),
@@ -29,7 +31,7 @@ function AdminIssues() {
   const issues = useQuery(api.issues.adminList, { status });
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('adminIssues.title')}</h1>
+      <PageHeader title={t('adminIssues.title')} />
       <nav aria-label={t('adminIssues.title')} className="flex gap-2">
         {TABS.map((tab) => (
           <RouterLink

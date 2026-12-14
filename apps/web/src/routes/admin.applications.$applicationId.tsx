@@ -7,12 +7,14 @@ import { Button } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
 import { Field, FieldDescription, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { Textarea } from '@videdoo/ui/components/ui/textarea';
+import { PageHeader } from '@videdoo/ui/patterns';
 import { RouterLink } from '~/components/router-link';
 import { TeacherPhoto } from '~/components/teacher-card';
 import { useLanguageNames } from '~/lib/language-names';
 import { useMoney } from '~/lib/use-money';
 
 export const Route = createFileRoute('/admin/applications/$applicationId')({
+  staticData: { layout: 'wide' },
   component: Application,
 });
 
@@ -71,7 +73,7 @@ function Application() {
   return (
     <>
       {back}
-      <h1 className="text-2xl font-semibold tracking-tight">{application.displayName}</h1>
+      <PageHeader title={application.displayName} />
       <p className="text-sm text-muted-foreground" data-testid="application-status">
         {t('adminApps.status')}: {t(`adminApps.statuses.${application.status}`)}
         {application.reviewedAt

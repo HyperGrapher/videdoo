@@ -10,6 +10,7 @@ import { Card, CardContent } from '@videdoo/ui/components/ui/card';
 import { Field, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { Input } from '@videdoo/ui/components/ui/input';
 import { cn } from '@videdoo/ui/lib/utils';
+import { PageHeader } from '@videdoo/ui/patterns';
 import { RouterLink } from '~/components/router-link';
 import { errorCode } from '~/lib/errors';
 import { useMoney } from '~/lib/use-money';
@@ -18,6 +19,7 @@ const TABS = ['users', 'reports'] as const;
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute('/admin/users')({
+  staticData: { layout: 'wide' },
   validateSearch: (search: Record<string, unknown>): { tab: Tab; q?: string } => ({
     tab: TABS.find((tab) => tab === search['tab']) ?? 'users',
     q: typeof search['q'] === 'string' && search['q'] ? search['q'] : undefined,
@@ -30,8 +32,7 @@ function AdminUsers() {
   const { tab } = Route.useSearch();
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('adminUsers.title')}</h1>
-      <p className="text-sm text-muted-foreground">{t('adminUsers.intro')}</p>
+      <PageHeader title={t('adminUsers.title')} subtitle={t('adminUsers.intro')} />
       <nav aria-label={t('adminUsers.title')} className="flex gap-2">
         {TABS.map((item) => (
           <RouterLink

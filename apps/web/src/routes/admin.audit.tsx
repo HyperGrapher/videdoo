@@ -4,11 +4,15 @@ import { useQuery } from 'convex/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Field, FieldLabel } from '@videdoo/ui/components/ui/field';
+import { PageHeader } from '@videdoo/ui/patterns';
 import { Input } from '@videdoo/ui/components/ui/input';
 import { AdminTable, DensityToggle } from '~/components/admin-table';
 import { useMoney } from '~/lib/use-money';
 
-export const Route = createFileRoute('/admin/audit')({ component: AdminAudit });
+export const Route = createFileRoute('/admin/audit')({
+  component: AdminAudit,
+  staticData: { layout: 'wide' },
+});
 
 function AdminAudit() {
   const { t } = useTranslation('common');
@@ -17,8 +21,7 @@ function AdminAudit() {
   const rows = useQuery(api.admin.audit, filter.trim() ? { action: filter.trim() } : {});
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('adminAudit.title')}</h1>
-      <p className="text-sm text-muted-foreground">{t('adminAudit.intro')}</p>
+      <PageHeader title={t('adminAudit.title')} subtitle={t('adminAudit.intro')} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <Field className="max-w-sm">
           <FieldLabel htmlFor="audit-filter">{t('adminAudit.filter')}</FieldLabel>
