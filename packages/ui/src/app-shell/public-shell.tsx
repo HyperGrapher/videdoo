@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { cn } from '@videdoo/ui/lib/utils';
 import { AccountMenu, type LanguageOption } from './account-menu';
 import { Logo } from './logo';
 import { PlainLink, type ShellLink } from './nav';
@@ -10,6 +11,12 @@ export interface PublicShellProps {
   linkComponent?: ShellLink;
   /** Sign in / sign up buttons, or the link back to the app. */
   actions?: React.ReactNode;
+  /** Top bar links (Find a teacher, How it works, Become a teacher). Already translated. */
+  links?: { href: string; label: string }[];
+  /** Page footer: terms, privacy, recording notice, the credits line. */
+  footer?: React.ReactNode;
+  /** Lets the page draw full-width bands (the landing page); the default pads the sides. */
+  fullWidth?: boolean;
   /** Where the logo points: the landing page, or /home for signed-in people. */
   homeHref?: string;
   children: React.ReactNode;
@@ -25,6 +32,9 @@ export function PublicShell({
   onLanguageChange,
   linkComponent: Link = PlainLink,
   actions,
+  links,
+  footer,
+  fullWidth = false,
   homeHref = '/',
   children,
 }: PublicShellProps) {
@@ -45,6 +55,22 @@ export function PublicShell({
         >
           <Logo />
         </Link>
+        {links && links.length > 0 ? (
+          <nav
+            aria-label={t('shell.publicNav')}
+            className="hidden flex-1 items-center gap-1 pl-4 md:flex"
+          >
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
         <div className="flex items-center gap-2">
           {actions}
           <AccountMenu
@@ -55,9 +81,14 @@ export function PublicShell({
           />
         </div>
       </header>
-      <main id="main-content" tabIndex={-1} className="px-3 pt-14 outline-none sm:px-4">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={cn('pt-14 outline-none', !fullWidth && 'px-3 sm:px-4')}
+      >
         {children}
       </main>
+      {footer}
     </div>
   );
 }

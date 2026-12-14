@@ -59,7 +59,13 @@
     "messagesUnread": "Mesajlar, {{count}} okunmamış",
     "notificationsUnread": "Bildirimler, {{count}} okunmamış",
     "modeTeach": "Öğret",
-    "modeAdmin": "Yönetim"
+    "modeAdmin": "Yönetim",
+    "publicNav": "Site gezintisi",
+    "findTeacher": "Öğretmen bul",
+    "howItWorks": "Nasıl çalışır",
+    "becomeTeacher": "Öğretmen ol",
+    "getStarted": "Başla",
+    "logIn": "Giriş yap"
   },
   "theme": {
     "light": "Açık",
@@ -274,12 +280,42 @@
     "signIn": "Giriş yap",
     "openApp": "Uygulamayı aç",
     "stepsTitle": "Nasıl çalışır",
-    "step1Title": "Öğretmen bul",
-    "step1Body": "Dile, fiyata ve saate göre ara. Başlamak için deneme dersi rezerve et.",
-    "step2Title": "Tarayıcından katıl",
-    "step2Body": "Öğrenciler için indirme yok. Dersler doğrudan bağlantıyla yapılır ve kaydedilir.",
-    "step3Title": "Tekrar et, geliş",
-    "step3Body": "Her dersten sonra kaydı izle ve ortak defteri kullan."
+    "step1Title": "Öğretmenini bul",
+    "step1Body": "Dile, fiyata, saate ve uzmanlığa göre filtrele. Tanıtım videolarını izle, diğer öğrencilerin yorumlarını oku.",
+    "step2Title": "Sana uyan saati ayır",
+    "step2Body": "Saatler senin saat diliminde gösterilir. Öğretmene seviyeni ve hedeflerini anlat, kredi ile öde.",
+    "step3Title": "Tarayıcından katıl",
+    "step3Body": "Öğrenciler için indirme yok. Slaytlar, ortak tahta, notlar ve sohbet ders odasında.",
+    "eyebrow": "Canlı birebir dersler, doğrudan tarayıcında",
+    "searchLabel": "Bir dil seç",
+    "proof": "1.200 dersten 4,9 ortalama · Deneme dersleri 5 krediden",
+    "proofLabel": "5 üzerinden 4,9 puan",
+    "stepsIntro": "Öğretmen bulmaktan ilk dersine üç adım.",
+    "featuresTitle": "Bir dersin ihtiyacı olan her şey",
+    "f1Title": "Her ders kaydedilir",
+    "f1Body": "Kaydını 7 gün boyunca izle, indir ya da sil. Sohbet mesajları videodaki anına atlar.",
+    "f2Title": "Öğretmen başına bir defter",
+    "f2Body": "Kelimeler, düzeltmeler ve ödevler: sen ve öğretmenin derste ve ders arasında birlikte düzenlersiniz.",
+    "f3Title": "Tahtaya yaz",
+    "f3Body": "Öğretmenin izin verdiğinde çalışma kâğıtlarını doldur, yeni yazıları elle çalış.",
+    "f4Title": "Zayıf hatta da çalışır",
+    "f4Body": "Yalnızca sese geç, slaytlar çalışmaya devam eder. Bağlantı koparsa tek tıkla geri katıl.",
+    "f5Title": "Takviminde",
+    "f5Body": "Özel bir takvim bağlantısı Google Takvim veya Outlook'u derslerinle güncel tutar.",
+    "f6Title": "İki taraf için adil",
+    "f6Body": "24 saat ücretsiz iptal, net bir gelmeme kuralı ve bir şey ters gittiğinde yardım.",
+    "teachTitle": "videdoo'da öğret",
+    "teachBody": "Profesyonel öğretmen ya da Topluluk öğretmeni olarak başvur. Windows için videdoo masaüstü uygulamasından slayt, tahta, ikinci kamera ve ekran paylaşımıyla ders ver. Kayıtların arka planda yüklenir.",
+    "seeStudio": "Stüdyoyu gör",
+    "demoLabel": "Örnek bir ders",
+    "demoTitle": "Der, die oder das?",
+    "demoSub": "Doğru artikeli seç",
+    "demoTeacher": "Anna",
+    "demoYou": "Sen",
+    "demoRecorded": "Kaydediliyor",
+    "demoRecordedSub": "7 gün boyunca tekrar izle",
+    "demoNotebook": "Deftere eklendi",
+    "demoNotebookSub": "das Fenster · pencere"
   },
   "auth": {
     "signInTitle": "Giriş yap",
@@ -2442,5 +2478,12 @@
       "refundCredits": "{{name}} {{credits}} geri alır.",
       "refundPackage": "Ders, {{name}} kişisinin paketine geri döner."
     }
+  },
+  "footer": {
+    "terms": "Koşullar",
+    "privacy": "Gizlilik",
+    "recordingNotice": "Kayıt bildirimi",
+    "credits": "Krediler simüledir ve v1'de nakit değeri yoktur.",
+    "copyright": "© 2026 videdoo"
   }
 }
