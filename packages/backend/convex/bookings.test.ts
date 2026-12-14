@@ -1067,6 +1067,44 @@ describe('availability', () => {
     expect(await code(s.as.student.mutation(api.availability.save, valid))).toBe('FORBIDDEN');
   });
 
+  it('nextSlots answers for several teachers in one read, capped and in order', async () => {
+    const s = await setup();
+    await s.as.teacher.mutation(api.availability.save, {
+      timeZone: 'UTC',
+      minNoticeMinutes: 60,
+      bufferMinutes: 0,
+      instantBooking: false,
+      rules: [{ weekday: 3, startMinute: 9 * 60, endMinute: 12 * 60 }],
+    });
+    const day = Date.parse('2026-06-03T00:00:00Z');
+    const args = { fromMs: day, toMs: day + 24 * HOUR_MS };
+    const batch = await s.t.query(api.availability.nextSlots, {
+      requests: [{ teacherId: s.ids.teacher, durationMin: 50 }],
+      limit: 2,
+      ...args,
+    });
+    const alone = await s.t.query(api.availability.freeSlots, {
+      teacherId: s.ids.teacher,
+      durationMin: 50,
+      ...args,
+    });
+    expect(batch.slots[`${s.ids.teacher}:50`]).toEqual(alone.slots.slice(0, 2));
+    // The limit is clamped, and a teacher that cannot be booked just has none.
+    const wide = await s.t.query(api.availability.nextSlots, {
+      requests: [{ teacherId: s.ids.student, durationMin: 50 }],
+      limit: 99,
+      ...args,
+    });
+    expect(wide.slots[`${s.ids.student}:50`] ?? []).toEqual([]);
+    const tooMany = Array.from({ length: 31 }, () => ({
+      teacherId: s.ids.teacher,
+      durationMin: 50,
+    }));
+    expect(
+      await code(s.t.query(api.availability.nextSlots, { requests: tooMany, limit: 3, ...args })),
+    ).toBe('TOO_MANY');
+  });
+
   it('lists free slots publicly, and blocks what exceptions and lessons take', async () => {
     const s = await setup();
     await s.as.teacher.mutation(api.availability.save, {
