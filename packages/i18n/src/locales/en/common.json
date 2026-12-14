@@ -1673,7 +1673,8 @@
           "NO_AUDIO_ENCODER": "This computer cannot encode audio.",
           "WRITE_FAILED": "The recording could not be written to the disk (is it full?).",
           "UNKNOWN": "Something went wrong."
-        }
+        },
+        "unsupported": "This browser cannot record the lesson, and every lesson is recorded. Open this page in a recent Chrome or Edge, or start the lesson in the videdoo desktop app."
       }
     },
     "slides": {
@@ -2585,7 +2586,8 @@
       "next": "Next: {{name}}, {{date}}",
       "noneComing": "Nothing booked yet.",
       "desktopHint": "Lessons start in the videdoo desktop app for Windows.",
-      "openDesktop": "Open desktop app"
+      "openDesktop": "Open desktop app",
+      "startBrowser": "Start in browser"
     },
     "recordings": {
       "title": "Recordings",
@@ -2622,7 +2624,8 @@
       "title": "Cancel the lesson? {{refund}}",
       "refundCredits": "{{name}} gets {{credits}} back.",
       "refundPackage": "The lesson goes back to {{name}}'s package."
-    }
+    },
+    "startBrowser": "Start in browser"
   },
   "footer": {
     "terms": "Terms",
@@ -2630,5 +2633,13 @@
     "recordingNotice": "Recording notice",
     "credits": "Credits are simulated and have no cash value in v1.",
     "copyright": "© 2026 videdoo"
+  },
+  "browserUpload": {
+    "recording": "Recording…",
+    "finishing": "Finishing your lesson recording…",
+    "uploading": "Uploading your lesson recording: {{percent}}%",
+    "waiting": "Your lesson recording is waiting to upload ({{percent}}% sent). It tries again by itself.",
+    "failed": "Your lesson recording could not be uploaded ({{code}}). Open the lesson in the desktop app or ask for help.",
+    "keepOpen": "Keep this tab open until it is done. If you close it, the upload continues the next time you open videdoo here."
   }
 }

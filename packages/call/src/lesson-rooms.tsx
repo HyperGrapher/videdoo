@@ -17,6 +17,7 @@ import { ProgramCanvas } from './studio/program-canvas';
 import { SlidePanel } from './studio/slide-panel';
 import { StudioControls } from './studio/studio-controls';
 import { useStudio } from './studio/use-studio';
+import { useRecordingUnsupported } from './host';
 import { useLessonCall } from './use-lesson-call';
 import { useWideScreen } from './use-wide-screen';
 import { VideoTile } from './video-tile';
@@ -49,6 +50,7 @@ function TeacherRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
   const notebook = useAddToNotebook(lessonId);
   const { compositor } = studio;
   const panel = useChatUnread(chat.items, 'slides');
+  const recordingUnsupported = useRecordingUnsupported();
 
   return (
     <RoomView
@@ -58,6 +60,7 @@ function TeacherRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
       prepareJoin={studio.start}
       onJoinFailed={studio.stop}
       joinNotice={<DiskSpaceNotice />}
+      joinBlocked={recordingUnsupported}
       stage={(remote) =>
         compositor ? (
           <div className="flex flex-col gap-3">

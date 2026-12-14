@@ -1673,7 +1673,8 @@
           "NO_AUDIO_ENCODER": "Bu bilgisayar ses kodlayamıyor.",
           "WRITE_FAILED": "Kayıt diske yazılamadı (disk dolu olabilir mi?).",
           "UNKNOWN": "Bir şeyler ters gitti."
-        }
+        },
+        "unsupported": "Bu tarayıcı dersi kaydedemiyor, oysa her ders kaydedilir. Bu sayfayı güncel bir Chrome veya Edge'de açın ya da dersi videdoo masaüstü uygulamasında başlatın."
       }
     },
     "slides": {
@@ -2585,7 +2586,8 @@
       "next": "Sıradaki: {{name}}, {{date}}",
       "noneComing": "Henüz rezervasyon yok.",
       "desktopHint": "Dersler Windows için videdoo masaüstü uygulamasında başlar.",
-      "openDesktop": "Masaüstü uygulamasını aç"
+      "openDesktop": "Masaüstü uygulamasını aç",
+      "startBrowser": "Tarayıcıda başlat"
     },
     "recordings": {
       "title": "Kayıtlar",
@@ -2622,7 +2624,8 @@
       "title": "Ders iptal edilsin mi? {{refund}}",
       "refundCredits": "{{name}} {{credits}} geri alır.",
       "refundPackage": "Ders, {{name}} kişisinin paketine geri döner."
-    }
+    },
+    "startBrowser": "Tarayıcıda başlat"
   },
   "footer": {
     "terms": "Koşullar",
@@ -2630,5 +2633,13 @@
     "recordingNotice": "Kayıt bildirimi",
     "credits": "Krediler simüledir ve v1'de nakit değeri yoktur.",
     "copyright": "© 2026 videdoo"
+  },
+  "browserUpload": {
+    "recording": "Kaydediliyor…",
+    "finishing": "Ders kaydınız tamamlanıyor…",
+    "uploading": "Ders kaydınız yükleniyor: %{{percent}}",
+    "waiting": "Ders kaydınız yüklenmeyi bekliyor (%{{percent}} gönderildi). Kendiliğinden yeniden dener.",
+    "failed": "Ders kaydınız yüklenemedi ({{code}}). Dersi masaüstü uygulamasında açın ya da yardım isteyin.",
+    "keepOpen": "Bitene kadar bu sekmeyi açık tutun. Kapatırsanız yükleme, videdoo'yu burada bir sonraki açışınızda devam eder."
   }
 }
