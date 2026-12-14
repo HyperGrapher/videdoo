@@ -31,8 +31,8 @@ Spec: [design/overhaul-spec.md](../design/overhaul-spec.md). One phase per sessi
 | [D2. Role modes](D2.md) | Done in the container | Mode switch pill and menu rows, /home and last mode, /teach/settings, mode toasts, messages chips, toast primitive |
 | [D3. Shared patterns](D3.md) | Done in the container | Primitives, motion wrappers, pattern components, skeletons and the loading rule, error and not-found pages |
 | [D4. Student home and lessons](D4.md) | Done in the container; PR #21 (merge once CI passes) | Student dashboard, Lessons tabs and rows, finished lesson page, attention list, recording marks, health check moved to Settings |
-| D5. Discovery and booking | Next: start from [NEXT-SESSION.md](NEXT-SESSION.md) | [prompt](../design/prompts/05-discovery-and-booking.md) |
-| D6. Student pages | Not started | [prompt](../design/prompts/06-student-pages.md) |
+| [D5. Discovery and booking](D5.md) | Done in the container; PR open (merge once CI passes) | Find teachers, profile, booking route, `reviews.distribution` |
+| D6. Student pages | Next: start from [NEXT-SESSION.md](NEXT-SESSION.md) | [prompt](../design/prompts/06-student-pages.md) |
 | D7. Teacher dashboard, requests, lessons | Not started | [prompt](../design/prompts/07-teacher-dashboard-requests-lessons.md) |
 | D8. Teacher pages | Not started | [prompt](../design/prompts/08-teacher-pages.md) |
 | D9. Public, room, admin | Not started | [prompt](../design/prompts/09-public-room-admin.md) |
