@@ -67,7 +67,7 @@ Money only moves through these transitions.
 1. Student picks a teacher, duration (25/50) and kind (trial / single / from package / buy package), and can add a note for the teacher (optional, up to 500 characters; for trials the field asks "What would you like to work on?"; decision G4). Slots come from `availability.freeSlots(teacherId, range)` and are shown in the student's time zone with the teacher's zone named.
 2. `lessons.book` validates the slot is still free (inside the mutation, so two students can't book the same slot), the trial rules, and the balance, then creates the lesson and holds escrow.
 3. Instant booking → `confirmed` directly. Otherwise `requested` with `requestExpiresAt = min(now + 48h, startsAt)`.
-4. Teacher accepts, declines, or proposes another time (student has until the earlier of 48 h or the proposed start to accept). The request card shows the note and the student's learning profile for that language.
+4. Teacher accepts, declines, or proposes another time (student has until the earlier of 48 h or the proposed start to accept). The request card shows the note and the student's learning profile for that language. A decline can carry an optional short reason, which the student sees with the declined lesson.
 5. Every change (booked, accepted, rescheduled, cancelled) updates both people's calendar feeds ([08](08-web-app.md#calendar-feed)).
 
 ## Attendance and verification
