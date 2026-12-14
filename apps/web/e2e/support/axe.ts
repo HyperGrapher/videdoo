@@ -42,6 +42,8 @@ const MODAL =
  * dimmed by the scrim, which axe would otherwise report as low contrast.
  */
 export async function noAxeViolations(page: Page, options: AxeOptions = {}) {
+  // A pointer resting on a teacher name opens its preview card, which fades in while axe reads it.
+  await page.mouse.move(0, 0);
   await settleAnimations(page);
   let builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']);
   if ((await page.locator(MODAL).count()) > 0) builder = builder.include(MODAL);

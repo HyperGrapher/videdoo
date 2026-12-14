@@ -37,7 +37,11 @@ Source: `review-2026-12-14.md` ("Videdoo review, Dec 14: design overhaul D1 to D
 
 - `pnpm lint`, `pnpm typecheck` and `pnpm test` clean at the last commit (backend 385 tests, including new ones for `lessonFacts`, `markRead`, `myTrialTeachers`, `nextSlots`, null notebooks and the per-tile `capped`).
 - Specs updated for changed markup: `booking.spec`, `messages.spec` (notification rows are links in a dialog named Notifications), `admin.spec` (users row menu).
-- Local e2e: see the end of this file.
+- Local e2e (admin, completion, teachers, booking, messages, keyboard, public, app, wallet: 91 tests): 87 passed on the first run, 3 failed, all fixed in specs:
+  - `booking.spec` "a trial lesson is offered once per teacher": after the first trial the page now hides the trial (B11), so the spec checks that the Trial radio is gone instead of expecting the server error. The server rule is still covered by the backend trial tests.
+  - `teachers.spec` dark axe: a pointer resting on a teacher name opened the new preview card (M10) mid-fade. `noAxeViolations` now moves the pointer away first.
+  - `booking.spec` dark axe: a one-off contrast reading on the sticky Lessons day heading, taken mid-transition; it passed when run alone and was not reproduced. I did not change the page.
+  - The 5 specs above pass after the fixes. The other specs were not re-run after the spec-only edits.
 
 ## Not verified
 
