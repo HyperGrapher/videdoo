@@ -13,6 +13,7 @@ import { Loadable, PersonAvatar, StatusBadge } from '@videdoo/ui/patterns';
 import { MessageButton } from '~/components/message-button';
 import { RouterLink } from '~/components/router-link';
 import { useTimeZone } from '~/components/student-lesson-parts';
+import { NotebookUnavailable } from '~/notes/notebook-page';
 import { useLanguageNames } from '~/lib/language-names';
 import { useNow } from '~/lib/use-now';
 import { useMoney } from '~/lib/use-money';
@@ -47,7 +48,7 @@ export function StudentDetail({ studentId }: { studentId: string }) {
   const names = useLanguageNames();
   const viewerZone = useTimeZone();
   const now = useNow(30_000);
-  const book = useQuery(api.notes.notebookWith, { otherUserId: studentId as Id<'users'> });
+  const book = useQuery(api.notes.notebookWith, { otherUserId: studentId });
 
   const localTime =
     book?.otherTimeZone != null
@@ -216,7 +217,9 @@ export function StudentDetail({ studentId }: { studentId: string }) {
               </TabsContent>
             </Tabs>
           </FadeIn>
-        ) : null}
+        ) : (
+          <NotebookUnavailable backHref="/teach/students" />
+        )}
       </Loadable>
     </PageLayout>
   );

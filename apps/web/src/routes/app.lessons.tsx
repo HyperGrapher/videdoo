@@ -74,7 +74,7 @@ function MyLessons() {
         title={t('lessons.myTitle')}
         subtitle={t('home.upcoming.zone', { zone: timeZone.replaceAll('_', ' ') })}
         actions={
-          <RouterLink href="/app/teachers" className={buttonVariants({ variant: 'outline' })}>
+          <RouterLink href="/teachers" className={buttonVariants({ variant: 'outline' })}>
             {t('nav.findTeachers')}
           </RouterLink>
         }

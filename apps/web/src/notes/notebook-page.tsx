@@ -1,5 +1,4 @@
 import { api } from '@videdoo/backend/api';
-import type { Id } from '@videdoo/backend/dataModel';
 import { useQuery } from 'convex/react';
 import { ArrowLeftIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -56,7 +55,7 @@ export function NotebookPage({
   const { t } = useTranslation('common');
   const money = useMoney();
   const names = useLanguageNames();
-  const book = useQuery(api.notes.notebookWith, { otherUserId: otherUserId as Id<'users'> });
+  const book = useQuery(api.notes.notebookWith, { otherUserId });
   const Title = titleAs;
 
   return (
@@ -124,7 +123,9 @@ export function NotebookPage({
             )}
           </SectionCard>
         </FadeIn>
-      ) : null}
+      ) : (
+        <NotebookUnavailable backHref={backHref} />
+      )}
     </Loadable>
   );
 }

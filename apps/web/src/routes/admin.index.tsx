@@ -57,7 +57,7 @@ function AdminHome() {
                   label={t(`admin.tiles.${key}`)}
                   value={count}
                   sub={
-                    count >= overview!.capped
+                    overview!.capped[key]
                       ? t('admin.tiles.cappedSub')
                       : t(`admin.tiles.${key}Sub`)
                   }

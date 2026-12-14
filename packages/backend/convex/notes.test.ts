@@ -363,8 +363,8 @@ describe('notebook lists', () => {
     const asStudent = await s.as.student.query(api.notes.notebookWith, {
       otherUserId: s.ids.teacher,
     });
-    expect(typeof asTeacher.otherTimeZone).toBe('string');
-    expect(asStudent.otherTimeZone).toBeNull();
+    expect(typeof asTeacher?.otherTimeZone).toBe('string');
+    expect(asStudent?.otherTimeZone).toBeNull();
   });
 
   it('opens a notebook by the other person from either side', async () => {
@@ -375,12 +375,20 @@ describe('notebook lists', () => {
     const asTeacher = await s.as.teacher.query(api.notes.notebookWith, {
       otherUserId: s.ids.student,
     });
-    expect(asStudent.docId).toBe(asTeacher.docId);
-    expect(asStudent.myRole).toBe('student');
-    expect(asTeacher.myRole).toBe('teacher');
-    expect(asTeacher.lessons).toHaveLength(1);
+    expect(asStudent?.docId).toBe(asTeacher?.docId);
+    expect(asStudent?.myRole).toBe('student');
+    expect(asTeacher?.myRole).toBe('teacher');
+    expect(asTeacher?.lessons).toHaveLength(1);
     expect(
       await code(s.as.other.query(api.notes.notebookWith, { otherUserId: s.ids.teacher })),
     ).toBe('FORBIDDEN');
+  });
+
+  it('answers null for an id that is malformed or not a user, instead of throwing', async () => {
+    const s = await setup();
+    expect(await s.as.teacher.query(api.notes.notebookWith, { otherUserId: 'nope' })).toBeNull();
+    expect(
+      await s.as.teacher.query(api.notes.notebookWith, { otherUserId: 'x'.repeat(32) }),
+    ).toBeNull();
   });
 });

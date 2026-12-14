@@ -121,7 +121,7 @@ export function FirstTrialCard() {
       title={t('home.firstTrial.title')}
       description={t('home.firstTrial.body')}
       action={
-        <RouterLink href="/app/teachers" className={linkClass}>
+        <RouterLink href="/teachers" className={linkClass}>
           {t('home.firstTrial.browse')}
         </RouterLink>
       }
@@ -436,7 +436,7 @@ export function UpcomingLessons({
             title={t('home.upcoming.emptyTitle')}
             body={t('home.upcoming.emptyBody')}
             action={
-              <RouterLink href="/app/teachers" className={buttonVariants({ variant: 'outline' })}>
+              <RouterLink href="/teachers" className={buttonVariants({ variant: 'outline' })}>
                 {t('home.upcoming.find')}
               </RouterLink>
             }
