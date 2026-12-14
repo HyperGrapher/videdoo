@@ -15,10 +15,69 @@ export const summary = query({
   },
 });
 
-/** Wallet movements, newest first. */
+/** Lesson statuses whose price still sits in escrow, waiting for the lesson to finish. */
+const HELD_STATUSES = new Set([
+  'requested',
+  'confirmed',
+  'live',
+  'awaiting_confirmation',
+  'in_issue',
+]);
+
+/**
+ * The wallet page's tiles (design spec §8.10): credits held for booked lessons (what is in their
+ * escrow), how many requests wait for the teacher, and credits left in active packages.
+ */
+export const overview = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireRole(ctx, 'student');
+    const lessons = await ctx.db
+      .query('lessons')
+      .withIndex('by_student_startsAt', (q) => q.eq('studentId', user._id))
+      .order('desc')
+      .take(200);
+    const held = lessons.filter((lesson) => HELD_STATUSES.has(lesson.status));
+    const heldBalances = await Promise.all(
+      held.map((lesson) => getBalanceCents(ctx, accountKeys.escrow(lesson._id))),
+    );
+    const packages = await ctx.db
+      .query('packages')
+      .withIndex('by_student', (q) => q.eq('studentId', user._id))
+      .take(100);
+    const active = packages.filter((pkg) => pkg.status === 'active');
+    return {
+      heldCents: heldBalances.reduce((sum, cents) => sum + cents, 0),
+      heldLessons: held.length,
+      requestsWaiting: held.filter((lesson) => lesson.status === 'requested').length,
+      packagesCents: active.reduce((sum, pkg) => sum + pkg.remainingCents, 0),
+      activePackages: active.length,
+    };
+  },
+});
+
+/** The history tabs: which transaction types each one shows. */
+export const HISTORY_FILTERS = {
+  lessons: [
+    'escrow_hold',
+    'escrow_release',
+    'holdback_release',
+    'holdback_penalty',
+    'package_purchase',
+    'package_book',
+    'package_expire',
+  ],
+  topups: ['topup'],
+  refunds: ['escrow_refund', 'issue_split'],
+} as const;
+
+/** Wallet movements, newest first; `filter` keeps one tab's types (a page can then be shorter). */
 export const history = query({
-  args: { paginationOpts: paginationOptsValidator },
-  handler: async (ctx, { paginationOpts }) => {
+  args: {
+    paginationOpts: paginationOptsValidator,
+    filter: v.optional(v.union(v.literal('lessons'), v.literal('topups'), v.literal('refunds'))),
+  },
+  handler: async (ctx, { paginationOpts, filter }) => {
     const user = await requireRole(ctx, 'student');
     const page = await ctx.db
       .query('ledgerEntries')
@@ -34,7 +93,14 @@ export const history = query({
         // An entry always belongs to a transaction; a missing one means the ledger is broken, which
         // must not look like a normal admin change.
         if (!transaction) throw new ConvexError({ code: 'LEDGER_BROKEN' });
+        // Who the movement was with: the lesson's or the package's teacher.
+        const lesson = transaction.lessonId ? await ctx.db.get(transaction.lessonId) : null;
+        const pkg = transaction.packageId ? await ctx.db.get(transaction.packageId) : null;
+        const teacherId = lesson?.teacherId ?? pkg?.teacherId;
+        const teacher = teacherId ? await ctx.db.get(teacherId) : null;
         return {
+          teacherName: teacher?.displayName ?? null,
+          lessonStartsAt: lesson?.startsAt ?? null,
           _id: entry._id,
           type: transaction.type,
           reason: transaction.reason,
@@ -43,7 +109,11 @@ export const history = query({
         };
       }),
     );
-    return { ...page, page: items };
+    const allowed: readonly string[] | null = filter ? HISTORY_FILTERS[filter] : null;
+    return {
+      ...page,
+      page: allowed ? items.filter((item) => allowed.includes(item.type)) : items,
+    };
   },
 });
 

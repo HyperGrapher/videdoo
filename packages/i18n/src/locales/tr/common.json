@@ -391,7 +391,20 @@
     "history": {
       "title": "Geçmiş",
       "empty": "Henüz işlem yok.",
-      "loadMore": "Daha fazla göster"
+      "loadMore": "Daha fazla göster",
+      "withTeacher": "{{type}} · {{name}}",
+      "filter": "Göster",
+      "tabs": {
+        "all": "Tümü",
+        "lessons": "Dersler",
+        "topups": "Yüklemeler",
+        "refunds": "İadeler"
+      },
+      "emptyTab": "Burada henüz bir şey yok.",
+      "date": "Tarih",
+      "description": "Açıklama",
+      "amount": "Kredi",
+      "balance": "Bakiye"
     },
     "types": {
       "topup": "Kredi yükleme",
@@ -421,7 +434,19 @@
       "cancel": "Cüzdana dön",
       "otherPacks": "Diğer paketler",
       "devFailure": "Başarısız ödemeyi simüle et (yalnızca geliştirme)"
-    }
+    },
+    "subtitle": "Krediler dersleri ve paketleri öder. 1 kredi = {{rate}}.",
+    "currency": "Görüntüleme para birimi",
+    "simulatedBanner": "Bu sürümde krediler simülasyondur. Gerçek para alınmaz veya ödenmez.",
+    "available": "Kullanılabilir",
+    "held": "Rezerve derslerde tutulan",
+    "requestsWaiting_one": "{{count}} talep bekliyor",
+    "requestsWaiting_other": "{{count}} talep bekliyor",
+    "heldLessons_one": "{{count}} ders",
+    "heldLessons_other": "{{count}} ders",
+    "inPackages": "Paketlerde",
+    "activePackages_one": "{{count}} etkin paket",
+    "activePackages_other": "{{count}} etkin paket"
   },
   "become": {
     "title": "videdoo'da ders ver",

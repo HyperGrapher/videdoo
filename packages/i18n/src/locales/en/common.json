@@ -391,7 +391,20 @@
     "history": {
       "title": "History",
       "empty": "No transactions yet.",
-      "loadMore": "Show more"
+      "loadMore": "Show more",
+      "withTeacher": "{{type}} · {{name}}",
+      "filter": "Show",
+      "tabs": {
+        "all": "All",
+        "lessons": "Lessons",
+        "topups": "Top-ups",
+        "refunds": "Refunds"
+      },
+      "emptyTab": "Nothing here yet.",
+      "date": "Date",
+      "description": "Description",
+      "amount": "Credits",
+      "balance": "Balance"
     },
     "types": {
       "topup": "Top-up",
@@ -421,7 +434,19 @@
       "cancel": "Back to wallet",
       "otherPacks": "Other packs",
       "devFailure": "Simulate a failed payment (development only)"
-    }
+    },
+    "subtitle": "Credits pay for lessons and packages. 1 credit = {{rate}}.",
+    "currency": "Display currency",
+    "simulatedBanner": "Credits are simulated in this version. No real money is charged or paid out.",
+    "available": "Available",
+    "held": "Held for booked lessons",
+    "requestsWaiting_one": "{{count}} request waiting",
+    "requestsWaiting_other": "{{count}} requests waiting",
+    "heldLessons_one": "{{count}} lesson",
+    "heldLessons_other": "{{count}} lessons",
+    "inPackages": "In packages",
+    "activePackages_one": "{{count}} active package",
+    "activePackages_other": "{{count}} active packages"
   },
   "become": {
     "title": "Teach on videdoo",

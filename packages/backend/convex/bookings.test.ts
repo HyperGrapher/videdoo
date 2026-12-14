@@ -236,6 +236,46 @@ describe('lessons.book', () => {
   });
 });
 
+describe('the wallet page', () => {
+  it('shows held credits, waiting requests and history by tab', async () => {
+    const s = await setup();
+    expect(await s.as.student.query(api.wallet.overview, {})).toEqual({
+      heldCents: 0,
+      heldLessons: 0,
+      requestsWaiting: 0,
+      packagesCents: 0,
+      activePackages: 0,
+    });
+    const { lessonId } = await s.book();
+    expect(await s.as.student.query(api.wallet.overview, {})).toMatchObject({
+      heldCents: 2000,
+      heldLessons: 1,
+      requestsWaiting: 1,
+    });
+    await s.as.teacher.mutation(api.lessons.decline, { lessonId });
+    expect(await s.as.student.query(api.wallet.overview, {})).toMatchObject({
+      heldCents: 0,
+      requestsWaiting: 0,
+    });
+
+    const tab = async (filter?: 'lessons' | 'topups' | 'refunds') =>
+      (
+        await s.as.student.query(api.wallet.history, {
+          paginationOpts: { numItems: 10, cursor: null },
+          filter,
+        })
+      ).page.map((item) => [item.type, item.teacherName]);
+    expect(await tab()).toEqual([
+      ['escrow_refund', 'Tara Teacher'],
+      ['escrow_hold', 'Tara Teacher'],
+      ['topup', null],
+    ]);
+    expect(await tab('lessons')).toEqual([['escrow_hold', 'Tara Teacher']]);
+    expect(await tab('topups')).toEqual([['topup', null]]);
+    expect(await tab('refunds')).toEqual([['escrow_refund', 'Tara Teacher']]);
+  });
+});
+
 describe('a person who both teaches and learns', () => {
   it('cannot be booked to teach during a lesson they take as a student', async () => {
     const s = await setup({ extraTeacher: true });
