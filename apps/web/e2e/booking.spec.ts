@@ -340,7 +340,12 @@ test.describe('booking', () => {
     // Overlapping hours on one day are refused.
     await monday.getByRole('button', { name: 'Add hours on Monday' }).click();
     await teacher.page.getByTestId('availability-save').click();
-    await expect(teacher.page.getByText('Windows on the same day cannot overlap.')).toBeVisible();
+    // The message shows next to the day and again in the save bar.
+    await expect(
+      teacher.page
+        .getByRole('alert')
+        .filter({ hasText: 'Windows on the same day cannot overlap.' }),
+    ).toBeVisible();
     await monday.getByRole('button', { name: 'Remove hours on Monday' }).last().click();
     await teacher.page.getByTestId('availability-save').click();
     await expect(teacher.page.getByTestId('availability-saved')).toBeVisible();

@@ -1,24 +1,25 @@
-# Prompt for the next session (D8: teacher pages)
+# Prompt for the next session (D9: public pages, lesson room, admin)
 
 Paste the block below into a new coding-agent session on this repository.
 
 ```text
-We're continuing the design and layout overhaul of videdoo, phase by phase. D1 to D7 are done (merge D7's PR first).
-Your phase is D8: teacher pages (/teach/availability, /teach/pricing, /teach/students, /teach/earnings,
-/teach/reviews, /teach/apply).
+We're continuing the design and layout overhaul of videdoo, phase by phase. D1 to D8 are done (merge D8's PR first).
+Your phase is D9: the public shell and landing, Become a teacher, the lesson room restyle, and the admin restyle.
 
 Read these first, in this order:
 1. CLAUDE.md (rules: tokens only, i18n in tr and en, WCAG 2.2 AA with axe, money in credit cents, only
-   packages/shared/money.ts splits amounts, lesson status only via lessons.ts).
-2. docs/design/README.md and docs/design/overhaul-spec.md (sections 9.4 to 9.10).
-3. docs/progress/README.md (phase table), then docs/progress/D3.md to D7.md: what the shared patterns
+   packages/shared/money.ts splits amounts, lesson status only via lessons.ts, no requestAnimationFrame in the
+   compositor or recorder).
+2. docs/design/README.md and docs/design/overhaul-spec.md (section 10, and §3 to §5 for the layouts and patterns).
+3. docs/progress/README.md (phase table), then docs/progress/D3.md to D8.md: what the shared patterns
    (@videdoo/ui/patterns, /motion, /app-shell PageLayout) give you, the conventions used so far, and the differences
-   from the spec already accepted. D7 adds: `teacher.dashboard` and `teacher.lessonDetails` queries,
-   `apps/web/src/lib/teacher-lessons.ts`, the teacher rail cards in `components/teacher-dashboard.tsx`
-   (TodayCard, RecordingsCard, EarningsCard, `useBytes`), `RequestCard`, `TeacherLessonRow`, `useShareProfile`,
-   `CountdownRing showTime={false}`, and `RescheduleDialog` with teacher wording. The dashboard's Earnings card links
-   to /teach/earnings for the payout form, so the Earnings page you build is where payouts are requested.
-4. docs/design/prompts/08-teacher-pages.md: this is your task.
+   from the spec already accepted. D8 adds: `components/unsaved-bar.tsx` (the save bar of a one-form page),
+   `BookingRail` with a read-only `preview` mode, `RatingSummary` in `components/teacher-reviews.tsx`, the Stepper +
+   ProgressBar + draft indicator in `components/apply-wizard.tsx`, the status-screen shape in `routes/teach_.apply.tsx`
+   (centred card, icon, one paragraph, next action), and `StudentDetail`. Tables are plain `<table>` with tokens (see
+   the movements table in `routes/teach.earnings.tsx`); there is no shadcn table component yet.
+4. docs/plan/05-call-and-studio.md and docs/plan/08-web-app.md, and docs/design/prompts/09-public-room-admin.md: this is
+   your task. In packages/call the lesson-room work is a visual restyle only.
 
 How to work:
 - Branch `dev` only. Commit after each meaningful step; run `pnpm lint && pnpm typecheck && pnpm test` before each commit.
@@ -26,20 +27,24 @@ How to work:
   run `pnpm --filter @videdoo/backend codegen` if generated types change and a deploy key is available).
 - Set the page width on the route: `staticData: { layout: 'dashboard' | 'wide' | 'feed' | 'two-pane' | 'filter' }`,
   and use `<PageLayout layout=... rail={...}>` for a rail. Base UI `Card` is `overflow-hidden` by default; use
-  `overflow-visible` if a child must be `position: sticky`. Teacher pages without a rail get the upload banner from
-  `routes/teach.tsx`; a page with a rail adds `<RecordingBanner />` to its main column and its path to `OWN_BANNER`.
+  `overflow-visible` if a child must be `position: sticky`. The lesson room is outside the shell and keeps its
+  dark-first look in both themes.
 - When you change or remove a test id or a piece of text, grep `apps/web/e2e` (and `apps/desktop/e2e`) for it and
-  update every spec that uses it (admin.spec reads /teach/earnings, completion.spec reads /teach/reviews,
-  notes.spec reads /teach/students, booking.spec reads /teach/availability, teachers.spec reads pricing).
+  update every spec that uses it (public.spec, call.spec, studio.spec, admin.spec, keyboard.spec reads the admin pages
+  and the room). Keep every test id and accessible name the call and keyboard tests use.
 - Prettier only the files you changed (running it over all of src touches unrelated files).
-- Do not run the full e2e suite here: it is slow in this container. Push and open the PR; CI runs it (about 15 minutes)
-  and I tell you if something fails. To look at pages with data, a temporary spec under apps/web/e2e (never commit
-  it) run on the local backend works well. D7 booked requests through the UI after a top-up at
-  /app/wallet/top-up?credits=100, and used devTools:makeTeacher, createTestLesson, seedPaidLesson and seedRecording:
-  PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium node packages/backend/scripts/local-backend.mjs run -- sh -c "pnpm --filter @videdoo/web build >/dev/null 2>&1 && pnpm --filter @videdoo/web exec playwright test --trace off <spec> --reporter=line"
-  (unset VITE_CONVEX_URL and CONVEX_DEPLOY_KEY first; "[Clerk Testing] FAPI request failed … Test ended" lines are harmless.)
-- At the end: write docs/progress/D8.md (what was built, differences from the prompt and spec, checks run, what is not
-  verified), update the phase table in docs/progress/README.md (D8 done, D9 next) and docs/plan/08-web-app.md where
-  page behaviour changed, rewrite docs/progress/NEXT-SESSION.md for D9, push `dev` and open a PR `dev` → `master` so
-  CI runs. Then report back and stop; I merge after CI passes.
+- Don't run the full e2e suite here, and never run local e2e while a CI e2e job is running: both delete and recreate the
+  same Clerk dev users and fail each other. Check first with
+  `gh api "repos/hypergrapher/videdoo/actions/runs?per_page=3&status=in_progress" --jq .total_count`.
+  The specs a change touches are fine (about 3 minutes for booking.spec). To look at pages with data, a temporary spec
+  under apps/web/e2e (never commit it; add it to .git/info/exclude) run on the local backend works well. D8 used
+  devTools:makeTeacher, createTestLesson, seedPaidLesson and creditWallet (credits the teacher wallet):
+  PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium node packages/backend/scripts/local-backend.mjs run -- sh -c "pnpm --filter @videdoo/web build >/dev/null 2>&1; pnpm --filter @videdoo/web exec playwright test --trace off <spec> --reporter=line"
+  ("[Clerk Testing] FAPI request failed … Test ended" lines are harmless; kill a stale `vite preview --port 4173` if
+  Clerk does not load.)
+- At the end: write docs/progress/D9.md (what was built, differences from the prompt and spec, checks run, what is not
+  verified), update the phase table in docs/progress/README.md (D9 done, D10 next) and docs/plan/08-web-app.md and
+  docs/plan/05-call-and-studio.md where page behaviour changed, rewrite docs/progress/NEXT-SESSION.md for D10 (polish
+  pass: docs/design/prompts/10-polish-pass.md), push `dev` and open a PR `dev` → `master` so CI runs. Then report back
+  and stop; I merge after CI passes.
 ```
