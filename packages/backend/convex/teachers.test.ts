@@ -655,6 +655,7 @@ describe('teachers.search and teachers.get', () => {
     expect(total).toBe(2);
     expect(JSON.stringify(items)).not.toContain('@example.com');
     expect(items[0]).toHaveProperty('photoUrl');
+    expect(items[0]?.introVideoUrl).toContain('X-Amz-Signature=');
     // Newest first until the ranking arrives (M13).
     expect(items.map((i) => i.displayName)).toEqual(['Other', 'Ada Yilmaz']);
   });

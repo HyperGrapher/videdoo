@@ -3,30 +3,13 @@ import type { Id } from '@videdoo/backend/dataModel';
 import { useQuery } from 'convex/react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DAY_MS, localParts, zonedTimeToUtc } from '@videdoo/shared';
+import { DAY_MS, localParts } from '@videdoo/shared';
 import { Button } from '@videdoo/ui/components/ui/button';
 import { cn } from '@videdoo/ui/lib/utils';
 import { useCurrentUser } from '~/components/current-user';
+import { addDays, startOfDay } from '~/lib/zoned-days';
 
 const WEEKS_AHEAD = 8;
-
-/** The UTC instant at which `utcMs`'s calendar day starts in a zone. */
-function startOfDay(utcMs: number, timeZone: string): number {
-  const p = localParts(utcMs, timeZone);
-  return zonedTimeToUtc(p.year, p.month, p.day, 0, timeZone);
-}
-
-function addDays(utcMs: number, days: number, timeZone: string): number {
-  const p = localParts(utcMs, timeZone);
-  const moved = new Date(Date.UTC(p.year, p.month - 1, p.day + days));
-  return zonedTimeToUtc(
-    moved.getUTCFullYear(),
-    moved.getUTCMonth() + 1,
-    moved.getUTCDate(),
-    0,
-    timeZone,
-  );
-}
 
 interface SlotPickerProps {
   teacherId: Id<'users'>;

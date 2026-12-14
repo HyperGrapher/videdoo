@@ -16,4 +16,5 @@ export * from './stat-tile';
 export * from './status-badge';
 export * from './stepper';
 export * from './sticky-action-bar';
+export * from './success-check';
 export * from './time-in-zones';

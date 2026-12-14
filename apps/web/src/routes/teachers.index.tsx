@@ -1,91 +1,207 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { api } from '@videdoo/backend/api';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
-import { useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { SearchIcon, SlidersHorizontalIcon, UsersIcon, XIcon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 import {
-  LEARNABLE_LANGUAGES,
-  SPECIALTIES,
-  TEACHER_SORTS,
-  TEACHER_TYPES,
   creditsToCents,
   teacherSearchSchema,
   type TeacherSearchParams,
+  TEACHER_SORTS,
 } from '@videdoo/shared';
+import { PageLayout } from '@videdoo/ui/app-shell';
 import { Button } from '@videdoo/ui/components/ui/button';
-import { Card, CardContent } from '@videdoo/ui/components/ui/card';
-import { Field, FieldGroup, FieldLabel } from '@videdoo/ui/components/ui/field';
+import { Card } from '@videdoo/ui/components/ui/card';
 import { Input } from '@videdoo/ui/components/ui/input';
+import {
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@videdoo/ui/components/ui/sheet';
+import { Skeleton } from '@videdoo/ui/components/ui/skeleton';
+import { useMediaQuery } from '@videdoo/ui/hooks/use-media-query';
+import {
+  AnimatePresence,
+  AnimatedNumber,
+  FadeIn,
+  Stagger,
+  StaggerItem,
+  m,
+} from '@videdoo/ui/motion';
+import { EmptyState, PageHeader, SegmentedControl } from '@videdoo/ui/patterns';
 import { BrowseFrame } from '~/components/browse-frame';
+import { CardBoundary } from '~/components/card-boundary';
 import { OptionSelect } from '~/components/option-select';
 import { TeacherCard } from '~/components/teacher-card';
+import { TeacherFilters } from '~/components/teacher-filters';
 import { useLanguageNames } from '~/lib/language-names';
+import {
+  type FilterKey,
+  PAGE_SIZE,
+  activeFilterKeys,
+  withoutFilter,
+  withoutFilters,
+} from '~/lib/teacher-filters';
+import { useMoney } from '~/lib/use-money';
+import { formatZone, useViewerZone } from '~/lib/use-viewer-zone';
 
 export const Route = createFileRoute('/teachers/')({
   validateSearch: (search: Record<string, unknown>) => teacherSearchSchema.parse(search),
   component: Teachers,
+  staticData: { layout: 'filter' },
 });
 
-const ANY = 'any';
-
-/** What the filter form holds: text for every field, "any" for an empty choice. */
-const filterFormSchema = z.object({
-  q: z.string().trim().max(100),
-  language: z.string(),
-  type: z.string(),
-  specialty: z.string(),
-  speaks: z.string(),
-  minPrice: z.string(),
-  maxPrice: z.string(),
-  sort: z.string(),
-});
-type FilterForm = z.infer<typeof filterFormSchema>;
-
-function toForm(params: TeacherSearchParams): FilterForm {
-  return {
-    q: params.q ?? '',
-    language: params.language ?? ANY,
-    type: params.type ?? ANY,
-    specialty: params.specialty ?? ANY,
-    speaks: params.speaks ?? ANY,
-    minPrice: params.minPrice === undefined ? '' : String(params.minPrice),
-    maxPrice: params.maxPrice === undefined ? '' : String(params.maxPrice),
-    sort: params.sort,
-  };
+function TeacherCardSkeleton() {
+  return (
+    <Card className="gap-0 p-5" aria-hidden="true">
+      <div className="flex flex-col gap-4 md:flex-row">
+        <Skeleton className="aspect-video w-full rounded-lg md:w-52" />
+        <div className="flex flex-1 flex-col gap-2.5">
+          <Skeleton className="h-5 w-1/3" />
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-8 w-2/3 rounded-full" />
+        </div>
+        <div className="flex flex-col gap-2 md:w-44">
+          <Skeleton className="h-6 w-24 md:ml-auto" />
+          <Skeleton className="h-9 w-full" />
+        </div>
+      </div>
+    </Card>
+  );
 }
 
-/** Back to the address format; values the schema does not accept are dropped. */
-function toSearch(values: FilterForm): TeacherSearchParams {
-  const pick = (value: string) => (value === ANY || value === '' ? undefined : value);
-  return teacherSearchSchema.parse({
-    q: pick(values.q),
-    language: pick(values.language),
-    type: pick(values.type),
-    specialty: pick(values.specialty),
-    speaks: pick(values.speaks),
-    minPrice: pick(values.minPrice),
-    maxPrice: pick(values.maxPrice),
-    sort: values.sort,
-  });
+/** The text search: keeps `?q=`, typing updates it after a short pause and Enter at once. */
+function SearchField({
+  value,
+  onSearch,
+}: {
+  value: string;
+  onSearch: (text: string, replace: boolean) => void;
+}) {
+  const { t } = useTranslation('common');
+  const [text, setText] = useState(value);
+  // What this field last wrote to the address, so its own change is not taken for a new one.
+  const written = useRef(value);
+  useEffect(() => {
+    if (value !== written.current) {
+      written.current = value;
+      setText(value);
+    }
+  }, [value]);
+  useEffect(() => {
+    if (text.trim() === written.current) return;
+    const timer = setTimeout(() => {
+      written.current = text.trim();
+      onSearch(text.trim(), true);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [text, onSearch]);
+
+  return (
+    <search className="relative">
+      <form
+        aria-label={t('teachers.searchLabel')}
+        onSubmit={(event) => {
+          event.preventDefault();
+          written.current = text.trim();
+          onSearch(text.trim(), false);
+        }}
+      >
+        <SearchIcon
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          type="search"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder={t('teachers.qPlaceholder')}
+          aria-label={t('teachers.searchLabel')}
+          maxLength={100}
+          className="h-10 pl-9"
+        />
+      </form>
+    </search>
+  );
+}
+
+/** The filters that are set, each a chip that removes it. */
+function ActiveChips({
+  search,
+  onChange,
+}: {
+  search: TeacherSearchParams;
+  onChange: (next: TeacherSearchParams) => void;
+}) {
+  const { t } = useTranslation('common');
+  const names = useLanguageNames();
+  const money = useMoney();
+  const keys = activeFilterKeys(search);
+  const label = (key: FilterKey): string => {
+    switch (key) {
+      case 'language':
+        return names(search.language!);
+      case 'type':
+        return t(`teachers.types.${search.type!}`);
+      case 'specialty':
+        return t(`teachers.specialties.${search.specialty!}`);
+      case 'speaks':
+        return `${t('teachers.speaks')}: ${names(search.speaks!)}`;
+      case 'minPrice':
+        return t('teachers.priceFrom', { price: money.credits(creditsToCents(search.minPrice!)) });
+      case 'maxPrice':
+        return t('teachers.priceUpTo', { price: money.credits(creditsToCents(search.maxPrice!)) });
+    }
+  };
+  if (keys.length === 0) return null;
+  return (
+    <ul aria-label={t('teachers.activeFilters')} className="flex flex-wrap items-center gap-2">
+      <AnimatePresence initial={false}>
+        {keys.map((key) => (
+          <m.li
+            key={key}
+            layout="position"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ duration: 0.15 }}
+          >
+            <button
+              type="button"
+              aria-label={t('teachers.removeFilter', { filter: label(key) })}
+              onClick={() => onChange(withoutFilter(search, key))}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-soft px-3 text-sm font-medium text-brand-soft-foreground outline-none transition-colors hover:bg-[color-mix(in_oklch,var(--brand-soft),var(--brand)_10%)] focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {label(key)}
+              <XIcon aria-hidden="true" className="size-3.5" />
+            </button>
+          </m.li>
+        ))}
+      </AnimatePresence>
+    </ul>
+  );
 }
 
 function Teachers() {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const names = useLanguageNames();
+  const zone = useViewerZone();
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [shown, setShown] = useState(PAGE_SIZE);
 
-  const { register, handleSubmit, reset, setValue, control } = useForm<FilterForm>({
-    resolver: zodResolver(filterFormSchema),
-    defaultValues: toForm(search),
-  });
-  // The top-bar search and the back button change the address; the form follows it.
-  useEffect(() => reset(toForm(search)), [search, reset]);
+  const setSearch = (next: TeacherSearchParams, replace = false) => {
+    setShown(PAGE_SIZE);
+    void navigate({ search: next, replace });
+  };
 
-  const result = useQuery(api.teachers.search, {
+  const fresh = useQuery(api.teachers.search, {
     q: search.q,
     language: search.language,
     type: search.type,
@@ -95,123 +211,180 @@ function Teachers() {
     maxPriceCents: search.maxPrice === undefined ? undefined : creditsToCents(search.maxPrice),
     sort: search.sort,
   });
+  // While a changed filter loads, the previous list stays (dimmed) instead of flashing a skeleton.
+  const [last, setLast] = useState(fresh);
+  if (fresh !== undefined && fresh !== last) setLast(fresh);
+  const result = fresh ?? last;
+  const stale = fresh === undefined && result !== undefined;
 
-  const filterValues = useWatch({ control });
-  const any = { value: ANY, label: t('teachers.any') };
-  const languageOptions = [
-    any,
-    ...LEARNABLE_LANGUAGES.map((value) => ({ value, label: names(value) })),
-  ];
-  const typeOptions = [
-    any,
-    ...TEACHER_TYPES.map((value) => ({ value, label: t(`teachers.types.${value}`) })),
-  ];
-  const specialtyOptions = [
-    any,
-    ...SPECIALTIES.map((value) => ({ value, label: t(`teachers.specialties.${value}`) })),
-  ];
+  const filterCount = activeFilterKeys(search).length;
+  const title = search.language
+    ? t('teachers.titleFor', { language: names(search.language) })
+    : t('teachers.title');
+  const total = result?.total ?? 0;
+  const items = result?.items ?? [];
+  const listKey = items.map((item) => item._id).join(',');
+
   const sortOptions = TEACHER_SORTS.map((value) => ({
     value,
-    label: t(`teachers.sorts.${value}`),
+    label: t(`teachers.sortsShort.${value}`),
   }));
-  const choice = (name: 'language' | 'type' | 'specialty' | 'speaks' | 'sort') => ({
-    value: filterValues[name] ?? ANY,
-    onChange: (value: string) => setValue(name, value, { shouldDirty: true }),
-  });
+
+  const filters = <TeacherFilters search={search} onChange={(next) => setSearch(next)} />;
 
   return (
-    <BrowseFrame>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('teachers.title')}</h1>
-      <p className="text-sm text-muted-foreground">{t('teachers.intro')}</p>
-
-      <Card>
-        <CardContent>
-          <form
-            noValidate
-            aria-label={t('teachers.filters')}
-            onSubmit={handleSubmit((values) => {
-              void navigate({ search: toSearch(values), replace: false });
-            })}
-          >
-            <FieldGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Field className="sm:col-span-2">
-                <FieldLabel htmlFor="f-q">{t('teachers.q')}</FieldLabel>
-                <Input
-                  id="f-q"
-                  type="search"
-                  placeholder={t('teachers.qPlaceholder')}
-                  {...register('q')}
+    <BrowseFrame wide>
+      <div className="flex flex-col gap-4">
+        <PageHeader
+          title={title}
+          subtitle={
+            result ? (
+              <output data-testid="teacher-count" data-count={total}>
+                <AnimatedNumber value={total} format={(n) => String(n)} />{' '}
+                {t('teachers.countNoun', { count: total })} ·{' '}
+                {t('teachers.subtitle', { zone: formatZone(zone, i18n.language) })}
+              </output>
+            ) : (
+              t('teachers.subtitle', { zone: formatZone(zone, i18n.language) })
+            )
+          }
+        />
+        <PageLayout
+          layout="filter"
+          aside={isDesktop ? filters : undefined}
+          asideLabel={t('teachers.filtersTitle')}
+        >
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="min-w-0 flex-1 basis-64">
+                <SearchField
+                  value={search.q ?? ''}
+                  onSearch={(text, replace) =>
+                    setSearch({ ...search, q: text === '' ? undefined : text }, replace)
+                  }
                 />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="f-language">{t('teachers.language')}</FieldLabel>
-                <OptionSelect id="f-language" options={languageOptions} {...choice('language')} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="f-type">{t('teachers.type')}</FieldLabel>
-                <OptionSelect id="f-type" options={typeOptions} {...choice('type')} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="f-specialty">{t('teachers.specialty')}</FieldLabel>
-                <OptionSelect
-                  id="f-specialty"
-                  options={specialtyOptions}
-                  {...choice('specialty')}
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="f-speaks">{t('teachers.speaks')}</FieldLabel>
-                <OptionSelect id="f-speaks" options={languageOptions} {...choice('speaks')} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="f-min">{t('teachers.minPrice')}</FieldLabel>
-                <Input id="f-min" inputMode="decimal" {...register('minPrice')} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="f-max">{t('teachers.maxPrice')}</FieldLabel>
-                <Input id="f-max" inputMode="decimal" {...register('maxPrice')} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="f-sort">{t('teachers.sort')}</FieldLabel>
-                <OptionSelect id="f-sort" options={sortOptions} {...choice('sort')} />
-              </Field>
-              <div className="flex items-end gap-2">
-                <Button type="submit">{t('teachers.apply')}</Button>
+              </div>
+              {!isDesktop ? (
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() =>
-                    void navigate({ search: toSearch(toForm({ sort: 'recommended' })) })
-                  }
+                  size="lg"
+                  onClick={() => setSheetOpen(true)}
                 >
-                  {t('teachers.reset')}
+                  <SlidersHorizontalIcon aria-hidden="true" />
+                  {filterCount > 0
+                    ? t('teachers.filtersButtonCount', { count: filterCount })
+                    : t('teachers.filtersButton')}
                 </Button>
+              ) : null}
+              <div className="hidden sm:block">
+                <SegmentedControl
+                  label={t('teachers.sortLabel')}
+                  value={search.sort}
+                  options={sortOptions}
+                  onValueChange={(sort) => setSearch({ ...search, sort })}
+                />
               </div>
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
+              <div className="sm:hidden">
+                <OptionSelect
+                  id="f-sort"
+                  aria-label={t('teachers.sortLabel')}
+                  value={search.sort}
+                  options={TEACHER_SORTS.map((value) => ({
+                    value,
+                    label: t(`teachers.sorts.${value}`),
+                  }))}
+                  onChange={(sort) => setSearch({ ...search, sort })}
+                />
+              </div>
+            </div>
+            <ActiveChips search={search} onChange={(next) => setSearch(next)} />
+          </div>
 
-      {result === undefined ? (
-        <output className="text-muted-foreground">{t('teachers.loading')}</output>
-      ) : (
-        <>
-          <output className="block text-sm text-muted-foreground" data-testid="teacher-count">
-            {t('teachers.results', { count: result.total })}
-          </output>
-          {result.items.length === 0 ? (
-            <p data-testid="teachers-empty">{t('teachers.empty')}</p>
-          ) : (
-            <ul className="flex flex-col gap-3" aria-label={t('teachers.title')}>
-              {result.items.map((teacher) => (
-                <li key={teacher._id}>
-                  <TeacherCard teacher={teacher} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      )}
+          <CardBoundary>
+            {result === undefined ? (
+              <div aria-busy="true" className="flex flex-col gap-3">
+                <span className="sr-only">{t('teachers.loadingList')}</span>
+                <TeacherCardSkeleton />
+                <TeacherCardSkeleton />
+                <TeacherCardSkeleton />
+              </div>
+            ) : items.length === 0 ? (
+              <Card data-testid="teachers-empty">
+                <EmptyState
+                  icon={UsersIcon}
+                  size="inline"
+                  headingLevel={2}
+                  title={t('teachers.emptyTitle')}
+                  body={t('teachers.empty')}
+                  action={
+                    <>
+                      <ActiveChips search={search} onChange={(next) => setSearch(next)} />
+                      {filterCount > 0 || search.q ? (
+                        <Button
+                          type="button"
+                          variant="brand"
+                          onClick={() => setSearch(withoutFilters({ ...search, q: undefined }))}
+                        >
+                          {t('teachers.clearAll')}
+                        </Button>
+                      ) : null}
+                    </>
+                  }
+                />
+              </Card>
+            ) : (
+              <div
+                className={
+                  stale
+                    ? 'opacity-60 transition-opacity duration-fast'
+                    : 'transition-opacity duration-fast'
+                }
+              >
+                <FadeIn key={listKey}>
+                  <Stagger as="ul" className="flex flex-col gap-3" aria-label={t('teachers.title')}>
+                    {items.slice(0, shown).map((teacher) => (
+                      <StaggerItem as="li" key={teacher._id}>
+                        <TeacherCard teacher={teacher} />
+                      </StaggerItem>
+                    ))}
+                  </Stagger>
+                </FadeIn>
+                {items.length > shown ? (
+                  <div className="mt-4 flex flex-col items-center gap-2">
+                    <p className="text-sm text-muted-foreground">
+                      {t('teachers.shownOf', { shown, total: items.length })}
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      data-testid="show-more"
+                      onClick={() => setShown((n) => n + PAGE_SIZE)}
+                    >
+                      {t('teachers.showMore')}
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </CardBoundary>
+        </PageLayout>
+      </div>
+
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent side="bottom" className="max-h-[88dvh]">
+          <SheetHeader>
+            <SheetTitle>{t('teachers.filtersTitle')}</SheetTitle>
+          </SheetHeader>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">{filters}</div>
+          <SheetFooter className="border-t bg-card">
+            <Button type="button" variant="brand" size="lg" onClick={() => setSheetOpen(false)}>
+              {t('teachers.showTeachers', { count: total })}
+            </Button>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
     </BrowseFrame>
   );
 }

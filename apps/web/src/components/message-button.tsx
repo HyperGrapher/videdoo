@@ -12,10 +12,12 @@ export function MessageButton({
   userId,
   area,
   variant = 'outline',
+  className,
 }: {
   userId: Id<'users'>;
   area: 'app' | 'teach';
-  variant?: 'outline' | 'default';
+  variant?: 'outline' | 'default' | 'ghost';
+  className?: string;
 }) {
   const { t } = useTranslation('common');
   const router = useRouter();
@@ -27,6 +29,7 @@ export function MessageButton({
     <>
       <Button
         variant={variant}
+        className={className}
         disabled={busy}
         data-testid="message-button"
         onClick={() => {
