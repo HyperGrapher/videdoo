@@ -313,7 +313,28 @@
     "title": "Welcome to videdoo",
     "body": "Tell teachers what you want to learn. You can skip this and change it later in Settings.",
     "skip": "Skip for now",
-    "save": "Save and continue"
+    "save": "Save and continue",
+    "doneTitle": "You are all set",
+    "doneBody": "Opening your home page…",
+    "stepsLabel": "Welcome steps",
+    "progress": "Progress",
+    "back": "Back",
+    "continue": "Continue",
+    "steps": {
+      "languages": "Languages",
+      "level": "Level",
+      "goals": "Goals"
+    },
+    "titles": {
+      "languages": "Which languages do you want to learn?",
+      "level": "How well do you speak them now?",
+      "goals": "What do you want to reach?"
+    },
+    "hints": {
+      "languages": "Add one or more. Teachers see this when you book.",
+      "level": "Your own estimate is fine; teachers check it in the first lesson.",
+      "goals": "Optional. A sentence or two helps your teacher plan."
+    }
   },
   "settings": {
     "title": "Settings",

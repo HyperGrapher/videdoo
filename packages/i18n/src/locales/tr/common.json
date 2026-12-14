@@ -313,7 +313,28 @@
     "title": "videdoo'ya hoş geldin",
     "body": "Öğretmenlere ne öğrenmek istediğini anlat. Bunu atlayabilir, daha sonra Ayarlar'dan değiştirebilirsin.",
     "skip": "Şimdilik atla",
-    "save": "Kaydet ve devam et"
+    "save": "Kaydet ve devam et",
+    "doneTitle": "Her şey hazır",
+    "doneBody": "Ana sayfanız açılıyor…",
+    "stepsLabel": "Hoş geldiniz adımları",
+    "progress": "İlerleme",
+    "back": "Geri",
+    "continue": "Devam",
+    "steps": {
+      "languages": "Diller",
+      "level": "Seviye",
+      "goals": "Hedefler"
+    },
+    "titles": {
+      "languages": "Hangi dilleri öğrenmek istiyorsunuz?",
+      "level": "Şu an ne kadar iyi konuşuyorsunuz?",
+      "goals": "Neye ulaşmak istiyorsunuz?"
+    },
+    "hints": {
+      "languages": "Bir veya daha fazla ekleyin. Öğretmenler bunu rezervasyonda görür.",
+      "level": "Kendi tahmininiz yeterli; öğretmenler ilk derste kontrol eder.",
+      "goals": "İsteğe bağlı. Bir iki cümle öğretmeninizin plan yapmasına yardımcı olur."
+    }
   },
   "settings": {
     "title": "Ayarlar",

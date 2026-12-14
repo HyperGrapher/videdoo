@@ -18,7 +18,9 @@ test.describe('student', () => {
     page,
   }) => {
     await signInAs(page, 'student');
-    await expect(page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), / })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), / }),
+    ).toBeVisible();
     // The backend check moved from the home page to Settings → About (design spec §8.1).
     await expect(page.getByTestId('health-result')).toHaveCount(0);
     // Top tabs (design spec §6.1): Settings, Wallet and Messages are not tabs any more.
@@ -89,9 +91,14 @@ test.describe('student', () => {
     page,
   }) => {
     await signInAs(page, 'student', '/app/welcome');
+    // Three steps: languages, level, goals.
     await page.getByRole('button', { name: 'Add a language' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByLabel('Level')).toBeVisible();
+    await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByLabel('Goals (optional)').fill('Pass the B2 exam');
     await page.getByRole('button', { name: 'Save and continue' }).click();
+    await expect(page.getByText('You are all set')).toBeVisible();
     await expect(page).toHaveURL(/\/app\/?$/);
 
     await page.goto('/app/settings');

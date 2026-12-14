@@ -35,7 +35,16 @@ interface LearningProfileFormProps {
   secondaryAction?: React.ReactNode;
   /** Settings: Save only when changed, Discard, and a toast instead of the inline status. */
   saveBar?: boolean;
+  /** The welcome wizard shows one part of each entry per step; all of it when left out. */
+  step?: LearningStep;
+  /** Replaces the Save row (the wizard's Back / Continue). `validate` checks the whole form. */
+  renderActions?: (ctx: {
+    submitting: boolean;
+    validate: () => Promise<boolean>;
+  }) => React.ReactNode;
 }
+
+export type LearningStep = 'languages' | 'level' | 'goals';
 
 /** The learning profile (decision G4): languages, self-rated level and goals. Used by /app/welcome and /app/settings. */
 export function LearningProfileForm({
@@ -44,15 +53,19 @@ export function LearningProfileForm({
   onSaved,
   secondaryAction,
   saveBar = false,
+  step,
+  renderActions,
 }: LearningProfileFormProps) {
+  const shows = (part: LearningStep) => step === undefined || step === part;
   const { t, i18n } = useTranslation('common');
   const setLearningProfile = useMutation(api.users.setLearningProfile);
   const [saved, setSaved] = useState<'idle' | 'saved' | 'failed'>('idle');
 
-  const { control, register, handleSubmit, formState, reset } = useForm<LearningProfileInput>({
-    resolver: zodResolver(learningProfileSchema),
-    defaultValues: { learning: initial },
-  });
+  const { control, register, handleSubmit, formState, reset, trigger } =
+    useForm<LearningProfileInput>({
+      resolver: zodResolver(learningProfileSchema),
+      defaultValues: { learning: initial },
+    });
   const { fields, append, remove } = useFieldArray({ control, name: 'learning' });
 
   const languageNames = useMemo(() => {
@@ -99,31 +112,35 @@ export function LearningProfileForm({
           <FieldGroup>
             <div className="flex items-center justify-between gap-2">
               <legend className="text-sm font-medium">
-                {t('learning.entry', { n: index + 1 })}
+                {step === 'level' || step === 'goals'
+                  ? languageNames(field.language)
+                  : t('learning.entry', { n: index + 1 })}
               </legend>
-              <Controller
-                control={control}
-                name={`learning.${index}.language`}
-                render={({ field: languageField }) => (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t('learning.remove', {
-                      language: languageNames(languageField.value),
-                    })}
-                    onClick={() => remove(index)}
-                  >
-                    <Trash2Icon aria-hidden="true" />
-                  </Button>
-                )}
-              />
+              {shows('languages') ? (
+                <Controller
+                  control={control}
+                  name={`learning.${index}.language`}
+                  render={({ field: languageField }) => (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t('learning.remove', {
+                        language: languageNames(languageField.value),
+                      })}
+                      onClick={() => remove(index)}
+                    >
+                      <Trash2Icon aria-hidden="true" />
+                    </Button>
+                  )}
+                />
+              ) : null}
             </div>
             <Controller
               control={control}
               name={`learning.${index}.language`}
               render={({ field: f, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
+                <Field data-invalid={fieldState.invalid} hidden={!shows('languages')}>
                   <FieldLabel htmlFor={`language-${index}`}>{t('learning.language')}</FieldLabel>
                   <OptionSelect
                     id={`language-${index}`}
@@ -138,7 +155,7 @@ export function LearningProfileForm({
               control={control}
               name={`learning.${index}.level`}
               render={({ field: f }) => (
-                <Field>
+                <Field hidden={!shows('level')}>
                   <FieldLabel htmlFor={`level-${index}`}>{t('learning.level')}</FieldLabel>
                   <OptionSelect
                     id={`level-${index}`}
@@ -150,7 +167,10 @@ export function LearningProfileForm({
                 </Field>
               )}
             />
-            <Field data-invalid={!!formState.errors.learning?.[index]?.goals}>
+            <Field
+              data-invalid={!!formState.errors.learning?.[index]?.goals}
+              hidden={!shows('goals')}
+            >
               <FieldLabel htmlFor={`goals-${index}`}>{t('learning.goals')}</FieldLabel>
               <Textarea
                 id={`goals-${index}`}
@@ -173,7 +193,7 @@ export function LearningProfileForm({
         </p>
       ) : null}
 
-      <div>
+      <div hidden={!shows('languages')}>
         <Button
           type="button"
           variant="outline"
@@ -188,7 +208,12 @@ export function LearningProfileForm({
         </Button>
       </div>
 
-      {saveBar ? (
+      {renderActions ? (
+        renderActions({
+          submitting: formState.isSubmitting,
+          validate: () => trigger(),
+        })
+      ) : saveBar ? (
         <SaveBar
           dirty={formState.isDirty}
           saving={formState.isSubmitting}
