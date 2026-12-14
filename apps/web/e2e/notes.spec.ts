@@ -95,7 +95,14 @@ test.describe('shared notes and the notebook', () => {
       // Outside lessons the same notebook is on the notebook pages, for both people.
       await rig.student.goto('/app/notebooks');
       await expect(rig.student.getByTestId('notebook-card')).toContainText('Ada Admin');
-      await rig.student.getByRole('link', { name: 'Open notebook' }).click();
+      // On a wide screen the latest notebook is already open beside the list.
+      await expect(rig.student.getByTestId('notebook')).toContainText('la mesa means the table');
+      await rig.student.getByTestId('notebook-card').click();
+      await expect(rig.student).toHaveURL(/\/app\/notebooks\/[^/]+$/);
+      await expect(rig.student.getByTestId('notebook-card')).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
       await expect(rig.student.getByTestId('notebook')).toContainText('la mesa means the table');
       await noAxeViolations(rig.student);
       await rig.teacher.goto('/teach/students');
@@ -160,7 +167,7 @@ test.describe('shared notes and the notebook', () => {
 
       // The notebook is never read-only.
       await rig.student.goto('/app/notebooks');
-      await rig.student.getByRole('link', { name: 'Open notebook' }).click();
+      await rig.student.getByTestId('notebook-card').click();
       await expect(rig.student.getByTestId('notebook').getByRole('toolbar')).toBeVisible();
 
       // Not a notebook of this pair: a clear message, not a crash.

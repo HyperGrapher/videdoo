@@ -1579,7 +1579,11 @@
       "title": "Students",
       "intro": "The students you teach, with their shared notebook.",
       "empty": "Students appear after their first confirmed lesson with you."
-    }
+    },
+    "languageWith": "{{language}} with {{name}}",
+    "shared": "You and {{name}} both edit this notebook. Changes save as you type.",
+    "listNote": "One notebook per teacher. You both edit it, in lessons and between them.",
+    "emptyTitle": "No notebooks yet"
   },
   "desktopSignIn": {
     "title": "Sign in to the videdoo app",

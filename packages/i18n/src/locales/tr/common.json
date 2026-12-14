@@ -1579,7 +1579,11 @@
       "title": "Öğrenciler",
       "intro": "Ders verdiğiniz öğrenciler ve ortak defterleri.",
       "empty": "Öğrenciler sizinle ilk onaylı derslerinden sonra görünür."
-    }
+    },
+    "languageWith": "{{name}} ile {{language}}",
+    "shared": "Bu defteri {{name}} ile birlikte düzenliyorsunuz. Değişiklikler yazarken kaydedilir.",
+    "listNote": "Her öğretmen için bir defter. Derslerde ve dersler arasında ikiniz de düzenleyebilirsiniz.",
+    "emptyTitle": "Henüz defter yok"
   },
   "desktopSignIn": {
     "title": "videdoo uygulamasında giriş yap",
