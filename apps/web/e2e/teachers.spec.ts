@@ -197,10 +197,11 @@ test.describe('teachers', () => {
     await expect(page.getByTestId('teacher-count')).toHaveAttribute('data-count', '1');
     await card.click();
     await expect(page.getByTestId('teacher-name')).toHaveText('Ela Student');
-    await expect(page.getByTestId('teacher-prices')).toContainText('25-minute lesson');
-    await expect(page.getByTestId('teacher-prices')).toContainText('8 credits');
-    await expect(page.getByTestId('teacher-prices')).toContainText('15 credits');
-    await expect(page.getByTestId('booking-panel')).toBeVisible();
+    // Her own profile: the banner instead of the booking rail.
+    await expect(page.getByTestId('own-profile-banner')).toContainText(
+      'This is how students see you',
+    );
+    await expect(page.getByTestId('booking-panel')).toHaveCount(0);
     const profilePath = new URL(page.url()).pathname;
 
     const visitor = await browser.newContext({ baseURL: baseURL!, colorScheme: 'light' });
@@ -211,7 +212,12 @@ test.describe('teachers', () => {
     await expect(visitorPage.getByRole('link', { name: 'Sign in' })).toBeVisible();
     await visitorPage.goto(profilePath);
     await expect(visitorPage.getByTestId('teacher-name')).toHaveText('Ela Student');
-    await expect(visitorPage.getByTestId('teacher-prices')).toContainText('8 credits');
+    const prices = visitorPage.getByTestId('teacher-prices');
+    await expect(prices).toContainText('25-minute lesson');
+    await expect(prices).toContainText('8 credits');
+    await visitorPage.getByRole('button', { name: '50 minutes' }).click();
+    await expect(prices).toContainText('50-minute lesson');
+    await expect(prices).toContainText('15 credits');
     await visitorPage.goto('/teachers/not-a-real-id');
     await expect(visitorPage.getByTestId('teacher-not-found')).toBeVisible();
     await visitor.close();
