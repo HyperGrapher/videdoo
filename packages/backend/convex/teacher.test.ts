@@ -81,7 +81,7 @@ describe('attendanceSummary', () => {
 });
 
 describe('teacher.lessonDetails', () => {
-  it('adds the student, earnings, attendance and recording to each lesson', async () => {
+  it('adds the student and earnings to each lesson, and lessonFacts the attendance', async () => {
     const { t, as, lesson } = await setup();
     const first = await lesson(-3 * 24 * 60);
     const second = await lesson(2 * 24 * 60);
@@ -103,10 +103,22 @@ describe('teacher.lessonDetails', () => {
     expect(a.lessonsBefore).toBe(0);
     expect(a.commissionRateBp).toBe(2000);
     expect(a.earnCents).toBe(1600);
-    expect(a.attendance).toBe('student_late');
     const b = details.lessons[second]!;
     expect(b.lessonsBefore).toBe(1);
-    expect(b.attendance).toBeNull();
+    // Attendance and the recording are not part of this list-wide query any more.
+    expect(a).not.toHaveProperty('attendance');
+    expect(a).not.toHaveProperty('recording');
+    const facts = await as.teacher.query(api.teacher.lessonFacts, { lessonId: first });
+    expect(facts?.attendance).toBe('student_late');
+    expect(facts?.recording).toBeNull();
+    const upcoming = await as.teacher.query(api.teacher.lessonFacts, { lessonId: second });
+    expect(upcoming?.attendance).toBeNull();
+  });
+
+  it('lessonFacts answers only for the teacher’s own lessons', async () => {
+    const { as, lesson } = await setup();
+    const id = await lesson(-60);
+    await expect(as.student.query(api.teacher.lessonFacts, { lessonId: id })).rejects.toThrow();
   });
 
   it('is for teachers only', async () => {

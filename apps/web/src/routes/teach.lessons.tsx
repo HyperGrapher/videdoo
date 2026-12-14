@@ -42,7 +42,6 @@ function TeacherLessons() {
   const { tab: chosen } = Route.useSearch();
   const navigate = useNavigate({ from: '/teach/lessons' });
   const lessons = useQuery(api.lessons.listTeaching);
-  const details = useQuery(api.teacher.lessonDetails);
   const now = useNow(30_000);
   const timeZone = useTimeZone();
 
@@ -154,7 +153,6 @@ function TeacherLessons() {
                           <TeacherLessonRow
                             key={lesson._id}
                             lesson={lesson}
-                            detail={details?.lessons[lesson._id]}
                             now={now}
                           />
                         ))}

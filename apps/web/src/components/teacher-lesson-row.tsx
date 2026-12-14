@@ -1,7 +1,7 @@
 import { api } from '@videdoo/backend/api';
 import type { Id } from '@videdoo/backend/dataModel';
 import { useRouter } from '@tanstack/react-router';
-import { useMutation } from 'convex/react';
+import { useMutation, useQuery } from 'convex/react';
 import {
   CalendarPlusIcon,
   CalendarSyncIcon,
@@ -33,7 +33,6 @@ import { downloadLessonIcs } from '~/lib/lesson-ics';
 import { desktopLessonLink, inStartWindow, type TeacherLesson } from '~/lib/teacher-lessons';
 import { useMoney } from '~/lib/use-money';
 import { LessonCompletion } from './lesson-completion';
-import type { LessonDetail } from './request-card';
 import { RouterLink } from './router-link';
 import { DateBlock, RescheduleDialog, useTimeRange } from './student-lesson-parts';
 
@@ -45,11 +44,9 @@ const AFTER = new Set(['awaiting_confirmation', 'completed', 'in_issue', 'resolv
  */
 export function TeacherLessonRow({
   lesson,
-  detail,
   now,
 }: {
   lesson: TeacherLesson;
-  detail: LessonDetail | undefined;
   now: number;
 }) {
   const { t } = useTranslation('common');
@@ -136,7 +133,7 @@ export function TeacherLessonRow({
             <span className="sr-only">{money.dateTime(lesson.startsAt)} · </span>
             {range(lesson)} · {meta} · {money.credits(lesson.priceCents)}
           </p>
-          <LessonFacts lesson={lesson} detail={detail} />
+          <LessonFacts lesson={lesson} now={now} />
           {(lesson.status === 'cancelled_by_student' ||
             lesson.status === 'cancelled_by_teacher' ||
             lesson.status === 'declined') &&
@@ -223,15 +220,17 @@ export function TeacherLessonRow({
   );
 }
 
-/** Attendance and the recording, in words (no colour-only status). */
-function LessonFacts({
-  lesson,
-  detail,
-}: {
-  lesson: TeacherLesson;
-  detail: LessonDetail | undefined;
-}) {
+/**
+ * Attendance and the recording, in words (no colour-only status). Read per row, and only once the
+ * lesson has started, so the attendance pings of one live lesson re-run just this small query.
+ */
+function LessonFacts({ lesson, now }: { lesson: TeacherLesson; now: number }) {
   const { t } = useTranslation('common');
+  const started = lesson.startsAt <= now && lesson.status !== 'requested';
+  const detail = useQuery(
+    api.teacher.lessonFacts,
+    started ? { lessonId: lesson._id as Id<'lessons'> } : 'skip',
+  );
   if (!detail) return null;
   const recording = detail.recording;
   if (!detail.attendance && !recording) return null;
