@@ -54,7 +54,10 @@ test.describe('messages', () => {
       .click();
     await page.getByTestId('message-button').click();
     await expect(page).toHaveURL(/\/app\/messages\?c=/);
-    await expect(thread(page)).toContainText('Conversation with Ada Admin');
+    await expect(thread(page)).toContainText('Ada Admin');
+    await expect(
+      thread(page).getByRole('log', { name: 'Conversation with Ada Admin' }),
+    ).toBeVisible();
     await expect(thread(page)).toContainText('Until your first paid lesson together');
     // "View profile" opens the teacher's public profile (it links to the profile, not the user).
     await thread(page).getByRole('link', { name: 'View profile' }).click();
@@ -133,7 +136,9 @@ test.describe('messages', () => {
     await teacher.page.getByLabel('What is wrong? (optional)').fill('Spam');
     await teacher.page.getByRole('button', { name: 'Send report' }).click();
     await expect(teacher.page.getByText('Thank you. We will look at it.')).toBeVisible();
-    await teacher.page.getByRole('button', { name: 'Block' }).click();
+    // Block and Report live in the thread's overflow menu.
+    await teacher.page.getByTestId('thread-menu').click();
+    await teacher.page.getByRole('menuitem', { name: 'Block' }).click();
     await expect(teacher.page.getByTestId('blocked-note')).toContainText(
       'You blocked Ela Student. Unblock to write again.',
     );
@@ -144,7 +149,8 @@ test.describe('messages', () => {
     await expect(composer(page)).toHaveCount(0);
 
     // Unblocking brings the composer back on both sides.
-    await teacher.page.getByRole('button', { name: 'Unblock' }).click();
+    await teacher.page.getByTestId('thread-menu').click();
+    await teacher.page.getByRole('menuitem', { name: 'Unblock' }).click();
     await expect(composer(teacher.page)).toBeVisible();
     await expect(composer(page)).toBeVisible();
 
@@ -205,7 +211,7 @@ test.describe('e-mail and calendar settings', () => {
     await page.reload();
     await expect(emails).not.toBeChecked();
 
-    const url = page.getByLabel('Calendar link');
+    const url = page.getByLabel('Calendar link', { exact: true });
     await expect(url).toHaveValue(/\/calendar\/[0-9a-f]{64}\.ics$/);
     const first = await url.inputValue();
     expect((await request.get(first)).status()).toBe(200);
@@ -225,7 +231,9 @@ test.describe('e-mail and calendar settings', () => {
       /outlook\.live\.com.*addfromweb/,
     );
 
+    // Reset asks first: the old link stops working.
     await page.getByRole('button', { name: 'Reset link' }).click();
+    await page.getByTestId('calendar-reset-confirm').click();
     await expect(page.getByTestId('calendar-status')).toContainText('New link created');
     await expect(url).not.toHaveValue(first);
     expect((await request.get(first)).status()).toBe(404);

@@ -313,7 +313,28 @@
     "title": "Welcome to videdoo",
     "body": "Tell teachers what you want to learn. You can skip this and change it later in Settings.",
     "skip": "Skip for now",
-    "save": "Save and continue"
+    "save": "Save and continue",
+    "doneTitle": "You are all set",
+    "doneBody": "Opening your home page…",
+    "stepsLabel": "Welcome steps",
+    "progress": "Progress",
+    "back": "Back",
+    "continue": "Continue",
+    "steps": {
+      "languages": "Languages",
+      "level": "Level",
+      "goals": "Goals"
+    },
+    "titles": {
+      "languages": "Which languages do you want to learn?",
+      "level": "How well do you speak them now?",
+      "goals": "What do you want to reach?"
+    },
+    "hints": {
+      "languages": "Add one or more. Teachers see this when you book.",
+      "level": "Your own estimate is fine; teachers check it in the first lesson.",
+      "goals": "Optional. A sentence or two helps your teacher plan."
+    }
   },
   "settings": {
     "title": "Settings",
@@ -329,7 +350,8 @@
     "email": {
       "title": "E-mails",
       "label": "E-mail me about lessons, packages and new messages",
-      "body": "Notifications in the app always stay on."
+      "body": "Notifications in the app always stay on.",
+      "address": "E-mail"
     },
     "calendar": {
       "title": "Calendar",
@@ -342,12 +364,33 @@
       "reset": "Reset link",
       "resetHint": "The old link stops working at once.",
       "resetDone": "New link created. Add it to your calendar again.",
-      "note": "Calendar apps check for changes on their own schedule; Google can take several hours. The e-mails stay the quick notice."
+      "note": "Calendar apps check for changes on their own schedule; Google can take several hours. The e-mails stay the quick notice.",
+      "resetTitle": "Reset the calendar link?",
+      "keep": "Keep the link"
     },
     "teachingTitle": "Teaching",
     "teachingBody": "Your prices and weekly hours have their own pages.",
     "aboutTitle": "About",
-    "serviceStatus": "Service status"
+    "serviceStatus": "Service status",
+    "subtitle": "Your account, preferences and notifications. Each section saves on its own.",
+    "sectionsLabel": "Settings sections",
+    "sections": {
+      "account": "Account",
+      "preferences": "Preferences",
+      "notifications": "Notifications",
+      "calendar": "Calendar feed",
+      "learning": "Learning profile",
+      "teaching": "Teaching",
+      "about": "About",
+      "becomeTeacher": "Become a teacher"
+    },
+    "accountBody": "Your name and e-mail come from your sign-in account.",
+    "name": "Name",
+    "version": "Version",
+    "savedToast": "Saved",
+    "unsaved": "Unsaved changes",
+    "discard": "Discard",
+    "saving": "Saving…"
   },
   "learning": {
     "language": "Language",
@@ -391,7 +434,20 @@
     "history": {
       "title": "History",
       "empty": "No transactions yet.",
-      "loadMore": "Show more"
+      "loadMore": "Show more",
+      "withTeacher": "{{type}} · {{name}}",
+      "filter": "Show",
+      "tabs": {
+        "all": "All",
+        "lessons": "Lessons",
+        "topups": "Top-ups",
+        "refunds": "Refunds"
+      },
+      "emptyTab": "Nothing here yet.",
+      "date": "Date",
+      "description": "Description",
+      "amount": "Credits",
+      "balance": "Balance"
     },
     "types": {
       "topup": "Top-up",
@@ -421,7 +477,19 @@
       "cancel": "Back to wallet",
       "otherPacks": "Other packs",
       "devFailure": "Simulate a failed payment (development only)"
-    }
+    },
+    "subtitle": "Credits pay for lessons and packages. 1 credit = {{rate}}.",
+    "currency": "Display currency",
+    "simulatedBanner": "Credits are simulated in this version. No real money is charged or paid out.",
+    "available": "Available",
+    "held": "Held for booked lessons",
+    "requestsWaiting_one": "{{count}} request waiting",
+    "requestsWaiting_other": "{{count}} requests waiting",
+    "heldLessons_one": "{{count}} lesson",
+    "heldLessons_other": "{{count}} lessons",
+    "inPackages": "In packages",
+    "activePackages_one": "{{count}} active package",
+    "activePackages_other": "{{count}} active packages"
   },
   "become": {
     "title": "Teach on videdoo",
@@ -1033,13 +1101,27 @@
   },
   "myTeachers": {
     "title": "My teachers",
-    "empty": "Teachers you book will appear here.",
+    "empty": "Your teachers appear here after your first lesson.",
     "lessons_one": "{{count}} lesson",
     "lessons_other": "{{count}} lessons",
+    "bookAgain": "Book again",
+    "subtitle": "Teachers you've had lessons with",
+    "findNew": "Find a new teacher",
+    "togetherSince_one": "{{count}} lesson together since {{month}}",
+    "togetherSince_other": "{{count}} lessons together since {{month}}",
+    "nextLabel": "Next lesson",
+    "notBooked": "Not booked",
+    "packageLabel": "Package",
+    "packageLeft": "{{left}} of {{size}} left",
+    "until": "until {{date}}",
+    "noPackage": "None",
+    "pricePer": "{{price}} per {{minutes}} min",
+    "notebook": "Notebook",
+    "emptyTitle": "No teachers yet",
+    "findTeacher": "Find a teacher",
     "next": "next lesson {{time}}",
     "last": "last lesson {{time}}",
-    "package": "Package: {{left}} lessons left, valid until {{date}}",
-    "bookAgain": "Book again"
+    "package": "Package: {{left}} lessons left, valid until {{date}}"
   },
   "availability": {
     "title": "Availability",
@@ -1207,7 +1289,6 @@
   "messages": {
     "title": "Messages",
     "list": "Conversations",
-    "empty": "No conversations yet. Open a teacher's profile and choose Message.",
     "back": "All messages",
     "loading": "Loading messages…",
     "you": "You: ",
@@ -1248,7 +1329,23 @@
       "learning": "Learning",
       "teaching": "Teaching",
       "empty": "No conversations here. Try another filter."
-    }
+    },
+    "search": "Search conversations",
+    "emptyStudent": "No conversations yet. Message a teacher from their profile.",
+    "emptyTeacher": "No conversations yet. Students can write to you from your profile.",
+    "pickTitle": "Choose a conversation",
+    "pickHint": "Pick someone from the list to read and reply.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "blockedRow": "Blocked",
+    "role": {
+      "teacher": "Teacher",
+      "student": "Student"
+    },
+    "more": "More actions for {{name}}",
+    "reportLast": "Report the last message",
+    "composerPlaceholder": "Write a message…",
+    "enterHint": "Enter to send, Shift+Enter for a new line"
   },
   "call": {
     "roomTitle": "Lesson with {{name}}",
@@ -1565,7 +1662,11 @@
       "title": "Students",
       "intro": "The students you teach, with their shared notebook.",
       "empty": "Students appear after their first confirmed lesson with you."
-    }
+    },
+    "languageWith": "{{language}} with {{name}}",
+    "shared": "You and {{name}} both edit this notebook. Changes save as you type.",
+    "listNote": "One notebook per teacher. You both edit it, in lessons and between them.",
+    "emptyTitle": "No notebooks yet"
   },
   "desktopSignIn": {
     "title": "Sign in to the videdoo app",

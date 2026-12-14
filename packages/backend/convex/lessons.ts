@@ -757,18 +757,32 @@ export const myTeachers = query({
       const upcoming = rows.filter((l) => l.startsAt > now).sort((a, b) => a.startsAt - b.startsAt);
       const past = rows.filter((l) => l.startsAt <= now).sort((a, b) => b.startsAt - a.startsAt);
       const pkg = packages.find((p) => p.teacherId === teacherId && p.status === 'active');
+      const single = profile.prices.lesson25 ?? profile.prices.lesson50;
       out.push({
         teacherId,
         profileId: profile._id,
         displayName: teacher.displayName,
         photoUrl: await publicReadUrl(config, profile.photoKey),
         headline: profile.headline,
+        type: profile.type,
+        languages: profile.teachingLanguages.map((entry) => entry.code),
         lessonCount: rows.length,
+        firstLessonAt: past.at(-1)?.startsAt ?? upcoming[0]?.startsAt ?? null,
         nextLessonAt: upcoming[0]?.startsAt ?? null,
         lastLessonAt: past[0]?.startsAt ?? null,
+        // The single price, for "9 credits per 25 min" when there is no package.
+        lessonPrice:
+          single === undefined
+            ? null
+            : {
+                cents: single,
+                minutes: profile.prices.lesson25 !== undefined ? 25 : 50,
+              },
         package: pkg
           ? {
+              size: pkg.size,
               lessonsLeft: pkg.size - pkg.lessonsUsed,
+              durationMin: pkg.durationMin,
               expiresAt: effectiveExpiry(pkg),
             }
           : null,

@@ -313,7 +313,28 @@
     "title": "videdoo'ya hoş geldin",
     "body": "Öğretmenlere ne öğrenmek istediğini anlat. Bunu atlayabilir, daha sonra Ayarlar'dan değiştirebilirsin.",
     "skip": "Şimdilik atla",
-    "save": "Kaydet ve devam et"
+    "save": "Kaydet ve devam et",
+    "doneTitle": "Her şey hazır",
+    "doneBody": "Ana sayfanız açılıyor…",
+    "stepsLabel": "Hoş geldiniz adımları",
+    "progress": "İlerleme",
+    "back": "Geri",
+    "continue": "Devam",
+    "steps": {
+      "languages": "Diller",
+      "level": "Seviye",
+      "goals": "Hedefler"
+    },
+    "titles": {
+      "languages": "Hangi dilleri öğrenmek istiyorsunuz?",
+      "level": "Şu an ne kadar iyi konuşuyorsunuz?",
+      "goals": "Neye ulaşmak istiyorsunuz?"
+    },
+    "hints": {
+      "languages": "Bir veya daha fazla ekleyin. Öğretmenler bunu rezervasyonda görür.",
+      "level": "Kendi tahmininiz yeterli; öğretmenler ilk derste kontrol eder.",
+      "goals": "İsteğe bağlı. Bir iki cümle öğretmeninizin plan yapmasına yardımcı olur."
+    }
   },
   "settings": {
     "title": "Ayarlar",
@@ -329,7 +350,8 @@
     "email": {
       "title": "E-postalar",
       "label": "Dersler, paketler ve yeni mesajlar için bana e-posta gönder",
-      "body": "Uygulama içi bildirimler her zaman açık kalır."
+      "body": "Uygulama içi bildirimler her zaman açık kalır.",
+      "address": "E-posta"
     },
     "calendar": {
       "title": "Takvim",
@@ -342,12 +364,33 @@
       "reset": "Bağlantıyı yenile",
       "resetHint": "Eski bağlantı hemen çalışmaz olur.",
       "resetDone": "Yeni bağlantı oluşturuldu. Takviminize yeniden ekleyin.",
-      "note": "Takvim uygulamaları değişiklikleri kendi takvimine göre kontrol eder; Google birkaç saat sürebilir. Hızlı bildirim için e-postalar devam eder."
+      "note": "Takvim uygulamaları değişiklikleri kendi takvimine göre kontrol eder; Google birkaç saat sürebilir. Hızlı bildirim için e-postalar devam eder.",
+      "resetTitle": "Takvim bağlantısı sıfırlansın mı?",
+      "keep": "Bağlantıyı koru"
     },
     "teachingTitle": "Öğretme",
     "teachingBody": "Fiyatların ve haftalık saatlerin kendi sayfalarında.",
     "aboutTitle": "Hakkında",
-    "serviceStatus": "Hizmet durumu"
+    "serviceStatus": "Hizmet durumu",
+    "subtitle": "Hesabınız, tercihleriniz ve bildirimleriniz. Her bölüm ayrı kaydedilir.",
+    "sectionsLabel": "Ayar bölümleri",
+    "sections": {
+      "account": "Hesap",
+      "preferences": "Tercihler",
+      "notifications": "Bildirimler",
+      "calendar": "Takvim akışı",
+      "learning": "Öğrenme profili",
+      "teaching": "Öğretmenlik",
+      "about": "Hakkında",
+      "becomeTeacher": "Öğretmen olun"
+    },
+    "accountBody": "Adınız ve e-postanız oturum açma hesabınızdan gelir.",
+    "name": "Ad",
+    "version": "Sürüm",
+    "savedToast": "Kaydedildi",
+    "unsaved": "Kaydedilmemiş değişiklikler",
+    "discard": "Vazgeç",
+    "saving": "Kaydediliyor…"
   },
   "learning": {
     "language": "Dil",
@@ -391,7 +434,20 @@
     "history": {
       "title": "Geçmiş",
       "empty": "Henüz işlem yok.",
-      "loadMore": "Daha fazla göster"
+      "loadMore": "Daha fazla göster",
+      "withTeacher": "{{type}} · {{name}}",
+      "filter": "Göster",
+      "tabs": {
+        "all": "Tümü",
+        "lessons": "Dersler",
+        "topups": "Yüklemeler",
+        "refunds": "İadeler"
+      },
+      "emptyTab": "Burada henüz bir şey yok.",
+      "date": "Tarih",
+      "description": "Açıklama",
+      "amount": "Kredi",
+      "balance": "Bakiye"
     },
     "types": {
       "topup": "Kredi yükleme",
@@ -421,7 +477,19 @@
       "cancel": "Cüzdana dön",
       "otherPacks": "Diğer paketler",
       "devFailure": "Başarısız ödemeyi simüle et (yalnızca geliştirme)"
-    }
+    },
+    "subtitle": "Krediler dersleri ve paketleri öder. 1 kredi = {{rate}}.",
+    "currency": "Görüntüleme para birimi",
+    "simulatedBanner": "Bu sürümde krediler simülasyondur. Gerçek para alınmaz veya ödenmez.",
+    "available": "Kullanılabilir",
+    "held": "Rezerve derslerde tutulan",
+    "requestsWaiting_one": "{{count}} talep bekliyor",
+    "requestsWaiting_other": "{{count}} talep bekliyor",
+    "heldLessons_one": "{{count}} ders",
+    "heldLessons_other": "{{count}} ders",
+    "inPackages": "Paketlerde",
+    "activePackages_one": "{{count}} etkin paket",
+    "activePackages_other": "{{count}} etkin paket"
   },
   "become": {
     "title": "videdoo'da ders ver",
@@ -1033,13 +1101,27 @@
   },
   "myTeachers": {
     "title": "Öğretmenlerim",
-    "empty": "Ders ayırttığınız öğretmenler burada görünür.",
+    "empty": "Öğretmenlerin ilk dersinden sonra burada görünür.",
     "lessons_one": "{{count}} ders",
     "lessons_other": "{{count}} ders",
+    "bookAgain": "Tekrar ders ayırt",
+    "subtitle": "Ders aldığın öğretmenler",
+    "findNew": "Yeni öğretmen bul",
+    "togetherSince_one": "{{month}} ayından beri {{count}} ders",
+    "togetherSince_other": "{{month}} ayından beri {{count}} ders",
+    "nextLabel": "Sonraki ders",
+    "notBooked": "Rezervasyon yok",
+    "packageLabel": "Paket",
+    "packageLeft": "{{size}} dersten {{left}} kaldı",
+    "until": "{{date}} tarihine kadar",
+    "noPackage": "Yok",
+    "pricePer": "{{minutes}} dk için {{price}}",
+    "notebook": "Defter",
+    "emptyTitle": "Henüz öğretmen yok",
+    "findTeacher": "Öğretmen bul",
     "next": "sonraki ders {{time}}",
     "last": "son ders {{time}}",
-    "package": "Paket: {{left}} ders kaldı, {{date}} tarihine kadar geçerli",
-    "bookAgain": "Tekrar ders ayırt"
+    "package": "Paket: {{left}} ders kaldı, {{date}} tarihine kadar geçerli"
   },
   "availability": {
     "title": "Müsaitlik",
@@ -1207,7 +1289,6 @@
   "messages": {
     "title": "Mesajlar",
     "list": "Sohbetler",
-    "empty": "Henüz sohbet yok. Bir öğretmenin profilini açıp Mesaj gönder'i seçin.",
     "back": "Tüm mesajlar",
     "loading": "Mesajlar yükleniyor…",
     "you": "Siz: ",
@@ -1248,7 +1329,23 @@
       "learning": "Öğrenme",
       "teaching": "Öğretme",
       "empty": "Burada konuşma yok. Başka bir filtre dene."
-    }
+    },
+    "search": "Sohbetlerde ara",
+    "emptyStudent": "Henüz sohbet yok. Bir öğretmene profilinden mesaj gönderin.",
+    "emptyTeacher": "Henüz sohbet yok. Öğrenciler size profilinizden yazabilir.",
+    "pickTitle": "Bir sohbet seçin",
+    "pickHint": "Okumak ve yanıtlamak için listeden birini seçin.",
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "blockedRow": "Engellendi",
+    "role": {
+      "teacher": "Öğretmen",
+      "student": "Öğrenci"
+    },
+    "more": "{{name}} için diğer işlemler",
+    "reportLast": "Son mesajı bildir",
+    "composerPlaceholder": "Bir mesaj yazın…",
+    "enterHint": "Göndermek için Enter, yeni satır için Shift+Enter"
   },
   "call": {
     "roomTitle": "{{name}} ile ders",
@@ -1565,7 +1662,11 @@
       "title": "Öğrenciler",
       "intro": "Ders verdiğiniz öğrenciler ve ortak defterleri.",
       "empty": "Öğrenciler sizinle ilk onaylı derslerinden sonra görünür."
-    }
+    },
+    "languageWith": "{{name}} ile {{language}}",
+    "shared": "Bu defteri {{name}} ile birlikte düzenliyorsunuz. Değişiklikler yazarken kaydedilir.",
+    "listNote": "Her öğretmen için bir defter. Derslerde ve dersler arasında ikiniz de düzenleyebilirsiniz.",
+    "emptyTitle": "Henüz defter yok"
   },
   "desktopSignIn": {
     "title": "videdoo uygulamasında giriş yap",

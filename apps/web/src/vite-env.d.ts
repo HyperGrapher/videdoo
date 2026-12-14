@@ -12,3 +12,4 @@ interface ImportMeta {
 
 /** Replaced at build time by vite.config.ts: true when the testing buttons are switched on. */
 declare const __TEST_UI__: boolean;
+declare const __APP_VERSION__: string;

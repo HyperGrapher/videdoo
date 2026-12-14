@@ -14,7 +14,7 @@ test.describe('wallet', () => {
   test('starts empty', async ({ page }) => {
     await signInAs(page, 'student', '/app/wallet');
     await expect(page.getByRole('heading', { level: 1, name: 'Wallet' })).toBeVisible();
-    await expect(balance(page)).toHaveText('0 credits');
+    await expect(balance(page)).toContainText('0 credits');
     await expect(page.getByTestId('wallet-history-empty')).toBeVisible();
     await expect(page.getByTestId('wallet-badge')).toHaveAccessibleName(
       'Wallet balance: 0 credits',
@@ -40,14 +40,16 @@ test.describe('wallet', () => {
 
     await expect(page).toHaveURL(/\/app\/wallet\?added=25/);
     await expect(page.getByText('Added 25 credits to your wallet.')).toBeVisible();
-    await expect(balance(page)).toHaveText('25 credits');
+    // The balance rolls up from the old amount; the rolling number keeps a screen-reader copy.
+    await expect(balance(page)).toContainText('25 credits');
     await expect(page.getByTestId('wallet-balance-currency')).toHaveText('About €25');
     await expect(page.getByTestId('wallet-badge')).toHaveAccessibleName(
       'Wallet balance: 25 credits',
     );
 
     const history = page.getByTestId('wallet-history');
-    await expect(history.getByRole('listitem')).toHaveCount(1);
+    // A table on wide screens, a list on phones: count the rows that show.
+    await expect(history.getByTestId('wallet-entry').filter({ visible: true })).toHaveCount(1);
     await expect(history).toContainText('Top-up');
     await expect(history).toContainText('+25 credits');
 
@@ -61,8 +63,10 @@ test.describe('wallet', () => {
     await signInAs(page, 'student', '/app/wallet/top-up?credits=10');
     await page.getByRole('button', { name: 'Pay €10' }).dblclick();
     await expect(page).toHaveURL(/\/app\/wallet\?added=10/);
-    await expect(balance(page)).toHaveText('10 credits');
-    await expect(page.getByTestId('wallet-history').getByRole('listitem')).toHaveCount(1);
+    await expect(balance(page)).toContainText('10 credits');
+    await expect(
+      page.getByTestId('wallet-history').getByTestId('wallet-entry').filter({ visible: true }),
+    ).toHaveCount(1);
   });
 
   test('amounts follow the display currency: 50 TRY = 1 credit', async ({ page }) => {
@@ -74,7 +78,7 @@ test.describe('wallet', () => {
       .filter({ hasText: 'Display currency' })
       .getByRole('button', { name: 'Save changes' })
       .click();
-    await expect(page.getByText('Saved').first()).toBeVisible();
+    await expect(page.getByText('Saved', { exact: true }).first()).toBeVisible();
 
     await page.goto('/app/wallet');
     await expect(page.getByRole('link', { name: /^10 credits.*₺\s?500/ })).toBeVisible();
@@ -104,7 +108,7 @@ test.describe('wallet', () => {
 
     await page.goto('/app/wallet');
     await expect(page.getByRole('heading', { level: 1, name: 'Cüzdan' })).toBeVisible();
-    await expect(balance(page)).toHaveText('0 kredi');
+    await expect(balance(page)).toContainText('0 kredi');
     await expect(page.getByText('Henüz işlem yok.')).toBeVisible();
   });
 

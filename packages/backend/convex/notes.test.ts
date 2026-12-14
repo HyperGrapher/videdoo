@@ -313,7 +313,7 @@ describe('notebook lists', () => {
   it("lists the student's teachers and the teacher's students", async () => {
     const s = await setup();
     expect(await s.as.student.query(api.notes.myNotebooks, {})).toMatchObject([
-      { teacherId: s.ids.teacher, name: 'Tara Teacher', lessons: 1 },
+      { teacherId: s.ids.teacher, name: 'Tara Teacher', lessons: 1, language: expect.any(String) },
     ]);
     expect(await s.as.teacher.query(api.notes.myStudents, {})).toMatchObject([
       { studentId: s.ids.student, name: 'Ela Student', lessons: 1 },

@@ -129,12 +129,14 @@ export const myNotebooks = query({
       .order('desc')
       .take(500);
     const counted = rows.filter((row) => !NO_PAIR_STATUSES.has(row.status));
-    const byTeacher = new Map<Id<'users'>, { lessons: number; lastAt: number }>();
+    const byTeacher = new Map<Id<'users'>, { lessons: number; lastAt: number; language: string }>();
     for (const row of counted) {
-      const entry = byTeacher.get(row.teacherId) ?? { lessons: 0, lastAt: 0 };
+      const entry = byTeacher.get(row.teacherId);
       byTeacher.set(row.teacherId, {
-        lessons: entry.lessons + 1,
-        lastAt: Math.max(entry.lastAt, row.startsAt),
+        lessons: (entry?.lessons ?? 0) + 1,
+        lastAt: Math.max(entry?.lastAt ?? 0, row.startsAt),
+        // Rows come newest first: the first one is the latest language.
+        language: entry?.language ?? row.language,
       });
     }
     const users = await usersById(ctx, [...byTeacher.keys()]);
@@ -144,6 +146,7 @@ export const myNotebooks = query({
         name: sideNames(users, teacherId),
         lessons: entry.lessons,
         lastAt: entry.lastAt,
+        language: entry.language,
       }))
       .sort((a, b) => b.lastAt - a.lastAt);
   },
