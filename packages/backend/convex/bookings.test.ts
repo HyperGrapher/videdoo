@@ -650,6 +650,23 @@ describe('reminders', () => {
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.every((row) => row.readAt !== undefined)).toBe(true);
   });
+
+  it('marks only one notification read, and only for its owner', async () => {
+    const s = await setup();
+    await s.book();
+    await s.as.student.mutation(api.notifications.markAllRead, {});
+    const before = await s.as.teacher.query(api.notifications.list, {});
+    expect(before.length).toBeGreaterThan(0);
+    // The student cannot touch the teacher's row.
+    await s.as.student.mutation(api.notifications.markRead, { id: before[0]!._id });
+    expect(
+      (await s.as.teacher.query(api.notifications.list, {})).every((r) => r.readAt === undefined),
+    ).toBe(true);
+    await s.as.teacher.mutation(api.notifications.markRead, { id: before[0]!._id });
+    const after = await s.as.teacher.query(api.notifications.list, {});
+    expect(after.filter((row) => row.readAt !== undefined)).toHaveLength(1);
+    expect(after.find((row) => row._id === before[0]!._id)?.readAt).toBeDefined();
+  });
 });
 
 describe('packages', () => {

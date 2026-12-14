@@ -22,6 +22,7 @@ export function NotificationsBell() {
   const money = useMoney();
   const rows = useQuery(api.notifications.list);
   const markAllRead = useMutation(api.notifications.markAllRead);
+  const markRead = useMutation(api.notifications.markRead);
   const unread = rows?.filter((row) => row.readAt === undefined).length ?? 0;
   const label =
     unread > 0 ? t('shell.notificationsUnread', { count: unread }) : t('shell.notifications');
@@ -55,7 +56,7 @@ export function NotificationsBell() {
               nativeButton={false}
               data-unread={row.readAt === undefined}
               onClick={() => {
-                if (row.readAt === undefined) void markAllRead({});
+                if (row.readAt === undefined) void markRead({ id: row._id });
               }}
               className="items-start whitespace-normal"
             >

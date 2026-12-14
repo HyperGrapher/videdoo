@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatDayShort, formatTimeShort } from '@videdoo/shared';
+import { LEARNABLE_LANGUAGES, formatDayShort, formatTimeShort } from '@videdoo/shared';
 import { Button, buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card } from '@videdoo/ui/components/ui/card';
 import { Skeleton } from '@videdoo/ui/components/ui/skeleton';
@@ -111,17 +111,22 @@ export function LearningPrompt() {
 }
 
 /** "Book your first trial" with three teachers who offer one (the student has no lessons yet). */
-export function FirstTrialCard() {
+export function FirstTrialCard({ learning }: { learning?: string }) {
+  // Only a language the marketplace knows can be a search filter.
+  const language = LEARNABLE_LANGUAGES.find((code) => code === learning);
   const { t } = useTranslation('common');
   const names = useLanguageNames();
-  const result = useQuery(api.teachers.search, { sort: 'recommended' });
+  const result = useQuery(api.teachers.search, { sort: 'recommended', language });
   const picks = (result?.items ?? []).filter((teacher) => teacher.offersTrial).slice(0, 3);
   return (
     <SectionCard
       title={t('home.firstTrial.title')}
       description={t('home.firstTrial.body')}
       action={
-        <RouterLink href="/teachers" className={linkClass}>
+        <RouterLink
+          href={language ? `/teachers?language=${encodeURIComponent(language)}` : '/teachers'}
+          className={linkClass}
+        >
           {t('home.firstTrial.browse')}
         </RouterLink>
       }
