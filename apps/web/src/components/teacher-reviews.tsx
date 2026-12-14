@@ -7,12 +7,15 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { Button } from '@videdoo/ui/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
+import { Card, CardContent } from '@videdoo/ui/components/ui/card';
 import { Field, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { Textarea } from '@videdoo/ui/components/ui/textarea';
-import { StarRating, Stars } from '~/components/star-rating';
+import { m } from '@videdoo/ui/motion';
+import { PersonAvatar, RatingStars } from '@videdoo/ui/patterns';
+import { Skeleton } from '@videdoo/ui/components/ui/skeleton';
+import { StarIcon } from 'lucide-react';
+import { StarRating } from '~/components/star-rating';
 import { errorCode } from '~/lib/errors';
-import { useMoney } from '~/lib/use-money';
 
 interface PublicReview {
   id: string;
@@ -23,57 +26,189 @@ interface PublicReview {
 }
 
 /** A list of public reviews, newest first. */
-export function ReviewList({ reviews }: { reviews: PublicReview[] }) {
-  const { t } = useTranslation('common');
-  const money = useMoney();
+export function ReviewList({
+  reviews,
+  emptyText,
+}: {
+  reviews: PublicReview[];
+  /** Shown when there are none; the default is "No reviews yet." */
+  emptyText?: string;
+}) {
+  const { t, i18n } = useTranslation('common');
   if (reviews.length === 0) {
     return (
       <p className="text-sm text-muted-foreground" data-testid="no-reviews">
-        {t('reviews.none')}
+        {emptyText ?? t('reviews.none')}
       </p>
     );
   }
+  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
   return (
-    <ul className="flex flex-col gap-4" data-testid="review-list">
+    <ul className="flex flex-col divide-y" data-testid="review-list">
       {reviews.map((review) => (
-        <li key={review.id} className="flex flex-col gap-1" data-testid="review">
-          <div className="flex flex-wrap items-center gap-2">
-            <Stars value={review.stars} />
-            <span className="text-sm font-medium">{review.studentName}</span>
-            <span className="text-xs text-muted-foreground">
-              {money.dateTime(review.createdAt)}
-            </span>
+        <li key={review.id} className="flex gap-3 py-4 first:pt-0 last:pb-0" data-testid="review">
+          <PersonAvatar person={{ id: review.id, name: review.studentName }} size="sm" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <p className="text-sm font-medium">{review.studentName}</p>
+              <time
+                dateTime={new Date(review.createdAt).toISOString()}
+                className="text-caption text-muted-foreground"
+              >
+                {date.format(review.createdAt)}
+              </time>
+            </div>
+            <RatingStars value={review.stars} />
+            {review.body ? <p className="mt-1 text-sm whitespace-pre-line">{review.body}</p> : null}
           </div>
-          {review.body ? <p className="whitespace-pre-line text-sm">{review.body}</p> : null}
         </li>
       ))}
     </ul>
   );
 }
 
-/** The teacher's public reviews on the profile page, and the form for a student who has had 3 lessons. */
+/** How many ratings each star count has, as bars that grow when they scroll into view. */
+function Distribution({ counts, total }: { counts: number[]; total: number }) {
+  const { t, i18n } = useTranslation('common');
+  const percent = new Intl.NumberFormat(i18n.language, { style: 'percent' });
+  return (
+    <ul className="flex flex-1 flex-col justify-center gap-2" data-testid="rating-distribution">
+      {[5, 4, 3, 2, 1].map((stars) => {
+        const count = counts[stars - 1] ?? 0;
+        const share = total === 0 ? 0 : count / total;
+        return (
+          <li key={stars} className="flex items-center gap-2.5 text-sm">
+            <span className="sr-only">{t('reviews.distributionRow', { stars, count })}</span>
+            <span
+              aria-hidden="true"
+              className="inline-flex w-7 shrink-0 items-center justify-end gap-0.5 tabular-nums"
+            >
+              {stars}
+              <StarIcon className="size-3 fill-warning text-warning" />
+            </span>
+            <span aria-hidden="true" className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+              <m.span
+                className="block h-full origin-left rounded-full bg-warning"
+                style={{ width: `${share * 100}%` }}
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </span>
+            <span
+              aria-hidden="true"
+              className="w-10 shrink-0 text-right text-caption text-muted-foreground tabular-nums"
+            >
+              {percent.format(share)}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function DistributionSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex flex-1 flex-col justify-center gap-2">
+      {[5, 4, 3, 2, 1].map((stars) => (
+        <div key={stars} className="flex h-5 items-center gap-2.5">
+          <Skeleton className="h-3 w-7" />
+          <Skeleton className="h-2 flex-1 rounded-full" />
+          <Skeleton className="h-3 w-10" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ReviewSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex gap-3">
+      <Skeleton className="size-8 shrink-0 rounded-full" />
+      <div className="flex flex-1 flex-col gap-2 pt-1">
+        <Skeleton className="h-3.5 w-32" />
+        <Skeleton className="h-3 w-20" />
+        <Skeleton className="h-3.5 w-full" />
+      </div>
+    </div>
+  );
+}
+
+const SHOWN_REVIEWS = 3;
+
+/**
+ * The teacher's reviews on the profile page (spec §8.3): the average with the 1 to 5 star bars,
+ * the first three public reviews with "Show all", and the form for a student who has had 3 lessons.
+ */
 export function TeacherReviews({
   teacherUserId,
   canReview,
+  ratingAvg,
+  ratingCount,
 }: {
   teacherUserId: Id<'users'>;
   canReview: boolean;
+  ratingAvg: number;
+  ratingCount: number;
 }) {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
   const reviews = useQuery(api.reviews.listForTeacher, { teacherId: teacherUserId });
+  const distribution = useQuery(api.reviews.distribution, { teacherId: teacherUserId });
+  const [all, setAll] = useState(false);
+  const shown = reviews === undefined ? [] : all ? reviews : reviews.slice(0, SHOWN_REVIEWS);
   return (
-    <Card data-testid="reviews-card">
-      <CardHeader>
-        <CardTitle>
-          <h2>{t('reviews.title')}</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+    <Card data-testid="reviews-card" as="section" aria-labelledby="reviews-title">
+      <div className="px-(--card-spacing)">
+        <h2 id="reviews-title" className="text-subheading">
+          {t('reviews.title')}
+        </h2>
+      </div>
+      <CardContent className="flex flex-col gap-5">
+        {ratingCount > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)] sm:gap-6">
+            <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl bg-muted/50 p-4 text-center">
+              <p className="text-display leading-none tabular-nums" data-testid="rating-average">
+                {new Intl.NumberFormat(i18n.language, {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                }).format(ratingAvg)}
+              </p>
+              <RatingStars value={ratingAvg} size="md" />
+              <p className="text-caption text-muted-foreground">
+                {t('reviews.ratingCount', { count: ratingCount })}
+              </p>
+            </div>
+            {distribution === undefined ? (
+              <DistributionSkeleton />
+            ) : (
+              <Distribution counts={distribution.counts} total={distribution.total} />
+            )}
+          </div>
+        ) : null}
         {reviews === undefined ? (
-          <output className="text-muted-foreground">{t('teachers.loading')}</output>
+          <div className="flex flex-col gap-4">
+            <span className="sr-only">{t('teachers.loading')}</span>
+            <ReviewSkeleton />
+          </div>
         ) : (
-          <ReviewList reviews={reviews} />
+          <ReviewList
+            reviews={shown}
+            emptyText={ratingCount > 0 ? t('reviews.noneWritten') : undefined}
+          />
         )}
+        {reviews !== undefined && reviews.length > SHOWN_REVIEWS ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="self-start"
+            aria-expanded={all}
+            onClick={() => setAll((value) => !value)}
+          >
+            {all ? t('reviews.showFewer') : t('reviews.showAll', { count: reviews.length })}
+          </Button>
+        ) : null}
         {canReview ? <WriteReview teacherUserId={teacherUserId} /> : null}
       </CardContent>
     </Card>

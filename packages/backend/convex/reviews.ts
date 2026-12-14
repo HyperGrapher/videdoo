@@ -156,6 +156,26 @@ export const listForTeacher = query({
   },
 });
 
+/**
+ * How many 1 to 5 star ratings a teacher has, index 0 for one star (anyone, no sign-in needed).
+ * Counts only; the ratings behind them stay private to the students who gave them.
+ */
+export const distribution = query({
+  args: { teacherId: v.id('users') },
+  handler: async (ctx, { teacherId }) => {
+    const ratings = await ctx.db
+      .query('lessonRatings')
+      .withIndex('by_teacher_createdAt', (q) => q.eq('teacherId', teacherId))
+      .collect();
+    const counts = [0, 0, 0, 0, 0];
+    for (const rating of ratings) {
+      const index = rating.stars - 1;
+      if (index >= 0 && index < 5) counts[index] = (counts[index] ?? 0) + 1;
+    }
+    return { counts, total: ratings.length };
+  },
+});
+
 /** The teacher's ratings summary and public reviews, for `/teach/reviews`. */
 export const teacherSummary = query({
   args: {},

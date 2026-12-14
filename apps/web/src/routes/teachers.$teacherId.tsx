@@ -1,236 +1,390 @@
 import { api } from '@videdoo/backend/api';
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
+import { UserXIcon } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  packagePrice,
-  PACKAGE_SIZES,
-  packageDiscountKey,
-  type LessonPrices,
-} from '@videdoo/shared';
+import { PageLayout } from '@videdoo/ui/app-shell';
 import { Badge } from '@videdoo/ui/components/ui/badge';
 import { buttonVariants } from '@videdoo/ui/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
-import { BookingPanel } from '~/components/booking-panel';
+import { Card } from '@videdoo/ui/components/ui/card';
+import { Skeleton } from '@videdoo/ui/components/ui/skeleton';
+import { cn } from '@videdoo/ui/lib/utils';
+import {
+  EmptyState,
+  MoneyText,
+  RatingStars,
+  SectionCard,
+  StickyActionBar,
+} from '@videdoo/ui/patterns';
 import { BrowseFrame } from '~/components/browse-frame';
+import { CardBoundary } from '~/components/card-boundary';
 import { useCurrentUser } from '~/components/current-user';
-import { MessageButton } from '~/components/message-button';
+import { AvailabilityWeek } from '~/components/profile/availability-week';
+import {
+  BookingRail,
+  StatsCard,
+  offeredLengths,
+  profileKind,
+} from '~/components/profile/booking-rail';
+import { ResumeCard } from '~/components/profile/resume-card';
+import { SectionTabs } from '~/components/profile/section-tabs';
 import { RouterLink } from '~/components/router-link';
-import { Stars } from '~/components/star-rating';
 import { TeacherPhoto } from '~/components/teacher-card';
 import { TeacherReviews } from '~/components/teacher-reviews';
+import { bookingHref } from '~/lib/booking-link';
 import { useLanguageNames } from '~/lib/language-names';
-import { useMoney } from '~/lib/use-money';
 
-export const Route = createFileRoute('/teachers/$teacherId')({ component: TeacherProfile });
+export const Route = createFileRoute('/teachers/$teacherId')({
+  component: TeacherProfile,
+  staticData: { layout: 'dashboard' },
+});
 
-const LESSONS = [
-  { key: 'lesson25', minutes: 25 },
-  { key: 'lesson50', minutes: 50 },
-  { key: 'trial25', minutes: 25 },
-  { key: 'trial50', minutes: 50 },
-] as const satisfies readonly { key: keyof LessonPrices; minutes: number }[];
+/** The loading shape of the profile: breadcrumb, hero, video, tabs and About, plus the rail. */
+function ProfileSkeleton() {
+  const rail = (
+    <>
+      <Card className="gap-4" aria-hidden="true">
+        <div className="flex flex-col gap-3 px-(--card-spacing)">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-9 w-full rounded-lg" />
+          <div className="flex justify-between">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-4 w-20" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 border-t px-(--card-spacing) pt-4">
+          <Skeleton className="h-4 w-20" />
+          <div className="flex gap-2">
+            <Skeleton className="h-8 w-28 rounded-full" />
+            <Skeleton className="h-8 w-28 rounded-full" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 px-(--card-spacing)">
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="h-3 w-full" />
+          <Skeleton className="h-3 w-2/3" />
+        </div>
+      </Card>
+      <Card aria-hidden="true">
+        <div className="flex flex-col gap-3 px-(--card-spacing)">
+          <Skeleton className="h-5 w-28" />
+          {[0, 1, 2, 3].map((row) => (
+            <div key={row} className="flex justify-between">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-4 w-12" />
+            </div>
+          ))}
+        </div>
+      </Card>
+    </>
+  );
+  return (
+    <PageLayout layout="dashboard" rail={rail}>
+      <div aria-hidden="true" className="flex flex-col gap-4">
+        <Skeleton className="h-5 w-48" />
+        <Card className="gap-0 p-5 md:p-6">
+          <div className="flex flex-col gap-5 sm:flex-row">
+            <Skeleton className="size-24 shrink-0 rounded-2xl" />
+            <div className="flex flex-1 flex-col gap-3">
+              <Skeleton className="h-8 w-64 max-w-full" />
+              <Skeleton className="h-4 w-80 max-w-full" />
+              <Skeleton className="h-4 w-96 max-w-full" />
+              <Skeleton className="h-5 w-56" />
+              <Skeleton className="h-5 w-40" />
+            </div>
+          </div>
+        </Card>
+        <Skeleton className="aspect-video w-full rounded-2xl" />
+        <div className="flex h-11 items-center gap-6 border-b px-3">
+          <Skeleton className="h-4 w-14" />
+          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-4 w-14" />
+        </div>
+        <Card>
+          <div className="flex flex-col gap-3 px-(--card-spacing)">
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+          </div>
+        </Card>
+      </div>
+    </PageLayout>
+  );
+}
 
 function TeacherProfile() {
   const { t } = useTranslation('common');
   const { teacherId } = Route.useParams();
   const teacher = useQuery(api.teachers.get, { teacherId });
   const names = useLanguageNames();
-  const money = useMoney();
   const current = useCurrentUser();
+  const [chosenLength, setLength] = useState<25 | 50 | null>(null);
 
   if (teacher === undefined) {
     return (
-      <BrowseFrame>
-        <output className="text-muted-foreground">{t('teachers.loading')}</output>
+      <BrowseFrame wide>
+        <output className="sr-only">{t('teachers.loading')}</output>
+        <ProfileSkeleton />
       </BrowseFrame>
     );
   }
   if (teacher === null) {
     return (
       <BrowseFrame>
-        <Card data-testid="teacher-not-found">
-          <CardHeader>
-            <CardTitle>
-              <h1>{t('teachers.profile.notFoundTitle')}</h1>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col items-start gap-3">
-            <p className="text-sm text-muted-foreground">{t('teachers.profile.notFoundBody')}</p>
-            <RouterLink href="/teachers" className={buttonVariants({ variant: 'outline' })}>
-              {t('teachers.profile.back')}
-            </RouterLink>
-          </CardContent>
-        </Card>
+        <div data-testid="teacher-not-found">
+          <EmptyState
+            size="page"
+            icon={UserXIcon}
+            title={t('teachers.profile.notFoundTitle')}
+            body={t('teachers.profile.notFoundBody')}
+            action={
+              <RouterLink href="/teachers" className={buttonVariants({ variant: 'brand' })}>
+                {t('teachers.profile.back')}
+              </RouterLink>
+            }
+          />
+        </div>
       </BrowseFrame>
     );
   }
 
-  const level = (code: string) => t(`teachers.levels.${code}`);
-  const teaches = teacher.teachingLanguages.map((l) => `${names(l.code)} (${level(l.level)})`);
-  const speaks = teacher.spokenLanguages.map((l) => `${names(l.code)} (${level(l.level)})`);
-  const priceRows = LESSONS.filter(({ key }) => teacher.prices[key] !== undefined);
-  const packages = PACKAGE_SIZES.flatMap((size) => {
-    const discount = teacher.packageDiscounts[packageDiscountKey(size)];
-    if (!discount) return [];
-    return (['lesson25', 'lesson50'] as const).flatMap((key) => {
-      const unit = teacher.prices[key];
-      if (unit === undefined) return [];
-      const { priceCents } = packagePrice(unit, size, discount);
-      return [
-        {
-          id: `${size}-${key}`,
-          text: t('teachers.profile.packageLine', {
-            count: size,
-            minutes: key === 'lesson25' ? 25 : 50,
-            discount,
-            price: money.credits(priceCents),
-          }),
-        },
-      ];
-    });
-  });
+  const lengths = offeredLengths(teacher.prices);
+  const length = chosenLength && lengths.includes(chosenLength) ? chosenLength : (lengths[0] ?? 50);
+  const own = current.status === 'ready' && current.user._id === teacher.userId;
+  const canMessage = current.status === 'ready' && current.user.roles.includes('student') && !own;
+  const signedIn = current.status === 'ready';
 
-  const canMessage =
-    current.status === 'ready' &&
-    current.user.roles.includes('student') &&
-    current.user._id !== teacher.userId;
+  const level = (code: string) => t(`teachers.levels.${code}`);
+  const teaches = teacher.teachingLanguages.map((l) => ({ code: l.code, level: level(l.level) }));
+  const speaks = teacher.spokenLanguages.map((l) => ({ code: l.code, level: level(l.level) }));
+  const firstLanguage = teacher.teachingLanguages[0];
+  const kind = profileKind(teacher, length);
+  const { stats } = teacher;
+  const reply = stats.responseMinutesMedian;
+
+  const sections = [
+    { id: 'about', label: t('teachers.profile.tabs.about') },
+    { id: 'schedule', label: t('teachers.profile.tabs.schedule') },
+    { id: 'reviews', label: t('teachers.profile.tabs.reviews') },
+    { id: 'resume', label: t('teachers.profile.tabs.resume') },
+  ];
+
+  const trialPrice = teacher.offersTrial ? teacher.prices[`trial${length}`] : undefined;
+  const barPrice = trialPrice ?? teacher.prices[`lesson${length}`];
+  const barKind = trialPrice !== undefined ? 'trial' : 'single';
+
+  const rail = own ? undefined : (
+    <>
+      <BookingRail
+        teacher={teacher}
+        length={length}
+        onLengthChange={setLength}
+        canMessage={canMessage}
+      />
+      <StatsCard teacher={teacher} />
+    </>
+  );
 
   return (
-    <BrowseFrame>
-      <div>
-        <RouterLink
-          href="/teachers"
-          className="text-sm text-brand-soft-foreground underline underline-offset-4"
-        >
-          {t('teachers.profile.back')}
-        </RouterLink>
-      </div>
-      <Card>
-        <CardContent className="flex flex-col gap-4 sm:flex-row">
-          <TeacherPhoto
-            url={teacher.photoUrl}
-            name={teacher.displayName}
-            className="size-32 shrink-0 rounded-xl"
-          />
-          <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight" data-testid="teacher-name">
-              {teacher.displayName}
-            </h1>
-            <p className="text-muted-foreground">{teacher.headline}</p>
-            <div className="flex flex-wrap gap-2">
-              <Badge variant={teacher.type === 'professional' ? 'default' : 'secondary'}>
-                {t(`teachers.types.${teacher.type}`)}
-              </Badge>
-              {teacher.specialties.map((s) => (
-                <Badge key={s} variant="outline">
-                  {t(`teachers.specialties.${s}`)}
-                </Badge>
-              ))}
+    <BrowseFrame wide>
+      <PageLayout layout="dashboard" rail={rail} className={cn(!own && 'pb-20 md:pb-0')}>
+        <nav aria-label={t('teachers.profile.breadcrumb')} className="text-sm">
+          <ol className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
+            <li>
+              <RouterLink
+                href={firstLanguage ? `/teachers?language=${firstLanguage.code}` : '/teachers'}
+                className="rounded-sm text-brand-soft-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                {firstLanguage
+                  ? t('teachers.titleFor', { language: names(firstLanguage.code) })
+                  : t('teachers.title')}
+              </RouterLink>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page">{teacher.displayName}</li>
+          </ol>
+        </nav>
+
+        {own ? (
+          <Card
+            className="gap-3 border-0 bg-brand-soft p-5 text-brand-soft-foreground"
+            data-testid="own-profile-banner"
+          >
+            <div className="flex flex-col gap-1">
+              <p className="text-subheading">{t('teachers.profile.ownTitle')}</p>
+              <p className="text-sm">{t('teachers.profile.ownBody')}</p>
             </div>
-            <p className="text-sm text-muted-foreground">
-              {t('teachers.profile.stats')}: {teacher.stats.lessonsTaught}
-              {teacher.stats.ratingCount === 0 ? ` · ${t('teachers.profile.noRatings')}` : ''}
-            </p>
-            {teacher.stats.ratingCount > 0 ? (
-              <p className="flex items-center gap-2 text-sm" data-testid="teacher-rating">
-                <Stars value={teacher.stats.ratingAvg} />
-                <span>
-                  {teacher.stats.ratingAvg.toFixed(1)} ({teacher.stats.ratingCount})
-                </span>
-              </p>
-            ) : null}
-            {canMessage ? (
+            <div className="flex flex-wrap gap-2">
+              <RouterLink href="/teach/pricing" className={buttonVariants({ variant: 'brand' })}>
+                {t('teachers.profile.editPricing')}
+              </RouterLink>
+              <RouterLink
+                href="/teach/availability"
+                className={buttonVariants({ variant: 'outline' })}
+              >
+                {t('teachers.profile.editAvailability')}
+              </RouterLink>
+            </div>
+          </Card>
+        ) : null}
+
+        <Card as="section" aria-labelledby="teacher-name" className="gap-0 p-5 md:p-6">
+          <div className="flex flex-col gap-5 sm:flex-row">
+            <TeacherPhoto
+              url={teacher.photoUrl}
+              name={teacher.displayName}
+              className="size-24 shrink-0 rounded-2xl"
+            />
+            <div className="flex min-w-0 flex-col gap-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <MessageButton userId={teacher.userId} area="app" />
+                <h1 id="teacher-name" className="text-title" data-testid="teacher-name">
+                  {teacher.displayName}
+                </h1>
+                <Badge variant={teacher.type === 'professional' ? 'default' : 'secondary'}>
+                  {t(`teachers.types.${teacher.type}`)}
+                </Badge>
               </div>
-            ) : null}
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-        <div className="flex flex-col gap-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h2>{t('teachers.profile.video')}</h2>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {teacher.introVideoUrl ? (
-                // oxlint-disable-next-line jsx-a11y/media-has-caption -- uploaded intro video; captions are not collected yet (docs/progress/M3.md)
-                <video
-                  controls
-                  preload="metadata"
-                  src={teacher.introVideoUrl}
-                  aria-label={t('teachers.profile.videoLabel', { name: teacher.displayName })}
-                  className="w-full rounded-lg bg-muted"
-                />
-              ) : null}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h2>{t('teachers.profile.about')}</h2>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <p className="whitespace-pre-line">{teacher.about}</p>
-              <dl className="grid gap-2 text-sm sm:grid-cols-[auto_1fr]">
-                <dt className="font-medium">{t('teachers.profile.teachesLabel')}</dt>
-                <dd>{teaches.join(', ')}</dd>
-                {speaks.length > 0 ? (
-                  <>
-                    <dt className="font-medium">{t('teachers.profile.speaksLabel')}</dt>
-                    <dd>{speaks.join(', ')}</dd>
-                  </>
+              <p className="text-muted-foreground">{teacher.headline}</p>
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                {stats.ratingCount > 0 ? (
+                  <span className="inline-flex items-center gap-1.5" data-testid="teacher-rating">
+                    <RatingStars value={stats.ratingAvg} />
+                    <span className="tabular-nums">
+                      {t('teachers.card.ratingLine', {
+                        rating: stats.ratingAvg.toFixed(1),
+                        count: stats.ratingCount,
+                      })}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="text-muted-foreground">{t('teachers.profile.noRatings')}</span>
+                )}
+                <span className="text-muted-foreground tabular-nums">
+                  {t('teachers.card.lessons', { count: stats.lessonsTaught })}
+                </span>
+                {stats.lessonsTaught > 0 ? (
+                  <span className="text-muted-foreground tabular-nums">
+                    {t('teachers.card.attendance', { pct: Math.round(stats.attendanceRate * 100) })}
+                  </span>
                 ) : null}
-              </dl>
-            </CardContent>
-          </Card>
-          <TeacherReviews teacherUserId={teacher.userId} canReview={canMessage} />
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h2>{t('teachers.profile.prices')}</h2>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <dl className="flex flex-col gap-2" data-testid="teacher-prices">
-                {priceRows.map(({ key }) => (
-                  <div key={key} className="flex items-baseline justify-between gap-2">
-                    <dt className="text-sm">{t(`teachers.profile.${key}`)}</dt>
-                    <dd className="text-right font-semibold tabular-nums">
-                      {money.credits(teacher.prices[key] ?? 0)}
-                      {money.signedIn ? (
-                        <span className="block text-xs font-normal text-muted-foreground">
-                          {money.inCurrency(teacher.prices[key] ?? 0)}
-                        </span>
-                      ) : null}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              {packages.length > 0 ? (
-                <div>
-                  <h3 className="mb-1 text-sm font-medium">{t('teachers.profile.packages')}</h3>
-                  <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
-                    {packages.map((p) => (
-                      <li key={p.id}>{p.text}</li>
+                {reply > 0 ? (
+                  <span className="text-muted-foreground tabular-nums">
+                    {reply < 60
+                      ? t('teachers.profile.replyMinutes', { count: Math.round(reply) })
+                      : t('teachers.profile.replyHours', { count: Math.round(reply / 60) })}
+                  </span>
+                ) : null}
+              </p>
+              <div className="flex flex-col gap-1.5">
+                <ul
+                  className="flex flex-wrap items-center gap-1.5"
+                  aria-label={t('teachers.profile.teachesLabel')}
+                >
+                  <li className="text-sm font-medium">{t('teachers.profile.teachesLabel')}</li>
+                  {teaches.map((l) => (
+                    <li key={l.code}>
+                      <Badge variant="default">
+                        {names(l.code)} · {l.level}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+                {speaks.length > 0 ? (
+                  <ul
+                    className="flex flex-wrap items-center gap-1.5"
+                    aria-label={t('teachers.profile.speaksLabel')}
+                  >
+                    <li className="text-sm font-medium">{t('teachers.profile.speaksLabel')}</li>
+                    {speaks.map((l) => (
+                      <li key={l.code}>
+                        <Badge variant="outline">
+                          {names(l.code)} · {l.level}
+                        </Badge>
+                      </li>
                     ))}
                   </ul>
-                </div>
-              ) : null}
-            </CardContent>
-          </Card>
-          <BookingPanel teacher={teacher} />
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        {teacher.introVideoUrl ? (
+          // oxlint-disable-next-line jsx-a11y/media-has-caption -- uploaded intro video; captions are not collected yet (docs/progress/M3.md)
+          <video
+            controls
+            preload="metadata"
+            poster={teacher.photoUrl ?? undefined}
+            src={teacher.introVideoUrl}
+            aria-label={t('teachers.profile.videoLabel', { name: teacher.displayName })}
+            className="aspect-video w-full rounded-2xl bg-muted object-cover shadow-xs"
+          />
+        ) : null}
+
+        <SectionTabs sections={sections} />
+
+        <div id="about" className="scroll-mt-32">
+          <SectionCard title={t('teachers.profile.about')}>
+            <p className="whitespace-pre-line">{teacher.about}</p>
+            {teacher.specialties.length > 0 ? (
+              <ul className="flex flex-wrap gap-2" aria-label={t('teachers.profile.specialties')}>
+                {teacher.specialties.map((s) => (
+                  <li key={s}>
+                    <Badge variant="outline">{t(`teachers.specialties.${s}`)}</Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </SectionCard>
         </div>
-      </div>
+
+        <div id="schedule" className="scroll-mt-32">
+          <CardBoundary>
+            <AvailabilityWeek teacher={teacher} length={length} kind={kind} />
+          </CardBoundary>
+        </div>
+
+        <div id="reviews" className="scroll-mt-32">
+          <CardBoundary>
+            <TeacherReviews
+              teacherUserId={teacher.userId}
+              canReview={canMessage}
+              ratingAvg={stats.ratingAvg}
+              ratingCount={stats.ratingCount}
+            />
+          </CardBoundary>
+        </div>
+
+        <div id="resume" className="scroll-mt-32">
+          <ResumeCard teacher={teacher} />
+        </div>
+      </PageLayout>
+
+      {!own && barPrice !== undefined ? (
+        <StickyActionBar aboveTabBar={signedIn}>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-caption text-muted-foreground">
+              {barKind === 'trial'
+                ? t(`teachers.profile.trial${length}`)
+                : t(`teachers.profile.lesson${length}`)}
+            </p>
+            <p className="font-semibold">
+              <MoneyText cents={barPrice} />
+            </p>
+          </div>
+          <RouterLink
+            href={bookingHref(teacher._id, { kind: barKind, length })}
+            className={buttonVariants({ variant: 'brand', size: 'lg' })}
+          >
+            {barKind === 'trial'
+              ? t('teachers.profile.bookTrial')
+              : t('teachers.profile.bookLesson')}
+          </RouterLink>
+        </StickyActionBar>
+      ) : null}
     </BrowseFrame>
   );
 }

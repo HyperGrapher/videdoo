@@ -47,13 +47,22 @@ async function topUp(page: Page, credits: 25 | 50 | 100) {
 
 const wallet = (page: Page) => page.getByTestId('wallet-badge');
 
+/** Search → the teacher's profile (with the booking rail). */
 async function openTeacher(page: Page) {
   await page.goto('/teachers');
-  await page
-    .getByRole('link', { name: /Ada Admin/ })
-    .first()
-    .click();
+  await page.getByRole('link', { name: 'Ada Admin', exact: true }).click();
   await expect(page.getByTestId('teacher-name')).toHaveText('Ada Admin');
+  await expect(page.getByTestId('booking-panel')).toBeVisible();
+}
+
+/** Search → profile → the rail's button → the booking page (decision D4). */
+async function openBooking(page: Page, kind: 'single' | 'trial' = 'single') {
+  await openTeacher(page);
+  await page.getByTestId(kind === 'trial' ? 'book-trial' : 'book-lesson').click();
+  await expect(page).toHaveURL(/\/app\/book\//);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Book a lesson with Ada Admin' }),
+  ).toBeVisible();
   await expect(page.getByTestId('booking-panel')).toBeVisible();
 }
 
@@ -62,7 +71,7 @@ async function pickSingle50(page: Page, week = 0) {
   const panel = page.getByTestId('booking-panel');
   const single = panel.getByRole('radio', { name: 'Single lesson' });
   if (await single.count()) await single.check();
-  await panel.getByRole('radio', { name: '50 minutes' }).check();
+  await panel.getByRole('button', { name: '50 minutes' }).click();
   for (let i = 0; i < week; i++) await panel.getByRole('button', { name: 'Next week' }).click();
   await panel.getByTestId('slot').first().click();
 }
@@ -88,7 +97,7 @@ test.describe('booking', () => {
     const teacher = await teacherSession(browser, baseURL!);
     await topUp(page, 100);
 
-    await openTeacher(page);
+    await openBooking(page);
     await expect(page.getByText('The teacher has up to 48 hours to answer.')).toBeVisible();
     await pickSingle50(page, 1);
     await page.getByLabel('Note for the teacher (optional)').fill('I want to practise travel talk');
@@ -144,7 +153,7 @@ test.describe('booking', () => {
     const teacher = await teacherSession(browser, baseURL!, { instant: true });
     await topUp(page, 50);
 
-    await openTeacher(page);
+    await openBooking(page);
     await pickSingle50(page);
     await page.getByTestId('booking-submit').click();
     await expect(page.getByTestId('booking-done')).toContainText(
@@ -194,7 +203,7 @@ test.describe('booking', () => {
     await expect(page.locator('main h1')).toBeVisible();
     const teacher = await teacherSession(browser, baseURL!);
     await topUp(page, 25);
-    await openTeacher(page);
+    await openBooking(page);
     await pickSingle50(page);
     await page.getByTestId('booking-submit').click();
     await expect(page.getByTestId('booking-done')).toBeVisible();
@@ -220,7 +229,7 @@ test.describe('booking', () => {
     await expect(page.locator('main h1')).toBeVisible();
     const teacher = await teacherSession(browser, baseURL!);
     await topUp(page, 25);
-    await openTeacher(page);
+    await openBooking(page);
     await pickSingle50(page);
     await page.getByTestId('booking-submit').click();
     await expect(page.getByTestId('booking-done')).toBeVisible();
@@ -241,20 +250,33 @@ test.describe('booking', () => {
     await teacher.context.close();
   });
 
-  test('without enough credits the panel says so', async ({ page, browser, baseURL }) => {
-    test.setTimeout(120_000);
+  test('without enough credits the summary says so and Add credits comes back to the booking', async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    test.setTimeout(150_000);
     await signInAs(page, 'student', '/app');
     await expect(page.locator('main h1')).toBeVisible();
     const teacher = await teacherSession(browser, baseURL!);
-    await openTeacher(page);
+    await openBooking(page);
     await expect(page.getByTestId('booking-insufficient')).toContainText(
       'You do not have enough credits.',
     );
     await pickSingle50(page);
-    await page.getByTestId('booking-submit').click();
-    await expect(page.getByTestId('booking-error')).toContainText(
-      'You do not have enough credits.',
+    await expect(page.getByTestId('booking-insufficient')).toContainText(
+      'You need 20 credits more',
     );
+    await expect(page.getByTestId('booking-submit')).toBeDisabled();
+
+    // Add credits keeps a return link: after paying the booking is back with its choices.
+    await page.getByRole('link', { name: 'Add credits' }).last().click();
+    await expect(page).toHaveURL(/\/app\/wallet\/top-up\?credits=25&return=/);
+    await page.getByRole('button', { name: /^Pay / }).click();
+    await expect(page).toHaveURL(/\/app\/book\/.*slot=/);
+    await expect(page.getByTestId('booking-insufficient')).toHaveCount(0);
+    await expect(page.getByTestId('wallet-after')).toContainText('Wallet after booking: 5 of 25');
+    await expect(page.getByTestId('booking-submit')).toBeEnabled();
     await teacher.context.close();
   });
 
@@ -264,7 +286,7 @@ test.describe('booking', () => {
     await expect(page.locator('main h1')).toBeVisible();
     const teacher = await teacherSession(browser, baseURL!, { trial: true, instant: true });
     await topUp(page, 25);
-    await openTeacher(page);
+    await openBooking(page, 'trial');
     const panel = page.getByTestId('booking-panel');
     await expect(panel.getByRole('radio', { name: 'Trial lesson' })).toBeChecked();
     await expect(page.getByTestId('booking-price')).toContainText('5 credits');
@@ -297,7 +319,7 @@ test.describe('booking', () => {
 
     // No hours yet: nothing to book.
     await openTeacher(page);
-    await expect(page.getByTestId('slots-empty')).toBeVisible();
+    await expect(page.getByTestId('week-empty')).toBeVisible();
 
     const monday = teacher.page.getByTestId('day-1');
     await expect(monday).toContainText('Not available');
@@ -323,11 +345,17 @@ test.describe('booking', () => {
     await expect(teacher.page.getByText('No days off or extra hours.')).toBeVisible();
 
     await openTeacher(page);
-    await page.getByTestId('booking-panel').getByRole('button', { name: 'Next week' }).click();
-    const legends = page.getByTestId('slots-picker').locator('legend');
-    await expect(legends).toHaveCount(1);
-    await expect(legends.first()).toContainText(/^Monday/);
-    await expect(page.getByTestId('slot')).toHaveCount(5); // 09:00 … 11:00 for a 25-minute trial or 50-minute lesson
+    await page.getByTestId('booking-panel').getByRole('button', { name: '50 minutes' }).click();
+    await page.getByRole('button', { name: 'Next week' }).click();
+    // One day with hours; 09:00 … 11:00 are the five starts of a 50-minute lesson.
+    await expect(page.getByRole('list', { name: /^Mon/ })).toHaveCount(1);
+    await expect(page.getByTestId('week-slot')).toHaveCount(5);
+    // A time on the profile opens the booking with that time chosen.
+    await page.getByTestId('week-slot').first().click();
+    await expect(page).toHaveURL(/\/app\/book\/.*length=50.*slot=/);
+    await expect(page.getByTestId('slot-chosen')).toBeVisible();
+    await expect(page.getByTestId('slot').first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('slot')).toHaveCount(5);
     await teacher.context.close();
   });
 
@@ -337,7 +365,7 @@ test.describe('booking', () => {
     await expect(page.locator('main h1')).toBeVisible();
     const teacher = await teacherSession(browser, baseURL!, { instant: true });
     await topUp(page, 100);
-    await openTeacher(page);
+    await openBooking(page);
 
     const packages = page.getByTestId('package-purchase');
     const five = packages.getByRole('listitem').filter({ hasText: '5 lessons of 50 minutes' });
@@ -350,7 +378,8 @@ test.describe('booking', () => {
     // The booking panel now offers the package.
     const panel = page.getByTestId('booking-panel');
     await panel.getByRole('radio', { name: /From my package \(5 left\)/ }).check();
-    await panel.getByRole('radio', { name: '50 minutes' }).check();
+    // The package is for 50-minute lessons, so there is no length to choose.
+    await expect(panel.getByRole('button', { name: '25 minutes' })).toHaveCount(0);
     await panel.getByTestId('slot').first().click();
     await expect(page.getByTestId('booking-price')).toContainText('19 credits');
     await page.getByTestId('booking-submit').click();
@@ -425,6 +454,9 @@ test.describe('booking', () => {
         await topUp(page, 100);
 
         await openTeacher(page);
+        await noAxeViolations(page);
+        await page.getByTestId('book-trial').click();
+        await expect(page.getByTestId('booking-panel')).toBeVisible();
         // Next week, so the lesson is more than 24 hours away and can still be moved or cancelled.
         await page.getByTestId('booking-panel').getByRole('button', { name: 'Next week' }).click();
         await page.getByTestId('booking-panel').getByTestId('slot').first().click();

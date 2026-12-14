@@ -83,6 +83,7 @@ describe('activeNavId', () => {
     expect(activeNavId(student, '/app/wallet/top-up')).toBe('wallet');
     expect(activeNavId(student, '/app/notebooks/abc')).toBe('notebooks');
     expect(activeNavId(student, '/teachers/abc')).toBe('find-teachers');
+    expect(activeNavId(student, '/app/book/abc')).toBe('find-teachers');
     expect(activeNavId(teacher, '/teach')).toBe('dashboard');
     expect(activeNavId(teacher, '/teach/students/s1')).toBe('students');
     expect(activeNavId(teacher, '/teachers/p1')).toBe('public-profile');

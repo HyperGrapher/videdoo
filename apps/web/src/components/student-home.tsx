@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDayShort, formatTimeShort } from '@videdoo/shared';
 import { Button, buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card } from '@videdoo/ui/components/ui/card';
+import { Skeleton } from '@videdoo/ui/components/ui/skeleton';
 import { cn } from '@videdoo/ui/lib/utils';
 import { Stagger, StaggerItem } from '@videdoo/ui/motion';
 import {
@@ -164,6 +165,33 @@ export function FirstTrialCard() {
         )}
       </Loadable>
     </SectionCard>
+  );
+}
+
+/**
+ * The first card of the main column while the lessons load: it becomes either "Book your first
+ * trial" or "Upcoming lessons", both a header and three rows, so neither appears with a jump.
+ */
+export function MainCardSkeleton() {
+  return (
+    <Loadable
+      loading
+      skeleton={
+        <Card aria-hidden="true">
+          <div className="flex flex-col gap-2 px-(--card-spacing)">
+            <Skeleton className="h-5 w-44" />
+            <Skeleton className="h-4 w-72 max-w-full" />
+          </div>
+          <div className="flex flex-col gap-3 px-(--card-spacing)">
+            <SkeletonPersonRow />
+            <SkeletonPersonRow />
+            <SkeletonPersonRow />
+          </div>
+        </Card>
+      }
+    >
+      {null}
+    </Loadable>
   );
 }
 

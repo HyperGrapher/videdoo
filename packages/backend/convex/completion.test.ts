@@ -498,6 +498,9 @@ describe('public reviews', () => {
     expect(summary.ratingAvg).toBeCloseTo(13 / 3, 6);
     expect(summary.distribution).toEqual([0, 0, 0, 2, 1]);
     expect(summary.reviews).toHaveLength(1);
+    // Anyone can see the counts, with no sign-in.
+    const counts = await s.t.query(api.reviews.distribution, { teacherId: s.ids.teacher });
+    expect(counts).toEqual({ counts: [0, 0, 0, 2, 1], total: 3 });
   });
 });
 

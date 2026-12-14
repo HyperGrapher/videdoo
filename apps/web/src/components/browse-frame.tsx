@@ -19,7 +19,14 @@ function useLastMode(): RememberedMode | null {
  * shell of the last mode (design spec §7.1, so "My public profile" stays in teaching mode), the
  * public one for visitors. These pages don't change the remembered mode.
  */
-export function BrowseFrame({ children }: { children: React.ReactNode }) {
+export function BrowseFrame({
+  children,
+  wide = false,
+}: {
+  children: React.ReactNode;
+  /** Dashboard, filter and other 1200 px pages; the default is the 1024 px column for visitors. */
+  wide?: boolean;
+}) {
   const state = useCurrentUser();
   const lastMode = useLastMode();
   if (state.status === 'ready')
@@ -34,7 +41,11 @@ export function BrowseFrame({ children }: { children: React.ReactNode }) {
     );
   return (
     <PublicFrame>
-      <div className="mx-auto flex max-w-5xl flex-col gap-4 py-8">{children}</div>
+      <div
+        className={`mx-auto flex w-full flex-col gap-4 py-8 ${wide ? 'max-w-[1200px]' : 'max-w-5xl'}`}
+      >
+        {children}
+      </div>
     </PublicFrame>
   );
 }

@@ -26,12 +26,12 @@ export function Loadable({
   if (loading) {
     return (
       <div data-slot="loadable" aria-busy="true" className={className}>
-        {showSkeleton ? (
-          <>
-            <span className="sr-only">{t('patterns.loading')}</span>
-            {skeleton}
-          </>
-        ) : null}
+        {showSkeleton ? <span className="sr-only">{t('patterns.loading')}</span> : null}
+        {/* During the first 150 ms the skeleton is invisible but keeps its space, so the card
+            does not open at its header's height and then grow. */}
+        <div aria-hidden="true" className={showSkeleton ? 'contents' : 'invisible contents'}>
+          {skeleton}
+        </div>
       </div>
     );
   }

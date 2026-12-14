@@ -1,7 +1,7 @@
 import { LazyMotion, MotionConfig } from 'motion/react';
 
 // Loaded after the first paint, so the animation code stays out of the initial bundle.
-// domMax (not domAnimation) because the tab indicator uses layoutId (shared layout animation).
+// domMax (not domAnimation): the segmented control and the booking slots use layoutId (shared layout animation).
 const loadFeatures = () => import('./features').then((module) => module.default);
 
 /**

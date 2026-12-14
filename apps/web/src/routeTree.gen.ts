@@ -50,6 +50,7 @@ import { Route as TeachersIndexRouteImport } from './routes/teachers.index'
 import { Route as TeachersTeacherIdRouteImport } from './routes/teachers.$teacherId'
 import { Route as AdminApplicationsIndexRouteImport } from './routes/admin.applications.index'
 import { Route as AdminApplicationsApplicationIdRouteImport } from './routes/admin.applications.$applicationId'
+import { Route as AppBookTeacherIdRouteImport } from './routes/app.book.$teacherId'
 import { Route as AppNotebooksIndexRouteImport } from './routes/app.notebooks.index'
 import { Route as AppNotebooksTeacherIdRouteImport } from './routes/app.notebooks.$teacherId'
 import { Route as AppWalletIndexRouteImport } from './routes/app.wallet.index'
@@ -263,6 +264,11 @@ const AdminApplicationsApplicationIdRoute =
     path: '/applications/$applicationId',
     getParentRoute: () => AdminRoute,
   } as any)
+const AppBookTeacherIdRoute = AppBookTeacherIdRouteImport.update({
+  id: '/book/$teacherId',
+  path: '/book/$teacherId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppNotebooksIndexRoute = AppNotebooksIndexRouteImport.update({
   id: '/notebooks/',
   path: '/notebooks/',
@@ -335,6 +341,7 @@ export interface FileRoutesByFullPath {
   '/teach/': typeof TeachIndexRoute
   '/teachers/': typeof TeachersIndexRoute
   '/admin/applications/$applicationId': typeof AdminApplicationsApplicationIdRoute
+  '/app/book/$teacherId': typeof AppBookTeacherIdRoute
   '/app/notebooks/$teacherId': typeof AppNotebooksTeacherIdRoute
   '/app/wallet/top-up': typeof AppWalletTopUpRoute
   '/teach/students/$studentId': typeof TeachStudentsStudentIdRoute
@@ -381,6 +388,7 @@ export interface FileRoutesByTo {
   '/teach': typeof TeachIndexRoute
   '/teachers': typeof TeachersIndexRoute
   '/admin/applications/$applicationId': typeof AdminApplicationsApplicationIdRoute
+  '/app/book/$teacherId': typeof AppBookTeacherIdRoute
   '/app/notebooks/$teacherId': typeof AppNotebooksTeacherIdRoute
   '/app/wallet/top-up': typeof AppWalletTopUpRoute
   '/teach/students/$studentId': typeof TeachStudentsStudentIdRoute
@@ -431,6 +439,7 @@ export interface FileRoutesById {
   '/teach/': typeof TeachIndexRoute
   '/teachers/': typeof TeachersIndexRoute
   '/admin/applications/$applicationId': typeof AdminApplicationsApplicationIdRoute
+  '/app/book/$teacherId': typeof AppBookTeacherIdRoute
   '/app/notebooks/$teacherId': typeof AppNotebooksTeacherIdRoute
   '/app/wallet/top-up': typeof AppWalletTopUpRoute
   '/teach/students/$studentId': typeof TeachStudentsStudentIdRoute
@@ -482,6 +491,7 @@ export interface FileRouteTypes {
     | '/teach/'
     | '/teachers/'
     | '/admin/applications/$applicationId'
+    | '/app/book/$teacherId'
     | '/app/notebooks/$teacherId'
     | '/app/wallet/top-up'
     | '/teach/students/$studentId'
@@ -528,6 +538,7 @@ export interface FileRouteTypes {
     | '/teach'
     | '/teachers'
     | '/admin/applications/$applicationId'
+    | '/app/book/$teacherId'
     | '/app/notebooks/$teacherId'
     | '/app/wallet/top-up'
     | '/teach/students/$studentId'
@@ -577,6 +588,7 @@ export interface FileRouteTypes {
     | '/teach/'
     | '/teachers/'
     | '/admin/applications/$applicationId'
+    | '/app/book/$teacherId'
     | '/app/notebooks/$teacherId'
     | '/app/wallet/top-up'
     | '/teach/students/$studentId'
@@ -892,6 +904,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminApplicationsApplicationIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/app/book/$teacherId': {
+      id: '/app/book/$teacherId'
+      path: '/book/$teacherId'
+      fullPath: '/app/book/$teacherId'
+      preLoaderRoute: typeof AppBookTeacherIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/notebooks/': {
       id: '/app/notebooks/'
       path: '/notebooks'
@@ -976,6 +995,7 @@ interface AppRouteChildren {
   AppTeachersRoute: typeof AppTeachersRoute
   AppWelcomeRoute: typeof AppWelcomeRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppBookTeacherIdRoute: typeof AppBookTeacherIdRoute
   AppNotebooksTeacherIdRoute: typeof AppNotebooksTeacherIdRoute
   AppWalletTopUpRoute: typeof AppWalletTopUpRoute
   AppNotebooksIndexRoute: typeof AppNotebooksIndexRoute
@@ -989,6 +1009,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppTeachersRoute: AppTeachersRoute,
   AppWelcomeRoute: AppWelcomeRoute,
   AppIndexRoute: AppIndexRoute,
+  AppBookTeacherIdRoute: AppBookTeacherIdRoute,
   AppNotebooksTeacherIdRoute: AppNotebooksTeacherIdRoute,
   AppWalletTopUpRoute: AppWalletTopUpRoute,
   AppNotebooksIndexRoute: AppNotebooksIndexRoute,

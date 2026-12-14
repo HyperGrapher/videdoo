@@ -51,11 +51,15 @@ export async function toPublicCard(
     userId: profile.userId,
     displayName: user?.displayName ?? '',
     photoUrl: await publicReadUrl(config, profile.photoKey),
+    /** For the hover preview on search cards and the player on the profile. */
+    introVideoUrl: await publicReadUrl(config, profile.introVideoKey),
     headline: profile.headline,
     type: profile.type,
     teachingLanguages: profile.teachingLanguages,
     spokenLanguages: profile.spokenLanguages,
     specialties: profile.specialties,
+    /** The teacher's zone, public already through `availability.freeSlots`. */
+    timeZone: profile.timeZone,
     prices: profile.prices,
     offersTrial: profile.offersTrial,
     instantBooking: profile.instantBooking,

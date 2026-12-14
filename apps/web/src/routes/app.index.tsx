@@ -11,6 +11,7 @@ import {
   AttentionList,
   CalendarRailCard,
   FirstTrialCard,
+  MainCardSkeleton,
   LearningProfileRailCard,
   LearningPrompt,
   MyTeachersRailCard,
@@ -81,6 +82,7 @@ function StudentHome() {
         subtitle={t('home.today', { date: today, zone: timeZone.replaceAll('_', ' ') })}
       />
       {user && user.learning.length === 0 ? <LearningPrompt /> : null}
+      {lessons === undefined ? <MainCardSkeleton /> : null}
       {neverBooked ? (
         <CardBoundary>
           <FirstTrialCard />
@@ -94,7 +96,7 @@ function StudentHome() {
       <CardBoundary>
         <AttentionList entries={attention} now={now} />
       </CardBoundary>
-      {neverBooked ? null : (
+      {lessons === undefined || neverBooked ? null : (
         <CardBoundary>
           <UpcomingLessons lessons={upcoming} now={now} />
         </CardBoundary>

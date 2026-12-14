@@ -10,7 +10,7 @@ import type { Doc } from './_generated/dataModel';
 import { mutation, query } from './_generated/server';
 import { requireRole } from './lib/auth';
 import { getPolicy } from './lib/policy';
-import { publicReadUrl, r2Config } from './lib/r2';
+import { r2Config } from './lib/r2';
 import { fromPriceCents, isListed, toPublicCard } from './lib/teachers';
 import {
   learnableLanguageValidator,
@@ -126,7 +126,6 @@ export const get = query({
     return {
       ...card,
       about: profile.about,
-      introVideoUrl: await publicReadUrl(config, profile.introVideoKey),
       packageDiscounts: profile.packageDiscounts,
       maxPackageDiscountPct: policy.maxPackageDiscountPct,
     };

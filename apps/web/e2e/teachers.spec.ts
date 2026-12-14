@@ -192,26 +192,32 @@ test.describe('teachers', () => {
 
     // Search and profile, as a signed-in student and as a visitor.
     await page.goto('/teachers');
-    const card = page.getByRole('link', { name: 'Ela Student' });
+    const card = page.getByRole('link', { name: 'Ela Student', exact: true });
     await expect(card).toBeVisible();
-    await expect(page.getByTestId('teacher-count')).toHaveText('1 teacher');
+    await expect(page.getByTestId('teacher-count')).toHaveAttribute('data-count', '1');
     await card.click();
     await expect(page.getByTestId('teacher-name')).toHaveText('Ela Student');
-    await expect(page.getByTestId('teacher-prices')).toContainText('25-minute lesson');
-    await expect(page.getByTestId('teacher-prices')).toContainText('8 credits');
-    await expect(page.getByTestId('teacher-prices')).toContainText('15 credits');
-    await expect(page.getByTestId('booking-panel')).toBeVisible();
+    // Her own profile: the banner instead of the booking rail.
+    await expect(page.getByTestId('own-profile-banner')).toContainText(
+      'This is how students see you',
+    );
+    await expect(page.getByTestId('booking-panel')).toHaveCount(0);
     const profilePath = new URL(page.url()).pathname;
 
     const visitor = await browser.newContext({ baseURL: baseURL!, colorScheme: 'light' });
     const visitorPage = await visitor.newPage();
     await mockR2(visitorPage);
     await visitorPage.goto('/teachers');
-    await expect(visitorPage.getByRole('link', { name: 'Ela Student' })).toBeVisible();
+    await expect(visitorPage.getByRole('link', { name: 'Ela Student', exact: true })).toBeVisible();
     await expect(visitorPage.getByRole('link', { name: 'Sign in' })).toBeVisible();
     await visitorPage.goto(profilePath);
     await expect(visitorPage.getByTestId('teacher-name')).toHaveText('Ela Student');
-    await expect(visitorPage.getByTestId('teacher-prices')).toContainText('8 credits');
+    const prices = visitorPage.getByTestId('teacher-prices');
+    await expect(prices).toContainText('25-minute lesson');
+    await expect(prices).toContainText('8 credits');
+    await visitorPage.getByRole('button', { name: '50 minutes' }).click();
+    await expect(prices).toContainText('50-minute lesson');
+    await expect(prices).toContainText('15 credits');
     await visitorPage.goto('/teachers/not-a-real-id');
     await expect(visitorPage.getByTestId('teacher-not-found')).toBeVisible();
     await visitor.close();
@@ -350,7 +356,7 @@ test.describe('teachers', () => {
     });
 
     await page.goto('/teachers');
-    await expect(page.getByTestId('teacher-count')).toHaveText('2 teachers');
+    await expect(page.getByTestId('teacher-count')).toHaveAttribute('data-count', '2');
     const names = page
       .getByRole('list', { name: 'Find a teacher' })
       .getByRole('heading', { level: 2 });
@@ -364,14 +370,41 @@ test.describe('teachers', () => {
     await page.goto('/teachers?maxPrice=10');
     await expect(names).toHaveText(['Ela Student']);
 
-    // The filter form writes the address.
+    // The filters write the address; each active one is a chip that removes it.
     await page.goto('/teachers');
     await page.getByLabel('Highest price (credits)').fill('10');
-    await page.getByRole('button', { name: 'Show teachers' }).click();
+    await page.getByLabel('Highest price (credits)').press('Enter');
     await expect(page).toHaveURL(/maxPrice=10/);
-    await expect(page.getByTestId('teacher-count')).toHaveText('1 teacher');
+    await expect(page.getByTestId('teacher-count')).toHaveAttribute('data-count', '1');
+    const chips = page.getByRole('list', { name: 'Active filters' });
+    await expect(chips).toContainText('up to 10 credits');
+    await chips.getByRole('button', { name: /Remove filter/ }).click();
+    await expect(page).not.toHaveURL(/maxPrice/);
+    await expect(page.getByTestId('teacher-count')).toHaveAttribute('data-count', '2');
+    await page.getByLabel('Highest price (credits)').fill('10');
+    await page.getByLabel('Highest price (credits)').press('Enter');
+    await expect(page.getByTestId('teacher-count')).toHaveAttribute('data-count', '1');
     await page.getByRole('button', { name: 'Clear filters' }).click();
-    await expect(page.getByTestId('teacher-count')).toHaveText('2 teachers');
+    await expect(page.getByTestId('teacher-count')).toHaveAttribute('data-count', '2');
+
+    // The search field keeps ?q=, types after a pause and sorts with the segmented control.
+    await page.getByRole('searchbox', { name: 'Search teachers' }).fill('Exam');
+    await expect(page).toHaveURL(/q=Exam/);
+    await expect(names).toHaveText(['Ada Admin']);
+    await page.getByRole('searchbox', { name: 'Search teachers' }).fill('');
+    await expect(page).not.toHaveURL(/q=/);
+    await page.getByRole('button', { name: 'Price ↑' }).click();
+    await expect(page).toHaveURL(/sort=priceAsc/);
+    await expect(names).toHaveText(['Ela Student', 'Ada Admin']);
+
+    // No match: the empty state with the filter as a removable chip.
+    await page.goto('/teachers?language=de&specialty=exam');
+    await expect(page.getByTestId('teachers-empty')).toContainText('No teachers match');
+    await page
+      .getByTestId('teachers-empty')
+      .getByRole('button', { name: /Remove filter: German/ })
+      .click();
+    await expect(page).not.toHaveURL(/language=/);
 
     // The top-bar search is gone (design spec §6.1); /teachers?q= still filters by name and specialty.
     await expect(page.getByRole('banner').getByRole('searchbox')).toHaveCount(0);
@@ -399,7 +432,7 @@ test.describe('teachers', () => {
         await chooseTheme(page, theme);
         await noAxeViolations(page);
 
-        await page.getByRole('link', { name: 'Ela Student' }).click();
+        await page.getByRole('link', { name: 'Ela Student', exact: true }).click();
         await expect(page.getByTestId('teacher-name')).toBeVisible();
         await noAxeViolations(page);
 
