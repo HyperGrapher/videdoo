@@ -378,7 +378,8 @@ test.describe('booking', () => {
     // The booking panel now offers the package.
     const panel = page.getByTestId('booking-panel');
     await panel.getByRole('radio', { name: /From my package \(5 left\)/ }).check();
-    await panel.getByRole('button', { name: '50 minutes' }).click();
+    // The package is for 50-minute lessons, so there is no length to choose.
+    await expect(panel.getByRole('button', { name: '25 minutes' })).toHaveCount(0);
     await panel.getByTestId('slot').first().click();
     await expect(page.getByTestId('booking-price')).toContainText('19 credits');
     await page.getByTestId('booking-submit').click();

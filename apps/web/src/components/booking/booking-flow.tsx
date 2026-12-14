@@ -130,7 +130,7 @@ function KindCard({
         onChange={onSelect}
         aria-labelledby={`${id}-title`}
         aria-describedby={`${id}-desc`}
-        className="sr-only"
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
       />
       <span id={`${id}-title`} className="font-medium">
         {title}
