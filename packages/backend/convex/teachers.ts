@@ -10,7 +10,7 @@ import type { Doc } from './_generated/dataModel';
 import { mutation, query } from './_generated/server';
 import { requireRole } from './lib/auth';
 import { getPolicy } from './lib/policy';
-import { r2Config } from './lib/r2';
+import { publicReadUrl, r2Config } from './lib/r2';
 import { fromPriceCents, isListed, toPublicCard } from './lib/teachers';
 import {
   learnableLanguageValidator,
@@ -150,6 +150,8 @@ export const mine = query({
       offersTrial: profile.offersTrial,
       visible: profile.visible,
       listed: profile.listed,
+      /** The profile photo, for the avatar in the top bar (null without one or without R2). */
+      photoUrl: await publicReadUrl(r2Config(), profile.photoKey),
     };
   },
 });

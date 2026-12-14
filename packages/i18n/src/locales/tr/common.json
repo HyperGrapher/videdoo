@@ -42,6 +42,7 @@
     "menuDescription": "Hesabın, tüm sayfalara kısayollar, dil ve tema.",
     "shortcuts": "Kısayollar",
     "publicProfile": "Herkese açık profilim",
+    "viewPublicProfile": "Herkese açık profili gör",
     "requestsWaiting_one": "Yanıt bekleyen {{count}} talep",
     "requestsWaiting_other": "Yanıt bekleyen {{count}} talep"
   },

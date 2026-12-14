@@ -29,6 +29,8 @@ export interface AppShellProps {
   linkComponent?: ShellLink;
   /** The current mode's settings page (account menu). */
   settingsHref?: string;
+  /** Teacher mode: where "View public profile" in the account menu leads. */
+  profileHref?: string;
   user?: ShellUser;
   onSignOut?: () => void;
   /** Balance pill in the top bar (≥ 1024 px): the wallet in student mode. */
@@ -103,6 +105,7 @@ export function AppShell({
   onLanguageChange,
   linkComponent: Link = PlainLink,
   settingsHref = '/app/settings',
+  profileHref,
   user,
   onSignOut,
   balance,
@@ -183,6 +186,7 @@ export function AppShell({
             languages={languages}
             onLanguageChange={onLanguageChange}
             settingsHref={settingsHref}
+            profileHref={profileHref}
             onSignOut={onSignOut}
             user={user}
             balanceRow={balanceRow}

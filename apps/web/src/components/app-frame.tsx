@@ -1,4 +1,4 @@
-import { useClerk } from '@clerk/tanstack-react-start';
+import { useClerk, useUser } from '@clerk/tanstack-react-start';
 import { api } from '@videdoo/backend/api';
 import { useMutation, useQuery } from 'convex/react';
 import { useMatches, useRouterState } from '@tanstack/react-router';
@@ -39,6 +39,7 @@ function useTeacherNavData(enabled: boolean) {
   return {
     requestsCount,
     publicProfileHref: profile?.visible ? `/teachers/${profile._id}` : undefined,
+    photoUrl: profile?.photoUrl ?? undefined,
   };
 }
 
@@ -75,6 +76,7 @@ function FrameBody({
 }) {
   const { t, i18n } = useTranslation('common');
   const { signOut } = useClerk();
+  const { user: clerkUser } = useUser();
   const money = useMoney();
   const updateSettings = useMutation(api.users.updateSettings);
   const messagesUnread = useQuery(api.messages.unreadCount) ?? 0;
@@ -128,7 +130,16 @@ function FrameBody({
         void updateSettings({ uiLanguage: language }).catch(() => undefined);
       }}
       linkComponent={RouterLink}
-      user={{ id: user._id, name: user.displayName, email: user.email }}
+      profileHref={mode === 'teacher' ? teacherData.publicProfileHref : undefined}
+      user={{
+        id: user._id,
+        name: user.displayName,
+        email: user.email,
+        // Teaching shows the profile photo students see; otherwise the account's own picture.
+        avatarUrl:
+          (mode === 'teacher' ? teacherData.photoUrl : undefined) ??
+          (clerkUser?.hasImage ? clerkUser.imageUrl : undefined),
+      }}
       onSignOut={() => void signOut({ redirectUrl: '/' })}
       balance={showWallet ? <WalletBadge active={active === 'wallet'} /> : undefined}
       balanceRow={
