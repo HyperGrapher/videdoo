@@ -186,7 +186,6 @@ const minutes = (ms: number) => Math.round(ms / 60_000);
 
 function IssueDetail({ issue }: { issue: AdminIssue }) {
   const { t } = useTranslation('common');
-  const money = useMoney();
   const decide = useMutation(api.issues.decide);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
