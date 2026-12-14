@@ -1221,7 +1221,6 @@
   "messages": {
     "title": "Messages",
     "list": "Conversations",
-    "empty": "No conversations yet. Open a teacher's profile and choose Message.",
     "back": "All messages",
     "loading": "Loading messages…",
     "you": "You: ",
@@ -1262,7 +1261,23 @@
       "learning": "Learning",
       "teaching": "Teaching",
       "empty": "No conversations here. Try another filter."
-    }
+    },
+    "search": "Search conversations",
+    "emptyStudent": "No conversations yet. Message a teacher from their profile.",
+    "emptyTeacher": "No conversations yet. Students can write to you from your profile.",
+    "pickTitle": "Choose a conversation",
+    "pickHint": "Pick someone from the list to read and reply.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "blockedRow": "Blocked",
+    "role": {
+      "teacher": "Teacher",
+      "student": "Student"
+    },
+    "more": "More actions for {{name}}",
+    "reportLast": "Report the last message",
+    "composerPlaceholder": "Write a message…",
+    "enterHint": "Enter to send, Shift+Enter for a new line"
   },
   "call": {
     "roomTitle": "Lesson with {{name}}",

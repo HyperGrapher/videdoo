@@ -1221,7 +1221,6 @@
   "messages": {
     "title": "Mesajlar",
     "list": "Sohbetler",
-    "empty": "Henüz sohbet yok. Bir öğretmenin profilini açıp Mesaj gönder'i seçin.",
     "back": "Tüm mesajlar",
     "loading": "Mesajlar yükleniyor…",
     "you": "Siz: ",
@@ -1262,7 +1261,23 @@
       "learning": "Öğrenme",
       "teaching": "Öğretme",
       "empty": "Burada konuşma yok. Başka bir filtre dene."
-    }
+    },
+    "search": "Sohbetlerde ara",
+    "emptyStudent": "Henüz sohbet yok. Bir öğretmene profilinden mesaj gönderin.",
+    "emptyTeacher": "Henüz sohbet yok. Öğrenciler size profilinizden yazabilir.",
+    "pickTitle": "Bir sohbet seçin",
+    "pickHint": "Okumak ve yanıtlamak için listeden birini seçin.",
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "blockedRow": "Engellendi",
+    "role": {
+      "teacher": "Öğretmen",
+      "student": "Öğrenci"
+    },
+    "more": "{{name}} için diğer işlemler",
+    "reportLast": "Son mesajı bildir",
+    "composerPlaceholder": "Bir mesaj yazın…",
+    "enterHint": "Göndermek için Enter, yeni satır için Shift+Enter"
   },
   "call": {
     "roomTitle": "{{name}} ile ders",

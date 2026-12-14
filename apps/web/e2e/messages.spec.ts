@@ -133,7 +133,9 @@ test.describe('messages', () => {
     await teacher.page.getByLabel('What is wrong? (optional)').fill('Spam');
     await teacher.page.getByRole('button', { name: 'Send report' }).click();
     await expect(teacher.page.getByText('Thank you. We will look at it.')).toBeVisible();
-    await teacher.page.getByRole('button', { name: 'Block' }).click();
+    // Block and Report live in the thread's overflow menu.
+    await teacher.page.getByTestId('thread-menu').click();
+    await teacher.page.getByRole('menuitem', { name: 'Block' }).click();
     await expect(teacher.page.getByTestId('blocked-note')).toContainText(
       'You blocked Ela Student. Unblock to write again.',
     );
@@ -144,7 +146,8 @@ test.describe('messages', () => {
     await expect(composer(page)).toHaveCount(0);
 
     // Unblocking brings the composer back on both sides.
-    await teacher.page.getByRole('button', { name: 'Unblock' }).click();
+    await teacher.page.getByTestId('thread-menu').click();
+    await teacher.page.getByRole('menuitem', { name: 'Unblock' }).click();
     await expect(composer(teacher.page)).toBeVisible();
     await expect(composer(page)).toBeVisible();
 
