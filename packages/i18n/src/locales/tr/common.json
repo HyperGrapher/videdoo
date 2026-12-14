@@ -1986,6 +1986,18 @@
   },
   "adminIssues": {
     "title": "Sorunlar",
+    "count": "Bu listede {{count}} var",
+    "search": "Öğretmen veya öğrenciye göre bul",
+    "noMatch": "Eşleşen sorun yok.",
+    "showDetails": "Ayrıntılar",
+    "hideDetails": "Gizle",
+    "columns": {
+      "people": "Kişiler",
+      "lesson": "Ders",
+      "reason": "Neden",
+      "status": "Durum",
+      "details": "Ayrıntı"
+    },
     "empty": "Burada bir şey yok.",
     "tabs": {
       "escalated": "Karar bekleyenler",

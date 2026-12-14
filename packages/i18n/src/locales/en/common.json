@@ -1986,6 +1986,18 @@
   },
   "adminIssues": {
     "title": "Issues",
+    "count": "{{count}} in this list",
+    "search": "Find by teacher or student",
+    "noMatch": "No issue matches.",
+    "showDetails": "Details",
+    "hideDetails": "Hide",
+    "columns": {
+      "people": "People",
+      "lesson": "Lesson",
+      "reason": "Reason",
+      "status": "Status",
+      "details": "Details"
+    },
     "empty": "Nothing here.",
     "tabs": {
       "escalated": "Needs a decision",
