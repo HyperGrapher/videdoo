@@ -38,10 +38,11 @@ TanStack Start app in `apps/web`. All UI text through i18next (`tr`, `en`). Time
 | Route | Content |
 |---|---|
 | `/teach/apply` | Application wizard: type, languages, photo, intro video upload (R2), about, specialties, credentials (professional), tech check (opens the desktop app via deep link; result saved) |
-| `/teach` | Dashboard: requests to accept (with expiry countdown, the student's note and learning profile), upcoming lessons, uploads due, earnings |
+| `/teach` | Dashboard (design spec §9.1): greeting with date and time zone, instant booking chip (links to Calendar), upload banner, setup checklist (prices, weekly hours, desktop app sign-in, slides; hideable), KPI tiles (requests to answer, lessons this week, available to pay out, recordings on time in 90 days), up to three request cards. Rail: Today with Start in desktop app, Recordings, Earnings, notifications |
+| `/teach/requests` | Request cards (design spec §9.2): student, badges, learning profile, note, time in both zones, price and what the teacher earns, expiry ring; Accept, Suggest another time, Decline with an optional reason the student sees. Filters Trials and Expiring soon (6 h), sorted by expiry |
 | `/teach/availability` | Weekly schedule editor in own time zone, exceptions, minimum notice, buffer, instant booking toggle |
 | `/teach/pricing` | 25/50 prices, trial prices, package discounts, validation against limits |
-| `/teach/lessons` | Lessons with attendance and recording status |
+| `/teach/lessons` | Tabs Upcoming · Past · Cancelled (`?tab=`), day groups, rows with attendance (both joined, student late or absent) and recording status, Start in desktop app (`videdoo://lesson/:id`) inside the start window, a menu (Suggest another time, Message, Add to calendar, Cancel). Rail: Recordings, Earnings |
 | `/teach/slides` | Slide library: PDFs, images/worksheets, boards |
 | `/teach/students` | Students taught; per student the learning profile, shared notebook and past lessons |
 | `/teach/settings` | The same settings page in the teaching shell: preferences, notifications, calendar feed (the same user-level feed as students), a Teaching section linking to Pricing and Calendar; no learning profile |

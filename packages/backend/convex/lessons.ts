@@ -346,15 +346,17 @@ export const startNowForTesting = mutation({
   },
 });
 
+/** Declines a request; the optional reason is shown to the student like a cancel reason. */
 export const decline = mutation({
-  args: { lessonId: v.id('lessons') },
-  handler: async (ctx, { lessonId }) => {
+  args: { lessonId: v.id('lessons'), reason: v.optional(v.string()) },
+  handler: async (ctx, { lessonId, reason }) => {
     const user = await requireRole(ctx, 'teacher');
     const lesson = await loadLesson(ctx, lessonId);
     if (lesson.teacherId !== user._id) throw lessonError('FORBIDDEN');
     if (lesson.status !== 'requested') throw lessonError('WRONG_STATUS');
     await endLessonWithRefund(ctx, lesson, 'declined', {
       cancelledBy: 'teacher',
+      reason: reason?.trim().slice(0, MAX_CANCEL_REASON) || undefined,
       actorId: user._id,
     });
     await notify(

@@ -188,7 +188,10 @@ test.describe('booking', () => {
       'Ela Student booked a lesson',
     );
     await teacher.page.goto('/teach/lessons');
+    // Cancel is in the row's menu, as on the student's list; the dialog says what goes back.
+    await teacher.page.getByTestId('lesson-menu').click();
     await teacher.page.getByTestId('cancel').click();
+    await expect(teacher.page.getByRole('alertdialog')).toContainText('Ela Student gets');
     await teacher.page.getByTestId('confirm-cancel').click();
     await expect(teacher.page.getByTestId('lesson-status')).toHaveText('Cancelled by teacher');
     await page.goto('/app');
@@ -212,11 +215,17 @@ test.describe('booking', () => {
     await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 5 credits');
 
     await teacher.page.reload();
+    // Decline asks first and takes an optional reason, which the student sees.
     await teacher.page.getByTestId('decline').click();
+    const dialog = teacher.page.getByRole('alertdialog');
+    await expect(dialog).toContainText('Decline the request from Ela Student?');
+    await dialog.getByLabel('Reason (optional)').fill('Fully booked this week');
+    await dialog.getByTestId('confirm-decline').click();
     await expect(teacher.page.getByTestId('no-requests')).toBeVisible();
 
     await page.goto('/app/lessons');
     await expect(page.getByTestId('lesson-status')).toHaveText('Declined');
+    await expect(page.getByTestId('lesson-card')).toContainText('Fully booked this week');
     await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 25 credits');
     await teacher.context.close();
   });
@@ -481,12 +490,13 @@ test.describe('booking', () => {
         ).toBeVisible();
         await noAxeViolations(page);
 
-        for (const path of ['/teach/availability', '/teach/requests', '/teach/lessons']) {
+        for (const path of ['/teach', '/teach/availability', '/teach/requests', '/teach/lessons']) {
           await teacher.page.goto(path);
           await expect(teacher.page.locator('main h1')).toBeVisible();
           await noAxeViolations(teacher.page);
         }
         await teacher.page.goto('/teach/lessons');
+        await teacher.page.getByTestId('lesson-menu').first().click();
         await teacher.page.getByTestId('propose').click();
         await expect(
           teacher.page.locator('[data-testid^="propose-"][data-testid$="-picker"]').first(),

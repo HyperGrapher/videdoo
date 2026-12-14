@@ -1219,7 +1219,9 @@
     "due": "{{name}} ile dersin kaydının son yükleme saati {{time}}.",
     "missed": "{{name}} ile dersin kaydının son yükleme saati {{time}} idi ve geçti. Yine de videdoo uygulamasından yükleyebilirsiniz; %5 teminat kaybedilir.",
     "progress": "(%{{percent}} yüklendi)",
-    "hint": "videdoo uygulaması kayıtları kendiliğinden yükler. Yükleme bitene kadar açık tutun (tepside durabilir)."
+    "hint": "videdoo uygulaması kayıtları kendiliğinden yükler. Yükleme bitene kadar açık tutun (tepside durabilir).",
+    "progressLabel": "{{name}} ile dersin yüklemesi",
+    "progressValue": "%{{percent}} · {{total}} içinden {{done}}"
   },
   "notifications": {
     "title": "Bildirimler",
@@ -2253,5 +2255,127 @@
     "issueTitle": "Sorun bildirimi",
     "rail": "Ders",
     "breadcrumbLabel": "Konum"
+  },
+  "requests": {
+    "title": "Rezervasyon talepleri",
+    "subtitle": "Süreleri dolmadan kabul edin ya da reddedin. Süresi dolan talebin kredileri öğrenciye geri döner.",
+    "filterLabel": "Talepleri filtrele",
+    "filters": {
+      "trials": "Deneme dersleri",
+      "expiring": "Süresi yakında dolacak"
+    },
+    "emptyTitle": "Şu anda talep yok",
+    "emptyBody": "Yeni rezervasyon talepleri burada görünür. Anında rezervasyonda bu adım atlanır.",
+    "emptyFilter": {
+      "trials": "Deneme dersi talebi yok",
+      "expiring": "Önümüzdeki 6 saatte süresi dolan talep yok"
+    },
+    "showAll": "Tüm talepleri göster",
+    "newStudent": "Yeni öğrenci",
+    "joined": "Katıldı: {{when}}",
+    "lessonsWithYou_one": "Sizinle {{count}} ders",
+    "lessonsWithYou_other": "Sizinle {{count}} ders",
+    "when": "Zaman",
+    "language": "Dil",
+    "price": "Ücret",
+    "alsoLearning": "Ayrıca öğreniyor: {{languages}}",
+    "noCommission": "%0 komisyon: tamamı sizin",
+    "youEarn": "kazancınız {{amount}} (%{{percent}} komisyon)",
+    "suggest": "Başka bir zaman öner",
+    "suggestTitle": "{{name}} için başka bir zaman önerin",
+    "suggestSent": "Öneri {{name}} kişisine gönderildi",
+    "accepted": "{{name}} ile ders onaylandı",
+    "declineTitle": "{{name}} kişisinin talebi reddedilsin mi?",
+    "declineBody": "{{credits}} öğrenciye geri döner. Kısa bir neden ekleyebilirsiniz; öğrenci bunu görür.",
+    "declined": "{{name}} kişisinin talebi reddedildi",
+    "expired": "{{name}} kişisinin talebinin süresi doldu; krediler geri döndü",
+    "expiresIn": "Süre doluyor:"
+  },
+  "dashboard": {
+    "instantOn": "Anında rezervasyon açık",
+    "instantOff": "Anında rezervasyon kapalı",
+    "shareProfile": "Profilinizi paylaşın",
+    "shareCopied": "Profil bağlantısı kopyalandı",
+    "shareFailed": "Profilinizi paylaşmak için bu bağlantıyı kopyalayın",
+    "kpi": {
+      "requests": "Yanıt bekleyen talepler",
+      "oldestExpires": "En eskisinin süresi {{time}} içinde doluyor",
+      "noRequests": "Bekleyen talep yok",
+      "week": "Bu haftaki dersler",
+      "today_one": "Bugün {{count}}",
+      "today_other": "Bugün {{count}}",
+      "available": "Ödeme alınabilir",
+      "heldBack": "{{credits}} kayıtlar yüklenene kadar tutuluyor",
+      "minimum": "En az ödeme {{credits}}",
+      "onTime": "Zamanında yüklenen kayıtlar",
+      "onTimeSub": "{{total}} kaydın {{onTime}} tanesi · son 90 gün",
+      "onTimeNone": "Son 90 günde kayıt yok"
+    },
+    "setup": {
+      "title": "Ders vermeye hazırlanın",
+      "body": "Öğrencilerin sizi bulup ders alabilmesi ve derslerin sorunsuz geçmesi için birkaç adım.",
+      "hide": "Listeyi gizle",
+      "progress": "{{total}} adımın {{done}} tanesi tamam",
+      "steps": {
+        "prices": "Ders ücretlerinizi belirleyin",
+        "hours": "Haftalık saatlerinizi belirleyin",
+        "desktopApp": "Masaüstü uygulamasında oturum açın",
+        "slides": "Dersleriniz için slayt ekleyin"
+      },
+      "progressLabel": "İlerlemeniz"
+    },
+    "requests": {
+      "title": "Rezervasyon talepleri",
+      "body": "Süreleri dolmadan kabul edin ya da reddedin. Süresi dolan talebin kredileri öğrenciye geri döner.",
+      "seeAll_one": "Talebi gör",
+      "seeAll_other": "{{count}} talebin hepsini gör",
+      "emptyTitle": "Bekleyen bir şey yok",
+      "emptyBody": "Yeni talepler burada görünür. Profilinizi paylaşmak öğrenci getirir."
+    },
+    "today": {
+      "title": "Bugün",
+      "start": "Masaüstü uygulamasında başlat",
+      "empty": "Bugün ders yok",
+      "next": "Sıradaki: {{name}}, {{date}}",
+      "noneComing": "Henüz rezervasyon yok.",
+      "desktopHint": "Dersler Windows için videdoo masaüstü uygulamasında başlar.",
+      "openDesktop": "Masaüstü uygulamasını aç"
+    },
+    "recordings": {
+      "title": "Kayıtlar",
+      "allDone": "Tüm kayıtlar yüklendi.",
+      "lesson": "{{name}} ile ders",
+      "due": "Son yükleme {{time}} ({{left}})",
+      "late": "Gecikti: %5 teminat kaybedildi, yine de yükleyin."
+    },
+    "earnings": {
+      "history": "Geçmiş",
+      "request": "Ödeme iste",
+      "minimum": "{{credits}} itibarıyla ödeme isteyebilirsiniz.",
+      "requested": "{{credits}} istendi, ödeme bekleniyor."
+    }
+  },
+  "teachLessons": {
+    "title": "Dersler",
+    "startDesktop": "Masaüstü uygulamasında başlat",
+    "message": "Öğrenciye mesaj gönder",
+    "setHours": "Saatlerinizi belirleyin",
+    "empty": {
+      "upcoming": "Yaklaşan ders yok",
+      "past": "Henüz geçmiş ders yok",
+      "cancelled": "İptal edilmiş ders yok"
+    },
+    "emptyBody": "Öğrenciler boş saatlerinizden rezervasyon yapar. Kabul ettiğiniz talepler burada görünür.",
+    "attendance": {
+      "both": "İkiniz de katıldınız",
+      "student_late": "{{name}} geç katıldı",
+      "student_absent": "{{name}} gelmedi",
+      "teacher_absent": "Siz katılmadınız"
+    },
+    "cancel": {
+      "title": "Ders iptal edilsin mi? {{refund}}",
+      "refundCredits": "{{name}} {{credits}} geri alır.",
+      "refundPackage": "Ders, {{name}} kişisinin paketine geri döner."
+    }
   }
 }
