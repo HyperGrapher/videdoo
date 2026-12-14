@@ -942,6 +942,17 @@
       "approved": "Approved",
       "rejected": "Rejected"
     },
+    "search": "Find an applicant",
+    "noMatch": "No application matches.",
+    "copyEmail": "Copy e-mail",
+    "actionsFor": "Actions for {{name}}",
+    "columns": {
+      "applicant": "Applicant",
+      "type": "Type",
+      "teaches": "Teaches",
+      "submitted": "Submitted",
+      "actions": "Actions"
+    },
     "empty": "No applications here.",
     "submittedAt": "Submitted {{date}}",
     "reviewedAt": "Reviewed {{date}}",

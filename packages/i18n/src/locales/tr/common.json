@@ -942,6 +942,17 @@
       "approved": "Onaylanan",
       "rejected": "Reddedilen"
     },
+    "search": "Başvuran bul",
+    "noMatch": "Eşleşen başvuru yok.",
+    "copyEmail": "E-postayı kopyala",
+    "actionsFor": "{{name}} için işlemler",
+    "columns": {
+      "applicant": "Başvuran",
+      "type": "Tür",
+      "teaches": "Öğrettiği diller",
+      "submitted": "Gönderildi",
+      "actions": "İşlemler"
+    },
     "empty": "Burada başvuru yok.",
     "submittedAt": "Gönderildi: {{date}}",
     "reviewedAt": "İncelendi: {{date}}",
