@@ -194,21 +194,29 @@ test.describe('payouts and the admin pages', () => {
     await page.locator('#user-search').fill('Ela Student');
     await page.getByRole('button', { name: 'Search', exact: true }).click();
     const card = page.getByTestId('admin-user').filter({ hasText: 'Ela Student' });
-    await card.getByTestId('suspend-open').click();
-    await card.getByLabel('Reason (kept in the audit log)').fill('Testing a suspension');
-    await card.getByTestId('user-confirm').click();
+    await card.getByRole('button', { name: /Actions for/ }).click();
+    await page.getByTestId('suspend-open').click();
+    await page.getByLabel('Reason (kept in the audit log)').fill('Testing a suspension');
+    await page.getByTestId('user-confirm').click();
     await expect(card).toHaveAttribute('data-status', 'suspended');
-    await card.getByTestId('suspend-open').click();
-    await card.getByLabel('Reason (kept in the audit log)').fill('Testing is over');
-    await card.getByTestId('user-confirm').click();
+    await card.getByRole('button', { name: /Actions for/ }).click();
+    await page.getByTestId('suspend-open').click();
+    await page.getByLabel('Reason (kept in the audit log)').fill('Testing is over');
+    await page.getByTestId('user-confirm').click();
     await expect(card).toHaveAttribute('data-status', 'active');
 
-    // An admin cannot be suspended: there is no button for the admin's own card.
+    // An admin cannot be suspended: there is no Suspend for the admin's own row.
     await page.locator('#user-search').fill('Ada Admin');
     await page.getByRole('button', { name: 'Search', exact: true }).click();
     const own = page.getByTestId('admin-user').filter({ hasText: 'Ada Admin' });
     await expect(own).toBeVisible();
-    await expect(own.getByTestId('suspend-open')).toHaveCount(0);
+    // The menu (if the admin also teaches, it has Hide) never offers Suspend for an admin.
+    const ownMenu = own.getByRole('button', { name: /Actions for/ });
+    if ((await ownMenu.count()) > 0) {
+      await ownMenu.click();
+      await expect(page.getByTestId('suspend-open')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+    }
 
     await page.goto('/admin/users?tab=reports');
     await expect(page.getByTestId('reports-empty')).toBeVisible();

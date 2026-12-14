@@ -43,6 +43,7 @@ export function PersonAvatar({
  */
 export function PersonRow({
   person,
+  nameNode,
   meta,
   trailing,
   size = 'md',
@@ -50,6 +51,8 @@ export function PersonRow({
   className,
 }: {
   person: Person;
+  /** Shown in place of the name's text, for a name that is a link or opens a preview. */
+  nameNode?: React.ReactNode;
   meta?: React.ReactNode;
   trailing?: React.ReactNode;
   size?: 'sm' | 'md' | 'lg';
@@ -60,7 +63,7 @@ export function PersonRow({
     <div data-slot="person-row" className={cn('flex min-w-0 items-center gap-3', className)}>
       <PersonAvatar person={person} size={size} online={online} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-medium">{person.name}</span>
+        <span className="truncate text-sm font-medium">{nameNode ?? person.name}</span>
         {meta ? <span className="truncate text-small text-muted-foreground">{meta}</span> : null}
       </div>
       {trailing ? <div className="flex shrink-0 items-center gap-2">{trailing}</div> : null}

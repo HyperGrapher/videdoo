@@ -197,7 +197,7 @@ test.describe('booking', () => {
     await page.goto('/app');
     await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 50 credits');
     await page.getByTestId('notifications-bell').click();
-    await expect(page.getByRole('menuitem', { name: /cancelled the lesson/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /cancelled the lesson/ })).toBeVisible();
     await page.keyboard.press('Escape');
     await teacher.context.close();
   });
@@ -307,10 +307,11 @@ test.describe('booking', () => {
     await expect(page.getByTestId('booking-done')).toBeVisible();
     await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 20 credits');
 
+    // The page no longer offers a trial with this teacher (the server still refuses a second one:
+    // see the `lessons.book` trial tests).
     await page.reload();
-    await panel.getByTestId('slot').nth(5).click();
-    await page.getByTestId('booking-submit').click();
-    await expect(page.getByTestId('booking-error')).toContainText('You already had a trial lesson');
+    await expect(panel.getByRole('radio', { name: 'Single lesson' })).toBeChecked();
+    await expect(panel.getByRole('radio', { name: 'Trial lesson' })).toHaveCount(0);
     await teacher.context.close();
   });
 

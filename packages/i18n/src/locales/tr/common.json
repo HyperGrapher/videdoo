@@ -42,6 +42,7 @@
     "menuDescription": "Hesabın, tüm sayfalara kısayollar, dil ve tema.",
     "shortcuts": "Kısayollar",
     "publicProfile": "Herkese açık profilim",
+    "viewPublicProfile": "Herkese açık profili gör",
     "requestsWaiting_one": "Yanıt bekleyen {{count}} talep",
     "requestsWaiting_other": "Yanıt bekleyen {{count}} talep"
   },
@@ -60,6 +61,7 @@
     "notificationsUnread": "Bildirimler, {{count}} okunmamış",
     "modeTeach": "Öğret",
     "modeAdmin": "Yönetim",
+    "publicMenuDescription": "videdoo'da nereye gidilir: öğretmen bul, nasıl çalışır, öğretmen ol.",
     "publicNav": "Site gezintisi",
     "findTeacher": "Öğretmen bul",
     "howItWorks": "Nasıl çalışır",
@@ -443,6 +445,10 @@
     "savedToast": "Kaydedildi",
     "unsaved": "Kaydedilmemiş değişiklikler",
     "discard": "Vazgeç",
+    "leaveTitle": "Kaydetmeden çıkılsın mı?",
+    "leaveBody": "Bu sayfadaki değişiklikler kaydedilmedi. Şimdi çıkarsan kaybolur.",
+    "leave": "Sayfadan çık",
+    "stay": "Düzenlemeye devam",
     "saving": "Kaydediliyor…"
   },
   "learning": {
@@ -936,6 +942,17 @@
       "approved": "Onaylanan",
       "rejected": "Reddedilen"
     },
+    "search": "Başvuran bul",
+    "noMatch": "Eşleşen başvuru yok.",
+    "copyEmail": "E-postayı kopyala",
+    "actionsFor": "{{name}} için işlemler",
+    "columns": {
+      "applicant": "Başvuran",
+      "type": "Tür",
+      "teaches": "Öğrettiği diller",
+      "submitted": "Gönderildi",
+      "actions": "İşlemler"
+    },
     "empty": "Burada başvuru yok.",
     "submittedAt": "Gönderildi: {{date}}",
     "reviewedAt": "İncelendi: {{date}}",
@@ -1264,7 +1281,13 @@
     "previewZone": "Saat dilimi",
     "previewShown": "Saatler {{zone}} diliminde",
     "previewNone": "Müsait değil",
-    "gridEmpty": "Henüz haftalık saat yok. Sağdan saat ekleyin, burada görünür."
+    "gridEmpty": "Henüz haftalık saat yok. Sağdan saat ekleyin, burada görünür.",
+    "saveErrors": {
+      "INVALID_TIME_ZONE": "Bu saat dilimi geçerli değil.",
+      "INVALID_NOTICE": "En az bildirim süresi aralık dışında.",
+      "INVALID_BUFFER": "Dersler arası tampon süresi aralık dışında.",
+      "NO_PROFILE": "Saat belirlemeden önce öğretmen profilini tamamla."
+    }
   },
   "campaigns": {
     "title": "Komisyon kampanyaları",
@@ -1327,6 +1350,17 @@
     "title": "Bildirimler",
     "markRead": "Hepsini okundu yap",
     "empty": "Henüz bir şey yok.",
+    "caughtUp": "Hepsi okundu.",
+    "unreadDot": "Okunmadı",
+    "description": "Son bildirimlerin.",
+    "tabs": {
+      "all": "Tümü",
+      "unread": "Okunmamış ({{count}})"
+    },
+    "area": {
+      "teach": "Öğretmenlik",
+      "app": "Öğrenme"
+    },
     "kinds": {
       "lesson_requested": "{{name}}, {{time}} için ders istedi.",
       "lesson_booked": "{{name}}, {{time}} için ders ayırttı.",
@@ -1952,6 +1986,18 @@
   },
   "adminIssues": {
     "title": "Sorunlar",
+    "count": "Bu listede {{count}} var",
+    "search": "Öğretmen veya öğrenciye göre bul",
+    "noMatch": "Eşleşen sorun yok.",
+    "showDetails": "Ayrıntılar",
+    "hideDetails": "Gizle",
+    "columns": {
+      "people": "Kişiler",
+      "lesson": "Ders",
+      "reason": "Neden",
+      "status": "Durum",
+      "details": "Ayrıntı"
+    },
     "empty": "Burada bir şey yok.",
     "tabs": {
       "escalated": "Karar bekleyenler",
@@ -2047,6 +2093,22 @@
       "paid": "Ödenen",
       "rejected": "Reddedilen"
     },
+    "search": "Öğretmen bul",
+    "pending": "{{count}} bekliyor · toplam {{amount}}",
+    "payTitle": "{{teacher}} için {{amount}} ödensin mi?",
+    "payBody": "Önce uygulama dışında öde, sonra onayla. Krediler öğretmenin kazanç bakiyesinden düşer.",
+    "rejectTitle": "{{teacher}} için {{amount}} reddedilsin mi?",
+    "rejectBody": "Krediler öğretmene geri döner ve gerekçeni görür.",
+    "actionsFor": "{{name}} için işlemler",
+    "columns": {
+      "teacher": "Öğretmen",
+      "amount": "Tutar",
+      "requested": "İstendi",
+      "details": "Ayrıntı",
+      "status": "Durum",
+      "actions": "İşlemler"
+    },
+    "noMatch": "Eşleşen ödeme yok.",
     "empty": "Burada bir şey yok.",
     "requestedAt": "Talep: {{time}}",
     "paidAt": "ödeme: {{time}}",
@@ -2131,6 +2193,18 @@
   },
   "adminUsers": {
     "title": "Kullanıcılar ve bildirimler",
+    "dialogTitle": "{{action}}: {{name}}?",
+    "dialogBody": "Nedenini yaz. Neden denetim kaydında tutulur.",
+    "active": "Etkin",
+    "actionsFor": "{{name}} için işlemler",
+    "columns": {
+      "name": "Ad",
+      "email": "E-posta",
+      "roles": "Roller",
+      "status": "Durum",
+      "joined": "Katıldı",
+      "actions": "İşlemler"
+    },
     "intro": "Hesapları askıya alın, öğretmenleri aramadan gizleyin ve bildirimleri yönetin.",
     "tabs": {
       "users": "Kullanıcılar",
@@ -2408,13 +2482,25 @@
     },
     "confirmAndRate": "Onayla ve puanla"
   },
+  "zoneNote": {
+    "differs": "Buradaki saatler öğretmenlik saat diliminde: {{zone}}. Tarayıcın {{browser}} diliminde."
+  },
   "lessonPage": {
     "breadcrumb": "Dersler",
     "confirmTitle": "Ders nasıldı?",
     "afterTitle": "Puanın",
     "issueTitle": "Sorun bildirimi",
     "rail": "Ders",
-    "breadcrumbLabel": "Konum"
+    "breadcrumbLabel": "Konum",
+    "notHeldTitle": "Bu ders yapılmadı",
+    "bookAnother": "Başka bir ders ayır",
+    "seeWallet": "Cüzdanı gör",
+    "notHeld": {
+      "cancelled_by_student": "Bu dersi sen iptal ettin.",
+      "cancelled_by_teacher": "Öğretmen bu dersi iptal etti.",
+      "declined": "Öğretmen bu isteği reddetti.",
+      "expired": "İstek, öğretmen yanıtlamadan süresi doldu."
+    }
   },
   "requests": {
     "title": "Rezervasyon talepleri",

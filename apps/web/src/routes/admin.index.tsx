@@ -6,7 +6,10 @@ import { RouterLink } from '~/components/router-link';
 import { SectionCard, SkeletonStatTile, StatTile } from '@videdoo/ui/patterns';
 import { PageHeader } from '@videdoo/ui/patterns';
 
-export const Route = createFileRoute('/admin/')({ component: AdminHome });
+export const Route = createFileRoute('/admin/')({
+  staticData: { layout: 'wide' },
+  component: AdminHome,
+});
 
 const SECTIONS = [
   ['/admin/payouts', 'nav.payouts'],
@@ -57,9 +60,7 @@ function AdminHome() {
                   label={t(`admin.tiles.${key}`)}
                   value={count}
                   sub={
-                    count >= overview!.capped
-                      ? t('admin.tiles.cappedSub')
-                      : t(`admin.tiles.${key}Sub`)
+                    overview!.capped[key] ? t('admin.tiles.cappedSub') : t(`admin.tiles.${key}Sub`)
                   }
                   tone={count > 0 ? 'warning' : undefined}
                 />

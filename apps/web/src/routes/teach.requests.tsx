@@ -1,4 +1,5 @@
 import { api } from '@videdoo/backend/api';
+import { BrowserZoneNote } from '~/components/zone-note';
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
 import { InboxIcon, Share2Icon } from 'lucide-react';
@@ -37,6 +38,7 @@ function Requests() {
   return (
     <PageLayout layout="feed">
       <PageHeader title={t('requests.title')} subtitle={t('requests.subtitle')} />
+      <BrowserZoneNote />
       {open.length > 0 ? (
         <FilterChips
           label={t('requests.filterLabel')}

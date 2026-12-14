@@ -1,3 +1,4 @@
+import { v } from 'convex/values';
 import { DAY_MS, splitLessonPrice } from '@videdoo/shared';
 import type { Doc, Id } from './_generated/dataModel';
 import { query, type QueryCtx } from './_generated/server';
@@ -74,16 +75,6 @@ export const lessonDetails = query({
     const out: Record<string, LessonDetail> = {};
     for (const lesson of lessons) {
       const student = await studentOf(lesson.studentId);
-      const [attendance, recording] = await Promise.all([
-        ctx.db
-          .query('lessonAttendance')
-          .withIndex('by_lesson', (q) => q.eq('lessonId', lesson._id))
-          .unique(),
-        ctx.db
-          .query('recordings')
-          .withIndex('by_lesson', (q) => q.eq('lessonId', lesson._id))
-          .first(),
-      ]);
       const split = splitLessonPrice(lesson.priceCents, lesson.commissionRateBp, 0);
       out[lesson._id] = {
         studentTimeZone: student.timeZone,
@@ -93,17 +84,44 @@ export const lessonDetails = query({
         lessonsBefore: student.taughtStarts.filter((at) => at < lesson.startsAt).length,
         commissionRateBp: lesson.commissionRateBp,
         earnCents: split.teacherCents,
-        attendance: attendanceSummary(lesson, attendance?.state),
-        recording: recording
-          ? {
-              status: recording.status,
-              bytesUploaded: recording.bytesUploaded ?? 0,
-              bytesTotal: recording.bytesTotal ?? null,
-            }
-          : null,
       };
     }
     return { holdbackBp: policy.holdbackBp, lessons: out };
+  },
+});
+
+/**
+ * Attendance and the recording of one of the teacher's lessons, for its row on the Lessons page.
+ * Kept apart from `lessonDetails` on purpose: attendance pings and upload progress patch these
+ * rows many times during a lesson, and each change should re-run only this small query, not the
+ * list-wide one. Null for a lesson that is not the teacher's.
+ */
+export const lessonFacts = query({
+  args: { lessonId: v.id('lessons') },
+  handler: async (ctx, { lessonId }) => {
+    const user = await requireRole(ctx, 'teacher');
+    const lesson = await ctx.db.get(lessonId);
+    if (!lesson || lesson.teacherId !== user._id) return null;
+    const [attendance, recording] = await Promise.all([
+      ctx.db
+        .query('lessonAttendance')
+        .withIndex('by_lesson', (q) => q.eq('lessonId', lessonId))
+        .unique(),
+      ctx.db
+        .query('recordings')
+        .withIndex('by_lesson', (q) => q.eq('lessonId', lessonId))
+        .first(),
+    ]);
+    return {
+      attendance: attendanceSummary(lesson, attendance?.state),
+      recording: recording
+        ? {
+            status: recording.status,
+            bytesUploaded: recording.bytesUploaded ?? 0,
+            bytesTotal: recording.bytesTotal ?? null,
+          }
+        : null,
+    };
   },
 });
 
@@ -122,12 +140,6 @@ interface LessonDetail {
   lessonsBefore: number;
   commissionRateBp: number;
   earnCents: number;
-  attendance: AttendanceSummary;
-  recording: {
-    status: Doc<'recordings'>['status'];
-    bytesUploaded: number;
-    bytesTotal: number | null;
-  } | null;
 }
 
 async function studentInfo(
@@ -181,10 +193,11 @@ export const dashboard = query({
     for (const status of ['ready', 'missed'] as const) {
       const rows = await ctx.db
         .query('recordings')
-        .withIndex('by_teacher_status', (q) => q.eq('teacherId', user._id).eq('status', status))
+        .withIndex('by_teacher_status_dueAt', (q) =>
+          q.eq('teacherId', user._id).eq('status', status).gte('dueAt', since),
+        )
         .collect();
       for (const row of rows) {
-        if (row.dueAt < since) continue;
         settled += 1;
         if (status === 'ready' && !row.late) onTime += 1;
       }

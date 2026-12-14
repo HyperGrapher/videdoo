@@ -317,10 +317,13 @@ describe('trial lessons', () => {
     ).toBe('NOT_OFFERED');
   });
 
-  it('gives the trial back when it is cancelled', async () => {
+  it('lists the teachers whose trial is used, and gives it back when it is cancelled', async () => {
     const s = await setup({ trial: true });
+    expect(await s.as.student.query(api.lessons.myTrialTeachers, {})).toEqual([]);
     const { lessonId } = await s.book({ kind: 'trial', durationMin: 25 });
+    expect(await s.as.student.query(api.lessons.myTrialTeachers, {})).toEqual([s.ids.teacher]);
     await s.as.student.mutation(api.lessons.cancel, { lessonId });
+    expect(await s.as.student.query(api.lessons.myTrialTeachers, {})).toEqual([]);
     expect(
       await code(s.book({ kind: 'trial', durationMin: 25, startsAt: START + 4 * HOUR_MS })),
     ).toBe('no error');
@@ -649,6 +652,23 @@ describe('reminders', () => {
     const rows = await s.as.teacher.query(api.notifications.list, {});
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.every((row) => row.readAt !== undefined)).toBe(true);
+  });
+
+  it('marks only one notification read, and only for its owner', async () => {
+    const s = await setup();
+    await s.book();
+    await s.as.student.mutation(api.notifications.markAllRead, {});
+    const before = await s.as.teacher.query(api.notifications.list, {});
+    expect(before.length).toBeGreaterThan(0);
+    // The student cannot touch the teacher's row.
+    await s.as.student.mutation(api.notifications.markRead, { id: before[0]!._id });
+    expect(
+      (await s.as.teacher.query(api.notifications.list, {})).every((r) => r.readAt === undefined),
+    ).toBe(true);
+    await s.as.teacher.mutation(api.notifications.markRead, { id: before[0]!._id });
+    const after = await s.as.teacher.query(api.notifications.list, {});
+    expect(after.filter((row) => row.readAt !== undefined)).toHaveLength(1);
+    expect(after.find((row) => row._id === before[0]!._id)?.readAt).toBeDefined();
   });
 });
 
@@ -1045,6 +1065,44 @@ describe('availability', () => {
       ),
     ).toBe('INVALID_RULES');
     expect(await code(s.as.student.mutation(api.availability.save, valid))).toBe('FORBIDDEN');
+  });
+
+  it('nextSlots answers for several teachers in one read, capped and in order', async () => {
+    const s = await setup();
+    await s.as.teacher.mutation(api.availability.save, {
+      timeZone: 'UTC',
+      minNoticeMinutes: 60,
+      bufferMinutes: 0,
+      instantBooking: false,
+      rules: [{ weekday: 3, startMinute: 9 * 60, endMinute: 12 * 60 }],
+    });
+    const day = Date.parse('2026-06-03T00:00:00Z');
+    const args = { fromMs: day, toMs: day + 24 * HOUR_MS };
+    const batch = await s.t.query(api.availability.nextSlots, {
+      requests: [{ teacherId: s.ids.teacher, durationMin: 50 }],
+      limit: 2,
+      ...args,
+    });
+    const alone = await s.t.query(api.availability.freeSlots, {
+      teacherId: s.ids.teacher,
+      durationMin: 50,
+      ...args,
+    });
+    expect(batch.slots[`${s.ids.teacher}:50`]).toEqual(alone.slots.slice(0, 2));
+    // The limit is clamped, and a teacher that cannot be booked just has none.
+    const wide = await s.t.query(api.availability.nextSlots, {
+      requests: [{ teacherId: s.ids.student, durationMin: 50 }],
+      limit: 99,
+      ...args,
+    });
+    expect(wide.slots[`${s.ids.student}:50`] ?? []).toEqual([]);
+    const tooMany = Array.from({ length: 31 }, () => ({
+      teacherId: s.ids.teacher,
+      durationMin: 50,
+    }));
+    expect(
+      await code(s.t.query(api.availability.nextSlots, { requests: tooMany, limit: 3, ...args })),
+    ).toBe('TOO_MANY');
   });
 
   it('lists free slots publicly, and blocks what exceptions and lessons take', async () => {

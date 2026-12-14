@@ -1,4 +1,5 @@
 import type { Doc } from './_generated/dataModel';
+import { v } from 'convex/values';
 import { mutation, query } from './_generated/server';
 import type { QueryCtx } from './_generated/server';
 import { requireUser } from './lib/auth';
@@ -52,6 +53,17 @@ export const markAllRead = mutation({
     const now = Date.now();
     for (const row of rows)
       if (row.readAt === undefined) await ctx.db.patch(row._id, { readAt: now });
+  },
+});
+
+/** Marks one of the person's own notifications read; any other id is ignored. */
+export const markRead = mutation({
+  args: { id: v.id('notifications') },
+  handler: async (ctx, { id }) => {
+    const user = await requireUser(ctx);
+    const row = await ctx.db.get(id);
+    if (!row || row.userId !== user._id || row.readAt !== undefined) return;
+    await ctx.db.patch(id, { readAt: Date.now() });
   },
 });
 

@@ -634,6 +634,7 @@ export default defineSchema({
     .index('by_lesson', ['lessonId'])
     .index('by_status_dueAt', ['status', 'dueAt'])
     .index('by_teacher_status', ['teacherId', 'status'])
+    .index('by_teacher_status_dueAt', ['teacherId', 'status', 'dueAt'])
     .index('by_status_expiresAt', ['status', 'expiresAt'])
     .index('by_status_deleteRequestedAt', ['status', 'deleteRequestedAt']),
   auditLog: defineTable({

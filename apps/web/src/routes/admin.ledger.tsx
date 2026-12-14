@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { creditsToCents } from '@videdoo/shared';
 import { Button } from '@videdoo/ui/components/ui/button';
+import { PageHeader } from '@videdoo/ui/patterns';
 import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { Input } from '@videdoo/ui/components/ui/input';
@@ -16,6 +17,7 @@ import { AdminTable } from '~/components/admin-table';
 import { useMoney } from '~/lib/use-money';
 
 export const Route = createFileRoute('/admin/ledger')({
+  staticData: { layout: 'wide' },
   validateSearch: (search: Record<string, unknown>): { q?: string; account?: string } => ({
     q: typeof search['q'] === 'string' && search['q'] ? search['q'] : undefined,
     account:
@@ -33,8 +35,7 @@ function AdminLedger() {
   const books = useQuery(api.adminLedger.verify);
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('adminLedger.title')}</h1>
-      <p className="text-sm text-muted-foreground">{t('adminLedger.intro')}</p>
+      <PageHeader title={t('adminLedger.title')} subtitle={t('adminLedger.intro')} />
       <p
         className="text-sm"
         data-testid="books-status"

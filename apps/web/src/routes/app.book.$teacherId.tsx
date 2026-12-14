@@ -12,6 +12,7 @@ import { BookingFlow, BookingHeader } from '~/components/booking/booking-flow';
 import { useCurrentUser } from '~/components/current-user';
 import { RouterLink } from '~/components/router-link';
 import { parseBookingSearch, type BookingSearch } from '~/lib/booking-link';
+import { useTrialGate } from '~/lib/use-trial';
 
 export const Route = createFileRoute('/app/book/$teacherId')({
   validateSearch: (search: Record<string, unknown>): BookingSearch => parseBookingSearch(search),
@@ -90,7 +91,10 @@ function BookTeacher() {
   const { t } = useTranslation('common');
   const { teacherId } = Route.useParams();
   const search = Route.useSearch();
-  const teacher = useQuery(api.teachers.get, { teacherId });
+  const found = useQuery(api.teachers.get, { teacherId });
+  // Without the trial the student has already had with this teacher.
+  const gate = useTrialGate();
+  const teacher = found ? gate.adjust(found) : found;
   const packages = useQuery(api.packages.listMine);
   const wallet = useQuery(api.wallet.summary);
   const current = useCurrentUser();

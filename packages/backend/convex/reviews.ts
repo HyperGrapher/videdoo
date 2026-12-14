@@ -9,6 +9,11 @@ import { getPolicy } from './lib/policy';
 import { assertStars, saveRating } from './lib/ratings';
 
 const LIST_LIMIT = 50;
+/**
+ * How many of a teacher's newest ratings the star bars and the average on these two queries read.
+ * Past this the bars describe the latest ratings, which keeps a live query cheap for any teacher.
+ */
+const RATING_READ_CAP = 1000;
 
 /**
  * The student's private 1 to 5 rating of a lesson (plan/03 "Reviews and ratings"). Rating a
@@ -166,7 +171,8 @@ export const distribution = query({
     const ratings = await ctx.db
       .query('lessonRatings')
       .withIndex('by_teacher_createdAt', (q) => q.eq('teacherId', teacherId))
-      .collect();
+      .order('desc')
+      .take(RATING_READ_CAP);
     const counts = [0, 0, 0, 0, 0];
     for (const rating of ratings) {
       const index = rating.stars - 1;
@@ -184,7 +190,8 @@ export const teacherSummary = query({
     const ratings = await ctx.db
       .query('lessonRatings')
       .withIndex('by_teacher_createdAt', (q) => q.eq('teacherId', user._id))
-      .collect();
+      .order('desc')
+      .take(RATING_READ_CAP);
     const distribution = [0, 0, 0, 0, 0];
     let total = 0;
     for (const rating of ratings) {

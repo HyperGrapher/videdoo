@@ -7,9 +7,18 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@videdoo/ui/components/ui/badge';
 import { Button, buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent } from '@videdoo/ui/components/ui/card';
+import { DropdownMenuItem } from '@videdoo/ui/components/ui/dropdown-menu';
 import { Field, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { Input } from '@videdoo/ui/components/ui/input';
 import { cn } from '@videdoo/ui/lib/utils';
+import { PageHeader, ConfirmDialog } from '@videdoo/ui/patterns';
+import {
+  AdminTable,
+  DensityToggle,
+  RowActionsMenu,
+  SortableTh,
+  useTableSort,
+} from '~/components/admin-table';
 import { RouterLink } from '~/components/router-link';
 import { errorCode } from '~/lib/errors';
 import { useMoney } from '~/lib/use-money';
@@ -18,6 +27,7 @@ const TABS = ['users', 'reports'] as const;
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute('/admin/users')({
+  staticData: { layout: 'wide' },
   validateSearch: (search: Record<string, unknown>): { tab: Tab; q?: string } => ({
     tab: TABS.find((tab) => tab === search['tab']) ?? 'users',
     q: typeof search['q'] === 'string' && search['q'] ? search['q'] : undefined,
@@ -30,8 +40,7 @@ function AdminUsers() {
   const { tab } = Route.useSearch();
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('adminUsers.title')}</h1>
-      <p className="text-sm text-muted-foreground">{t('adminUsers.intro')}</p>
+      <PageHeader title={t('adminUsers.title')} subtitle={t('adminUsers.intro')} />
       <nav aria-label={t('adminUsers.title')} className="flex gap-2">
         {TABS.map((item) => (
           <RouterLink
@@ -96,13 +105,7 @@ function UsersTab() {
       ) : users.length === 0 ? (
         <p data-testid="users-empty">{t('adminUsers.empty')}</p>
       ) : (
-        <ul className="flex flex-col gap-3" data-testid="admin-users">
-          {users.map((user) => (
-            <li key={user.id}>
-              <UserCard user={user} />
-            </li>
-          ))}
-        </ul>
+        <UsersTable users={users} />
       )}
     </>
   );
@@ -110,106 +113,179 @@ function UsersTab() {
 
 type AdminUser = NonNullable<ReturnType<typeof useQuery<typeof api.adminUsers.search>>>[number];
 
-function UserCard({ user }: { user: AdminUser }) {
+/** The found users: sortable columns, and suspend or hide in each row's menu. */
+function UsersTable({ users }: { users: AdminUser[] }) {
+  const { t } = useTranslation('common');
+  const money = useMoney();
+  const { sorted, sort, toggle } = useTableSort(users, {
+    name: (user) => user.displayName,
+    email: (user) => user.email,
+    status: (user) => user.status,
+    joined: (user) => user.createdAt,
+  });
+  const [action, setAction] = useState<{ user: AdminUser; mode: 'suspend' | 'hide' } | null>(null);
+  return (
+    <>
+      <div className="flex justify-end">
+        <DensityToggle />
+      </div>
+      <AdminTable caption={t('adminUsers.title')} data-testid="admin-users">
+        <thead>
+          <tr>
+            <SortableTh column="name" sort={sort} onToggle={toggle}>
+              {t('adminUsers.columns.name')}
+            </SortableTh>
+            <SortableTh column="email" sort={sort} onToggle={toggle}>
+              {t('adminUsers.columns.email')}
+            </SortableTh>
+            <th scope="col">{t('adminUsers.columns.roles')}</th>
+            <SortableTh column="status" sort={sort} onToggle={toggle}>
+              {t('adminUsers.columns.status')}
+            </SortableTh>
+            <SortableTh column="joined" sort={sort} onToggle={toggle}>
+              {t('adminUsers.columns.joined')}
+            </SortableTh>
+            <th scope="col" className="text-right">
+              {t('adminUsers.columns.actions')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((user) => {
+            const suspended = user.status === 'suspended';
+            const hidden = user.teacher ? !user.teacher.visible : false;
+            const isAdmin = user.roles.includes('admin');
+            return (
+              <tr key={user.id} data-testid="admin-user" data-status={user.status}>
+                <td className="font-medium">{user.displayName}</td>
+                <td className="text-muted-foreground">{user.email}</td>
+                <td>
+                  <span className="flex flex-wrap gap-1">
+                    {user.roles.map((role) => (
+                      <Badge key={role} variant="secondary">
+                        {t(`adminUsers.roles.${role}`, { defaultValue: role })}
+                      </Badge>
+                    ))}
+                  </span>
+                </td>
+                <td>
+                  <span className="flex flex-wrap gap-1">
+                    <Badge variant={suspended ? 'destructive' : 'outline'}>
+                      {t(suspended ? 'adminUsers.suspended' : 'adminUsers.active')}
+                    </Badge>
+                    {hidden ? <Badge variant="outline">{t('adminUsers.hidden')}</Badge> : null}
+                    {user.teacher?.hiddenByReliability ? (
+                      <Badge variant="outline">{t('adminUsers.hiddenByReliability')}</Badge>
+                    ) : null}
+                  </span>
+                </td>
+                <td className="whitespace-nowrap text-muted-foreground tabular-nums">
+                  {money.dateTime(user.createdAt)}
+                </td>
+                {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- a table cell, not a control; the menu button inside has its own aria-label */}
+                <td className="text-right">
+                  {!isAdmin || user.teacher ? (
+                    <RowActionsMenu label={t('adminUsers.actionsFor', { name: user.displayName })}>
+                      {!isAdmin ? (
+                        <DropdownMenuItem
+                          onClick={() => setAction({ user, mode: 'suspend' })}
+                          data-testid="suspend-open"
+                        >
+                          {t(suspended ? 'adminUsers.unsuspend' : 'adminUsers.suspend')}
+                        </DropdownMenuItem>
+                      ) : null}
+                      {user.teacher ? (
+                        <DropdownMenuItem
+                          onClick={() => setAction({ user, mode: 'hide' })}
+                          data-testid="hide-open"
+                        >
+                          {t(hidden ? 'adminUsers.showTeacher' : 'adminUsers.hideTeacher')}
+                        </DropdownMenuItem>
+                      ) : null}
+                    </RowActionsMenu>
+                  ) : null}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </AdminTable>
+      {action ? (
+        <UserActionDialog
+          key={`${action.user.id}-${action.mode}`}
+          user={action.user}
+          mode={action.mode}
+          onClose={() => setAction(null)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** Suspend, unsuspend, hide or show: a reason is required and goes to the audit log. */
+function UserActionDialog({
+  user,
+  mode,
+  onClose,
+}: {
+  user: AdminUser;
+  mode: 'suspend' | 'hide';
+  onClose: () => void;
+}) {
   const { t } = useTranslation('common');
   const setSuspended = useMutation(api.adminUsers.setSuspended);
   const setVisible = useMutation(api.adminUsers.setTeacherVisible);
-  const [mode, setMode] = useState<'idle' | 'suspend' | 'hide'>('idle');
   const [reason, setReason] = useState('');
-  const { error, busy, run } = useAction();
+  const [error, setError] = useState<string | null>(null);
   const id = user.id as Id<'users'>;
   const suspended = user.status === 'suspended';
-  const isAdmin = user.roles.includes('admin');
   const hidden = user.teacher ? !user.teacher.visible : false;
-
+  const label =
+    mode === 'suspend'
+      ? t(suspended ? 'adminUsers.unsuspend' : 'adminUsers.suspend')
+      : t(hidden ? 'adminUsers.showTeacher' : 'adminUsers.hideTeacher');
   return (
-    <Card data-testid="admin-user" data-status={user.status}>
-      <CardContent className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="flex flex-col">
-            <h2 className="font-medium">{user.displayName}</h2>
-            <p className="text-sm text-muted-foreground">{user.email}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {user.roles.map((role) => (
-              <Badge key={role} variant="secondary">
-                {t(`adminUsers.roles.${role}`, { defaultValue: role })}
-              </Badge>
-            ))}
-            {suspended ? <Badge variant="destructive">{t('adminUsers.suspended')}</Badge> : null}
-            {hidden ? <Badge variant="outline">{t('adminUsers.hidden')}</Badge> : null}
-            {user.teacher?.hiddenByReliability ? (
-              <Badge variant="outline">{t('adminUsers.hiddenByReliability')}</Badge>
-            ) : null}
-          </div>
-        </div>
-        {error ? (
-          <p className="text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        ) : null}
-        {mode === 'idle' ? (
-          <div className="flex flex-wrap gap-2">
-            {!isAdmin ? (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setMode('suspend')}
-                data-testid="suspend-open"
-              >
-                {t(suspended ? 'adminUsers.unsuspend' : 'adminUsers.suspend')}
-              </Button>
-            ) : null}
-            {user.teacher ? (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setMode('hide')}
-                data-testid="hide-open"
-              >
-                {t(hidden ? 'adminUsers.showTeacher' : 'adminUsers.hideTeacher')}
-              </Button>
-            ) : null}
-          </div>
-        ) : (
-          <form
-            className="flex max-w-md flex-col gap-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void run(async () => {
-                if (mode === 'suspend')
-                  await setSuspended({ userId: id, suspended: !suspended, reason });
-                else await setVisible({ userId: id, visible: hidden, reason });
-              }).then((ok) => {
-                if (ok) {
-                  setMode('idle');
-                  setReason('');
-                }
-              });
-            }}
-          >
-            <Field>
-              <FieldLabel htmlFor={`user-${user.id}-reason`}>{t('adminUsers.reason')}</FieldLabel>
-              <Input
-                id={`user-${user.id}-reason`}
-                value={reason}
-                maxLength={300}
-                required
-                onChange={(event) => setReason(event.target.value)}
-              />
-            </Field>
-            <div className="flex gap-2">
-              <Button size="sm" type="submit" disabled={busy} data-testid="user-confirm">
-                {t('adminUsers.confirm')}
-              </Button>
-              <Button size="sm" type="button" variant="outline" onClick={() => setMode('idle')}>
-                {t('adminUsers.cancel')}
-              </Button>
-            </div>
-          </form>
-        )}
-      </CardContent>
-    </Card>
+    <ConfirmDialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title={t('adminUsers.dialogTitle', { action: label, name: user.displayName })}
+      description={t('adminUsers.dialogBody')}
+      confirmLabel={t('adminUsers.confirm')}
+      cancelLabel={t('adminUsers.cancel')}
+      tone={mode === 'suspend' && !suspended ? 'destructive' : 'brand'}
+      confirmTestId="user-confirm"
+      onConfirm={async () => {
+        setError(null);
+        try {
+          if (reason.trim() === '') {
+            throw Object.assign(new Error('reason'), { data: { code: 'REASON_REQUIRED' } });
+          }
+          if (mode === 'suspend') await setSuspended({ userId: id, suspended: !suspended, reason });
+          else await setVisible({ userId: id, visible: hidden, reason });
+        } catch (failure) {
+          const code = errorCode(failure) ?? 'UNKNOWN';
+          setError(t(`adminUsers.errors.${code}`, { defaultValue: t('lessons.errors.UNKNOWN') }));
+          throw failure;
+        }
+      }}
+    >
+      <Field>
+        <FieldLabel htmlFor={`user-${user.id}-reason`}>{t('adminUsers.reason')}</FieldLabel>
+        <Input
+          id={`user-${user.id}-reason`}
+          value={reason}
+          maxLength={300}
+          onChange={(event) => setReason(event.target.value)}
+        />
+      </Field>
+      {error ? (
+        <p className="text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </ConfirmDialog>
   );
 }
 

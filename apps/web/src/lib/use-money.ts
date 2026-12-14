@@ -8,6 +8,7 @@ import {
   formatDateTime,
 } from '@videdoo/shared';
 import { useCurrentUser } from '~/components/current-user';
+import { useZoneOverride } from './zone-override';
 
 /**
  * Formatting of money for the signed-in user: credits in their language, and amounts in their
@@ -22,7 +23,8 @@ export function useMoney() {
 
   const locale = i18n.language;
   const currency = state.status === 'ready' ? state.user.displayCurrency : 'EUR';
-  const timeZone = state.status === 'ready' ? state.user.timeZone : 'UTC';
+  const override = useZoneOverride();
+  const timeZone = override ?? (state.status === 'ready' ? state.user.timeZone : 'UTC');
   const rates = policy?.currencyRates ?? DEFAULT_CURRENCY_RATES;
 
   return {

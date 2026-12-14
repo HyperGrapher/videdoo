@@ -33,7 +33,9 @@ import { EmptyState, PageHeader, SegmentedControl } from '@videdoo/ui/patterns';
 import { BrowseFrame } from '~/components/browse-frame';
 import { CardBoundary } from '~/components/card-boundary';
 import { OptionSelect } from '~/components/option-select';
-import { TeacherCard, TeacherCardSkeleton } from '~/components/teacher-card';
+import { TeacherCard, TeacherCardSkeleton, cardBooking } from '~/components/teacher-card';
+import { NextSlotsProvider } from '~/lib/use-next-slots';
+import { useTrialGate } from '~/lib/use-trial';
 import { TeacherFilters } from '~/components/teacher-filters';
 import { useLanguageNames } from '~/lib/language-names';
 import {
@@ -201,6 +203,12 @@ function Teachers() {
   const total = result?.total ?? 0;
   const items = result?.items ?? [];
   const listKey = items.map((item) => item._id).join(',');
+  // The cards' free-time chips are read together, for the length each card books (a trial first).
+  const gate = useTrialGate();
+  const slotRequests = items.slice(0, shown).map((teacher) => ({
+    teacherId: teacher.userId,
+    durationMin: cardBooking(gate.adjust(teacher)).length,
+  }));
 
   const sortOptions = TEACHER_SORTS.map((value) => ({
     value,
@@ -324,13 +332,19 @@ function Teachers() {
                 }
               >
                 <FadeIn key={listKey}>
-                  <Stagger as="ul" className="flex flex-col gap-3" aria-label={t('teachers.title')}>
-                    {items.slice(0, shown).map((teacher) => (
-                      <StaggerItem as="li" key={teacher._id}>
-                        <TeacherCard teacher={teacher} />
-                      </StaggerItem>
-                    ))}
-                  </Stagger>
+                  <NextSlotsProvider requests={slotRequests}>
+                    <Stagger
+                      as="ul"
+                      className="flex flex-col gap-3"
+                      aria-label={t('teachers.title')}
+                    >
+                      {items.slice(0, shown).map((teacher) => (
+                        <StaggerItem as="li" key={teacher._id}>
+                          <TeacherCard teacher={teacher} />
+                        </StaggerItem>
+                      ))}
+                    </Stagger>
+                  </NextSlotsProvider>
                 </FadeIn>
                 {items.length > shown ? (
                   <div className="mt-4 flex flex-col items-center gap-2">

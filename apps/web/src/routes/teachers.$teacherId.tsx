@@ -34,6 +34,7 @@ import { TeacherPhoto } from '~/components/teacher-card';
 import { TeacherReviews } from '~/components/teacher-reviews';
 import { bookingHref } from '~/lib/booking-link';
 import { useLanguageNames } from '~/lib/language-names';
+import { useTrialGate } from '~/lib/use-trial';
 
 export const Route = createFileRoute('/teachers/$teacherId')({
   component: TeacherProfile,
@@ -118,7 +119,10 @@ function ProfileSkeleton() {
 function TeacherProfile() {
   const { t } = useTranslation('common');
   const { teacherId } = Route.useParams();
-  const teacher = useQuery(api.teachers.get, { teacherId });
+  const found = useQuery(api.teachers.get, { teacherId });
+  // Without the trial the student has already had with this teacher.
+  const gate = useTrialGate();
+  const teacher = found ? gate.adjust(found) : found;
   const names = useLanguageNames();
   const current = useCurrentUser();
   const [chosenLength, setLength] = useState<25 | 50 | null>(null);

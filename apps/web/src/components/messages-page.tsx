@@ -77,6 +77,14 @@ export function MessagesPage({
   // Preselected to the current mode (design spec §7.5); filtered here, no backend change.
   const [filter, setFilter] = useState<RoleFilter>(area === 'teach' ? 'teaching' : 'learning');
   const [search, setSearch] = useState('');
+  // A conversation opened by link (`?c=`, a notification) must show in the list: once per
+  // conversation, move the chip to the role it belongs to, so choosing a chip later still sticks.
+  const [syncedId, setSyncedId] = useState<string | undefined>();
+  if (selected && dualRole && selected._id !== syncedId) {
+    setSyncedId(selected._id);
+    const needed: RoleFilter = selected.myRole === 'student' ? 'learning' : 'teaching';
+    if (filter !== 'all' && filter !== needed) setFilter(needed);
+  }
   const byRole = dualRole
     ? filterConversations(conversations ?? [], filter)
     : (conversations ?? []);
@@ -134,7 +142,7 @@ export function MessagesPage({
             area={area}
             conversations={shown}
             selectedId={selected?._id}
-            filtered={byRole.length > 0 || search !== ''}
+            filtered={(conversations?.length ?? 0) > 0}
           />
         </Loadable>
       </Card>

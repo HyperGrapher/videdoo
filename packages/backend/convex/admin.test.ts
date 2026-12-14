@@ -352,7 +352,7 @@ describe('admin overview', () => {
       payouts: 0,
       issues: 0,
       reports: 0,
-      capped: 100,
+      capped: { applications: false, payouts: false, issues: false, reports: false },
     });
     await t.run(async (ctx) => {
       await ctx.db.insert('payouts', {

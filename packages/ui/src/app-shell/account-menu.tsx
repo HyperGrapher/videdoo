@@ -58,6 +58,8 @@ interface AccountMenuProps {
   variant?: 'account' | 'preferences';
   /** Signed-in only: a Settings link and a Sign out item. */
   settingsHref?: string;
+  /** Teacher mode: the teacher's public profile, a row above Settings. */
+  profileHref?: string;
   onSignOut?: () => void;
   user?: ShellUser;
   balanceRow?: AccountBalanceRow;
@@ -142,6 +144,7 @@ export function AccountMenu({
   onLanguageChange,
   variant = 'account',
   settingsHref,
+  profileHref,
   onSignOut,
   user,
   balanceRow,
@@ -217,6 +220,16 @@ export function AccountMenu({
                 {balanceRow.value}
               </span>
             ) : null}
+          </DropdownMenuItem>
+        ) : null}
+        {profileHref ? (
+          <DropdownMenuItem
+            render={<Link href={profileHref} />}
+            nativeButton={false}
+            data-testid="view-public-profile"
+          >
+            <UserIcon aria-hidden="true" />
+            {t('nav.viewPublicProfile')}
           </DropdownMenuItem>
         ) : null}
         {settingsHref ? (

@@ -1,6 +1,7 @@
 import { ConvexError, v } from 'convex/values';
 import { DAY_MS, isValidTimeZone, validateRules, type AvailabilityRule } from '@videdoo/shared';
-import { mutation, query } from './_generated/server';
+import type { Id } from './_generated/dataModel';
+import { mutation, query, type QueryCtx } from './_generated/server';
 import { requireRole } from './lib/auth';
 import { getPolicy } from './lib/policy';
 import { teacherFreeSlots } from './lib/schedule';
@@ -146,6 +147,29 @@ export const removeException = mutation({
  * Start times a student can book with a teacher (public, like the profile page). At most 14 days
  * per call, inside the booking horizon; `timeZone` is the teacher's, for the page to name it.
  */
+/** The free start times of one teacher in a window, or null when the profile cannot be booked. */
+async function freeStartTimes(
+  ctx: QueryCtx,
+  args: { teacherId: Id<'users'>; durationMin: number; fromMs: number; toMs: number },
+  policy: Awaited<ReturnType<typeof getPolicy>>,
+): Promise<{ timeZone: string | null; slots: number[] }> {
+  const profile = await ctx.db
+    .query('teacherProfiles')
+    .withIndex('by_user', (q) => q.eq('userId', args.teacherId))
+    .unique();
+  if (!profile || !profile.visible) return { timeZone: null, slots: [] };
+  if (args.durationMin !== 25 && args.durationMin !== 50) {
+    throw new ConvexError({ code: 'INVALID_DURATION' });
+  }
+  const now = Date.now();
+  const horizon = now + policy.booking.bookingHorizonDays * DAY_MS;
+  const fromMs = Math.max(args.fromMs, now);
+  const toMs = Math.min(args.toMs, horizon, fromMs + MAX_RANGE_DAYS * DAY_MS);
+  if (toMs <= fromMs) return { timeZone: profile.timeZone, slots: [] };
+  const slots = await teacherFreeSlots(ctx, profile, now, fromMs, toMs, args.durationMin);
+  return { timeZone: profile.timeZone, slots: slots.map((slot) => slot.startsAt) };
+}
+
 export const freeSlots = query({
   args: {
     teacherId: v.id('users'),
@@ -153,22 +177,35 @@ export const freeSlots = query({
     fromMs: v.number(),
     toMs: v.number(),
   },
-  handler: async (ctx, args) => {
-    const profile = await ctx.db
-      .query('teacherProfiles')
-      .withIndex('by_user', (q) => q.eq('userId', args.teacherId))
-      .unique();
-    if (!profile || !profile.visible) return { timeZone: null, slots: [] as number[] };
-    if (args.durationMin !== 25 && args.durationMin !== 50) {
-      throw new ConvexError({ code: 'INVALID_DURATION' });
-    }
-    const now = Date.now();
+  handler: async (ctx, args) => await freeStartTimes(ctx, args, await getPolicy(ctx)),
+});
+
+/** How many teachers `nextSlots` answers for in one call: a page of search results. */
+const MAX_NEXT_SLOTS_TEACHERS = 30;
+
+/**
+ * The next few free times of several teachers in one read, for the chips on the search cards: one
+ * subscription for the page instead of one per card. `slots` is keyed by teacher id; a teacher that
+ * cannot be booked (or a length they do not offer) just has none.
+ */
+export const nextSlots = query({
+  args: {
+    requests: v.array(v.object({ teacherId: v.id('users'), durationMin: v.number() })),
+    fromMs: v.number(),
+    toMs: v.number(),
+    limit: v.number(),
+  },
+  handler: async (ctx, { requests, fromMs, toMs, limit }) => {
+    if (requests.length > MAX_NEXT_SLOTS_TEACHERS) throw new ConvexError({ code: 'TOO_MANY' });
     const policy = await getPolicy(ctx);
-    const horizon = now + policy.booking.bookingHorizonDays * DAY_MS;
-    const fromMs = Math.max(args.fromMs, now);
-    const toMs = Math.min(args.toMs, horizon, fromMs + MAX_RANGE_DAYS * DAY_MS);
-    if (toMs <= fromMs) return { timeZone: profile.timeZone, slots: [] as number[] };
-    const slots = await teacherFreeSlots(ctx, profile, now, fromMs, toMs, args.durationMin);
-    return { timeZone: profile.timeZone, slots: slots.map((slot) => slot.startsAt) };
+    const slots: Record<string, number[]> = {};
+    for (const request of requests) {
+      const found = await freeStartTimes(ctx, { ...request, fromMs, toMs }, policy);
+      slots[`${request.teacherId}:${request.durationMin}`] = found.slots.slice(
+        0,
+        Math.max(0, Math.min(limit, 10)),
+      );
+    }
+    return { slots };
   },
 });

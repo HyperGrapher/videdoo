@@ -15,7 +15,7 @@ import { CardBoundary } from '~/components/card-boundary';
 import { MessageButton } from '~/components/message-button';
 import { RouterLink } from '~/components/router-link';
 import { useDayTime, useTimeZone } from '~/components/student-lesson-parts';
-import { bookingHref } from '~/lib/booking-link';
+import { bookAgainHref } from '~/lib/booking-link';
 import { useLanguageNames } from '~/lib/language-names';
 import { useMoney } from '~/lib/use-money';
 
@@ -122,7 +122,7 @@ function TeacherCard({ teacher }: { teacher: MyTeacher }) {
 
       <div className="mt-auto flex flex-wrap gap-2">
         <RouterLink
-          href={bookingHref(teacher.profileId, {})}
+          href={bookAgainHref(teacher)}
           className={cn(buttonVariants({ variant: 'brand' }), 'flex-1 sm:flex-none')}
         >
           <CalendarPlusIcon aria-hidden="true" />

@@ -17,9 +17,11 @@ import { bookingHref } from '~/lib/booking-link';
 import { useLanguageNames } from '~/lib/language-names';
 import { relativeDay } from '~/lib/student-lessons';
 import { useNextSlots } from '~/lib/use-next-slots';
+import { useTrialGate } from '~/lib/use-trial';
 import { useMoney } from '~/lib/use-money';
 import { useViewerZone } from '~/lib/use-viewer-zone';
 import { RouterLink } from './router-link';
+import { TeacherPreview } from './teacher-preview';
 
 /** Photo size on the card and its skeleton. */
 const PHOTO_SIZE = 'size-16 sm:size-20 md:size-36';
@@ -212,7 +214,9 @@ function PriceBlock({ teacher }: { teacher: TeacherCardData }) {
 }
 
 /** One result of the teacher search (spec §8.2). The whole card is a link to the profile. */
-export function TeacherCard({ teacher }: { teacher: TeacherCardData }) {
+export function TeacherCard({ teacher: listed }: { teacher: TeacherCardData }) {
+  // No trial offer for a teacher the student has had theirs with.
+  const teacher = useTrialGate().adjust(listed);
   const { t } = useTranslation('common');
   const names = useLanguageNames();
   const current = useCurrentUser();
@@ -238,12 +242,25 @@ export function TeacherCard({ teacher }: { teacher: TeacherCardData }) {
           <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:gap-2">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <h2 className="text-subheading">
-                <RouterLink
-                  href={`/teachers/${teacher._id}`}
+                <TeacherPreview
                   className="outline-none after:absolute after:inset-0"
+                  teacher={{
+                    profileId: teacher._id,
+                    name: teacher.displayName,
+                    photoUrl: teacher.photoUrl,
+                    type: teacher.type,
+                    languages: teacher.teachingLanguages.map((l) => l.code),
+                    headline: teacher.headline,
+                    rating: { avg: stats.ratingAvg, count: stats.ratingCount },
+                    ...(teacher.prices.lesson25 !== undefined
+                      ? { price: { cents: teacher.prices.lesson25, minutes: 25 } }
+                      : teacher.prices.lesson50 !== undefined
+                        ? { price: { cents: teacher.prices.lesson50, minutes: 50 } }
+                        : {}),
+                  }}
                 >
                   {teacher.displayName}
-                </RouterLink>
+                </TeacherPreview>
               </h2>
               <Badge variant={teacher.type === 'professional' ? 'default' : 'secondary'}>
                 {t(`teachers.types.${teacher.type}`)}

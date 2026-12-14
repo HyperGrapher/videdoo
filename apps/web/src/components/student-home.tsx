@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatDayShort, formatTimeShort } from '@videdoo/shared';
+import { LEARNABLE_LANGUAGES, formatDayShort, formatTimeShort } from '@videdoo/shared';
 import { Button, buttonVariants } from '@videdoo/ui/components/ui/button';
 import { Card } from '@videdoo/ui/components/ui/card';
 import { Skeleton } from '@videdoo/ui/components/ui/skeleton';
@@ -35,6 +35,7 @@ import {
   SkeletonRow,
   StatusBadge,
 } from '@videdoo/ui/patterns';
+import { bookAgainHref, bookingHref } from '~/lib/booking-link';
 import { useLanguageNames } from '~/lib/language-names';
 import { useMoney } from '~/lib/use-money';
 import {
@@ -45,6 +46,8 @@ import {
   joinOpensAt,
   relativeDay,
 } from '~/lib/student-lessons';
+import { cardBooking } from './teacher-card';
+import { TeacherPreview } from './teacher-preview';
 import { RouterLink } from './router-link';
 import {
   DateBlock,
@@ -111,17 +114,22 @@ export function LearningPrompt() {
 }
 
 /** "Book your first trial" with three teachers who offer one (the student has no lessons yet). */
-export function FirstTrialCard() {
+export function FirstTrialCard({ learning }: { learning?: string }) {
+  // Only a language the marketplace knows can be a search filter.
+  const language = LEARNABLE_LANGUAGES.find((code) => code === learning);
   const { t } = useTranslation('common');
   const names = useLanguageNames();
-  const result = useQuery(api.teachers.search, { sort: 'recommended' });
+  const result = useQuery(api.teachers.search, { sort: 'recommended', language });
   const picks = (result?.items ?? []).filter((teacher) => teacher.offersTrial).slice(0, 3);
   return (
     <SectionCard
       title={t('home.firstTrial.title')}
       description={t('home.firstTrial.body')}
       action={
-        <RouterLink href="/app/teachers" className={linkClass}>
+        <RouterLink
+          href={language ? `/teachers?language=${encodeURIComponent(language)}` : '/teachers'}
+          className={linkClass}
+        >
           {t('home.firstTrial.browse')}
         </RouterLink>
       }
@@ -151,7 +159,7 @@ export function FirstTrialCard() {
                   meta={teacher.teachingLanguages.map((entry) => names(entry.code)).join(', ')}
                   trailing={
                     <RouterLink
-                      href={`/teachers/${teacher._id}`}
+                      href={bookingHref(teacher._id, cardBooking(teacher))}
                       className={buttonVariants({ variant: 'outline', size: 'sm' })}
                       aria-label={t('home.firstTrial.bookWith', { name: teacher.displayName })}
                     >
@@ -436,7 +444,7 @@ export function UpcomingLessons({
             title={t('home.upcoming.emptyTitle')}
             body={t('home.upcoming.emptyBody')}
             action={
-              <RouterLink href="/app/teachers" className={buttonVariants({ variant: 'outline' })}>
+              <RouterLink href="/teachers" className={buttonVariants({ variant: 'outline' })}>
                 {t('home.upcoming.find')}
               </RouterLink>
             }
@@ -526,6 +534,28 @@ export function MyTeachersRailCard() {
                     name: teacher.displayName,
                     imageUrl: teacher.photoUrl,
                   }}
+                  nameNode={
+                    <TeacherPreview
+                      className="rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                      teacher={{
+                        profileId: teacher.profileId,
+                        name: teacher.displayName,
+                        photoUrl: teacher.photoUrl,
+                        type: teacher.type,
+                        languages: teacher.languages,
+                        ...(teacher.lessonPrice
+                          ? {
+                              price: {
+                                cents: teacher.lessonPrice.cents,
+                                minutes: teacher.lessonPrice.minutes,
+                              },
+                            }
+                          : {}),
+                      }}
+                    >
+                      {teacher.displayName}
+                    </TeacherPreview>
+                  }
                   meta={
                     teacher.nextLessonAt
                       ? t('myTeachers.next', { time: money.dateTime(teacher.nextLessonAt) })
@@ -533,7 +563,7 @@ export function MyTeachersRailCard() {
                   }
                   trailing={
                     <RouterLink
-                      href={`/teachers/${teacher.profileId}`}
+                      href={bookAgainHref(teacher)}
                       className={linkClass}
                       aria-label={t('home.teachers.bookAgainWith', { name: teacher.displayName })}
                     >

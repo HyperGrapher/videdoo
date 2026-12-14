@@ -103,7 +103,7 @@ test.describe('messages', () => {
       'Notifications, 1 unread',
     );
     await page.getByTestId('notifications-bell').click();
-    await page.getByRole('menuitem', { name: 'Ada Admin sent you a message.' }).click();
+    await page.getByRole('link', { name: /Ada Admin sent you a message\./ }).click();
     await expect(page).toHaveURL(/\/app\/messages\?c=/);
     await expect(thread(page)).toBeVisible();
 
@@ -183,7 +183,7 @@ test.describe('messages', () => {
       await noAxeViolations(page);
 
       await page.getByTestId('notifications-bell').click();
-      await expect(page.getByRole('menu')).toBeVisible();
+      await expect(page.getByRole('dialog', { name: 'Notifications' })).toBeVisible();
       await noAxeViolations(page);
       await teacher.context.close();
     });

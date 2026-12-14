@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LESSON_STATUSES, type LessonStatus } from '@videdoo/shared';
 import { Badge } from '@videdoo/ui/components/ui/badge';
+import { PageHeader } from '@videdoo/ui/patterns';
 import { Button } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
 import { Field, FieldLabel } from '@videdoo/ui/components/ui/field';
@@ -16,6 +17,7 @@ import { useMoney } from '~/lib/use-money';
 type StatusFilter = LessonStatus | 'all';
 
 export const Route = createFileRoute('/admin/lessons')({
+  staticData: { layout: 'wide' },
   validateSearch: (
     search: Record<string, unknown>,
   ): { status: StatusFilter; q?: string; lesson?: string } => ({
@@ -42,8 +44,7 @@ function AdminLessons() {
   ];
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('adminLessons.title')}</h1>
-      <p className="text-sm text-muted-foreground">{t('adminLessons.intro')}</p>
+      <PageHeader title={t('adminLessons.title')} subtitle={t('adminLessons.intro')} />
       <form
         className="flex flex-wrap items-end gap-2"
         onSubmit={(event) => {

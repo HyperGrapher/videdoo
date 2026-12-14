@@ -20,10 +20,12 @@ type SectionId =
   'account' | 'preferences' | 'notifications' | 'calendar' | 'learning' | 'teaching' | 'about';
 
 /** Marks the section nearest the top of the screen as current while the page scrolls. */
-function useCurrentSection(ids: SectionId[]): SectionId {
+function useCurrentSection(ids: SectionId[], ready: boolean): SectionId {
   const [current, setCurrent] = useState<SectionId>(ids[0]!);
   const key = ids.join(',');
   useEffect(() => {
+    // The sections only exist once the user has loaded; before that the page renders nothing.
+    if (!ready) return;
     const elements = key
       .split(',')
       .map((id) => document.getElementById(id))
@@ -44,7 +46,18 @@ function useCurrentSection(ids: SectionId[]): SectionId {
     );
     for (const element of elements) observer.observe(element);
     return () => observer.disconnect();
-  }, [key]);
+  }, [key, ready]);
+  // A link such as /app/settings#learning: the browser looked for it before the sections existed,
+  // so scroll to it once they do.
+  useEffect(() => {
+    if (!ready) return;
+    const id = window.location.hash.slice(1);
+    if (id && key.split(',').includes(id)) {
+      document.getElementById(id)?.scrollIntoView({ block: 'start' });
+    }
+    // Once per load of the page, not whenever the section list changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
   return current;
 }
 
@@ -66,7 +79,7 @@ export function SettingsPage({ mode }: { mode: 'student' | 'teacher' }) {
     ...(mode === 'teacher' || !isTeacher ? (['teaching'] as const) : []),
     'about',
   ];
-  const current = useCurrentSection(ids);
+  const current = useCurrentSection(ids, state.status === 'ready');
   if (state.status !== 'ready') return null;
   const { user } = state;
 

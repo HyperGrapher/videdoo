@@ -4,11 +4,21 @@ import { useQuery } from 'convex/react';
 import { ChevronRightIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LessonRecordPage } from '@videdoo/call';
+import { buttonVariants } from '@videdoo/ui/components/ui/button';
 import { PageHeader, SectionCard, StatusBadge } from '@videdoo/ui/patterns';
+import { bookingHref } from '~/lib/booking-link';
 import { LessonCompletion } from './lesson-completion';
 import { MessageButton } from './message-button';
 import { RouterLink } from './router-link';
 import { useDayTime, useLessonText, useTimeRange } from './student-lesson-parts';
+
+/** Lessons that never took place. */
+export const NOT_HELD = new Set([
+  'cancelled_by_student',
+  'cancelled_by_teacher',
+  'declined',
+  'expired',
+]);
 
 const RAIL_TITLE: Record<string, string> = {
   awaiting_confirmation: 'lessonPage.confirmTitle',
@@ -68,6 +78,34 @@ export function FinishedLesson({ lessonId }: { lessonId: Id<'lessons'> }) {
       }
     />
   );
+
+  // A lesson that never took place has no recording, notes or chat to show: its details instead.
+  if (lesson && NOT_HELD.has(lesson.status)) {
+    return (
+      <div className="flex flex-col gap-4" data-testid="lesson-not-held">
+        {header}
+        <SectionCard title={t('lessonPage.notHeldTitle')} contentClassName="gap-3">
+          <p className="text-sm">{t(`lessonPage.notHeld.${lesson.status}`)}</p>
+          {lesson.cancelReason ? (
+            <p className="text-sm text-muted-foreground">
+              {t('lessons.reason')}: {lesson.cancelReason}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            <RouterLink
+              href={bookingHref(lesson.teacherProfileId)}
+              className={buttonVariants({ variant: 'brand' })}
+            >
+              {t('lessonPage.bookAnother')}
+            </RouterLink>
+            <RouterLink href="/app/wallet" className={buttonVariants({ variant: 'outline' })}>
+              {t('lessonPage.seeWallet')}
+            </RouterLink>
+          </div>
+        </SectionCard>
+      </div>
+    );
+  }
 
   return (
     <LessonRecordPage

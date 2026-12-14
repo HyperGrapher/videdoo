@@ -85,7 +85,7 @@ function StudentHome() {
       {lessons === undefined ? <MainCardSkeleton /> : null}
       {neverBooked ? (
         <CardBoundary>
-          <FirstTrialCard />
+          <FirstTrialCard learning={user?.learning[0]?.language} />
         </CardBoundary>
       ) : null}
       {next ? (

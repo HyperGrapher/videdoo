@@ -42,6 +42,7 @@
     "menuDescription": "Your account, shortcuts to every page, language and theme.",
     "shortcuts": "Shortcuts",
     "publicProfile": "My public profile",
+    "viewPublicProfile": "View public profile",
     "requestsWaiting_one": "{{count}} request to answer",
     "requestsWaiting_other": "{{count}} requests to answer"
   },
@@ -60,6 +61,7 @@
     "notificationsUnread": "Notifications, {{count}} unread",
     "modeTeach": "Teach",
     "modeAdmin": "Admin",
+    "publicMenuDescription": "Where to go on videdoo: find a teacher, how it works, become a teacher.",
     "publicNav": "Site navigation",
     "findTeacher": "Find a teacher",
     "howItWorks": "How it works",
@@ -443,6 +445,10 @@
     "savedToast": "Saved",
     "unsaved": "Unsaved changes",
     "discard": "Discard",
+    "leaveTitle": "Leave without saving?",
+    "leaveBody": "Your changes on this page have not been saved. If you leave now, they are lost.",
+    "leave": "Leave page",
+    "stay": "Keep editing",
     "saving": "Saving…"
   },
   "learning": {
@@ -936,6 +942,17 @@
       "approved": "Approved",
       "rejected": "Rejected"
     },
+    "search": "Find an applicant",
+    "noMatch": "No application matches.",
+    "copyEmail": "Copy e-mail",
+    "actionsFor": "Actions for {{name}}",
+    "columns": {
+      "applicant": "Applicant",
+      "type": "Type",
+      "teaches": "Teaches",
+      "submitted": "Submitted",
+      "actions": "Actions"
+    },
     "empty": "No applications here.",
     "submittedAt": "Submitted {{date}}",
     "reviewedAt": "Reviewed {{date}}",
@@ -1264,7 +1281,13 @@
     "previewZone": "Show in time zone",
     "previewShown": "Times in {{zone}}",
     "previewNone": "Not available",
-    "gridEmpty": "No weekly hours yet. Add hours on the right and they appear here."
+    "gridEmpty": "No weekly hours yet. Add hours on the right and they appear here.",
+    "saveErrors": {
+      "INVALID_TIME_ZONE": "That time zone is not valid.",
+      "INVALID_NOTICE": "The minimum notice is out of range.",
+      "INVALID_BUFFER": "The buffer between lessons is out of range.",
+      "NO_PROFILE": "Finish your teacher profile before setting hours."
+    }
   },
   "campaigns": {
     "title": "Commission campaigns",
@@ -1327,6 +1350,17 @@
     "title": "Notifications",
     "markRead": "Mark all as read",
     "empty": "Nothing yet.",
+    "caughtUp": "You are all caught up.",
+    "unreadDot": "Unread",
+    "description": "Your latest notifications.",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread ({{count}})"
+    },
+    "area": {
+      "teach": "Teaching",
+      "app": "Learning"
+    },
     "kinds": {
       "lesson_requested": "{{name}} requested a lesson for {{time}}.",
       "lesson_booked": "{{name}} booked a lesson for {{time}}.",
@@ -1952,6 +1986,18 @@
   },
   "adminIssues": {
     "title": "Issues",
+    "count": "{{count}} in this list",
+    "search": "Find by teacher or student",
+    "noMatch": "No issue matches.",
+    "showDetails": "Details",
+    "hideDetails": "Hide",
+    "columns": {
+      "people": "People",
+      "lesson": "Lesson",
+      "reason": "Reason",
+      "status": "Status",
+      "details": "Details"
+    },
     "empty": "Nothing here.",
     "tabs": {
       "escalated": "Needs a decision",
@@ -2047,6 +2093,22 @@
       "paid": "Paid",
       "rejected": "Rejected"
     },
+    "search": "Find a teacher",
+    "pending": "{{count}} waiting · {{amount}} in total",
+    "payTitle": "Pay {{amount}} to {{teacher}}?",
+    "payBody": "Pay it outside the app first, then confirm. The credits leave the teacher's earnings balance.",
+    "rejectTitle": "Reject {{amount}} for {{teacher}}?",
+    "rejectBody": "The credits go back to the teacher, and they see your reason.",
+    "actionsFor": "Actions for {{name}}",
+    "columns": {
+      "teacher": "Teacher",
+      "amount": "Amount",
+      "requested": "Requested",
+      "details": "Details",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "noMatch": "No payout matches.",
     "empty": "Nothing here.",
     "requestedAt": "Requested {{time}}",
     "paidAt": "paid {{time}}",
@@ -2131,6 +2193,18 @@
   },
   "adminUsers": {
     "title": "Users and reports",
+    "dialogTitle": "{{action}}: {{name}}?",
+    "dialogBody": "Say why. The reason is kept in the audit log.",
+    "active": "Active",
+    "actionsFor": "Actions for {{name}}",
+    "columns": {
+      "name": "Name",
+      "email": "E-mail",
+      "roles": "Roles",
+      "status": "Status",
+      "joined": "Joined",
+      "actions": "Actions"
+    },
     "intro": "Suspend accounts, hide teachers from search, and handle reports.",
     "tabs": {
       "users": "Users",
@@ -2408,13 +2482,25 @@
     },
     "confirmAndRate": "Confirm and rate"
   },
+  "zoneNote": {
+    "differs": "Times here are in {{zone}}, your teaching time zone. Your browser is in {{browser}}."
+  },
   "lessonPage": {
     "breadcrumb": "Lessons",
     "confirmTitle": "How was the lesson?",
     "afterTitle": "Your rating",
     "issueTitle": "Problem report",
     "rail": "Lesson",
-    "breadcrumbLabel": "Breadcrumb"
+    "breadcrumbLabel": "Breadcrumb",
+    "notHeldTitle": "This lesson did not take place",
+    "bookAnother": "Book another lesson",
+    "seeWallet": "See wallet",
+    "notHeld": {
+      "cancelled_by_student": "You cancelled this lesson.",
+      "cancelled_by_teacher": "The teacher cancelled this lesson.",
+      "declined": "The teacher declined this request.",
+      "expired": "The request ran out before the teacher answered."
+    }
   },
   "requests": {
     "title": "Booking requests",

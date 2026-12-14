@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { DEFAULT_POLICY, formatDateTime } from '@videdoo/shared';
 import { Badge } from '@videdoo/ui/components/ui/badge';
+import { PageHeader } from '@videdoo/ui/patterns';
 import { Button } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
 import {
@@ -21,7 +22,10 @@ import {
 import { Input } from '@videdoo/ui/components/ui/input';
 import { errorCode } from '~/lib/errors';
 
-export const Route = createFileRoute('/admin/campaigns')({ component: Campaigns });
+export const Route = createFileRoute('/admin/campaigns')({
+  component: Campaigns,
+  staticData: { layout: 'wide' },
+});
 
 const RATE_KEYS = ['trial', 'single', 'pack5', 'pack10', 'pack15', 'pack20'] as const;
 /** Empty text is "not set". */
@@ -134,10 +138,9 @@ function Campaigns() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('campaigns.title')}</h1>
-      <p className="text-sm text-muted-foreground">{t('campaigns.intro')}</p>
+      <PageHeader title={t('campaigns.title')} subtitle={t('campaigns.intro')} />
 
-      <Card>
+      <Card className="max-w-3xl">
         <CardHeader>
           <CardTitle>
             <h2>{t('campaigns.newTitle')}</h2>
@@ -200,7 +203,7 @@ function Campaigns() {
           </p>
         ) : (
           campaigns.map((campaign) => (
-            <Card key={campaign._id} data-testid="campaign">
+            <Card key={campaign._id} data-testid="campaign" className="max-w-3xl">
               <CardContent className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-col gap-1 text-sm">
                   <h3 className="font-medium">{campaign.name}</h3>

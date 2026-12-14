@@ -205,11 +205,15 @@ export const myStudents = query({
 
 /** One notebook by the other person: opens for the pair when they have had a confirmed lesson. */
 export const notebookWith = query({
-  args: { otherUserId: v.id('users') },
-  handler: async (ctx, { otherUserId }) => {
+  // A string, not `v.id`: the id comes from the address bar, and a malformed one is "not found",
+  // not a validator error.
+  args: { otherUserId: v.string() },
+  handler: async (ctx, args) => {
     const me = await requireUser(ctx);
-    const other = await ctx.db.get(otherUserId);
-    if (!other || other._id === me._id) throw lessonError('NOT_FOUND');
+    const otherUserId = ctx.db.normalizeId('users', args.otherUserId);
+    const other = otherUserId ? await ctx.db.get(otherUserId) : null;
+    if (!otherUserId || !other) return null;
+    if (other._id === me._id) throw lessonError('NOT_FOUND');
     // Either of them can be the teacher: look for the lesson in both directions.
     let teacherId = me._id;
     let studentId = otherUserId;

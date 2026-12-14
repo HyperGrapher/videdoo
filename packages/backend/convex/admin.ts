@@ -67,8 +67,13 @@ export const overview = query({
       payouts: payouts.length,
       issues: issues.length,
       reports: reports.length,
-      /** True when a count hit the cap, so the tile shows "100+". */
-      capped: CAP,
+      /** Per count: true when it hit the cap, so its tile reads "100+" instead of the exact number. */
+      capped: {
+        applications: applications.length >= CAP,
+        payouts: payouts.length >= CAP,
+        issues: issues.length >= CAP,
+        reports: reports.length >= CAP,
+      },
     };
   },
 });
