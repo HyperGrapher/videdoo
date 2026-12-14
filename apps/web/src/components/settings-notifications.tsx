@@ -85,7 +85,10 @@ export function CalendarFeedCard() {
             </Button>
           </div>
         </Field>
-        <output className="min-h-5 text-small text-muted-foreground" data-testid="calendar-status">
+        <output
+          className="-mt-1 text-small text-muted-foreground empty:hidden"
+          data-testid="calendar-status"
+        >
           {status === 'copied' ? t('settings.calendar.copied') : null}
           {status === 'reset' ? t('settings.calendar.resetDone') : null}
           {status === 'failed' ? t('settings.saveFailed') : null}

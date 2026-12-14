@@ -37,7 +37,7 @@ export function SaveBar({
           {t('settings.discard')}
         </Button>
       ) : null}
-      <Button type="submit" size="sm" disabled={!dirty || saving}>
+      <Button type="submit" variant="brand" size="sm" disabled={!dirty || saving}>
         {saving ? t('settings.saving') : (saveLabel ?? t('settings.save'))}
       </Button>
     </div>

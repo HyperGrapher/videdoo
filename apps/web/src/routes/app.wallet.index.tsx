@@ -183,7 +183,10 @@ function AddCredits() {
               </li>
             ))}
           </ul>
-          <RouterLink href="/app/wallet/top-up" className={cn(buttonVariants(), 'w-full')}>
+          <RouterLink
+            href="/app/wallet/top-up"
+            className={cn(buttonVariants({ variant: 'brand' }), 'w-full')}
+          >
             <PlusIcon aria-hidden />
             {t('wallet.addCredits')}
           </RouterLink>
@@ -237,9 +240,8 @@ function History({ highlightFirst }: { highlightFirst: boolean }) {
   const tone = (cents: number) => (cents < 0 ? 'text-foreground' : 'text-success-soft-foreground');
 
   return (
-    <SectionCard
-      title={t('wallet.history.title')}
-      action={
+    <SectionCard title={t('wallet.history.title')}>
+      <div className="-mx-1 overflow-x-auto px-1 pb-1">
         <Tabs value={filter} onValueChange={(value) => setFilter(value as HistoryFilter)}>
           <TabsList aria-label={t('wallet.history.filter')}>
             {(['all', 'lessons', 'topups', 'refunds'] as const).map((value) => (
@@ -249,8 +251,7 @@ function History({ highlightFirst }: { highlightFirst: boolean }) {
             ))}
           </TabsList>
         </Tabs>
-      }
-    >
+      </div>
       <Loadable
         loading={status === 'LoadingFirstPage'}
         skeleton={

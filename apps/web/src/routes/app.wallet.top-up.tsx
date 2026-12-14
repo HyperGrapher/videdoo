@@ -134,7 +134,7 @@ function Checkout({
                     aria-label={money.credits(pack * 100)}
                     className={cn(
                       buttonVariants({
-                        variant: pack === credits ? 'default' : 'outline',
+                        variant: pack === credits ? 'brand' : 'outline',
                         size: 'sm',
                       }),
                       'w-full tabular-nums',
@@ -209,7 +209,13 @@ function Checkout({
               </p>
             ) : null}
 
-            <Button type="submit" size="lg" className="w-full" disabled={formState.isSubmitting}>
+            <Button
+              type="submit"
+              variant="brand"
+              size="lg"
+              className="w-full"
+              disabled={formState.isSubmitting}
+            >
               {formState.isSubmitting
                 ? t('wallet.checkout.paying')
                 : t('wallet.checkout.pay', { price })}

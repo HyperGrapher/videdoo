@@ -105,9 +105,7 @@ export function MessagesPage({
 
   return (
     <div className={cn('grid gap-4 md:grid-cols-[320px_minmax(0,1fr)]', PANE_HEIGHT)}>
-      <Card
-        className={cn('min-h-0 gap-0 py-0', selected ? 'hidden md:flex' : 'flex')}
-      >
+      <Card className={cn('min-h-0 gap-0 py-0', selected ? 'hidden md:flex' : 'flex')}>
         <div className="flex flex-col gap-3 border-b p-4">
           <h1 className="text-heading font-semibold tracking-tight">{t('messages.title')}</h1>
           {dualRole ? <RoleFilterChips value={filter} onChange={setFilter} /> : null}
@@ -677,6 +675,7 @@ function Composer({ conversationId }: { conversationId: Id<'conversations'> }) {
         </Field>
         <Button
           type="submit"
+          variant="brand"
           size="icon"
           aria-label={t('messages.send')}
           disabled={formState.isSubmitting}

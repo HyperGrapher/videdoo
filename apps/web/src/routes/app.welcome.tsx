@@ -86,12 +86,13 @@ function Welcome() {
                       </Button>
                     ) : null}
                     {last ? (
-                      <Button type="submit" disabled={submitting}>
+                      <Button type="submit" variant="brand" disabled={submitting}>
                         {t('welcome.save')}
                       </Button>
                     ) : (
                       <Button
                         type="button"
+                        variant="brand"
                         onClick={() =>
                           void validate().then((ok) => {
                             if (ok) setIndex(index + 1);

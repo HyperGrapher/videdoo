@@ -4,6 +4,7 @@ import { MessagesPage } from '~/components/messages-page';
 export const Route = createFileRoute('/teach/messages')({
   validateSearch: (search: Record<string, unknown>): { c?: string } =>
     typeof search.c === 'string' ? { c: search.c } : {},
+  staticData: { layout: 'two-pane' },
   component: TeacherMessages,
 });
 
