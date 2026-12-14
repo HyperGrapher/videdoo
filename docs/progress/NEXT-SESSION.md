@@ -1,4 +1,4 @@
-# Prompt for the next session (D5: discovery and booking)
+# Prompt for the next session (D6: student pages)
 
 Paste the block below into a new coding-agent session on this repository.
 
@@ -29,8 +29,8 @@ How to work:
   PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium node packages/backend/scripts/local-backend.mjs run -- sh -c "pnpm --filter @videdoo/web build >/dev/null 2>&1 && pnpm --filter @videdoo/web exec playwright test --trace off <specs> --reporter=line"
   Run the specs your pages touch (wallet, messages, app, settings and notebooks specs, plus a grep for changed test ids). CI runs the full
   suite in about 16 minutes.
-- At the end: write docs/progress/D5.md (what was built, differences from the prompt and spec, checks run, what is not
-  verified), update the phase table in docs/progress/README.md (D5 done, D6 next) and docs/plan/08-web-app.md where
-  page behaviour changed, rewrite docs/progress/NEXT-SESSION.md for D6, push `dev` and open a PR `dev` → `master` so
+- At the end: write docs/progress/D6.md (what was built, differences from the prompt and spec, checks run, what is not
+  verified), update the phase table in docs/progress/README.md (D6 done, D7 next) and docs/plan/08-web-app.md where
+  page behaviour changed, rewrite docs/progress/NEXT-SESSION.md for D7, push `dev` and open a PR `dev` → `master` so
   CI runs. Then report back and stop; I merge after CI passes.
 ```
