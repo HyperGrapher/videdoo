@@ -1264,7 +1264,13 @@
     "previewZone": "Show in time zone",
     "previewShown": "Times in {{zone}}",
     "previewNone": "Not available",
-    "gridEmpty": "No weekly hours yet. Add hours on the right and they appear here."
+    "gridEmpty": "No weekly hours yet. Add hours on the right and they appear here.",
+    "saveErrors": {
+      "INVALID_TIME_ZONE": "That time zone is not valid.",
+      "INVALID_NOTICE": "The minimum notice is out of range.",
+      "INVALID_BUFFER": "The buffer between lessons is out of range.",
+      "NO_PROFILE": "Finish your teacher profile before setting hours."
+    }
   },
   "campaigns": {
     "title": "Commission campaigns",

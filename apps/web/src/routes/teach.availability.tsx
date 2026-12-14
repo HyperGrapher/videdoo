@@ -27,7 +27,7 @@ import { StudentPreview } from '~/components/availability/student-preview';
 import { WEEK_ORDER, WeekGrid } from '~/components/availability/week-grid';
 import { OptionSelect } from '~/components/option-select';
 import { UnsavedBar } from '~/components/unsaved-bar';
-import { errorCode } from '~/lib/errors';
+import { errorCode, errorData } from '~/lib/errors';
 import { formatZone, useViewerZone } from '~/lib/use-viewer-zone';
 
 export const Route = createFileRoute('/teach/availability')({
@@ -151,6 +151,7 @@ function ScheduleForm({ mine, zones }: { mine: Mine; zones: { value: string; lab
   const { t, i18n } = useTranslation('common');
   const save = useMutation(api.availability.save);
   const [status, setStatus] = useState<'idle' | 'saved' | 'failed'>('idle');
+  const [failure, setFailure] = useState<string | undefined>();
   const [now] = useState(() => Date.now());
 
   const { control, handleSubmit, register, reset, formState } = useForm<ScheduleForm>({
@@ -183,6 +184,7 @@ function ScheduleForm({ mine, zones }: { mine: Mine; zones: { value: string; lab
 
   const onSubmit = handleSubmit(async (values) => {
     setStatus('idle');
+    setFailure(undefined);
     try {
       await save({
         timeZone: values.timeZone,
@@ -198,7 +200,16 @@ function ScheduleForm({ mine, zones }: { mine: Mine; zones: { value: string; lab
       setStatus('saved');
       toast({ title: t('availability.saved') });
     } catch (error) {
-      void errorCode(error);
+      // Say what the server refused (the hours overlap, the notice is out of range, ...).
+      const code = errorCode(error);
+      const detail = errorData(error).detail;
+      setFailure(
+        code === 'INVALID_RULES' && typeof detail === 'string'
+          ? t(`availability.errors.${detail}`, { defaultValue: t('availability.errors.range') })
+          : code
+            ? t(`availability.saveErrors.${code}`, { defaultValue: t('availability.failed') })
+            : t('availability.failed'),
+      );
       setStatus('failed');
     }
   });
@@ -401,9 +412,10 @@ function ScheduleForm({ mine, zones }: { mine: Mine; zones: { value: string; lab
         dirty={formState.isDirty}
         saving={formState.isSubmitting}
         failed={status === 'failed'}
-        error={rulesErrorText}
+        error={failure ?? rulesErrorText}
         onDiscard={() => {
           setStatus('idle');
+          setFailure(undefined);
           reset(initialValues(mine));
         }}
         saveLabel={t('availability.save')}

@@ -1264,7 +1264,13 @@
     "previewZone": "Saat dilimi",
     "previewShown": "Saatler {{zone}} diliminde",
     "previewNone": "Müsait değil",
-    "gridEmpty": "Henüz haftalık saat yok. Sağdan saat ekleyin, burada görünür."
+    "gridEmpty": "Henüz haftalık saat yok. Sağdan saat ekleyin, burada görünür.",
+    "saveErrors": {
+      "INVALID_TIME_ZONE": "Bu saat dilimi geçerli değil.",
+      "INVALID_NOTICE": "En az bildirim süresi aralık dışında.",
+      "INVALID_BUFFER": "Dersler arası tampon süresi aralık dışında.",
+      "NO_PROFILE": "Saat belirlemeden önce öğretmen profilini tamamla."
+    }
   },
   "campaigns": {
     "title": "Komisyon kampanyaları",
