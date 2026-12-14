@@ -2181,6 +2181,18 @@
   },
   "adminUsers": {
     "title": "Users and reports",
+    "dialogTitle": "{{action}}: {{name}}?",
+    "dialogBody": "Say why. The reason is kept in the audit log.",
+    "active": "Active",
+    "actionsFor": "Actions for {{name}}",
+    "columns": {
+      "name": "Name",
+      "email": "E-mail",
+      "roles": "Roles",
+      "status": "Status",
+      "joined": "Joined",
+      "actions": "Actions"
+    },
     "intro": "Suspend accounts, hide teachers from search, and handle reports.",
     "tabs": {
       "users": "Users",

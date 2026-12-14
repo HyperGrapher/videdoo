@@ -2181,6 +2181,18 @@
   },
   "adminUsers": {
     "title": "Kullanıcılar ve bildirimler",
+    "dialogTitle": "{{action}}: {{name}}?",
+    "dialogBody": "Nedenini yaz. Neden denetim kaydında tutulur.",
+    "active": "Etkin",
+    "actionsFor": "{{name}} için işlemler",
+    "columns": {
+      "name": "Ad",
+      "email": "E-posta",
+      "roles": "Roller",
+      "status": "Durum",
+      "joined": "Katıldı",
+      "actions": "İşlemler"
+    },
     "intro": "Hesapları askıya alın, öğretmenleri aramadan gizleyin ve bildirimleri yönetin.",
     "tabs": {
       "users": "Kullanıcılar",
