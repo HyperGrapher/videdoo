@@ -110,4 +110,66 @@ describe('demo data', () => {
     // demoAccounts lists only seed_ accounts, so `pnpm seed:clear` does not touch real logins.
     expect(await t.mutation(internal.seed.demoAccounts, {})).toEqual([]);
   });
+
+  it('adds a backdated lesson, money and review history once, balanced, and clears with the users', async () => {
+    const t = convexTest(schema, modules);
+    await t.mutation(internal.seed.upsertTeacher, teacher(1));
+    await t.mutation(internal.seed.upsertTeacher, teacher(2)); // stays like a new registration
+    await t.mutation(internal.seed.upsertStudent, {
+      ...account(3),
+      clerkId: 'seed_student_1',
+      learning: [],
+      credits: 25,
+    });
+    const day = 24 * 60 * 60 * 1000;
+    const hour = Math.round(Date.now() / 3.6e6) * 3.6e6;
+    const args = {
+      teacherClerkId: 'seed_teacher_1',
+      studentClerkId: 'seed_student_1',
+      lessons: [
+        {
+          outcome: 'completed' as const,
+          startsAt: hour - 9 * day,
+          durationMin: 50 as const,
+          stars: 5,
+        },
+        { outcome: 'completed' as const, startsAt: hour - 5 * day, durationMin: 25 as const },
+        { outcome: 'cancelled' as const, startsAt: hour - 2 * day, durationMin: 25 as const },
+        { outcome: 'upcoming' as const, startsAt: hour + 3 * day, durationMin: 50 as const },
+      ],
+      review: { stars: 5, body: 'Patient and well prepared.' },
+    };
+    expect(await t.mutation(internal.seed.upsertHistory, args)).toBe(4);
+    expect(await t.mutation(internal.seed.upsertHistory, args)).toBe(0);
+
+    const found = await t.query(api.teachers.search, {});
+    const first = found.items.find((item) => item.displayName === 'Demo Teacher 1');
+    expect(first?.stats.ratingCount).toBe(1);
+    const report = await t.run(async (ctx) => {
+      const { checkLedgerIntegrity } = await import('./lib/ledger');
+      return await checkLedgerIntegrity(ctx);
+    });
+    expect(report.unbalancedTransactions).toEqual([]);
+    expect(report.wrongBalances).toEqual([]);
+    const lessons = await t.run((ctx) => ctx.db.query('lessons').collect());
+    expect(lessons.map((l) => l.status).sort()).toEqual([
+      'cancelled_by_student',
+      'completed',
+      'completed',
+      'confirmed',
+    ]);
+    const times = (await t.run((ctx) => ctx.db.query('ledgerTransactions').collect())).map(
+      (row) => row.createdAt,
+    );
+    expect(Math.min(...times)).toBeLessThan(Date.now() - 9 * day);
+    expect(await t.query(api.reviews.distribution, { teacherId: first!.userId })).toMatchObject({
+      total: 1,
+    });
+
+    for (const clerkId of ['seed_teacher_1', 'seed_student_1']) {
+      await t.mutation(internal.devTools.deleteUser, { clerkId });
+    }
+    expect(await t.run((ctx) => ctx.db.query('lessons').collect())).toEqual([]);
+    expect(await t.run((ctx) => ctx.db.query('reviews').collect())).toEqual([]);
+  });
 });
