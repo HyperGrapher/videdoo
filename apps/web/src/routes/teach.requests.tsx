@@ -1,55 +1,99 @@
 import { api } from '@videdoo/backend/api';
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
+import { InboxIcon, Share2Icon } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PageLayout } from '@videdoo/ui/app-shell';
+import { Button } from '@videdoo/ui/components/ui/button';
+import { EmptyState, FilterChips, Loadable, PageHeader } from '@videdoo/ui/patterns';
+import { CardBoundary } from '~/components/card-boundary';
+import { RequestCardSkeleton } from '~/components/request-card';
+import { RequestList } from '~/components/request-list';
+import { useShareProfile } from '~/lib/use-share-profile';
+import { filterRequests, openRequests, type RequestFilter } from '~/lib/teacher-lessons';
 import { useNow } from '~/lib/use-now';
-import { LessonCard, groupLessons } from '~/components/lesson-card';
 
-export const Route = createFileRoute('/teach/requests')({ component: Requests });
+export const Route = createFileRoute('/teach/requests')({
+  component: Requests,
+  staticData: { layout: 'feed' },
+});
 
+const FILTERS: RequestFilter[] = ['all', 'trials', 'expiring'];
+
+/** Booking requests (design spec §9.2): filter chips, the one that lapses first on top. */
 function Requests() {
   const { t } = useTranslation('common');
   const lessons = useQuery(api.lessons.listTeaching);
-  const now = useNow();
-  if (lessons === undefined) {
-    return <output className="text-muted-foreground">{t('auth.loading')}</output>;
-  }
-  const { answerNeeded, waiting } = groupLessons(lessons, 'teacher', now);
-  // Requests where the teacher has proposed another time wait for the student.
-  const open = answerNeeded.filter((l) => !(l.proposal && l.proposal.by === 'teacher'));
-  const proposed = [
-    ...waiting,
-    ...answerNeeded.filter((l) => l.proposal && l.proposal.by === 'teacher'),
-  ];
+  const details = useQuery(api.teacher.lessonDetails);
+  const now = useNow(30_000);
+  const [filter, setFilter] = useState<RequestFilter>('all');
+  const share = useShareProfile();
+
+  const open = lessons ? openRequests(lessons, now) : [];
+  const shown = filterRequests(open, filter, now);
+  const count = (value: RequestFilter) => filterRequests(open, value, now).length;
 
   return (
-    <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('lessons.requestsTitle')}</h1>
-      {open.length === 0 && proposed.length === 0 ? (
-        <p className="text-muted-foreground" data-testid="no-requests">
-          {t('lessons.requestsEmpty')}
-        </p>
-      ) : null}
+    <PageLayout layout="feed">
+      <PageHeader title={t('requests.title')} subtitle={t('requests.subtitle')} />
       {open.length > 0 ? (
-        <section aria-labelledby="open-requests" className="flex flex-col gap-3">
-          <h2 id="open-requests" className="text-lg font-semibold">
-            {t('lessons.sections.toAnswer')}
-          </h2>
-          {open.map((lesson) => (
-            <LessonCard key={lesson._id} lesson={lesson} viewer="teacher" />
-          ))}
-        </section>
+        <FilterChips
+          label={t('requests.filterLabel')}
+          multiple={false}
+          value={filter === 'all' ? [] : [filter]}
+          onValueChange={(value) => setFilter((value[0] as RequestFilter | undefined) ?? 'all')}
+          options={FILTERS.filter((value) => value !== 'all').map((value) => ({
+            value,
+            label: t(`requests.filters.${value}`),
+            count: count(value),
+          }))}
+        />
       ) : null}
-      {proposed.length > 0 ? (
-        <section aria-labelledby="proposed-requests" className="flex flex-col gap-3">
-          <h2 id="proposed-requests" className="text-lg font-semibold">
-            {t('lessons.sections.waitingStudent')}
-          </h2>
-          {proposed.map((lesson) => (
-            <LessonCard key={lesson._id} lesson={lesson} viewer="teacher" />
-          ))}
-        </section>
-      ) : null}
-    </>
+      <CardBoundary>
+        <Loadable
+          loading={lessons === undefined}
+          skeleton={
+            <div className="flex flex-col gap-3">
+              <RequestCardSkeleton />
+              <RequestCardSkeleton />
+            </div>
+          }
+        >
+          {open.length === 0 ? (
+            <div className="rounded-xl border bg-card p-6" data-testid="no-requests">
+              <EmptyState
+                icon={InboxIcon}
+                title={t('requests.emptyTitle')}
+                body={t('requests.emptyBody')}
+                action={
+                  share.available ? (
+                    <Button variant="outline" onClick={share.copy}>
+                      <Share2Icon aria-hidden="true" />
+                      {t('dashboard.shareProfile')}
+                    </Button>
+                  ) : undefined
+                }
+              />
+            </div>
+          ) : shown.length === 0 ? (
+            <div className="rounded-xl border bg-card p-6">
+              <EmptyState
+                icon={InboxIcon}
+                size="inline"
+                title={t(`requests.emptyFilter.${filter}`)}
+                action={
+                  <Button variant="outline" onClick={() => setFilter('all')}>
+                    {t('requests.showAll')}
+                  </Button>
+                }
+              />
+            </div>
+          ) : (
+            <RequestList requests={shown} lessons={lessons ?? []} details={details} now={now} />
+          )}
+        </Loadable>
+      </CardBoundary>
+    </PageLayout>
   );
 }

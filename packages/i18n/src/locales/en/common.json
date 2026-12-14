@@ -1219,7 +1219,9 @@
     "due": "The recording of your lesson with {{name}} is due by {{time}}.",
     "missed": "The recording of your lesson with {{name}} was due by {{time}} and is late. You can still upload it from the videdoo app; the 5% holdback is lost.",
     "progress": "({{percent}}% uploaded)",
-    "hint": "The videdoo app uploads recordings by itself. Keep it running (it can stay in the tray) until the upload is done."
+    "hint": "The videdoo app uploads recordings by itself. Keep it running (it can stay in the tray) until the upload is done.",
+    "progressLabel": "Upload of the lesson with {{name}}",
+    "progressValue": "{{percent}}% · {{done}} of {{total}}"
   },
   "notifications": {
     "title": "Notifications",
@@ -2253,5 +2255,125 @@
     "issueTitle": "Problem report",
     "rail": "Lesson",
     "breadcrumbLabel": "Breadcrumb"
+  },
+  "requests": {
+    "title": "Booking requests",
+    "subtitle": "Accept or decline before they expire. Credits go back to the student if a request expires.",
+    "filterLabel": "Filter requests",
+    "filters": {
+      "trials": "Trials",
+      "expiring": "Expiring soon"
+    },
+    "emptyTitle": "No requests right now",
+    "emptyBody": "New booking requests show here. Students with instant booking skip this step.",
+    "emptyFilter": {
+      "trials": "No trial requests",
+      "expiring": "Nothing expires in the next 6 hours"
+    },
+    "showAll": "Show all requests",
+    "newStudent": "New student",
+    "joined": "Joined {{when}}",
+    "lessonsWithYou_one": "{{count}} lesson with you",
+    "lessonsWithYou_other": "{{count}} lessons with you",
+    "when": "Time",
+    "language": "Language",
+    "price": "Price",
+    "alsoLearning": "Also learning {{languages}}",
+    "noCommission": "0% commission: you earn it all",
+    "youEarn": "you earn {{amount}} ({{percent}}% commission)",
+    "suggest": "Suggest another time",
+    "suggestTitle": "Suggest another time to {{name}}",
+    "suggestSent": "Suggestion sent to {{name}}",
+    "accepted": "Lesson with {{name}} confirmed",
+    "declineTitle": "Decline the request from {{name}}?",
+    "declineBody": "{{credits}} go back to the student. You can add a short reason; they see it.",
+    "declined": "Request from {{name}} declined",
+    "expired": "Request from {{name}} expired; the credits went back"
+  },
+  "dashboard": {
+    "instantOn": "Instant booking on",
+    "instantOff": "Instant booking off",
+    "shareProfile": "Share your profile",
+    "shareCopied": "Profile link copied",
+    "shareFailed": "Copy this link to share your profile",
+    "kpi": {
+      "requests": "Requests to answer",
+      "oldestExpires": "Oldest expires in {{time}}",
+      "noRequests": "Nothing waiting",
+      "week": "Lessons this week",
+      "today_one": "{{count}} today",
+      "today_other": "{{count}} today",
+      "available": "Available to pay out",
+      "heldBack": "{{credits}} held back until recordings are in",
+      "minimum": "Minimum payout {{credits}}",
+      "onTime": "Recordings on time",
+      "onTimeSub": "{{onTime}} of {{total}} · last 90 days",
+      "onTimeNone": "No recordings in the last 90 days"
+    },
+    "setup": {
+      "title": "Get ready to teach",
+      "body": "A few steps so students can book you and lessons run smoothly.",
+      "hide": "Hide the checklist",
+      "progress": "{{done}} of {{total}} done",
+      "steps": {
+        "prices": "Set your lesson prices",
+        "hours": "Set your weekly hours",
+        "desktopApp": "Sign in to the desktop app",
+        "slides": "Add slides for your lessons"
+      }
+    },
+    "requests": {
+      "title": "Booking requests",
+      "body": "Accept or decline before they expire. Credits go back to the student if a request expires.",
+      "seeAll_one": "See the request",
+      "seeAll_other": "See all {{count}} requests",
+      "emptyTitle": "You're all caught up",
+      "emptyBody": "New requests show here. Sharing your profile brings students to it."
+    },
+    "today": {
+      "title": "Today",
+      "start": "Start in desktop app",
+      "empty": "No lessons today",
+      "next": "Next: {{name}}, {{date}}",
+      "noneComing": "Nothing booked yet.",
+      "desktopHint": "Lessons start in the videdoo desktop app for Windows.",
+      "openDesktop": "Open desktop app"
+    },
+    "recordings": {
+      "title": "Recordings",
+      "allDone": "All recordings are uploaded.",
+      "lesson": "Lesson with {{name}}",
+      "due": "Due {{time}} ({{left}})",
+      "late": "Late: the 5% holdback is lost, upload it anyway."
+    },
+    "earnings": {
+      "history": "History",
+      "request": "Request payout",
+      "minimum": "You can request a payout from {{credits}}.",
+      "requested": "{{credits}} requested, waiting for payment."
+    }
+  },
+  "teachLessons": {
+    "title": "Lessons",
+    "startDesktop": "Start in desktop app",
+    "message": "Message student",
+    "setHours": "Set your hours",
+    "empty": {
+      "upcoming": "No upcoming lessons",
+      "past": "No past lessons yet",
+      "cancelled": "No cancelled lessons"
+    },
+    "emptyBody": "Students book from your free hours. Requests you accept show here.",
+    "attendance": {
+      "both": "Both joined",
+      "student_late": "{{name}} joined late",
+      "student_absent": "{{name}} did not come",
+      "teacher_absent": "You did not join"
+    },
+    "cancel": {
+      "title": "Cancel the lesson? {{refund}}",
+      "refundCredits": "{{name}} gets {{credits}} back.",
+      "refundPackage": "The lesson goes back to {{name}}'s package."
+    }
   }
 }

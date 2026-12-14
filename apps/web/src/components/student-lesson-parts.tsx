@@ -182,10 +182,15 @@ export function RescheduleDialog({
   lesson,
   open,
   onOpenChange,
+  title,
+  sentMessage,
 }: {
   lesson: StudentLesson;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Teacher pages say "Suggest another time" and "sent to {{name}}". */
+  title?: string;
+  sentMessage?: string;
 }) {
   const { t } = useTranslation('common');
   const propose = useMutation(api.lessons.proposeTime);
@@ -196,7 +201,7 @@ export function RescheduleDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl" data-testid="reschedule-dialog">
         <DialogHeader>
-          <DialogTitle>{t('lessonsPage.reschedule.title')}</DialogTitle>
+          <DialogTitle>{title ?? t('lessonsPage.reschedule.title')}</DialogTitle>
           <DialogDescription>{t('lessons.proposeInfo')}</DialogDescription>
         </DialogHeader>
         <SlotPicker
@@ -227,7 +232,7 @@ export function RescheduleDialog({
                 .then(() => {
                   onOpenChange(false);
                   setSlot(null);
-                  toast({ title: t('lessonsPage.reschedule.sent') });
+                  toast({ title: sentMessage ?? t('lessonsPage.reschedule.sent') });
                 })
                 .catch((failure: unknown) => {
                   const code = errorCode(failure) ?? 'UNKNOWN';

@@ -118,7 +118,9 @@ export function StudentLessonRow({ lesson, now }: { lesson: StudentLesson; now: 
               {t('lessons.waitingUntil', { time: money.dateTime(lesson.requestExpiresAt) })}
             </p>
           ) : null}
-          {(lesson.status === 'cancelled_by_student' || lesson.status === 'cancelled_by_teacher') &&
+          {(lesson.status === 'cancelled_by_student' ||
+            lesson.status === 'cancelled_by_teacher' ||
+            lesson.status === 'declined') &&
           lesson.cancelReason ? (
             <p className="text-caption text-muted-foreground">
               {t('lessons.reason')}: {lesson.cancelReason}
