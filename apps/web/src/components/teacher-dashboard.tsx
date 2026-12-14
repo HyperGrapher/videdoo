@@ -190,7 +190,7 @@ export function SetupChecklist({ dashboard }: { dashboard: TeacherDashboardData 
         <ProgressBar
           value={done}
           max={SETUP_STEPS.length}
-          label={t('dashboard.setup.title')}
+          label={t('dashboard.setup.progressLabel')}
           valueText={t('dashboard.setup.progress', { done, total: SETUP_STEPS.length })}
         />
         <ol className="grid gap-2 sm:grid-cols-2">

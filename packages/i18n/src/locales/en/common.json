@@ -2288,7 +2288,8 @@
     "declineTitle": "Decline the request from {{name}}?",
     "declineBody": "{{credits}} go back to the student. You can add a short reason; they see it.",
     "declined": "Request from {{name}} declined",
-    "expired": "Request from {{name}} expired; the credits went back"
+    "expired": "Request from {{name}} expired; the credits went back",
+    "expiresIn": "Expires in"
   },
   "dashboard": {
     "instantOn": "Instant booking on",
@@ -2320,7 +2321,8 @@
         "hours": "Set your weekly hours",
         "desktopApp": "Sign in to the desktop app",
         "slides": "Add slides for your lessons"
-      }
+      },
+      "progressLabel": "Your progress"
     },
     "requests": {
       "title": "Booking requests",

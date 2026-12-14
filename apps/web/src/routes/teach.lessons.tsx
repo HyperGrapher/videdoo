@@ -11,6 +11,7 @@ import { Tabs, TabsList, TabsTrigger } from '@videdoo/ui/components/ui/tabs';
 import { Stagger, StaggerItem } from '@videdoo/ui/motion';
 import { EmptyState, Loadable, PageHeader, SkeletonRow } from '@videdoo/ui/patterns';
 import { CardBoundary } from '~/components/card-boundary';
+import { RecordingBanner } from '~/components/recording-banner';
 import { RouterLink } from '~/components/router-link';
 import { useTimeZone } from '~/components/student-lesson-parts';
 import { EarningsCard, RecordingsCard } from '~/components/teacher-dashboard';
@@ -83,6 +84,7 @@ function TeacherLessons() {
           ) : undefined
         }
       />
+      <RecordingBanner />
       <Tabs
         value={tab}
         onValueChange={(value) =>

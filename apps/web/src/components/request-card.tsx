@@ -13,12 +13,26 @@ import { Input } from '@videdoo/ui/components/ui/input';
 import { Skeleton } from '@videdoo/ui/components/ui/skeleton';
 import { toast } from '@videdoo/ui/components/ui/toast';
 import { cn } from '@videdoo/ui/lib/utils';
-import { ConfirmDialog, CountdownRing, PersonAvatar, TimeInZones } from '@videdoo/ui/patterns';
+import {
+  ConfirmDialog,
+  CountdownRing,
+  PersonAvatar,
+  TimeInZones,
+  countdownTone,
+  formatRemaining,
+  type CountdownTone,
+} from '@videdoo/ui/patterns';
 import { errorCode } from '~/lib/errors';
 import { useLanguageNames } from '~/lib/language-names';
 import { waitsForStudent, type TeacherLesson } from '~/lib/teacher-lessons';
 import { useMoney } from '~/lib/use-money';
 import { RescheduleDialog, useTimeZone } from './student-lesson-parts';
+
+const expiryTone: Record<CountdownTone, string> = {
+  neutral: 'text-foreground',
+  warning: 'text-warning-soft-foreground',
+  danger: 'text-destructive',
+};
 
 export type LessonDetails = FunctionReturnType<typeof api.teacher.lessonDetails>;
 export type LessonDetail = LessonDetails['lessons'][string];
@@ -128,16 +142,32 @@ export function RequestCard({
             )}
           </p>
         </div>
-        <CountdownRing
-          until={expiresAt}
-          total={Math.max(1, expiresAt - lesson.createdAt)}
-          now={now}
-          size={60}
-          className={cn(waiting && 'opacity-60')}
-        />
+        <div
+          className={cn('flex shrink-0 items-center gap-2', waiting && 'opacity-60')}
+          data-testid="request-expiry"
+        >
+          <p className="text-right text-caption leading-tight" aria-hidden="true">
+            <span className="block text-muted-foreground">{t('requests.expiresIn')}</span>
+            <span
+              className={cn(
+                'font-semibold tabular-nums',
+                expiryTone[countdownTone(expiresAt - now)],
+              )}
+            >
+              {formatRemaining(expiresAt - now, t)}
+            </span>
+          </p>
+          <CountdownRing
+            until={expiresAt}
+            total={Math.max(1, expiresAt - lesson.createdAt)}
+            now={now}
+            size={40}
+            showTime={false}
+          />
+        </div>
       </div>
 
-      <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[8rem_1fr]">
+      <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm sm:grid-cols-[8rem_minmax(0,1fr)]">
         <dt className="text-muted-foreground">{t('requests.when')}</dt>
         <dd data-testid="lesson-time">
           <TimeInZones
@@ -338,7 +368,7 @@ export function RequestCardSkeleton() {
           <Skeleton className="h-4 w-40" />
           <Skeleton className="h-3 w-28" />
         </div>
-        <Skeleton className="size-[60px] rounded-full" />
+        <Skeleton className="h-10 w-24 rounded-lg" />
       </div>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-3.5 w-3/4" />

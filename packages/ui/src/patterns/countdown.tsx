@@ -119,6 +119,7 @@ export function CountdownRing({
   now,
   size = 64,
   announce = false,
+  showTime = true,
   className,
 }: {
   until: number;
@@ -127,6 +128,8 @@ export function CountdownRing({
   now?: number;
   size?: number;
   announce?: boolean;
+  /** False: only the ring, with the time for screen readers (a small ring beside a text). */
+  showTime?: boolean;
   className?: string;
 }) {
   const { t } = useTranslation('common');
@@ -158,7 +161,12 @@ export function CountdownRing({
           )}
         />
       </svg>
-      <span className="relative px-1 text-center text-caption leading-tight font-semibold tabular-nums">
+      <span
+        className={cn(
+          'relative px-1 text-center text-caption leading-tight font-semibold tabular-nums',
+          !showTime && 'sr-only',
+        )}
+      >
         {msLeft <= 0 ? time : t('patterns.countdown.left', { time })}
       </span>
       {announce ? (

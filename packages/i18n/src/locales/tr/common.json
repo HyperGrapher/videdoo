@@ -2288,7 +2288,8 @@
     "declineTitle": "{{name}} kişisinin talebi reddedilsin mi?",
     "declineBody": "{{credits}} öğrenciye geri döner. Kısa bir neden ekleyebilirsiniz; öğrenci bunu görür.",
     "declined": "{{name}} kişisinin talebi reddedildi",
-    "expired": "{{name}} kişisinin talebinin süresi doldu; krediler geri döndü"
+    "expired": "{{name}} kişisinin talebinin süresi doldu; krediler geri döndü",
+    "expiresIn": "Süre doluyor:"
   },
   "dashboard": {
     "instantOn": "Anında rezervasyon açık",
@@ -2320,7 +2321,8 @@
         "hours": "Haftalık saatlerinizi belirleyin",
         "desktopApp": "Masaüstü uygulamasında oturum açın",
         "slides": "Dersleriniz için slayt ekleyin"
-      }
+      },
+      "progressLabel": "İlerlemeniz"
     },
     "requests": {
       "title": "Rezervasyon talepleri",
