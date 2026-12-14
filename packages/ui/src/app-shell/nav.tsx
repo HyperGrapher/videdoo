@@ -9,7 +9,7 @@ import {
 } from '@videdoo/ui/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@videdoo/ui/components/ui/tooltip';
 import { cn } from '@videdoo/ui/lib/utils';
-import { enter, m, snappy } from '@videdoo/ui/motion';
+import { enter, m, snappy, useSlidingIndicator } from '@videdoo/ui/motion';
 
 export interface NavItem {
   id: string;
@@ -56,12 +56,10 @@ const tabClass =
   'flex h-12 items-center justify-center gap-2 rounded-xl px-3 text-sm font-medium text-muted-foreground outline-none transition-[color,background-color,transform] duration-fast hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-3 focus-visible:ring-ring/50 data-[active=true]:text-brand-emphasis data-[active=true]:hover:text-brand-emphasis md:w-16 md:px-0 xl:w-auto xl:min-w-24 xl:px-4';
 const tabItemClass = 'relative flex h-full items-center px-1';
 
-/** The 3 px bar under the active tab; it slides between tabs (shared layout animation). */
-function TabIndicator() {
+/** The bar in the server HTML and the first paint, until the measured one takes over. */
+function StaticIndicator() {
   return (
-    <m.span
-      layoutId="top-tab-indicator"
-      transition={snappy}
+    <span
       aria-hidden="true"
       className="absolute inset-x-1 bottom-0 h-[3px] rounded-t-full bg-brand-emphasis"
     />
@@ -99,8 +97,13 @@ export function TopTabs({
 }: TopTabsProps) {
   const { t } = useTranslation('common');
   const moreActive = more.some((item) => item.id === activeId);
+  const {
+    containerRef: navRef,
+    indicator,
+    measured,
+  } = useSlidingIndicator(moreActive ? 'more' : activeId);
   return (
-    <nav aria-label={t('nav.primary')} className="hidden h-full md:block">
+    <nav ref={navRef} aria-label={t('nav.primary')} className="relative hidden h-full md:block">
       <m.ul
         key={animateIn ? 'switched' : 'static'}
         initial={animateIn ? { opacity: 0, y: 4 } : false}
@@ -111,7 +114,7 @@ export function TopTabs({
         {tabs.map((item) => {
           const active = item.id === activeId;
           return (
-            <li key={item.id} className={tabItemClass}>
+            <li key={item.id} className={tabItemClass} data-indicator-current={active}>
               <Tooltip>
                 <TooltipTrigger
                   render={
@@ -132,12 +135,12 @@ export function TopTabs({
                   {item.label}
                 </TooltipContent>
               </Tooltip>
-              {active ? <TabIndicator /> : null}
+              {active && !measured ? <StaticIndicator /> : null}
             </li>
           );
         })}
         {more.length > 0 ? (
-          <li className={tabItemClass}>
+          <li className={tabItemClass} data-indicator-current={moreActive}>
             <DropdownMenu>
               <DropdownMenuTrigger
                 data-active={moreActive}
@@ -166,10 +169,11 @@ export function TopTabs({
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-            {moreActive ? <TabIndicator /> : null}
+            {moreActive && !measured ? <StaticIndicator /> : null}
           </li>
         ) : null}
       </m.ul>
+      {indicator}
     </nav>
   );
 }

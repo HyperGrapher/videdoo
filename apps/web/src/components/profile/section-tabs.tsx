@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@videdoo/ui/lib/utils';
-import { m, snappy, useReducedMotion } from '@videdoo/ui/motion';
+import { useReducedMotion, useSlidingIndicator } from '@videdoo/ui/motion';
 
 export interface ProfileSection {
   id: string;
@@ -17,6 +17,11 @@ export function SectionTabs({ sections }: { sections: ProfileSection[] }) {
   const { t } = useTranslation('common');
   const reduce = useReducedMotion();
   const [active, setActive] = useState(sections[0]?.id ?? '');
+  // Placed inside the list, so it scrolls with the tabs on narrow screens and ignores the page scroll.
+  const { containerRef, indicator, measured } = useSlidingIndicator(active, {
+    inset: 8,
+    className: '-bottom-px rounded-full',
+  });
 
   useEffect(() => {
     const visible = new Set<string>();
@@ -44,11 +49,14 @@ export function SectionTabs({ sections }: { sections: ProfileSection[] }) {
       aria-label={t('teachers.profile.sectionsLabel')}
       className="sticky top-14 z-20 -mx-1 border-b bg-background/95 px-1 backdrop-blur supports-backdrop-filter:bg-background/80 md:top-[60px]"
     >
-      <ul className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+      <ul
+        ref={containerRef as React.RefObject<HTMLUListElement>}
+        className="relative flex gap-1 overflow-x-auto [scrollbar-width:none]"
+      >
         {sections.map((section) => {
           const current = section.id === active;
           return (
-            <li key={section.id}>
+            <li key={section.id} data-indicator-current={current}>
               <a
                 href={`#${section.id}`}
                 aria-current={current ? 'location' : undefined}
@@ -66,10 +74,8 @@ export function SectionTabs({ sections }: { sections: ProfileSection[] }) {
                 )}
               >
                 {section.label}
-                {current ? (
-                  <m.span
-                    layoutId="profile-tab-indicator"
-                    transition={snappy}
+                {current && !measured ? (
+                  <span
                     aria-hidden="true"
                     className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-brand-emphasis"
                   />
@@ -78,6 +84,11 @@ export function SectionTabs({ sections }: { sections: ProfileSection[] }) {
             </li>
           );
         })}
+        {indicator ? (
+          <li role="none" className="contents">
+            {indicator}
+          </li>
+        ) : null}
       </ul>
     </nav>
   );

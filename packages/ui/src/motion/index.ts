@@ -5,3 +5,4 @@ export * from './animated-number';
 export * from './fade-in';
 export * from './stagger';
 export * from './presence';
+export * from './sliding-indicator';
