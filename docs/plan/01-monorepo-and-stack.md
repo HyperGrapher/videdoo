@@ -144,10 +144,13 @@ Environment variables (names only; never commit values). Each Convex deployment 
     "AllowedOrigins": ["http://localhost:3000", "http://localhost:4173", "https://<your web app origin>"],
     "AllowedMethods": ["GET", "PUT", "HEAD"],
     "AllowedHeaders": ["content-type"],
+    "ExposeHeaders": ["ETag"],
     "MaxAgeSeconds": 3600
   }
 ]
 ```
+
+`ExposeHeaders: ["ETag"]` is for teaching from the browser: the page uploads a lesson recording in parts and needs each part's `ETag` (without it the upload stops with `etag-hidden`).
 
 The Electron app's page is loaded from a file and sends the origin `null`; add `"null"` to `AllowedOrigins` if the desktop studio uploads slides from the page (the upload speed probe and, later, recording uploads run in the main process and need no CORS). Add an R2 lifecycle rule that expires the prefix `techcheck/` after one day (the desktop tech check uploads a 2 MB throwaway object). Use one bucket per environment and list only that environment's origins. The signature fixes the content type and the exact size of each upload, so R2 itself refuses a different file. Reads (photo, intro video, credentials) also use presigned URLs, signed locally in Convex queries with `aws4fetch`: public media URLs are the same for a whole day so browsers can cache them, credentials are valid for about 20 minutes.
 

@@ -26,7 +26,7 @@ UI languages: **Turkish and English** at launch, more later. Prices shown in **E
 1. Teacher signs up → applies (Professional or Community) → admin approves → profile goes live.
 2. Student signs up → fills in a short learning profile (language, level, goals) → tops up credits (simulated) → searches teachers → books a trial with a note to the teacher (credits to escrow).
 3. Teacher accepts (or it expires after 48 h / at start) → reminders; the lesson appears in both people's calendar feeds.
-4. Lesson: teacher opens the studio in the desktop app; student joins in the browser. Program feed (slides, webcam, second camera, screen share, annotations, and the student's pen when the teacher allows it) + a shared notes document + chat + a lesson timer. On a weak connection either side can switch to audio only.
+4. Lesson: teacher opens the studio in the desktop app (or, if they prefer, in a browser tab: decisions W1 to W3); student joins in the browser. Program feed (slides, webcam, second camera, screen share, annotations, and the student's pen when the teacher allows it) + a shared notes document + chat + a lesson timer. On a weak connection either side can switch to audio only.
 5. Lesson ends → recording uploads in the background (24 h deadline) → student can watch/download.
 6. Confirm (student) or auto-confirm (24 h verified / 72 h otherwise) → teacher earns credits minus commission → review.
 7. Teacher requests a payout (min 30 credits) → admin marks it paid.
