@@ -14,8 +14,25 @@ import { snappy } from './transitions';
  * false: draw a static bar in the current item then.
  */
 type Placed = { left: number; width: number };
-/** Where each remembered indicator was last drawn, for rows that remount when the page changes. */
-const lastPlaced = new Map<string, Placed>();
+/**
+ * Where each remembered indicator was drawn, for rows that remount when the page changes. The old
+ * row often re-renders with the new path just before it is replaced and moves its own bar, so the
+ * place before that latest move is kept too.
+ */
+const lastPlaced = new Map<string, { current: Placed; before?: Placed; at: number }>();
+const FRESH_MOVE_MS = 600;
+
+function rememberedStart(key: string | undefined): Placed | undefined {
+  const entry = key ? lastPlaced.get(key) : undefined;
+  if (!entry) return undefined;
+  return entry.before && Date.now() - entry.at < FRESH_MOVE_MS ? entry.before : entry.current;
+}
+
+function remember(key: string, placed: Placed) {
+  const entry = lastPlaced.get(key);
+  if (entry && entry.current.left === placed.left && entry.current.width === placed.width) return;
+  lastPlaced.set(key, { current: placed, before: entry?.current, at: Date.now() });
+}
 
 /**
  * `memoryKey`: for a row that is rebuilt when the route changes (the shell of Find teachers is not
@@ -41,14 +58,20 @@ export function useSlidingIndicator(
         return;
       }
       const placed = { left: item.offsetLeft + inset, width: item.offsetWidth - inset * 2 };
-      const remembered = memoryKey ? lastPlaced.get(memoryKey) : undefined;
-      if (memoryKey) lastPlaced.set(memoryKey, placed);
-      setBox((previous) => ({
-        ...placed,
-        animate: animate && previous !== null,
-        // Only the first bar of a new row has somewhere to come from.
-        from: previous === null ? remembered : undefined,
-      }));
+      const remembered = rememberedStart(memoryKey);
+      if (memoryKey) remember(memoryKey, placed);
+      setBox((previous) => {
+        // The observer's first callback re-measures an unchanged bar: keep the slide running.
+        if (previous && previous.left === placed.left && previous.width === placed.width) {
+          return previous;
+        }
+        return {
+          ...placed,
+          animate: animate && previous !== null,
+          // Only the first bar of a new row has somewhere to come from.
+          from: previous === null ? remembered : undefined,
+        };
+      });
     };
     measure(true);
     if (typeof ResizeObserver === 'undefined') return;
