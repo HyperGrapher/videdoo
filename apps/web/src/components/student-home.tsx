@@ -47,6 +47,7 @@ import {
   relativeDay,
 } from '~/lib/student-lessons';
 import { cardBooking } from './teacher-card';
+import { TeacherPreview } from './teacher-preview';
 import { RouterLink } from './router-link';
 import {
   DateBlock,
@@ -533,6 +534,28 @@ export function MyTeachersRailCard() {
                     name: teacher.displayName,
                     imageUrl: teacher.photoUrl,
                   }}
+                  nameNode={
+                    <TeacherPreview
+                      className="rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                      teacher={{
+                        profileId: teacher.profileId,
+                        name: teacher.displayName,
+                        photoUrl: teacher.photoUrl,
+                        type: teacher.type,
+                        languages: teacher.languages,
+                        ...(teacher.lessonPrice
+                          ? {
+                              price: {
+                                cents: teacher.lessonPrice.cents,
+                                minutes: teacher.lessonPrice.minutes,
+                              },
+                            }
+                          : {}),
+                      }}
+                    >
+                      {teacher.displayName}
+                    </TeacherPreview>
+                  }
                   meta={
                     teacher.nextLessonAt
                       ? t('myTeachers.next', { time: money.dateTime(teacher.nextLessonAt) })
