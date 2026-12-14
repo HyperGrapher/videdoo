@@ -54,15 +54,15 @@ TanStack Start app in `apps/web`. All UI text through i18next (`tr`, `en`). Time
 
 | Route | Content |
 |---|---|
-| `/admin/applications` | Queue; view video/credentials; approve (creates profile) / reject with reason |
+| `/admin/applications` | Sortable, searchable table (applicant, type, languages, submitted); Review link and a row menu (copy e-mail); the detail page shows video/credentials and approves (creates profile) / rejects with reason |
 | `/admin` | Overview: stat tiles (applications to review, payouts to pay, escalated issues, open reports; each links to its queue) and the section links. Lists of rows (lessons, audit log, ledger movements) are tables with a sticky header, row hover and a Comfortable/Compact density toggle kept on the device |
 | `/admin/lessons` | Search; lesson detail with attendance events, recording, chat |
-| `/admin/issues` | Escalated disputes; decide resolution |
-| `/admin/payouts` | Requests; mark paid / reject |
+| `/admin/issues` | Table with a summary row per dispute (status, resolution) and a details row (the decision form; open by default when escalated) |
+| `/admin/payouts` | Sortable, searchable table of requests with the pending total; Mark paid and Reject open a confirm dialog that names the amount and the teacher (payment reference optional, rejection reason required) |
 | `/admin/ledger` | Account lookup, entries, manual adjustment (reason required) |
 | `/admin/campaigns` | Commission campaigns: create, edit, end. Target new teachers, new students or both (N days since sign-up), date range, rates per booking kind, preview of who qualifies today |
 | `/admin/settings` | Policy numbers, commission defaults, price limits, currency rates, retention |
-| `/admin/users` | Search, suspend, hide teacher, reports queue, hide reviews |
+| `/admin/users` | Sortable, searchable table; the row menu suspends a user or hides a teacher, each asking for a reason in a dialog (kept in the audit log); an admin row never offers Suspend. Reports queue and hiding reviews as before |
 
 Every admin action writes `auditLog`.
 
@@ -73,6 +73,8 @@ Every admin action writes `auditLog`.
 - Block (in the thread's menu) and Report (under each message from the other side, and for the last one in the menu); reports go to the admin queue. A person who cannot write sees why instead of the composer. Limits: 2000 characters, 20 messages a minute.
 
 ## Notifications
+
+The bell opens a 380 px popover (a full-width sheet on phones) with All and Unread tabs. Each row is a link with the person's avatar, text, relative time and an unread dot; a row for the other mode carries a Teaching or Learning badge. Clicking a row marks only that notification read (`notifications.markRead`); Mark all as read clears the rest.
 
 | Event | Email | In-app | Desktop tray |
 |---|---|---|---|
