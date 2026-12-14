@@ -346,11 +346,13 @@ test.describe('booking', () => {
     await expect(teacher.page.getByTestId('availability-saved')).toBeVisible();
 
     // A day off.
-    await teacher.page.getByRole('combobox', { name: 'Type' }).click();
+    await teacher.page.getByRole('button', { name: 'Add exception' }).click();
+    const dialog = teacher.page.getByTestId('exception-dialog');
+    await dialog.getByRole('combobox', { name: 'Type' }).click();
     await teacher.page.getByRole('option', { name: 'Not available' }).click();
-    await teacher.page.getByLabel('From', { exact: true }).last().fill('2030-01-07T00:00');
-    await teacher.page.getByLabel('To', { exact: true }).last().fill('2030-01-08T00:00');
-    await teacher.page.getByRole('button', { name: 'Add', exact: true }).click();
+    await dialog.getByLabel('From', { exact: true }).fill('2030-01-07T00:00');
+    await dialog.getByLabel('To', { exact: true }).fill('2030-01-08T00:00');
+    await dialog.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(teacher.page.getByTestId('exceptions')).toContainText('Not available');
     await teacher.page.getByTestId('exceptions').getByRole('button', { name: 'Remove' }).click();
     await expect(teacher.page.getByText('No days off or extra hours.')).toBeVisible();

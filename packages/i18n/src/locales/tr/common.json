@@ -1164,7 +1164,23 @@
       "weekday": "Günü kontrol edin.",
       "minutes": "Saatleri kontrol edin.",
       "order": "Bitiş, başlangıçtan sonra olmalı."
-    }
+    },
+    "subtitle": "Saatleriniz {{zone}} saatine göre",
+    "subtitleLoading": "Takviminiz yükleniyor…",
+    "settings": "Rezervasyon ayarları",
+    "zoneLine": "Saatleriniz {{zone}} saatine göre.",
+    "gridHint": "Öğrencilerin rezervasyon yaptığı haliyle hafta, {{zone}} saatiyle. Sağda düzenlediğiniz saatleri izler.",
+    "panelTitle": "Haftalık saatleri düzenle",
+    "addExceptionOpen": "İstisna ekle",
+    "addExceptionTitle": "İzin günü veya ek saat ekle",
+    "exceptionAdded": "İstisna eklendi",
+    "noExceptionsBody": "Tatil için bir izin günü ya da tek seferlik bir ders için ek saat ekleyin.",
+    "previewTitle": "Öğrenciler nasıl görüyor",
+    "previewBody": "Kayıtlı saatlerinizin önümüzdeki yedi günü, seçtiğiniz saat diliminde. En az bildirim süresi, aralar ve alınmış dersler öğrenci rezervasyon yaparken uygulanır.",
+    "previewZone": "Saat dilimi",
+    "previewShown": "Saatler {{zone}} diliminde",
+    "previewNone": "Müsait değil",
+    "gridEmpty": "Henüz haftalık saat yok. Sağdan saat ekleyin, burada görünür."
   },
   "campaigns": {
     "title": "Komisyon kampanyaları",

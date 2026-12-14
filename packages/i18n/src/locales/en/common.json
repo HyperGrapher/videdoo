@@ -1164,7 +1164,23 @@
       "weekday": "Check the day.",
       "minutes": "Check the times.",
       "order": "The end must be after the start."
-    }
+    },
+    "subtitle": "Your hours are in {{zone}}",
+    "subtitleLoading": "Loading your schedule…",
+    "settings": "Booking settings",
+    "zoneLine": "Your hours are in {{zone}} time.",
+    "gridHint": "The week as students book it, in {{zone}} time. It follows the hours you edit on the right.",
+    "panelTitle": "Edit weekly hours",
+    "addExceptionOpen": "Add exception",
+    "addExceptionTitle": "Add a day off or extra hours",
+    "exceptionAdded": "Exception added",
+    "noExceptionsBody": "Add a day off for a holiday, or extra hours for a one-off lesson.",
+    "previewTitle": "How students see it",
+    "previewBody": "Your saved hours for the next seven days in the time zone you choose. Minimum notice, breaks and booked lessons are applied when a student books.",
+    "previewZone": "Show in time zone",
+    "previewShown": "Times in {{zone}}",
+    "previewNone": "Not available",
+    "gridEmpty": "No weekly hours yet. Add hours on the right and they appear here."
   },
   "campaigns": {
     "title": "Commission campaigns",
