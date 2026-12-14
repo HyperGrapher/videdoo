@@ -177,8 +177,10 @@ test.describe('booking', () => {
     await mine.getByRole('heading', { name: 'Ada Admin' }).getByRole('link').click();
     await expect(page.getByTestId('teacher-name')).toHaveText('Ada Admin');
     await page.goBack();
+    // Book again opens the booking page for that teacher.
     await mine.getByRole('link', { name: 'Book again' }).click();
-    await expect(page.getByTestId('teacher-name')).toHaveText('Ada Admin');
+    await expect(page).toHaveURL(/\/app\/book\//);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Ada Admin');
 
     // The teacher was told, and can cancel at any time with a full refund.
     await teacher.page.goto('/teach');

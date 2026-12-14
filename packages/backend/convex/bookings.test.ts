@@ -1116,9 +1116,15 @@ describe('lists', () => {
     expect(teachers[0]).toMatchObject({
       displayName: 'Tara Teacher',
       lessonCount: 1,
+      firstLessonAt: START,
       nextLessonAt: START,
+      lastLessonAt: null,
       package: null,
     });
+    // Type, languages and the single price for the card (no commission or private fields).
+    expect(teachers[0]!.type).toMatch(/^(professional|community)$/);
+    expect(teachers[0]!.languages.length).toBeGreaterThan(0);
+    expect(teachers[0]!.lessonPrice).toMatchObject({ minutes: expect.any(Number) });
     await s.as.student.mutation(api.lessons.cancel, { lessonId });
     expect(await s.as.student.query(api.lessons.myTeachers, {})).toEqual([]);
   });
