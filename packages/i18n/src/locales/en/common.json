@@ -683,7 +683,6 @@
   "apply": {
     "title": "Teacher application",
     "intro": "Tell us about you. You can leave and come back; your answers are saved when you continue.",
-    "stepOf": "Step {{current}} of {{total}}: {{name}}",
     "steps": {
       "type": "Type and languages",
       "profile": "Your profile",
@@ -810,6 +809,15 @@
       "done": "Passed on {{date}}. Upload speed: {{mbps}} Mbps.",
       "todo": "Not done yet. You can submit without it for now. To run it, install the videdoo desktop app, sign in and follow the tech check.",
       "open": "Open the desktop app"
+    },
+    "stepsLabel": "Application steps",
+    "progress": "Application progress",
+    "draft": {
+      "saving": "Saving your draft…",
+      "saved": "Draft saved",
+      "failed": "Could not save the draft. Try Continue again.",
+      "resumed": "Your saved draft is loaded. Answers are saved when you continue.",
+      "hint": "Your answers are saved as a draft when you continue."
     }
   },
   "pricing": {
@@ -1857,7 +1865,12 @@
     "distributionRow": "{{stars}} stars: {{count}} ratings",
     "showAll": "Show all {{count}} reviews",
     "showFewer": "Show fewer reviews",
-    "noneWritten": "No written reviews yet."
+    "noneWritten": "No written reviews yet.",
+    "emptyTitle": "No reviews yet",
+    "emptyBody": "Reviews appear after confirmed lessons.",
+    "filterLabel": "Filter reviews by stars",
+    "noneAtStars_one": "No {{count}}-star reviews.",
+    "noneAtStars_other": "No {{count}}-star reviews."
   },
   "adminIssues": {
     "title": "Issues",
@@ -1931,6 +1944,21 @@
       "INVALID_AMOUNT": "Enter a whole number of credits.",
       "BELOW_MINIMUM": "The minimum payout is {{min}} credits.",
       "INSUFFICIENT_FUNDS": "You do not have that many credits available."
+    },
+    "railNote": "Payouts are simulated in this version: the team pays them by hand and marks them as paid.",
+    "confirmTitle": "Request a payout of {{amount}}?",
+    "confirmBody": "{{amount}} leave your available balance now and wait for the team. If a request is rejected, the credits come back.",
+    "filterLabel": "Filter movements",
+    "groups": {
+      "earned": "Earned",
+      "payouts": "Payouts",
+      "other": "Other"
+    },
+    "noMovementsInGroup": "No movements of this kind.",
+    "columns": {
+      "type": "Movement",
+      "date": "Date",
+      "amount": "Amount"
     }
   },
   "adminPayouts": {

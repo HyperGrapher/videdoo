@@ -1,77 +1,105 @@
 import { api } from '@videdoo/backend/api';
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery } from 'convex/react';
+import { StarIcon } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
-import { ReviewList } from '~/components/teacher-reviews';
-import { Stars } from '~/components/star-rating';
+import { PageLayout } from '@videdoo/ui/app-shell';
+import { Card, CardContent } from '@videdoo/ui/components/ui/card';
+import {
+  EmptyState,
+  FilterChips,
+  Loadable,
+  PageHeader,
+  SectionCard,
+  SkeletonCard,
+} from '@videdoo/ui/patterns';
+import { RatingSummary, ReviewList } from '~/components/teacher-reviews';
 
-export const Route = createFileRoute('/teach/reviews')({ component: TeacherReviewsPage });
+export const Route = createFileRoute('/teach/reviews')({
+  component: TeacherReviewsPage,
+  staticData: { layout: 'feed' },
+});
 
+/**
+ * The teacher's ratings and reviews (spec §9.8): the summary with the star bars, chips to look at
+ * one star count, and the public reviews.
+ */
 function TeacherReviewsPage() {
   const { t } = useTranslation('common');
   const summary = useQuery(api.reviews.teacherSummary);
-  if (summary === undefined) {
-    return <output className="text-muted-foreground">{t('auth.loading')}</output>;
-  }
-  const max = Math.max(1, ...summary.distribution);
+  const [stars, setStars] = useState<number | undefined>();
+
+  const reviews = summary?.reviews ?? [];
+  const shown = stars === undefined ? reviews : reviews.filter((review) => review.stars === stars);
+  const nothing = summary !== undefined && summary.ratingCount === 0 && reviews.length === 0;
+
   return (
-    <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('reviews.teacherTitle')}</h1>
-      <p className="text-sm text-muted-foreground">{t('reviews.teacherIntro')}</p>
-      <Card data-testid="ratings-summary">
-        <CardHeader>
-          <CardTitle>
-            <h2>{t('reviews.summary')}</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          {summary.ratingAvg === null ? (
-            <p className="text-muted-foreground" data-testid="no-ratings">
-              {t('reviews.noRatings')}
-            </p>
-          ) : (
-            <>
-              <p className="flex items-center gap-2">
-                <Stars value={summary.ratingAvg} />
-                <span className="font-medium" data-testid="rating-average">
-                  {summary.ratingAvg.toFixed(1)}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  {t('reviews.ratingCount', { count: summary.ratingCount })}
-                </span>
-              </p>
-              <ul className="flex flex-col gap-1">
-                {[5, 4, 3, 2, 1].map((stars) => {
-                  const count = summary.distribution[stars - 1] ?? 0;
-                  return (
-                    <li key={stars} className="flex items-center gap-2 text-sm">
-                      <span className="w-14 shrink-0">{t('ratings.stars', { count: stars })}</span>
-                      <progress
-                        className="h-2 flex-1 [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary"
-                        value={count}
-                        max={max}
-                        aria-label={t('ratings.stars', { count: stars })}
-                      />
-                      <span className="w-6 text-right tabular-nums">{count}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          )}
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>{t('reviews.title')}</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ReviewList reviews={summary.reviews} />
-        </CardContent>
-      </Card>
-    </>
+    <PageLayout layout="feed">
+      <PageHeader title={t('reviews.teacherTitle')} subtitle={t('reviews.teacherIntro')} />
+      <Loadable
+        loading={summary === undefined}
+        skeleton={
+          <div className="flex flex-col gap-4">
+            <SkeletonCard rows={4} />
+            <SkeletonCard rows={3} />
+          </div>
+        }
+        className="flex flex-col gap-4"
+      >
+        {summary && nothing ? (
+          <Card data-testid="no-reviews">
+            <EmptyState
+              icon={StarIcon}
+              headingLevel={2}
+              title={t('reviews.emptyTitle')}
+              body={t('reviews.emptyBody')}
+            />
+          </Card>
+        ) : summary ? (
+          <>
+            {summary.ratingAvg !== null ? (
+              <Card data-testid="ratings-summary">
+                <CardContent>
+                  <RatingSummary
+                    ratingAvg={summary.ratingAvg}
+                    ratingCount={summary.ratingCount}
+                    counts={summary.distribution}
+                    total={summary.ratingCount}
+                  />
+                </CardContent>
+              </Card>
+            ) : null}
+            <SectionCard
+              title={t('reviews.title')}
+              action={
+                reviews.length > 0 ? (
+                  <FilterChips
+                    label={t('reviews.filterLabel')}
+                    multiple={false}
+                    value={stars === undefined ? [] : [String(stars)]}
+                    onValueChange={(next) => setStars(next[0] ? Number(next[0]) : undefined)}
+                    options={[5, 4, 3, 2, 1].map((count) => ({
+                      value: String(count),
+                      label: t('ratings.stars', { count }),
+                      count: reviews.filter((review) => review.stars === count).length,
+                    }))}
+                  />
+                ) : undefined
+              }
+            >
+              <ReviewList
+                reviews={shown}
+                emptyText={
+                  reviews.length === 0
+                    ? t('reviews.noneWritten')
+                    : t('reviews.noneAtStars', { count: stars })
+                }
+              />
+            </SectionCard>
+          </>
+        ) : null}
+      </Loadable>
+    </PageLayout>
   );
 }

@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { api } from '@videdoo/backend/api';
 import type { FunctionReturnType } from 'convex/server';
 import { useMutation } from 'convex/react';
-import { Trash2Icon } from 'lucide-react';
+import { CheckCircle2Icon, Loader2Icon, TriangleAlertIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +25,7 @@ import {
   type TeachingLevel,
 } from '@videdoo/shared';
 import { Button } from '@videdoo/ui/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
+import { Card, CardContent } from '@videdoo/ui/components/ui/card';
 import { Checkbox } from '@videdoo/ui/components/ui/checkbox';
 import {
   Field,
@@ -38,6 +38,8 @@ import {
 } from '@videdoo/ui/components/ui/field';
 import { Input } from '@videdoo/ui/components/ui/input';
 import { Textarea } from '@videdoo/ui/components/ui/textarea';
+import { FadeIn } from '@videdoo/ui/motion';
+import { ProgressBar, Stepper } from '@videdoo/ui/patterns';
 import { errorCode } from '~/lib/errors';
 import { useLanguageNames } from '~/lib/language-names';
 import { FileUpload } from './file-upload';
@@ -71,7 +73,12 @@ function initialValues(draft: ApplicationDraft | null): Partial<TeacherApplicati
   };
 }
 
-/** The application wizard (plan/08): five short steps, saved as a draft on every "Continue". */
+type DraftState = 'idle' | 'saving' | 'saved' | 'failed';
+
+/**
+ * The application wizard (plan/08 and spec §9.10): up to five short steps with a stepper, a
+ * progress bar and a draft indicator, saved as a draft on every "Continue".
+ */
 export function ApplyWizard({ draft }: { draft: ApplicationDraft | null }) {
   const { t } = useTranslation('common');
   const names = useLanguageNames();
@@ -81,6 +88,7 @@ export function ApplyWizard({ draft }: { draft: ApplicationDraft | null }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [attempted, setAttempted] = useState<StepId[]>([]);
+  const [draftState, setDraftState] = useState<DraftState>('idle');
   const [credentialNames, setCredentialNames] = useState<Record<string, string>>(
     Object.fromEntries((draft?.credentials ?? []).map((c) => [c.key, c.name])),
   );
@@ -107,6 +115,17 @@ export function ApplyWizard({ draft }: { draft: ApplicationDraft | null }) {
 
   async function persist() {
     const v = getValues();
+    setDraftState('saving');
+    try {
+      await saveDraftOf(v);
+      setDraftState('saved');
+    } catch (error) {
+      setDraftState('failed');
+      throw error;
+    }
+  }
+
+  async function saveDraftOf(v: TeacherApplicationInput) {
     await saveDraft({
       ...(v.type ? { type: v.type } : {}),
       teachingLanguages: v.teachingLanguages,
@@ -158,318 +177,363 @@ export function ApplyWizard({ draft }: { draft: ApplicationDraft | null }) {
   const aboutErrorKey = errors.about?.message;
   const aboutWords = countWords(useWatch({ control, name: 'about' }) ?? '');
 
+  const current = Math.min(stepIndex, steps.length - 1);
+
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>
-          <h1>{t('apply.title')}</h1>
-        </CardTitle>
-        <p className="text-sm text-muted-foreground" data-testid="apply-step">
-          {t('apply.stepOf', {
-            current: stepIndex + 1,
-            total: steps.length,
-            name: t(`apply.steps.${step}`),
-          })}
-        </p>
-      </CardHeader>
-      <CardContent>
-        <form
-          noValidate
-          className="flex flex-col gap-6"
-          onSubmit={(event) => event.preventDefault()}
-        >
-          {step === 'type' ? (
-            <FieldGroup>
-              <Controller
-                control={control}
-                name="type"
-                render={({ field }) => (
-                  <FieldSet aria-invalid={!!errors.type}>
-                    <FieldLegend variant="label">{t('apply.type.legend')}</FieldLegend>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      {TEACHER_TYPES.map((value) => (
-                        <label
-                          key={value}
-                          className="group grid cursor-pointer grid-cols-[auto_1fr] gap-x-3 rounded-lg border p-3 has-[:checked]:border-primary has-[:checked]:bg-brand-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
-                        >
-                          <input
-                            type="radio"
-                            name="teacher-type"
-                            value={value}
-                            checked={field.value === value}
-                            onChange={() => field.onChange(value)}
-                            className="row-span-2 mt-1 accent-primary"
-                          />
-                          <span className="font-medium">{t(`apply.type.${value}`)}</span>
-                          <span className="text-sm text-muted-foreground group-has-[:checked]:text-brand-soft-foreground">
-                            {t(`apply.type.${value}Hint`)}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
-                    {errors.type ? <FieldError>{t('apply.errors.type')}</FieldError> : null}
-                  </FieldSet>
-                )}
-              />
-              <Controller
-                control={control}
-                name="teachingLanguages"
-                render={({ field }) => (
-                  <LanguageLevels<TeachingLevel>
-                    idPrefix="teach"
-                    legend={t('apply.teaching.legend')}
-                    hint={t('apply.teaching.hint', { max: MAX_TEACHING_LANGUAGES })}
-                    value={field.value ?? []}
-                    onChange={field.onChange}
-                    levels={TEACHING_LEVELS.map((value) => ({
-                      value,
-                      label: t(`apply.levels.${value}`),
-                    }))}
-                    defaultLevel="native"
-                    max={MAX_TEACHING_LANGUAGES}
-                    levelLabel={(language) => t('apply.teaching.level', { language })}
-                    error={
-                      errors.teachingLanguages
-                        ? t('apply.errors.teachingLanguages', { max: MAX_TEACHING_LANGUAGES })
-                        : undefined
-                    }
-                  />
-                )}
-              />
-            </FieldGroup>
-          ) : null}
-
-          {step === 'profile' ? (
-            <FieldGroup>
-              <Field data-invalid={!!errors.headline}>
-                <FieldLabel htmlFor="headline">{t('apply.headline.label')}</FieldLabel>
-                <Input
-                  id="headline"
-                  placeholder={t('apply.headline.placeholder')}
-                  aria-invalid={!!errors.headline}
-                  aria-describedby="headline-hint"
-                  {...register('headline')}
+      <CardContent className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-title font-semibold tracking-tight">{t('apply.title')}</h1>
+          <p className="text-sm text-muted-foreground">{t('apply.intro')}</p>
+        </div>
+        <div className="flex flex-col gap-3" data-testid="apply-step">
+          <Stepper
+            label={t('apply.stepsLabel')}
+            current={current}
+            steps={steps.map((id) => ({ id, label: t(`apply.steps.${id}`) }))}
+          />
+          <ProgressBar
+            value={current + 1}
+            max={steps.length}
+            label={t('apply.progress')}
+            valueText={t('patterns.stepOf', { current: current + 1, total: steps.length })}
+          />
+          <DraftIndicator state={draftState} saved={!!draft} />
+        </div>
+        <FadeIn key={step}>
+          <form
+            noValidate
+            className="flex flex-col gap-6"
+            onSubmit={(event) => event.preventDefault()}
+          >
+            {step === 'type' ? (
+              <FieldGroup>
+                <Controller
+                  control={control}
+                  name="type"
+                  render={({ field }) => (
+                    <FieldSet aria-invalid={!!errors.type}>
+                      <FieldLegend variant="label">{t('apply.type.legend')}</FieldLegend>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {TEACHER_TYPES.map((value) => (
+                          <label
+                            key={value}
+                            className="group grid cursor-pointer grid-cols-[auto_1fr] gap-x-3 rounded-lg border p-3 has-[:checked]:border-primary has-[:checked]:bg-brand-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+                          >
+                            <input
+                              type="radio"
+                              name="teacher-type"
+                              value={value}
+                              checked={field.value === value}
+                              onChange={() => field.onChange(value)}
+                              className="row-span-2 mt-1 accent-primary"
+                            />
+                            <span className="font-medium">{t(`apply.type.${value}`)}</span>
+                            <span className="text-sm text-muted-foreground group-has-[:checked]:text-brand-soft-foreground">
+                              {t(`apply.type.${value}Hint`)}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                      {errors.type ? <FieldError>{t('apply.errors.type')}</FieldError> : null}
+                    </FieldSet>
+                  )}
                 />
-                <FieldDescription id="headline-hint">
-                  {t('apply.headline.hint', { min: HEADLINE_MIN, max: HEADLINE_MAX })}
-                </FieldDescription>
-                {errors.headline ? (
-                  <FieldError>
-                    {t('apply.errors.headline', { min: HEADLINE_MIN, max: HEADLINE_MAX })}
-                  </FieldError>
-                ) : null}
-              </Field>
-              <Field data-invalid={!!errors.about}>
-                <FieldLabel htmlFor="about">{t('apply.about.label')}</FieldLabel>
-                <Textarea
-                  id="about"
-                  rows={8}
-                  aria-invalid={!!errors.about}
-                  aria-describedby="about-hint"
-                  {...register('about')}
+                <Controller
+                  control={control}
+                  name="teachingLanguages"
+                  render={({ field }) => (
+                    <LanguageLevels<TeachingLevel>
+                      idPrefix="teach"
+                      legend={t('apply.teaching.legend')}
+                      hint={t('apply.teaching.hint', { max: MAX_TEACHING_LANGUAGES })}
+                      value={field.value ?? []}
+                      onChange={field.onChange}
+                      levels={TEACHING_LEVELS.map((value) => ({
+                        value,
+                        label: t(`apply.levels.${value}`),
+                      }))}
+                      defaultLevel="native"
+                      max={MAX_TEACHING_LANGUAGES}
+                      levelLabel={(language) => t('apply.teaching.level', { language })}
+                      error={
+                        errors.teachingLanguages
+                          ? t('apply.errors.teachingLanguages', { max: MAX_TEACHING_LANGUAGES })
+                          : undefined
+                      }
+                    />
+                  )}
                 />
-                <FieldDescription id="about-hint">
-                  {t('apply.about.hint', { min: ABOUT_MIN_WORDS, max: ABOUT_MAX_WORDS })}{' '}
-                  <span data-testid="about-count">
-                    {t('apply.about.count', { count: aboutWords })}
-                  </span>
-                </FieldDescription>
-                {errors.about ? (
-                  <FieldError>
-                    {t(
-                      aboutErrorKey === 'about_too_long'
-                        ? 'apply.errors.about_too_long'
-                        : 'apply.errors.about_too_short',
-                      { min: ABOUT_MIN_WORDS, max: ABOUT_MAX_WORDS },
-                    )}
-                  </FieldError>
-                ) : null}
-              </Field>
-              <Controller
-                control={control}
-                name="specialties"
-                render={({ field }) => (
-                  <FieldSet aria-invalid={!!errors.specialties}>
-                    <FieldLegend variant="label">{t('apply.specialties.legend')}</FieldLegend>
-                    <FieldDescription>{t('apply.specialties.hint')}</FieldDescription>
-                    <div className="flex flex-wrap gap-4">
-                      {SPECIALTIES.map((value) => (
-                        <Field key={value} orientation="horizontal" className="w-auto">
-                          <Checkbox
-                            id={`specialty-${value}`}
-                            checked={(field.value ?? []).includes(value)}
-                            onCheckedChange={(checked) =>
-                              field.onChange(
-                                checked
-                                  ? [...(field.value ?? []), value]
-                                  : (field.value ?? []).filter((item) => item !== value),
-                              )
-                            }
-                          />
-                          <FieldLabel htmlFor={`specialty-${value}`}>
-                            {t(`teachers.specialties.${value}`)}
-                          </FieldLabel>
-                        </Field>
-                      ))}
-                    </div>
-                    {errors.specialties ? (
-                      <FieldError>{t('apply.errors.specialties')}</FieldError>
-                    ) : null}
-                  </FieldSet>
-                )}
-              />
-              <Controller
-                control={control}
-                name="spokenLanguages"
-                render={({ field }) => (
-                  <LanguageLevels<SpokenLevel>
-                    idPrefix="speak"
-                    legend={t('apply.spoken.legend')}
-                    hint={t('apply.spoken.hint', { max: MAX_SPOKEN_LANGUAGES })}
-                    value={field.value ?? []}
-                    onChange={field.onChange}
-                    levels={SPOKEN_LEVELS.map((value) => ({
-                      value,
-                      label: t(`apply.levels.${value}`),
-                    }))}
-                    defaultLevel="B2"
-                    max={MAX_SPOKEN_LANGUAGES}
-                    levelLabel={(language) => t('apply.spoken.level', { language })}
-                  />
-                )}
-              />
-            </FieldGroup>
-          ) : null}
-
-          {step === 'media' ? (
-            <FieldGroup>
-              <div>
-                <FileUpload
-                  purpose="photo"
-                  label={t('apply.photo.label')}
-                  hint={t('apply.photo.hint')}
-                  hasFile={!!getValues('photoKey')}
-                  previewUrl={draft?.photoUrl ?? null}
-                  previewAlt={t('apply.photo.alt')}
-                  invalid={!!errors.photoKey}
-                  onUploaded={(key) => setValue('photoKey', key, { shouldValidate: true })}
-                />
-                {errors.photoKey ? <FieldError>{t('apply.errors.photo')}</FieldError> : null}
-              </div>
-              <div>
-                <FileUpload
-                  purpose="introVideo"
-                  label={t('apply.video.label')}
-                  hint={t('apply.video.hint')}
-                  hasFile={!!getValues('introVideoKey')}
-                  invalid={!!errors.introVideoKey}
-                  onUploaded={(key) => setValue('introVideoKey', key, { shouldValidate: true })}
-                />
-                {errors.introVideoKey ? <FieldError>{t('apply.errors.video')}</FieldError> : null}
-              </div>
-            </FieldGroup>
-          ) : null}
-
-          {step === 'credentials' ? (
-            <FieldGroup>
-              <p className="text-sm text-muted-foreground">
-                {t('apply.credentials.body', { max: MAX_CREDENTIALS })}
-              </p>
-              <Controller
-                control={control}
-                name="credentialKeys"
-                render={({ field }) => {
-                  const keys = field.value ?? [];
-                  return (
-                    <div className="flex flex-col gap-3">
-                      {keys.length > 0 ? (
-                        <ul
-                          aria-label={t('apply.credentials.list')}
-                          className="flex flex-col gap-2"
-                        >
-                          {keys.map((key) => (
-                            <li
-                              key={key}
-                              className="flex items-center justify-between gap-2 rounded-lg border p-2 text-sm"
-                            >
-                              <span className="truncate">
-                                {credentialNames[key] ?? key.split('/').pop()}
-                              </span>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                aria-label={t('apply.credentials.remove', {
-                                  name: credentialNames[key] ?? key.split('/').pop(),
-                                })}
-                                onClick={() => field.onChange(keys.filter((k) => k !== key))}
-                              >
-                                <Trash2Icon aria-hidden="true" />
-                              </Button>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
-                      <FileUpload
-                        purpose="credential"
-                        label={t('apply.credentials.title')}
-                        buttonLabel={t('apply.credentials.add')}
-                        disabled={keys.length >= MAX_CREDENTIALS}
-                        invalid={!!errors.credentialKeys}
-                        onUploaded={(key, name) => {
-                          setCredentialNames((prev) => ({ ...prev, [key]: name }));
-                          field.onChange([...keys, key]);
-                        }}
-                      />
-                      {errors.credentialKeys ? (
-                        <FieldError>{t('apply.errors.credentials')}</FieldError>
-                      ) : null}
-                    </div>
-                  );
-                }}
-              />
-            </FieldGroup>
-          ) : null}
-
-          {step === 'review' ? (
-            <>
-              <Review values={getValues()} names={names} credentialNames={credentialNames} />
-              <TechCheckNote check={draft?.techCheck} />
-            </>
-          ) : null}
-          {message ? (
-            <p role="alert" className="text-sm text-destructive">
-              {message}
-            </p>
-          ) : null}
-
-          <div className="flex flex-wrap items-center gap-2">
-            {stepIndex > 0 ? (
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy}
-                onClick={() => {
-                  setMessage(null);
-                  setStepIndex((i) => i - 1);
-                }}
-              >
-                {t('apply.back')}
-              </Button>
+              </FieldGroup>
             ) : null}
+
+            {step === 'profile' ? (
+              <FieldGroup>
+                <Field data-invalid={!!errors.headline}>
+                  <FieldLabel htmlFor="headline">{t('apply.headline.label')}</FieldLabel>
+                  <Input
+                    id="headline"
+                    placeholder={t('apply.headline.placeholder')}
+                    aria-invalid={!!errors.headline}
+                    aria-describedby="headline-hint"
+                    {...register('headline')}
+                  />
+                  <FieldDescription id="headline-hint">
+                    {t('apply.headline.hint', { min: HEADLINE_MIN, max: HEADLINE_MAX })}
+                  </FieldDescription>
+                  {errors.headline ? (
+                    <FieldError>
+                      {t('apply.errors.headline', { min: HEADLINE_MIN, max: HEADLINE_MAX })}
+                    </FieldError>
+                  ) : null}
+                </Field>
+                <Field data-invalid={!!errors.about}>
+                  <FieldLabel htmlFor="about">{t('apply.about.label')}</FieldLabel>
+                  <Textarea
+                    id="about"
+                    rows={8}
+                    aria-invalid={!!errors.about}
+                    aria-describedby="about-hint"
+                    {...register('about')}
+                  />
+                  <FieldDescription id="about-hint">
+                    {t('apply.about.hint', { min: ABOUT_MIN_WORDS, max: ABOUT_MAX_WORDS })}{' '}
+                    <span data-testid="about-count">
+                      {t('apply.about.count', { count: aboutWords })}
+                    </span>
+                  </FieldDescription>
+                  {errors.about ? (
+                    <FieldError>
+                      {t(
+                        aboutErrorKey === 'about_too_long'
+                          ? 'apply.errors.about_too_long'
+                          : 'apply.errors.about_too_short',
+                        { min: ABOUT_MIN_WORDS, max: ABOUT_MAX_WORDS },
+                      )}
+                    </FieldError>
+                  ) : null}
+                </Field>
+                <Controller
+                  control={control}
+                  name="specialties"
+                  render={({ field }) => (
+                    <FieldSet aria-invalid={!!errors.specialties}>
+                      <FieldLegend variant="label">{t('apply.specialties.legend')}</FieldLegend>
+                      <FieldDescription>{t('apply.specialties.hint')}</FieldDescription>
+                      <div className="flex flex-wrap gap-4">
+                        {SPECIALTIES.map((value) => (
+                          <Field key={value} orientation="horizontal" className="w-auto">
+                            <Checkbox
+                              id={`specialty-${value}`}
+                              checked={(field.value ?? []).includes(value)}
+                              onCheckedChange={(checked) =>
+                                field.onChange(
+                                  checked
+                                    ? [...(field.value ?? []), value]
+                                    : (field.value ?? []).filter((item) => item !== value),
+                                )
+                              }
+                            />
+                            <FieldLabel htmlFor={`specialty-${value}`}>
+                              {t(`teachers.specialties.${value}`)}
+                            </FieldLabel>
+                          </Field>
+                        ))}
+                      </div>
+                      {errors.specialties ? (
+                        <FieldError>{t('apply.errors.specialties')}</FieldError>
+                      ) : null}
+                    </FieldSet>
+                  )}
+                />
+                <Controller
+                  control={control}
+                  name="spokenLanguages"
+                  render={({ field }) => (
+                    <LanguageLevels<SpokenLevel>
+                      idPrefix="speak"
+                      legend={t('apply.spoken.legend')}
+                      hint={t('apply.spoken.hint', { max: MAX_SPOKEN_LANGUAGES })}
+                      value={field.value ?? []}
+                      onChange={field.onChange}
+                      levels={SPOKEN_LEVELS.map((value) => ({
+                        value,
+                        label: t(`apply.levels.${value}`),
+                      }))}
+                      defaultLevel="B2"
+                      max={MAX_SPOKEN_LANGUAGES}
+                      levelLabel={(language) => t('apply.spoken.level', { language })}
+                    />
+                  )}
+                />
+              </FieldGroup>
+            ) : null}
+
+            {step === 'media' ? (
+              <FieldGroup>
+                <div>
+                  <FileUpload
+                    purpose="photo"
+                    label={t('apply.photo.label')}
+                    hint={t('apply.photo.hint')}
+                    hasFile={!!getValues('photoKey')}
+                    previewUrl={draft?.photoUrl ?? null}
+                    previewAlt={t('apply.photo.alt')}
+                    invalid={!!errors.photoKey}
+                    onUploaded={(key) => setValue('photoKey', key, { shouldValidate: true })}
+                  />
+                  {errors.photoKey ? <FieldError>{t('apply.errors.photo')}</FieldError> : null}
+                </div>
+                <div>
+                  <FileUpload
+                    purpose="introVideo"
+                    label={t('apply.video.label')}
+                    hint={t('apply.video.hint')}
+                    hasFile={!!getValues('introVideoKey')}
+                    invalid={!!errors.introVideoKey}
+                    onUploaded={(key) => setValue('introVideoKey', key, { shouldValidate: true })}
+                  />
+                  {errors.introVideoKey ? <FieldError>{t('apply.errors.video')}</FieldError> : null}
+                </div>
+              </FieldGroup>
+            ) : null}
+
+            {step === 'credentials' ? (
+              <FieldGroup>
+                <p className="text-sm text-muted-foreground">
+                  {t('apply.credentials.body', { max: MAX_CREDENTIALS })}
+                </p>
+                <Controller
+                  control={control}
+                  name="credentialKeys"
+                  render={({ field }) => {
+                    const keys = field.value ?? [];
+                    return (
+                      <div className="flex flex-col gap-3">
+                        {keys.length > 0 ? (
+                          <ul
+                            aria-label={t('apply.credentials.list')}
+                            className="flex flex-col gap-2"
+                          >
+                            {keys.map((key) => (
+                              <li
+                                key={key}
+                                className="flex items-center justify-between gap-2 rounded-lg border p-2 text-sm"
+                              >
+                                <span className="truncate">
+                                  {credentialNames[key] ?? key.split('/').pop()}
+                                </span>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={t('apply.credentials.remove', {
+                                    name: credentialNames[key] ?? key.split('/').pop(),
+                                  })}
+                                  onClick={() => field.onChange(keys.filter((k) => k !== key))}
+                                >
+                                  <Trash2Icon aria-hidden="true" />
+                                </Button>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                        <FileUpload
+                          purpose="credential"
+                          label={t('apply.credentials.title')}
+                          buttonLabel={t('apply.credentials.add')}
+                          disabled={keys.length >= MAX_CREDENTIALS}
+                          invalid={!!errors.credentialKeys}
+                          onUploaded={(key, name) => {
+                            setCredentialNames((prev) => ({ ...prev, [key]: name }));
+                            field.onChange([...keys, key]);
+                          }}
+                        />
+                        {errors.credentialKeys ? (
+                          <FieldError>{t('apply.errors.credentials')}</FieldError>
+                        ) : null}
+                      </div>
+                    );
+                  }}
+                />
+              </FieldGroup>
+            ) : null}
+
             {step === 'review' ? (
-              <Button type="button" disabled={busy} onClick={() => void send()}>
-                {busy ? t('apply.saving') : t('apply.submit')}
-              </Button>
-            ) : (
-              <Button type="button" disabled={busy} onClick={() => void next()}>
-                {busy ? t('apply.saving') : t('apply.next')}
-              </Button>
-            )}
-          </div>
-        </form>
+              <>
+                <Review values={getValues()} names={names} credentialNames={credentialNames} />
+                <TechCheckNote check={draft?.techCheck} />
+              </>
+            ) : null}
+            {message ? (
+              <p role="alert" className="text-sm text-destructive">
+                {message}
+              </p>
+            ) : null}
+
+            <div className="flex flex-wrap items-center gap-2 border-t pt-4">
+              {stepIndex > 0 ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    setMessage(null);
+                    setStepIndex((i) => i - 1);
+                  }}
+                >
+                  {t('apply.back')}
+                </Button>
+              ) : null}
+              {step === 'review' ? (
+                <Button type="button" variant="brand" disabled={busy} onClick={() => void send()}>
+                  {busy ? t('apply.saving') : t('apply.submit')}
+                </Button>
+              ) : (
+                <Button type="button" variant="brand" disabled={busy} onClick={() => void next()}>
+                  {busy ? t('apply.saving') : t('apply.next')}
+                </Button>
+              )}
+            </div>
+          </form>
+        </FadeIn>
       </CardContent>
     </Card>
+  );
+}
+
+/** Whether the answers so far are kept: "Saving", "Draft saved", or that the save failed. */
+function DraftIndicator({ state, saved }: { state: DraftState; saved: boolean }) {
+  const { t } = useTranslation('common');
+  return (
+    <output
+      className="flex items-center gap-1.5 text-small text-muted-foreground"
+      data-testid="draft-state"
+    >
+      {state === 'saving' ? (
+        <>
+          <Loader2Icon
+            aria-hidden="true"
+            className="size-3.5 animate-spin motion-reduce:animate-none"
+          />
+          {t('apply.draft.saving')}
+        </>
+      ) : state === 'saved' ? (
+        <>
+          <CheckCircle2Icon aria-hidden="true" className="size-3.5 text-success" />
+          {t('apply.draft.saved')}
+        </>
+      ) : state === 'failed' ? (
+        <span className="flex items-center gap-1.5 text-destructive">
+          <TriangleAlertIcon aria-hidden="true" className="size-3.5" />
+          {t('apply.draft.failed')}
+        </span>
+      ) : saved ? (
+        t('apply.draft.resumed')
+      ) : (
+        t('apply.draft.hint')
+      )}
+    </output>
   );
 }
 

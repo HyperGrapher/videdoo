@@ -1,5 +1,6 @@
 import { api } from '@videdoo/backend/api';
 import { useMutation } from 'convex/react';
+import { CheckCircle2Icon } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UPLOAD_RULES, checkUpload, type UploadPurpose } from '@videdoo/shared';
@@ -149,7 +150,14 @@ export function FileUpload({
             t(hasFile || status.state === 'done' ? 'apply.upload.replace' : 'apply.upload.choose')}
           <span className="sr-only"> — {label}</span>
         </Button>
-        <output id={statusId} className="text-sm" data-testid={`upload-status-${purpose}`}>
+        <output
+          id={statusId}
+          className="flex items-center gap-1.5 text-sm"
+          data-testid={`upload-status-${purpose}`}
+        >
+          {status.state === 'done' ? (
+            <CheckCircle2Icon aria-hidden="true" className="size-4 shrink-0 text-success" />
+          ) : null}
           {status.state === 'uploading'
             ? t('apply.upload.uploading', { percent: status.percent })
             : null}
@@ -160,6 +168,14 @@ export function FileUpload({
           ) : null}
         </output>
       </div>
+      {status.state === 'uploading' ? (
+        <progress
+          value={status.percent}
+          max={100}
+          aria-label={label}
+          className="h-2 w-full max-w-xs overflow-hidden rounded-full [&::-moz-progress-bar]:bg-brand [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-brand"
+        />
+      ) : null}
     </div>
   );
 }

@@ -683,7 +683,6 @@
   "apply": {
     "title": "Öğretmen başvurusu",
     "intro": "Kendini anlat. İstediğinde çıkıp sonra dönebilirsin; devam ettikçe yanıtların kaydedilir.",
-    "stepOf": "{{total}} adımın {{current}}. adımı: {{name}}",
     "steps": {
       "type": "Tür ve diller",
       "profile": "Profilin",
@@ -810,6 +809,15 @@
       "done": "{{date}} tarihinde geçti. Yükleme hızı: {{mbps}} Mbps.",
       "todo": "Henüz yapılmadı. Şimdilik onsuz da başvurabilirsin. Yapmak için videdoo masaüstü uygulamasını kur, giriş yap ve teknik kontrolü izle.",
       "open": "Masaüstü uygulamasını aç"
+    },
+    "stepsLabel": "Başvuru adımları",
+    "progress": "Başvuru ilerlemesi",
+    "draft": {
+      "saving": "Taslağın kaydediliyor…",
+      "saved": "Taslak kaydedildi",
+      "failed": "Taslak kaydedilemedi. Tekrar Devam'a bas.",
+      "resumed": "Kayıtlı taslağın yüklendi. Cevapların devam ettikçe kaydedilir.",
+      "hint": "Cevapların devam ettikçe taslak olarak kaydedilir."
     }
   },
   "pricing": {
@@ -1857,7 +1865,12 @@
     "distributionRow": "{{stars}} yıldız: {{count}} puan",
     "showAll": "{{count}} yorumun hepsini göster",
     "showFewer": "Daha az yorum göster",
-    "noneWritten": "Henüz yazılı yorum yok."
+    "noneWritten": "Henüz yazılı yorum yok.",
+    "emptyTitle": "Henüz yorum yok",
+    "emptyBody": "Yorumlar onaylanan derslerden sonra görünür.",
+    "filterLabel": "Yorumları yıldıza göre filtrele",
+    "noneAtStars_one": "{{count}} yıldızlı yorum yok.",
+    "noneAtStars_other": "{{count}} yıldızlı yorum yok."
   },
   "adminIssues": {
     "title": "Sorunlar",
@@ -1931,6 +1944,21 @@
       "INVALID_AMOUNT": "Tam sayı olarak kredi girin.",
       "BELOW_MINIMUM": "En düşük ödeme {{min}} kredidir.",
       "INSUFFICIENT_FUNDS": "Bu kadar kullanılabilir krediniz yok."
+    },
+    "railNote": "Bu sürümde ödemeler simüle edilir: ekip elle öder ve ödendi olarak işaretler.",
+    "confirmTitle": "{{amount}} ödeme talep edilsin mi?",
+    "confirmBody": "{{amount}} şimdi kullanılabilir bakiyenden çıkar ve ekibi bekler. Talep reddedilirse krediler geri döner.",
+    "filterLabel": "Hareketleri filtrele",
+    "groups": {
+      "earned": "Kazanç",
+      "payouts": "Ödemeler",
+      "other": "Diğer"
+    },
+    "noMovementsInGroup": "Bu türde hareket yok.",
+    "columns": {
+      "type": "Hareket",
+      "date": "Tarih",
+      "amount": "Tutar"
     }
   },
   "adminPayouts": {

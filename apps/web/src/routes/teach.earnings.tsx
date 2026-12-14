@@ -2,134 +2,233 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { api } from '@videdoo/backend/api';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMutation, useQuery } from 'convex/react';
+import { WalletIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { centsToCredits, creditsToCents } from '@videdoo/shared';
-import { Badge } from '@videdoo/ui/components/ui/badge';
+import { PageLayout } from '@videdoo/ui/app-shell';
 import { Button } from '@videdoo/ui/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { Input } from '@videdoo/ui/components/ui/input';
+import { Stagger, StaggerItem } from '@videdoo/ui/motion';
+import {
+  ConfirmDialog,
+  FilterChips,
+  Loadable,
+  PageHeader,
+  SectionCard,
+  SkeletonCard,
+  SkeletonStatTile,
+  StatTile,
+  StatusBadge,
+  SuccessCheck,
+} from '@videdoo/ui/patterns';
+import { RecordingBanner } from '~/components/recording-banner';
 import { errorCode } from '~/lib/errors';
+import { MOVEMENT_GROUPS, movementsInGroup, type MovementGroup } from '~/lib/earnings-movements';
 import { useMoney } from '~/lib/use-money';
 
-export const Route = createFileRoute('/teach/earnings')({ component: Earnings });
+export const Route = createFileRoute('/teach/earnings')({
+  component: Earnings,
+  staticData: { layout: 'dashboard' },
+});
 
 type Earnings = NonNullable<ReturnType<typeof useQuery<typeof api.payouts.mine>>>;
 
+/** The teacher's money (spec §9.7): the four figures, the payout history and the wallet movements. */
 function Earnings() {
   const { t } = useTranslation('common');
-  const money = useMoney();
   const earnings = useQuery(api.payouts.mine);
-  if (earnings === undefined) {
-    return <output className="text-muted-foreground">{t('auth.loading')}</output>;
-  }
+
+  return (
+    <PageLayout
+      layout="dashboard"
+      rail={
+        <Loadable loading={earnings === undefined} skeleton={<SkeletonCard rows={3} />}>
+          {earnings ? <RequestPayout earnings={earnings} /> : null}
+        </Loadable>
+      }
+    >
+      <PageHeader title={t('earnings.title')} subtitle={t('earnings.intro')} />
+      <RecordingBanner />
+      <Loadable
+        loading={earnings === undefined}
+        skeleton={
+          <div className="flex flex-col gap-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((index) => (
+                <SkeletonStatTile key={index} />
+              ))}
+            </div>
+            <SkeletonCard rows={4} />
+            <SkeletonCard rows={4} />
+          </div>
+        }
+        className="flex flex-col gap-4"
+      >
+        {earnings ? <EarningsBody earnings={earnings} /> : null}
+      </Loadable>
+    </PageLayout>
+  );
+}
+
+function EarningsBody({ earnings }: { earnings: Earnings }) {
+  const { t } = useTranslation('common');
+  const money = useMoney();
+  const [group, setGroup] = useState<MovementGroup | undefined>();
+  const movements = movementsInGroup(earnings.movements, group);
+
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t('earnings.title')}</h1>
-      <p className="text-sm text-muted-foreground">{t('earnings.intro')}</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="earnings-summary">
         {(
           [
-            ['balance', earnings.balanceCents],
-            ['heldBack', earnings.heldBackCents],
-            ['requested', earnings.requestedCents],
-            ['paid', earnings.paidCents],
+            ['balance', earnings.balanceCents, 'success'],
+            ['heldBack', earnings.heldBackCents, undefined],
+            [
+              'requested',
+              earnings.requestedCents,
+              earnings.requestedCents > 0 ? 'warning' : undefined,
+            ],
+            ['paid', earnings.paidCents, undefined],
           ] as const
-        ).map(([key, cents]) => (
-          <Card key={key}>
-            <CardContent className="flex flex-col gap-1">
-              <p className="text-sm text-muted-foreground">{t(`earnings.${key}`)}</p>
-              <p className="text-xl font-semibold tabular-nums" data-testid={`earnings-${key}`}>
-                {money.credits(cents)}
-              </p>
-              <p className="text-xs text-muted-foreground">{t(`earnings.${key}Hint`)}</p>
-            </CardContent>
-          </Card>
+        ).map(([key, cents, tone]) => (
+          <div key={key} data-testid={`earnings-${key}`} className="contents">
+            <StatTile
+              label={t(`earnings.${key}`)}
+              value={cents}
+              format={(value) => money.credits(value)}
+              sub={t(`earnings.${key}Hint`)}
+              tone={tone}
+            />
+          </div>
         ))}
       </div>
-      <RequestPayout earnings={earnings} />
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>{t('earnings.payoutsTitle')}</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {earnings.payouts.length === 0 ? (
-            <p className="text-sm text-muted-foreground" data-testid="no-payouts">
-              {t('earnings.noPayouts')}
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-2" data-testid="payout-list">
-              {earnings.payouts.map((payout) => (
-                <li
-                  key={payout.id}
-                  className="flex flex-wrap items-center justify-between gap-2 text-sm"
+
+      <SectionCard title={t('earnings.payoutsTitle')}>
+        {earnings.payouts.length === 0 ? (
+          <p className="text-sm text-muted-foreground" data-testid="no-payouts">
+            {t('earnings.noPayouts')}
+          </p>
+        ) : (
+          <Stagger as="ul" className="flex flex-col divide-y" data-testid="payout-list">
+            {earnings.payouts.map((payout) => (
+              <StaggerItem key={payout.id} as="li">
+                <div
+                  className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm first:pt-0 last:pb-0"
                   data-testid="payout-row"
                   data-status={payout.status}
                 >
-                  <span>
-                    {money.dateTime(payout.requestedAt)} · {money.credits(payout.amountCents)}
+                  <span className="flex flex-col">
+                    <span className="font-medium tabular-nums">
+                      {money.credits(payout.amountCents)}
+                    </span>
+                    <span className="text-small text-muted-foreground">
+                      {money.dateTime(payout.requestedAt)}
+                    </span>
                   </span>
                   <span className="flex items-center gap-2">
                     {payout.rejectReason ? (
-                      <span className="text-muted-foreground">{payout.rejectReason}</span>
+                      <span className="text-small text-muted-foreground">
+                        {payout.rejectReason}
+                      </span>
                     ) : null}
-                    <Badge variant={payout.status === 'paid' ? 'default' : 'secondary'}>
-                      {t(`earnings.status.${payout.status}`)}
-                    </Badge>
+                    <StatusBadge
+                      kind="payout"
+                      status={payout.status}
+                      label={t(`earnings.status.${payout.status}`)}
+                    />
                   </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>{t('earnings.movementsTitle')}</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {earnings.movements.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('earnings.noMovements')}</p>
-          ) : (
-            <ul className="flex flex-col gap-2" data-testid="movement-list">
-              {earnings.movements.map((movement) => (
-                <li key={movement.id} className="flex items-center justify-between gap-2 text-sm">
-                  <span>
-                    {t(`wallet.types.${movement.type}`, { defaultValue: movement.type })}{' '}
-                    <span className="text-muted-foreground">
-                      · {money.dateTime(movement.createdAt)}
+                </div>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        )}
+      </SectionCard>
+
+      <SectionCard
+        title={t('earnings.movementsTitle')}
+        action={
+          earnings.movements.length > 0 ? (
+            <FilterChips
+              label={t('earnings.filterLabel')}
+              multiple={false}
+              value={group ? [group] : []}
+              onValueChange={(next) => setGroup(next[0] as MovementGroup | undefined)}
+              options={MOVEMENT_GROUPS.map((value) => ({
+                value,
+                label: t(`earnings.groups.${value}`),
+              }))}
+            />
+          ) : undefined
+        }
+      >
+        {earnings.movements.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t('earnings.noMovements')}</p>
+        ) : movements.length === 0 ? (
+          <p className="text-sm text-muted-foreground" data-testid="movements-none">
+            {t('earnings.noMovementsInGroup')}
+          </p>
+        ) : (
+          <table className="w-full text-sm" data-testid="movement-list">
+            <caption className="sr-only">{t('earnings.movementsTitle')}</caption>
+            <thead>
+              <tr className="border-b text-left text-small text-muted-foreground">
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  {t('earnings.columns.type')}
+                </th>
+                <th scope="col" className="hidden py-2 pr-3 font-medium sm:table-cell">
+                  {t('earnings.columns.date')}
+                </th>
+                <th scope="col" className="py-2 text-right font-medium">
+                  {t('earnings.columns.amount')}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {movements.map((movement) => (
+                <tr key={movement.id}>
+                  <td className="py-2.5 pr-3">
+                    {t(`wallet.types.${movement.type}`, { defaultValue: movement.type })}
+                    <span className="block text-small text-muted-foreground sm:hidden">
+                      {money.dateTime(movement.createdAt)}
                     </span>
-                  </span>
-                  <span className="tabular-nums">
+                  </td>
+                  <td className="hidden py-2.5 pr-3 text-muted-foreground tabular-nums sm:table-cell">
+                    {money.dateTime(movement.createdAt)}
+                  </td>
+                  <td className="py-2.5 text-right font-medium tabular-nums">
                     {movement.amountCents > 0 ? '+' : '−'}
-                    {money.credits(movement.amountCents)}
-                  </span>
-                </li>
+                    {money.credits(Math.abs(movement.amountCents))}
+                  </td>
+                </tr>
               ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+            </tbody>
+          </table>
+        )}
+      </SectionCard>
     </>
   );
 }
 
+/**
+ * The payout card in the rail: the amount (the whole balance to begin with), a confirmation that
+ * states it, then the success check. The minimum, the whole-credit rule and the request itself are
+ * the server's, unchanged.
+ */
 function RequestPayout({ earnings }: { earnings: Earnings }) {
   const { t } = useTranslation('common');
   const money = useMoney();
   const request = useMutation(api.payouts.request);
   const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const [asking, setAsking] = useState<number | null>(null);
 
   const minCredits = centsToCredits(earnings.minCents);
   const maxCredits = Math.floor(centsToCredits(earnings.balanceCents));
+  const canRequest = earnings.balanceCents >= earnings.minCents;
   const schema = useMemo(
     () =>
       z.object({
@@ -147,98 +246,101 @@ function RequestPayout({ earnings }: { earnings: Earnings }) {
   const {
     register,
     handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<z.input<typeof schema>, unknown, z.output<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: { credits: '' },
+    // Follows the balance: it is the whole available amount until the teacher types another.
+    values: { credits: canRequest ? maxCredits : '' },
   });
 
-  const canRequest = earnings.balanceCents >= earnings.minCents;
   const errorText = errors.credits
     ? t(
         `earnings.errors.${errors.credits.message === 'min' || errors.credits.message === 'max' || errors.credits.message === 'whole' ? errors.credits.message : 'required'}`,
-        {
-          min: minCredits,
-          max: maxCredits,
-        },
+        { min: minCredits, max: maxCredits },
       )
     : null;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>{t('earnings.requestTitle')}</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form
-          className="flex max-w-sm flex-col gap-3"
-          data-testid="payout-form"
-          noValidate
-          onSubmit={handleSubmit(async (values) => {
-            setMessage(null);
-            try {
-              await request({ amountCents: creditsToCents(values.credits), requestKey });
-              setRequestKey(crypto.randomUUID());
-              reset({ credits: '' });
-              setMessage({ kind: 'ok', text: t('earnings.requestSent') });
-            } catch (e) {
-              const code = errorCode(e) ?? 'UNKNOWN';
-              setMessage({
-                kind: 'error',
-                text: t(`earnings.errors.${code}`, {
-                  defaultValue: t('lessons.errors.UNKNOWN'),
+    <SectionCard title={t('earnings.requestTitle')} description={t('earnings.railNote')}>
+      <form
+        className="flex flex-col gap-3"
+        data-testid="payout-form"
+        noValidate
+        onSubmit={handleSubmit((values) => {
+          setMessage(null);
+          setAsking(values.credits);
+        })}
+      >
+        <Field data-invalid={errors.credits ? true : undefined}>
+          <FieldLabel htmlFor="payout-credits">{t('earnings.amount')}</FieldLabel>
+          <Input
+            id="payout-credits"
+            type="number"
+            inputMode="numeric"
+            min={minCredits}
+            max={maxCredits}
+            disabled={!canRequest}
+            aria-invalid={errors.credits ? true : undefined}
+            aria-describedby="payout-credits-hint"
+            {...register('credits')}
+          />
+          <FieldDescription id="payout-credits-hint">
+            {canRequest
+              ? t('earnings.amountHint', { min: minCredits, max: maxCredits })
+              : t('earnings.belowMinimum', {
                   min: minCredits,
-                }),
-              });
-            }
-          })}
-        >
-          <Field data-invalid={errors.credits ? true : undefined}>
-            <FieldLabel htmlFor="payout-credits">{t('earnings.amount')}</FieldLabel>
-            <Input
-              id="payout-credits"
-              type="number"
-              inputMode="numeric"
-              min={minCredits}
-              max={maxCredits}
-              disabled={!canRequest}
-              aria-invalid={errors.credits ? true : undefined}
-              aria-describedby="payout-credits-hint"
-              {...register('credits')}
-            />
-            <FieldDescription id="payout-credits-hint">
-              {canRequest
-                ? t('earnings.amountHint', { min: minCredits, max: maxCredits })
-                : t('earnings.belowMinimum', {
-                    min: minCredits,
-                    balance: money.credits(earnings.balanceCents),
-                  })}
-            </FieldDescription>
-            {errorText ? <FieldError>{errorText}</FieldError> : null}
-          </Field>
-          {message ? (
-            <p
-              className={message.kind === 'error' ? 'text-sm text-destructive' : 'text-sm'}
-              role={message.kind === 'error' ? 'alert' : 'status'}
-              data-testid="payout-message"
-            >
+                  balance: money.credits(earnings.balanceCents),
+                })}
+          </FieldDescription>
+          {errorText ? <FieldError>{errorText}</FieldError> : null}
+        </Field>
+        {message ? (
+          <div
+            className="flex items-start gap-3"
+            role={message.kind === 'error' ? 'alert' : 'status'}
+            data-testid="payout-message"
+          >
+            {message.kind === 'ok' ? <SuccessCheck className="size-10 shrink-0" /> : null}
+            <p className={message.kind === 'error' ? 'text-sm text-destructive' : 'text-sm'}>
               {message.text}
             </p>
-          ) : null}
-          <div>
-            <Button
-              type="submit"
-              disabled={!canRequest || isSubmitting}
-              data-testid="payout-submit"
-            >
-              {t('earnings.submit')}
-            </Button>
           </div>
-        </form>
-      </CardContent>
-    </Card>
+        ) : null}
+        <Button type="submit" variant="brand" disabled={!canRequest} data-testid="payout-submit">
+          <WalletIcon aria-hidden="true" data-icon="inline-start" />
+          {t('earnings.submit')}
+        </Button>
+      </form>
+      <ConfirmDialog
+        open={asking !== null}
+        onOpenChange={(open) => (open ? undefined : setAsking(null))}
+        tone="brand"
+        title={t('earnings.confirmTitle', { amount: money.credits(creditsToCents(asking ?? 0)) })}
+        description={t('earnings.confirmBody', {
+          amount: money.credits(creditsToCents(asking ?? 0)),
+        })}
+        confirmLabel={t('earnings.submit')}
+        confirmTestId="payout-request-confirm"
+        onConfirm={async () => {
+          if (asking === null) return;
+          try {
+            await request({ amountCents: creditsToCents(asking), requestKey });
+          } catch (e) {
+            const code = errorCode(e) ?? 'UNKNOWN';
+            setAsking(null);
+            setMessage({
+              kind: 'error',
+              text: t(`earnings.errors.${code}`, {
+                defaultValue: t('lessons.errors.UNKNOWN'),
+                min: minCredits,
+              }),
+            });
+            return;
+          }
+          setRequestKey(crypto.randomUUID());
+          setMessage({ kind: 'ok', text: t('earnings.requestSent') });
+        }}
+      />
+    </SectionCard>
   );
 }

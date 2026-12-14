@@ -5,7 +5,7 @@ import { RecordingBanner } from '~/components/recording-banner';
 
 export const Route = createFileRoute('/teach')({ component: TeacherLayout });
 
-const OWN_BANNER = new Set(['/teach', '/teach/lessons', '/teach/pricing']);
+const OWN_BANNER = new Set(['/teach', '/teach/lessons', '/teach/pricing', '/teach/earnings']);
 
 function TeacherLayout() {
   // Pages with a rail show the upload banner in their main column; the others show it on top.
