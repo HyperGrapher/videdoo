@@ -10,7 +10,7 @@ import { StarRating } from '~/components/star-rating';
 import { errorCode } from '~/lib/errors';
 import { useMoney } from '~/lib/use-money';
 import { useNow } from '~/lib/use-now';
-import type { LessonRow } from '~/components/lesson-card';
+import type { StudentLesson as LessonRow } from '~/lib/student-lessons';
 
 type Viewer = 'student' | 'teacher';
 
