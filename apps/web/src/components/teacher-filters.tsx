@@ -138,6 +138,10 @@ export function TeacherFilters({
               />
             </Field>
           </FieldGroup>
+          {/* Two text fields and no button: without this, Enter would not submit the form. */}
+          <button type="submit" tabIndex={-1} className="sr-only">
+            {t('teachers.apply')}
+          </button>
           <p className="text-caption text-muted-foreground">
             {t('teachers.priceNote', { amount: money.signedIn ? money.inCurrency(100) : '€1' })}
           </p>
