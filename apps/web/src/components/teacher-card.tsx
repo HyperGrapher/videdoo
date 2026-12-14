@@ -17,6 +17,7 @@ import { bookingHref } from '~/lib/booking-link';
 import { useLanguageNames } from '~/lib/language-names';
 import { relativeDay } from '~/lib/student-lessons';
 import { useNextSlots } from '~/lib/use-next-slots';
+import { useTrialGate } from '~/lib/use-trial';
 import { useMoney } from '~/lib/use-money';
 import { useViewerZone } from '~/lib/use-viewer-zone';
 import { RouterLink } from './router-link';
@@ -212,7 +213,9 @@ function PriceBlock({ teacher }: { teacher: TeacherCardData }) {
 }
 
 /** One result of the teacher search (spec §8.2). The whole card is a link to the profile. */
-export function TeacherCard({ teacher }: { teacher: TeacherCardData }) {
+export function TeacherCard({ teacher: listed }: { teacher: TeacherCardData }) {
+  // No trial offer for a teacher the student has had theirs with.
+  const teacher = useTrialGate().adjust(listed);
   const { t } = useTranslation('common');
   const names = useLanguageNames();
   const current = useCurrentUser();

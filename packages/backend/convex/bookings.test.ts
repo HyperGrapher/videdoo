@@ -317,10 +317,13 @@ describe('trial lessons', () => {
     ).toBe('NOT_OFFERED');
   });
 
-  it('gives the trial back when it is cancelled', async () => {
+  it('lists the teachers whose trial is used, and gives it back when it is cancelled', async () => {
     const s = await setup({ trial: true });
+    expect(await s.as.student.query(api.lessons.myTrialTeachers, {})).toEqual([]);
     const { lessonId } = await s.book({ kind: 'trial', durationMin: 25 });
+    expect(await s.as.student.query(api.lessons.myTrialTeachers, {})).toEqual([s.ids.teacher]);
     await s.as.student.mutation(api.lessons.cancel, { lessonId });
+    expect(await s.as.student.query(api.lessons.myTrialTeachers, {})).toEqual([]);
     expect(
       await code(s.book({ kind: 'trial', durationMin: 25, startsAt: START + 4 * HOUR_MS })),
     ).toBe('no error');

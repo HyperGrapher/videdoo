@@ -8,6 +8,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import {
+  DAY_MS,
   DEFAULT_BOOKING_POLICY,
   LESSON_DURATIONS,
   lessonPriceFor,
@@ -143,6 +144,13 @@ function KindCard({
   );
 }
 
+/** The booking page offers eight weeks ahead (`BookingTimes`); a `?slot=` outside that is stale. */
+function linkedSlot(slot: number | undefined): number | undefined {
+  if (slot === undefined) return undefined;
+  const now = Date.now();
+  return slot > now && slot < now + 56 * DAY_MS ? slot : undefined;
+}
+
 /**
  * The booking page (spec §8.4, decision D4): three step cards and a summary rail, using the same
  * mutation and rules as the panel it replaced (`lessons.book`, slot rules and prices unchanged).
@@ -206,6 +214,9 @@ export function BookingFlow({
       : (firstDurations[0] ?? 50)
   ) as 25 | 50;
 
+  // A time from an old link (in the past, or further out than anyone can book) is not selected.
+  const [slotFromLink] = useState(() => linkedSlot(initial.slot));
+
   const { control, handleSubmit, setValue, resetField, register, formState } = useForm<BookingForm>(
     {
       resolver: zodResolver(bookingSchema),
@@ -214,7 +225,7 @@ export function BookingFlow({
         durationMin: firstDuration,
         language: teacher.teachingLanguages[0]?.code ?? 'en',
         note: '',
-        startsAt: initial.slot,
+        startsAt: slotFromLink,
       },
     },
   );
@@ -493,7 +504,7 @@ export function BookingFlow({
               teacherZone={teacher.timeZone}
               durationMin={durationMin}
               selected={startsAt ?? null}
-              {...(initial.slot !== undefined ? { initialSlot: initial.slot } : {})}
+              {...(slotFromLink !== undefined ? { initialSlot: slotFromLink } : {})}
               onSelect={(ms) => {
                 setValue('startsAt', ms, { shouldValidate: true });
                 setTimeError(null);

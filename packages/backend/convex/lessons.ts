@@ -707,6 +707,32 @@ export const listMine = query({
   },
 });
 
+/**
+ * The teachers this student has a trial lesson with that still counts (not cancelled or declined):
+ * the input of `trialEligibility`, so the pages can stop offering a trial that `book` would refuse.
+ * Empty for someone who has booked none.
+ */
+export const myTrialTeachers = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    const rows = await ctx.db
+      .query('lessons')
+      .withIndex('by_student_startsAt', (q) => q.eq('studentId', user._id))
+      .order('desc')
+      .take(500);
+    return [
+      ...new Set(
+        rows
+          .filter(
+            (lesson) => lesson.kind === 'trial' && TRIAL_COUNTING_STATUSES.includes(lesson.status),
+          )
+          .map((lesson) => lesson.teacherId as string),
+      ),
+    ];
+  },
+});
+
 /** The teacher's lessons and requests, newest start first. */
 export const listTeaching = query({
   args: {},
