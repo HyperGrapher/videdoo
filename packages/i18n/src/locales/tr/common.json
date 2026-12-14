@@ -843,7 +843,12 @@
       "trialRequired": "En az bir deneme fiyatı belirle.",
       "discountInvalid": "Tam sayı bir yüzde gir.",
       "discountHigh": "En fazla yüzde {{max}}."
-    }
+    },
+    "previewTitle": "Öğrenciler nasıl görüyor",
+    "previewBody": "Profilindeki rezervasyon kartı, aşağıdaki fiyatlarla.",
+    "previewEmpty": "Rezervasyon kartını görmek için bir ders fiyatı gir.",
+    "youEarn": "%{{percent}} komisyondan sonra {{amount}} kazanırsın.",
+    "youEarnAll": "{{amount}} kazanırsın: deneme derslerinde komisyon yok."
   },
   "adminApps": {
     "title": "Öğretmen başvuruları",

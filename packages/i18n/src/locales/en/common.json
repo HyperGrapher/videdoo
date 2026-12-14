@@ -843,7 +843,12 @@
       "trialRequired": "Set at least one trial price.",
       "discountInvalid": "Enter a whole percent.",
       "discountHigh": "At most {{max}} percent."
-    }
+    },
+    "previewTitle": "How students see it",
+    "previewBody": "The booking card on your profile, with the prices below.",
+    "previewEmpty": "Set a lesson price to see your booking card.",
+    "youEarn": "You earn {{amount}} after {{percent}}% commission.",
+    "youEarnAll": "You earn {{amount}}: no commission on trial lessons."
   },
   "adminApps": {
     "title": "Teacher applications",
