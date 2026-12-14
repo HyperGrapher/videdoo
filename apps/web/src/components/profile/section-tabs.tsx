@@ -85,7 +85,7 @@ export function SectionTabs({ sections }: { sections: ProfileSection[] }) {
           );
         })}
         {indicator ? (
-          <li role="none" className="contents">
+          <li aria-hidden="true" className="contents">
             {indicator}
           </li>
         ) : null}
