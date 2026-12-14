@@ -101,7 +101,7 @@ export function TopTabs({
     containerRef: navRef,
     indicator,
     measured,
-  } = useSlidingIndicator(moreActive ? 'more' : activeId);
+  } = useSlidingIndicator(moreActive ? 'more' : activeId, { memoryKey: 'top-tabs' });
   return (
     <nav ref={navRef} aria-label={t('nav.primary')} className="relative hidden h-full md:block">
       <m.ul

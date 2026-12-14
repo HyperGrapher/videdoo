@@ -13,12 +13,24 @@ import { snappy } from './transitions';
  * render `indicator` inside it. Until the first measure (server HTML, first paint) `measured` is
  * false: draw a static bar in the current item then.
  */
+type Placed = { left: number; width: number };
+/** Where each remembered indicator was last drawn, for rows that remount when the page changes. */
+const lastPlaced = new Map<string, Placed>();
+
+/**
+ * `memoryKey`: for a row that is rebuilt when the route changes (the shell of Find teachers is not
+ * the shell of /app), the new row starts its bar where the old one ended and slides from there.
+ */
 export function useSlidingIndicator(
   currentKey: string | undefined,
-  { inset = 4, className }: { inset?: number; className?: string } = {},
+  {
+    inset = 4,
+    className,
+    memoryKey,
+  }: { inset?: number; className?: string; memoryKey?: string } = {},
 ) {
   const containerRef = useRef<HTMLElement>(null);
-  const [box, setBox] = useState<{ left: number; width: number; animate: boolean } | null>(null);
+  const [box, setBox] = useState<(Placed & { animate: boolean; from?: Placed }) | null>(null);
   useLayoutEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -28,10 +40,14 @@ export function useSlidingIndicator(
         setBox(null);
         return;
       }
+      const placed = { left: item.offsetLeft + inset, width: item.offsetWidth - inset * 2 };
+      const remembered = memoryKey ? lastPlaced.get(memoryKey) : undefined;
+      if (memoryKey) lastPlaced.set(memoryKey, placed);
       setBox((previous) => ({
-        left: item.offsetLeft + inset,
-        width: item.offsetWidth - inset * 2,
+        ...placed,
         animate: animate && previous !== null,
+        // Only the first bar of a new row has somewhere to come from.
+        from: previous === null ? remembered : undefined,
       }));
     };
     measure(true);
@@ -40,14 +56,14 @@ export function useSlidingIndicator(
     const observer = new ResizeObserver(() => measure(false));
     observer.observe(container);
     return () => observer.disconnect();
-  }, [currentKey, inset]);
+  }, [currentKey, inset, memoryKey]);
 
   const indicator = box ? (
     <m.span
       aria-hidden="true"
-      initial={false}
+      initial={box.from ? { x: box.from.left, width: box.from.width } : false}
       animate={{ x: box.left, width: box.width }}
-      transition={box.animate ? snappy : { duration: 0 }}
+      transition={box.animate || box.from ? snappy : { duration: 0 }}
       className={cn(
         'pointer-events-none absolute bottom-0 left-0 h-[3px] rounded-t-full bg-brand-emphasis',
         className,
