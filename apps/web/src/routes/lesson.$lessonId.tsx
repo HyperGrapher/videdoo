@@ -7,14 +7,17 @@ import { CallRoom } from '@videdoo/call';
 import { WebCallHost } from '~/components/call-host';
 import { RequireUser } from '~/components/guards';
 import { AppFrame } from '~/components/app-frame';
-import { FinishedLesson } from '~/components/finished-lesson';
+import { FinishedLesson, NOT_HELD } from '~/components/finished-lesson';
 
 export const Route = createFileRoute('/lesson/$lessonId')({
   component: StudentRoom,
   staticData: { layout: 'dashboard' },
 });
 
-/** Statuses of a lesson that is over: its page shows the recording, notes and chat. */
+/**
+ * Statuses of a lesson that is over: its page shows the recording, notes and chat. A lesson that
+ * never took place (`NOT_HELD`) opens its details in the shell too, not the room.
+ */
 const ENDED = new Set([
   'awaiting_confirmation',
   'completed',
@@ -38,7 +41,9 @@ function LessonGate({ lessonId }: { lessonId: Id<'lessons'> }) {
   const room = useQuery(api.calls.roomState, { lessonId });
   // Decided once, from the first answer, so a call that ends stays in the room.
   const [over, setOver] = useState<boolean | null>(null);
-  if (over === null && room !== undefined) setOver(room !== null && ENDED.has(room.status));
+  if (over === null && room !== undefined) {
+    setOver(room !== null && (ENDED.has(room.status) || NOT_HELD.has(room.status)));
+  }
   if (over === null) return null;
   if (over) {
     return <AppFrame area="student">{() => <FinishedLesson lessonId={lessonId} />}</AppFrame>;

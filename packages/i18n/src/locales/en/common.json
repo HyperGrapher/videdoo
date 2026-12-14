@@ -2426,7 +2426,16 @@
     "afterTitle": "Your rating",
     "issueTitle": "Problem report",
     "rail": "Lesson",
-    "breadcrumbLabel": "Breadcrumb"
+    "breadcrumbLabel": "Breadcrumb",
+    "notHeldTitle": "This lesson did not take place",
+    "bookAnother": "Book another lesson",
+    "seeWallet": "See wallet",
+    "notHeld": {
+      "cancelled_by_student": "You cancelled this lesson.",
+      "cancelled_by_teacher": "The teacher cancelled this lesson.",
+      "declined": "The teacher declined this request.",
+      "expired": "The request ran out before the teacher answered."
+    }
   },
   "requests": {
     "title": "Booking requests",

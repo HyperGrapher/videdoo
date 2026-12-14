@@ -2426,7 +2426,16 @@
     "afterTitle": "Puanın",
     "issueTitle": "Sorun bildirimi",
     "rail": "Ders",
-    "breadcrumbLabel": "Konum"
+    "breadcrumbLabel": "Konum",
+    "notHeldTitle": "Bu ders yapılmadı",
+    "bookAnother": "Başka bir ders ayır",
+    "seeWallet": "Cüzdanı gör",
+    "notHeld": {
+      "cancelled_by_student": "Bu dersi sen iptal ettin.",
+      "cancelled_by_teacher": "Öğretmen bu dersi iptal etti.",
+      "declined": "Öğretmen bu isteği reddetti.",
+      "expired": "İstek, öğretmen yanıtlamadan süresi doldu."
+    }
   },
   "requests": {
     "title": "Rezervasyon talepleri",
