@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components
 import { Field, FieldDescription, FieldError, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { Input } from '@videdoo/ui/components/ui/input';
 import { errorCode } from '~/lib/errors';
+import { AdminTable } from '~/components/admin-table';
 import { useMoney } from '~/lib/use-money';
 
 export const Route = createFileRoute('/admin/ledger')({
@@ -128,37 +129,41 @@ function AccountDetail({ accountKey }: { accountKey: string }) {
         {detail.movements.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('adminLedger.noMovements')}</p>
         ) : (
-          <ul className="flex flex-col gap-2" data-testid="ledger-movements">
-            {detail.movements.map((movement) => (
-              <li
-                key={movement.id}
-                className="flex flex-wrap justify-between gap-2 text-sm"
-                data-type={movement.type ?? undefined}
-              >
-                <span className="flex flex-col">
-                  <span>
+          <AdminTable caption={t('adminLedger.movements')} data-testid="ledger-movements">
+            <thead>
+              <tr>
+                <th scope="col">{t('adminLedger.columns.when')}</th>
+                <th scope="col">{t('adminLedger.columns.type')}</th>
+                <th scope="col" className="text-right">
+                  {t('adminLedger.columns.amount')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {detail.movements.map((movement) => (
+                <tr key={movement.id} data-type={movement.type ?? undefined}>
+                  <td className="whitespace-nowrap text-muted-foreground">
+                    {money.dateTime(movement.createdAt)}
+                  </td>
+                  <td>
                     {movement.type
                       ? t(`wallet.types.${movement.type}`, { defaultValue: movement.type })
                       : '—'}
-                    <span className="text-muted-foreground">
-                      {' '}
-                      · {money.dateTime(movement.createdAt)}
-                    </span>
-                  </span>
-                  {movement.reason ? (
-                    <span className="text-muted-foreground">
-                      {movement.reason}
-                      {movement.actorName ? ` (${movement.actorName})` : ''}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="tabular-nums">
-                  {movement.amountCents > 0 ? '+' : '−'}
-                  {money.credits(Math.abs(movement.amountCents))}
-                </span>
-              </li>
-            ))}
-          </ul>
+                    {movement.reason ? (
+                      <span className="block text-muted-foreground">
+                        {movement.reason}
+                        {movement.actorName ? ` (${movement.actorName})` : ''}
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="text-right tabular-nums">
+                    {movement.amountCents > 0 ? '+' : '−'}
+                    {money.credits(Math.abs(movement.amountCents))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </AdminTable>
         )}
       </CardContent>
     </Card>

@@ -343,7 +343,24 @@
   "admin": {
     "title": "Admin home",
     "body": "Applications, issues and payouts will appear here.",
-    "accessOk": "Server-side admin check passed for {{name}}."
+    "accessOk": "Server-side admin check passed for {{name}}.",
+    "density": {
+      "label": "Row density",
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    },
+    "tiles": {
+      "applications": "Applications to review",
+      "applicationsSub": "Waiting for a decision",
+      "payouts": "Payouts to pay",
+      "payoutsSub": "Requested by teachers",
+      "issues": "Escalated issues",
+      "issuesSub": "Need an admin decision",
+      "reports": "Open reports",
+      "reportsSub": "People reported by others",
+      "cappedSub": "At least this many",
+      "sections": "Sections"
+    }
   },
   "welcome": {
     "title": "Welcome to videdoo",
@@ -2069,6 +2086,11 @@
       "REASON_REQUIRED": "Write a reason of at least 5 characters.",
       "INSUFFICIENT_FUNDS": "The wallet cannot go below zero.",
       "INVALID_ACCOUNT": "Only wallets can be corrected."
+    },
+    "columns": {
+      "when": "When",
+      "type": "Movement",
+      "amount": "Credits"
     }
   },
   "adminLessons": {
@@ -2099,6 +2121,12 @@
       "holdback": "Held back",
       "recording": "Recording",
       "issue": "Issue"
+    },
+    "columns": {
+      "lesson": "Teacher · student",
+      "when": "When",
+      "price": "Price",
+      "status": "Status"
     }
   },
   "adminUsers": {
@@ -2184,7 +2212,13 @@
     "title": "Audit log",
     "intro": "Every admin action, newest first.",
     "filter": "Filter by action",
-    "empty": "Nothing recorded."
+    "empty": "Nothing recorded.",
+    "columns": {
+      "when": "When",
+      "action": "Action",
+      "actor": "Who",
+      "target": "What"
+    }
   },
   "mode": {
     "switchToTeaching": "Switch to teaching",

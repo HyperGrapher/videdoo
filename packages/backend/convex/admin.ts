@@ -37,3 +37,38 @@ export const audit = query({
     return out;
   },
 });
+
+/** What needs an admin, as counts for the overview tiles (each capped, so it stays one cheap read). */
+export const overview = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireRole(ctx, 'admin');
+    const CAP = 100;
+    const [applications, payouts, issues, reports] = await Promise.all([
+      ctx.db
+        .query('teacherApplications')
+        .withIndex('by_status', (q) => q.eq('status', 'submitted'))
+        .take(CAP),
+      ctx.db
+        .query('payouts')
+        .withIndex('by_status_requestedAt', (q) => q.eq('status', 'requested'))
+        .take(CAP),
+      ctx.db
+        .query('issues')
+        .withIndex('by_status_respondBy', (q) => q.eq('status', 'escalated'))
+        .take(CAP),
+      ctx.db
+        .query('reports')
+        .withIndex('by_status', (q) => q.eq('status', 'open'))
+        .take(CAP),
+    ]);
+    return {
+      applications: applications.length,
+      payouts: payouts.length,
+      issues: issues.length,
+      reports: reports.length,
+      /** True when a count hit the cap, so the tile shows "100+". */
+      capped: CAP,
+    };
+  },
+});

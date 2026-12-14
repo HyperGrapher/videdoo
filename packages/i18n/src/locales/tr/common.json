@@ -343,7 +343,24 @@
   "admin": {
     "title": "Yönetici ana sayfası",
     "body": "Başvurular, sorunlar ve ödemeler burada görünecek.",
-    "accessOk": "{{name}} için sunucu tarafı yönetici denetimi geçti."
+    "accessOk": "{{name}} için sunucu tarafı yönetici denetimi geçti.",
+    "density": {
+      "label": "Satır yoğunluğu",
+      "comfortable": "Rahat",
+      "compact": "Sıkı"
+    },
+    "tiles": {
+      "applications": "İncelenecek başvurular",
+      "applicationsSub": "Karar bekliyor",
+      "payouts": "Ödenecek ödemeler",
+      "payoutsSub": "Öğretmenler talep etti",
+      "issues": "Yükseltilen sorunlar",
+      "issuesSub": "Yönetici kararı gerekiyor",
+      "reports": "Açık bildirimler",
+      "reportsSub": "Başkalarının bildirdiği kişiler",
+      "cappedSub": "En az bu kadar",
+      "sections": "Bölümler"
+    }
   },
   "welcome": {
     "title": "videdoo'ya hoş geldin",
@@ -2069,6 +2086,11 @@
       "REASON_REQUIRED": "En az 5 karakterlik bir neden yazın.",
       "INSUFFICIENT_FUNDS": "Cüzdan sıfırın altına inemez.",
       "INVALID_ACCOUNT": "Yalnızca cüzdanlar düzeltilebilir."
+    },
+    "columns": {
+      "when": "Ne zaman",
+      "type": "Hareket",
+      "amount": "Kredi"
     }
   },
   "adminLessons": {
@@ -2099,6 +2121,12 @@
       "holdback": "Bekletilen",
       "recording": "Kayıt",
       "issue": "Sorun"
+    },
+    "columns": {
+      "lesson": "Öğretmen · öğrenci",
+      "when": "Ne zaman",
+      "price": "Fiyat",
+      "status": "Durum"
     }
   },
   "adminUsers": {
@@ -2184,7 +2212,13 @@
     "title": "Denetim kaydı",
     "intro": "Her yönetici işlemi, en yeniden başlayarak.",
     "filter": "İşleme göre süz",
-    "empty": "Kayıt yok."
+    "empty": "Kayıt yok.",
+    "columns": {
+      "when": "Ne zaman",
+      "action": "İşlem",
+      "actor": "Kim",
+      "target": "Neye"
+    }
   },
   "mode": {
     "switchToTeaching": "Öğretmeye geç",

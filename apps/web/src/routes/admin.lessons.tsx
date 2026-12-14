@@ -9,6 +9,7 @@ import { Button } from '@videdoo/ui/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components/ui/card';
 import { Field, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { Input } from '@videdoo/ui/components/ui/input';
+import { AdminTable, DensityToggle } from '~/components/admin-table';
 import { OptionSelect } from '~/components/option-select';
 import { useMoney } from '~/lib/use-money';
 
@@ -64,35 +65,54 @@ function AdminLessons() {
           <Input id="lesson-text" value={text} onChange={(event) => setText(event.target.value)} />
         </Field>
         <Button type="submit">{t('adminLedger.searchButton')}</Button>
+        <DensityToggle />
       </form>
       {rows === undefined ? (
         <output className="text-muted-foreground">{t('auth.loading')}</output>
       ) : rows.length === 0 ? (
         <p data-testid="lessons-empty">{t('adminLessons.empty')}</p>
       ) : (
-        <ul className="flex flex-col gap-2" data-testid="admin-lessons">
-          {rows.map((row) => (
-            <li key={row.id}>
-              <Button
-                variant={row.id === lesson ? 'default' : 'outline'}
-                className="h-auto w-full justify-between whitespace-normal py-2 text-left"
-                aria-pressed={row.id === lesson}
-                onClick={() => void navigate({ search: { status, q, lesson: row.id } })}
-                data-testid="admin-lesson-row"
+        <AdminTable caption={t('adminLessons.title')} data-testid="admin-lessons">
+          <thead>
+            <tr>
+              <th scope="col">{t('adminLessons.columns.lesson')}</th>
+              <th scope="col">{t('adminLessons.columns.when')}</th>
+              <th scope="col" className="text-right">
+                {t('adminLessons.columns.price')}
+              </th>
+              <th scope="col">{t('adminLessons.columns.status')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr
+                key={row.id}
+                data-selected={row.id === lesson || undefined}
+                className="data-[selected]:bg-muted"
               >
-                <span className="flex flex-col">
-                  <span>
+                <td>
+                  <Button
+                    variant={row.id === lesson ? 'default' : 'ghost'}
+                    size="sm"
+                    className="h-auto whitespace-normal py-1 text-left"
+                    aria-pressed={row.id === lesson}
+                    onClick={() => void navigate({ search: { status, q, lesson: row.id } })}
+                    data-testid="admin-lesson-row"
+                  >
                     {row.teacherName} · {row.studentName}
-                  </span>
-                  <span className="text-xs">
-                    {money.dateTime(row.startsAt)} · {money.credits(row.priceCents)}
-                  </span>
-                </span>
-                <Badge variant="secondary">{t(`lessons.status.${row.status}`)}</Badge>
-              </Button>
-            </li>
-          ))}
-        </ul>
+                  </Button>
+                </td>
+                <td className="whitespace-nowrap text-muted-foreground">
+                  {money.dateTime(row.startsAt)}
+                </td>
+                <td className="text-right tabular-nums">{money.credits(row.priceCents)}</td>
+                <td>
+                  <Badge variant="secondary">{t(`lessons.status.${row.status}`)}</Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </AdminTable>
       )}
       {lesson ? <LessonDetail lessonId={lesson} /> : null}
     </>
