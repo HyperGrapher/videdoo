@@ -22,7 +22,7 @@ import { useViewerZone } from '~/lib/use-viewer-zone';
 import { RouterLink } from './router-link';
 
 /** Photo size on the card and its skeleton. */
-const PHOTO_SIZE = 'size-20 sm:size-28 md:size-36';
+const PHOTO_SIZE = 'size-16 sm:size-20 md:size-36';
 
 export type TeacherCardData = FunctionReturnType<typeof api.teachers.search>['items'][number];
 
@@ -170,9 +170,9 @@ function Thumbnail({ teacher }: { teacher: TeacherCardData }) {
         <span
           aria-hidden="true"
           title={t('teachers.card.play')}
-          className="absolute bottom-1.5 left-1.5 grid size-7 place-items-center rounded-full bg-scrim text-white md:bottom-2 md:left-2 md:size-8"
+          className="absolute bottom-2 left-2 hidden size-8 place-items-center rounded-full bg-scrim text-white md:grid"
         >
-          <PlayIcon className="size-3.5 fill-current md:size-4" />
+          <PlayIcon className="size-4 fill-current" />
         </span>
       ) : null}
     </div>
@@ -189,21 +189,21 @@ function PriceBlock({ teacher }: { teacher: TeacherCardData }) {
   const trial = trial25 ?? trial50;
   if (main === undefined) return null;
   return (
-    <div className="flex shrink-0 flex-col gap-0.5 md:items-end md:text-right">
-      <p className="text-heading tabular-nums">{money.credits(main)}</p>
+    <div className="flex min-w-0 flex-col md:items-end md:gap-0.5 md:text-right">
+      <p className="text-subheading tabular-nums md:text-heading">{money.credits(main)}</p>
       <p className="text-caption text-muted-foreground">{t(`teachers.card.${mainLabel}`)}</p>
       {money.signedIn ? (
-        <p className="text-caption text-muted-foreground tabular-nums">
+        <p className="hidden text-caption text-muted-foreground tabular-nums md:block">
           {t('patterns.approx', { amount: money.inCurrency(main) })}
         </p>
       ) : null}
       {second !== undefined ? (
-        <p className="text-sm tabular-nums">
+        <p className="hidden text-sm tabular-nums md:block">
           {t('teachers.card.price25')} · {money.credits(second)}
         </p>
       ) : null}
       {teacher.offersTrial && trial !== undefined ? (
-        <p className="text-sm font-medium text-brand-soft-foreground tabular-nums">
+        <p className="hidden text-sm font-medium text-brand-soft-foreground tabular-nums md:block">
           {t('teachers.card.trialPrice', { price: money.credits(trial) })}
         </p>
       ) : null}
@@ -234,9 +234,9 @@ export function TeacherCard({ teacher }: { teacher: TeacherCardData }) {
     >
       <div className="flex gap-4 md:gap-5">
         <Thumbnail teacher={teacher} />
-        <div className="flex min-w-0 flex-1 flex-col gap-4 md:flex-row md:gap-5">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 md:flex-row md:gap-5">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <h2 className="text-subheading">
                 <RouterLink
                   href={`/teachers/${teacher._id}`}
@@ -248,7 +248,11 @@ export function TeacherCard({ teacher }: { teacher: TeacherCardData }) {
               <Badge variant={teacher.type === 'professional' ? 'default' : 'secondary'}>
                 {t(`teachers.types.${teacher.type}`)}
               </Badge>
-              {isNew ? <Badge variant="outline">{t('teachers.card.new')}</Badge> : null}
+              {isNew ? (
+                <Badge variant="outline" className="hidden md:inline-flex">
+                  {t('teachers.card.new')}
+                </Badge>
+              ) : null}
             </div>
             <p className="text-sm text-muted-foreground">{t('teachers.teaches', { languages })}</p>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -265,13 +269,15 @@ export function TeacherCard({ teacher }: { teacher: TeacherCardData }) {
               ) : (
                 <span className="text-muted-foreground">{t('teachers.card.noRatings')}</span>
               )}
+              {/* Phones keep the card short: these, the spoken languages, the free times and
+                  the Message button are on the profile, one tap away. */}
               {stats.lessonsTaught > 0 ? (
-                <span className="text-muted-foreground tabular-nums">
+                <span className="hidden text-muted-foreground tabular-nums md:inline">
                   {t('teachers.card.lessons', { count: stats.lessonsTaught })}
                 </span>
               ) : null}
               {stats.lessonsTaught > 0 ? (
-                <span className="text-muted-foreground tabular-nums">
+                <span className="hidden text-muted-foreground tabular-nums md:inline">
                   {t('teachers.card.attendance', { pct: Math.round(stats.attendanceRate * 100) })}
                 </span>
               ) : null}
@@ -279,7 +285,7 @@ export function TeacherCard({ teacher }: { teacher: TeacherCardData }) {
             <p className="line-clamp-2 text-sm">{teacher.headline}</p>
             {speaks.length > 0 ? (
               <ul
-                className="flex flex-wrap items-center gap-1.5"
+                className="hidden flex-wrap items-center gap-1.5 md:flex"
                 aria-label={t('teachers.card.speaks')}
               >
                 {speaks.slice(0, 4).map((l) => (
@@ -291,15 +297,17 @@ export function TeacherCard({ teacher }: { teacher: TeacherCardData }) {
                 ))}
               </ul>
             ) : null}
-            <NextSlots teacher={teacher} />
+            <div className="hidden md:block">
+              <NextSlots teacher={teacher} />
+            </div>
           </div>
-          <div className="flex flex-col justify-between gap-3 md:w-44 md:shrink-0 md:border-l md:pl-5">
+          <div className="flex items-center justify-between gap-3 md:w-44 md:shrink-0 md:flex-col md:items-stretch md:justify-between md:border-l md:pl-5">
             <PriceBlock teacher={teacher} />
             {!own ? (
-              <div className="relative z-10 flex flex-wrap gap-2 md:flex-col">
+              <div className="relative z-10 flex shrink-0 flex-col gap-2">
                 <RouterLink
                   href={bookingHref(teacher._id, booking)}
-                  className={cn(buttonVariants({ variant: 'brand' }), 'flex-1 md:flex-none')}
+                  className={buttonVariants({ variant: 'brand' })}
                 >
                   {booking.kind === 'trial'
                     ? t('teachers.card.bookTrial')
@@ -309,7 +317,7 @@ export function TeacherCard({ teacher }: { teacher: TeacherCardData }) {
                   <MessageButton
                     userId={teacher.userId}
                     area="app"
-                    className="flex-1 md:flex-none"
+                    className="hidden md:inline-flex"
                   />
                 ) : null}
               </div>
@@ -330,20 +338,20 @@ export function TeacherCardSkeleton() {
     <Card className="gap-0 p-4 md:p-5" aria-hidden="true">
       <div className="flex gap-4 md:gap-5">
         <Skeleton className={cn('shrink-0 self-start rounded-xl', PHOTO_SIZE)} />
-        <div className="flex min-w-0 flex-1 flex-col gap-4 md:flex-row md:gap-5">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 md:flex-row md:gap-5">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:gap-2">
             <div className="flex h-7 items-center gap-2">
-              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-5 w-36 md:w-40" />
               <Skeleton className="h-5 w-20 rounded-full" />
             </div>
             <Skeleton className="my-0.5 h-4 w-32" />
-            <Skeleton className="my-0.5 h-4 w-64 max-w-full" />
+            <Skeleton className="my-0.5 h-4 w-40 md:w-64 max-w-full" />
             <Skeleton className="my-0.5 h-4 w-80 max-w-full" />
-            <div className="flex gap-1.5">
+            <div className="hidden gap-1.5 md:flex">
               <Skeleton className="h-5 w-20 rounded-full" />
               <Skeleton className="h-5 w-20 rounded-full" />
             </div>
-            <div className="mt-1 flex flex-col gap-1.5">
+            <div className="mt-1 hidden flex-col gap-1.5 md:flex">
               <Skeleton className="h-3 w-24" />
               <div className="flex gap-1.5">
                 <Skeleton className="h-7 w-28 rounded-full" />
@@ -352,15 +360,15 @@ export function TeacherCardSkeleton() {
               </div>
             </div>
           </div>
-          <div className="flex flex-col justify-between gap-3 md:w-44 md:shrink-0 md:border-l md:pl-5">
+          <div className="flex items-center justify-between gap-3 md:w-44 md:shrink-0 md:flex-col md:items-stretch md:border-l md:pl-5">
             <div className="flex flex-col gap-1.5 md:items-end">
-              <Skeleton className="h-7 w-28" />
-              <Skeleton className="h-3 w-14" />
-              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-5 w-24 md:h-7 md:w-28" />
+              <Skeleton className="h-3 w-28 md:w-14" />
+              <Skeleton className="hidden h-4 w-24 md:block" />
             </div>
             <div className="flex flex-col gap-2">
-              <Skeleton className="h-9 w-full rounded-lg" />
-              {twoButtons ? <Skeleton className="h-9 w-full rounded-lg" /> : null}
+              <Skeleton className="h-9 w-28 rounded-lg md:w-full" />
+              {twoButtons ? <Skeleton className="hidden h-9 w-full rounded-lg md:block" /> : null}
             </div>
           </div>
         </div>
