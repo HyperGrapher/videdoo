@@ -209,7 +209,7 @@ test.describe('teachers', () => {
     await mockR2(visitorPage);
     await visitorPage.goto('/teachers');
     await expect(visitorPage.getByRole('link', { name: 'Ela Student', exact: true })).toBeVisible();
-    await expect(visitorPage.getByRole('link', { name: 'Sign in' })).toBeVisible();
+    await expect(visitorPage.getByRole('link', { name: 'Log in' })).toBeVisible();
     await visitorPage.goto(profilePath);
     await expect(visitorPage.getByTestId('teacher-name')).toHaveText('Ela Student');
     const prices = visitorPage.getByTestId('teacher-prices');
