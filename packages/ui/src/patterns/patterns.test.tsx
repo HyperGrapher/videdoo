@@ -322,7 +322,7 @@ describe('names, roles and text', () => {
 });
 
 describe('loading', () => {
-  it('shows the skeleton only after 150 ms, then the content', async () => {
+  it('shows the skeleton only after 150 ms (keeping its space before), then the content', async () => {
     vi.useFakeTimers();
     const view = (loading: boolean) => (
       <Loadable loading={loading} skeleton={<div data-testid="skeleton" />}>
@@ -331,8 +331,11 @@ describe('loading', () => {
     );
     const { container, rerender } = await render(view(true));
     expect(container.querySelector('[aria-busy=true]')).not.toBeNull();
-    expect(container.querySelector('[data-testid=skeleton]')).toBeNull();
+    // Laid out but invisible, so the card has its final height from the start.
+    expect(container.querySelector('.invisible [data-testid=skeleton]')).not.toBeNull();
+    expect(container.textContent).not.toContain('Loading');
     await act(async () => vi.advanceTimersByTime(160));
+    expect(container.querySelector('.invisible [data-testid=skeleton]')).toBeNull();
     expect(container.querySelector('[data-testid=skeleton]')).not.toBeNull();
     expect(container.textContent).toContain('Loading');
     await rerender(view(false));

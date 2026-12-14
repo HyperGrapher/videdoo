@@ -65,6 +65,7 @@ function studentNav(t: Translate, options: ModeNavOptions): ModeNav {
     label: t('nav.findTeachers'),
     shortLabel: t('nav.find'),
     href: '/teachers',
+    alsoActiveOn: ['/app/book'],
     icon: SearchIcon,
   };
   const lessons: NavItem = {
@@ -289,7 +290,12 @@ export function navFor(mode: ShellMode, t: Translate, options: ModeNavOptions = 
  */
 export function activeNavId(items: NavItem[], pathname: string): string | undefined {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  const under = (href: string) => path === href || path.startsWith(`${href}/`);
   return items
-    .filter((item) => path === item.href || path.startsWith(`${item.href}/`))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.id;
+    .flatMap((item) =>
+      [item.href, ...(item.alsoActiveOn ?? [])]
+        .filter(under)
+        .map((href) => ({ id: item.id, length: href.length })),
+    )
+    .sort((a, b) => b.length - a.length)[0]?.id;
 }

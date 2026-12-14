@@ -18,6 +18,8 @@ export interface NavItem {
   /** Shorter label for the phone tab bar ("Find" for "Find teachers"). */
   shortLabel?: string;
   href: string;
+  /** Other paths that belong to this destination (booking a teacher belongs to Find teachers). */
+  alsoActiveOn?: string[];
   icon: LucideIcon;
   /** A count on the tab (requests to answer). 0 shows nothing. */
   badge?: number;
