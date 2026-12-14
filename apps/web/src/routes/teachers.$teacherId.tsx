@@ -27,6 +27,7 @@ import {
   offeredLengths,
   profileKind,
 } from '~/components/profile/booking-rail';
+import { ResumeCard } from '~/components/profile/resume-card';
 import { SectionTabs } from '~/components/profile/section-tabs';
 import { RouterLink } from '~/components/router-link';
 import { TeacherPhoto } from '~/components/teacher-card';
@@ -39,25 +40,83 @@ export const Route = createFileRoute('/teachers/$teacherId')({
   staticData: { layout: 'dashboard' },
 });
 
+/** The loading shape of the profile: breadcrumb, hero, video, tabs and About, plus the rail. */
 function ProfileSkeleton() {
-  return (
-    <div aria-hidden="true" className="flex flex-col gap-4">
-      <Card className="flex-row gap-5 p-6">
-        <Skeleton className="size-24 rounded-2xl" />
-        <div className="flex flex-1 flex-col gap-3">
-          <Skeleton className="h-7 w-1/3" />
-          <Skeleton className="h-4 w-2/3" />
-          <Skeleton className="h-4 w-1/2" />
+  const rail = (
+    <>
+      <Card className="gap-4" aria-hidden="true">
+        <div className="flex flex-col gap-3 px-(--card-spacing)">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-9 w-full rounded-lg" />
+          <div className="flex justify-between">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-4 w-20" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 border-t px-(--card-spacing) pt-4">
+          <Skeleton className="h-4 w-20" />
+          <div className="flex gap-2">
+            <Skeleton className="h-8 w-28 rounded-full" />
+            <Skeleton className="h-8 w-28 rounded-full" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 px-(--card-spacing)">
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="h-3 w-full" />
+          <Skeleton className="h-3 w-2/3" />
         </div>
       </Card>
-      <Skeleton className="aspect-video w-full rounded-2xl" />
-      <Skeleton className="h-48 w-full rounded-2xl" />
-    </div>
+      <Card aria-hidden="true">
+        <div className="flex flex-col gap-3 px-(--card-spacing)">
+          <Skeleton className="h-5 w-28" />
+          {[0, 1, 2, 3].map((row) => (
+            <div key={row} className="flex justify-between">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-4 w-12" />
+            </div>
+          ))}
+        </div>
+      </Card>
+    </>
+  );
+  return (
+    <PageLayout layout="dashboard" rail={rail}>
+      <div aria-hidden="true" className="flex flex-col gap-4">
+        <Skeleton className="h-5 w-48" />
+        <Card className="gap-0 p-5 md:p-6">
+          <div className="flex flex-col gap-5 sm:flex-row">
+            <Skeleton className="size-24 shrink-0 rounded-2xl" />
+            <div className="flex flex-1 flex-col gap-3">
+              <Skeleton className="h-8 w-64 max-w-full" />
+              <Skeleton className="h-4 w-80 max-w-full" />
+              <Skeleton className="h-4 w-96 max-w-full" />
+              <Skeleton className="h-5 w-56" />
+              <Skeleton className="h-5 w-40" />
+            </div>
+          </div>
+        </Card>
+        <Skeleton className="aspect-video w-full rounded-2xl" />
+        <div className="flex h-11 items-center gap-6 border-b px-3">
+          <Skeleton className="h-4 w-14" />
+          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-4 w-14" />
+        </div>
+        <Card>
+          <div className="flex flex-col gap-3 px-(--card-spacing)">
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+          </div>
+        </Card>
+      </div>
+    </PageLayout>
   );
 }
 
 function TeacherProfile() {
-  const { t, i18n } = useTranslation('common');
+  const { t } = useTranslation('common');
   const { teacherId } = Route.useParams();
   const teacher = useQuery(api.teachers.get, { teacherId });
   const names = useLanguageNames();
@@ -105,9 +164,6 @@ function TeacherProfile() {
   const kind = profileKind(teacher, length);
   const { stats } = teacher;
   const reply = stats.responseMinutesMedian;
-  const since = new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric' }).format(
-    teacher.registeredAt,
-  );
 
   const sections = [
     { id: 'about', label: t('teachers.profile.tabs.about') },
@@ -303,29 +359,7 @@ function TeacherProfile() {
         </div>
 
         <div id="resume" className="scroll-mt-32">
-          <SectionCard title={t('teachers.profile.resume')}>
-            <p className="text-sm">{t(`teachers.profile.resumeType.${teacher.type}`)}</p>
-            <dl className="grid gap-2 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-6">
-              <dt className="font-medium">{t('teachers.profile.teachesLabel')}</dt>
-              <dd>{teaches.map((l) => `${names(l.code)} (${l.level})`).join(', ')}</dd>
-              {speaks.length > 0 ? (
-                <>
-                  <dt className="font-medium">{t('teachers.profile.speaksLabel')}</dt>
-                  <dd>{speaks.map((l) => `${names(l.code)} (${l.level})`).join(', ')}</dd>
-                </>
-              ) : null}
-              {teacher.specialties.length > 0 ? (
-                <>
-                  <dt className="font-medium">{t('teachers.profile.specialties')}</dt>
-                  <dd>
-                    {teacher.specialties.map((s) => t(`teachers.specialties.${s}`)).join(', ')}
-                  </dd>
-                </>
-              ) : null}
-              <dt className="font-medium">{t('teachers.profile.statSince')}</dt>
-              <dd>{since}</dd>
-            </dl>
-          </SectionCard>
+          <ResumeCard teacher={teacher} />
         </div>
       </PageLayout>
 
