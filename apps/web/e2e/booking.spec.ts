@@ -197,7 +197,7 @@ test.describe('booking', () => {
     await page.goto('/app');
     await expect(wallet(page)).toHaveAccessibleName('Wallet balance: 50 credits');
     await page.getByTestId('notifications-bell').click();
-    await expect(page.getByRole('menuitem', { name: /cancelled the lesson/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /cancelled the lesson/ })).toBeVisible();
     await page.keyboard.press('Escape');
     await teacher.context.close();
   });

@@ -1339,6 +1339,17 @@
     "title": "Bildirimler",
     "markRead": "Hepsini okundu yap",
     "empty": "Henüz bir şey yok.",
+    "caughtUp": "Hepsi okundu.",
+    "unreadDot": "Okunmadı",
+    "description": "Son bildirimlerin.",
+    "tabs": {
+      "all": "Tümü",
+      "unread": "Okunmamış ({{count}})"
+    },
+    "area": {
+      "teach": "Öğretmenlik",
+      "app": "Öğrenme"
+    },
     "kinds": {
       "lesson_requested": "{{name}}, {{time}} için ders istedi.",
       "lesson_booked": "{{name}}, {{time}} için ders ayırttı.",

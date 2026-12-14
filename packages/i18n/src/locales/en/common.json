@@ -1339,6 +1339,17 @@
     "title": "Notifications",
     "markRead": "Mark all as read",
     "empty": "Nothing yet.",
+    "caughtUp": "You are all caught up.",
+    "unreadDot": "Unread",
+    "description": "Your latest notifications.",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread ({{count}})"
+    },
+    "area": {
+      "teach": "Teaching",
+      "app": "Learning"
+    },
     "kinds": {
       "lesson_requested": "{{name}} requested a lesson for {{time}}.",
       "lesson_booked": "{{name}} booked a lesson for {{time}}.",
