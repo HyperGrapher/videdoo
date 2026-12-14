@@ -21,9 +21,12 @@ import { useMoney } from '~/lib/use-money';
 import { useViewerZone } from '~/lib/use-viewer-zone';
 import { RouterLink } from './router-link';
 
+/** Photo size on the card and its skeleton. */
+const PHOTO_SIZE = 'size-20 sm:size-28 md:size-36';
+
 export type TeacherCardData = FunctionReturnType<typeof api.teachers.search>['items'][number];
 
-/** The photo, or the first letter of the name when the link to the photo is not available. */
+/** The photo, or the first letter of the name when there is none or it fails to load. */
 export function TeacherPhoto({
   url,
   name,
@@ -34,11 +37,15 @@ export function TeacherPhoto({
   className: string;
 }) {
   const { t } = useTranslation('common');
-  if (!url) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (!url || failed === url) {
     return (
       <div
         aria-hidden="true"
-        className={`${className} flex items-center justify-center bg-muted text-2xl font-semibold text-muted-foreground`}
+        className={cn(
+          'flex items-center justify-center bg-brand-soft text-2xl font-semibold text-brand-soft-foreground',
+          className,
+        )}
       >
         {name.slice(0, 1).toUpperCase()}
       </div>
@@ -48,8 +55,9 @@ export function TeacherPhoto({
     <img
       src={url}
       alt={t('teachers.photoAlt', { name })}
-      className={`${className} object-cover`}
+      className={cn('object-cover', className)}
       loading="lazy"
+      onError={() => setFailed(url)}
     />
   );
 }
@@ -93,20 +101,22 @@ function NextSlots({ teacher }: { teacher: TeacherCardData }) {
   const { loading, slots } = useNextSlots(teacher.userId, booking.length);
 
   return (
-    <div className="relative z-10 flex flex-col gap-1.5">
+    <div className="relative z-10 mt-1 flex flex-col gap-1.5">
       <p className="text-caption font-medium text-muted-foreground">
         {t('teachers.card.nextSlots')}
       </p>
       {loading ? (
-        <div className="flex gap-2" aria-hidden="true">
-          <Skeleton className="h-8 w-24 rounded-full" />
-          <Skeleton className="h-8 w-24 rounded-full" />
-          <Skeleton className="h-8 w-24 rounded-full" />
+        <div className="flex gap-1.5" aria-hidden="true">
+          <Skeleton className="h-7 w-28 rounded-full" />
+          <Skeleton className="h-7 w-28 rounded-full" />
+          <Skeleton className="h-7 w-28 rounded-full" />
         </div>
       ) : slots.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('teachers.card.noSlots')}</p>
+        <p className="flex h-7 items-center text-sm text-muted-foreground">
+          {t('teachers.card.noSlots')}
+        </p>
       ) : (
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex flex-wrap gap-1.5">
           {slots.map((startsAt) => (
             <li key={startsAt}>
               <RouterLink
@@ -116,7 +126,7 @@ function NextSlots({ teacher }: { teacher: TeacherCardData }) {
                   name: teacher.displayName,
                 })}
                 data-testid="card-slot"
-                className="inline-flex h-8 items-center rounded-full border bg-card px-3 text-sm font-medium tabular-nums outline-none transition-colors duration-fast hover:bg-brand-soft hover:text-brand-soft-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="inline-flex h-7 items-center rounded-full border bg-card px-2.5 text-xs font-medium whitespace-nowrap tabular-nums outline-none transition-colors duration-fast hover:border-brand/40 hover:bg-brand-soft hover:text-brand-soft-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {label(startsAt)}
               </RouterLink>
@@ -136,7 +146,7 @@ function Thumbnail({ teacher }: { teacher: TeacherCardData }) {
   const canPreview = Boolean(teacher.introVideoUrl) && !reduce;
   return (
     <div
-      className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg bg-muted md:w-52"
+      className={cn('relative shrink-0 self-start overflow-hidden rounded-xl bg-muted', PHOTO_SIZE)}
       onPointerEnter={(event) => {
         if (canPreview && event.pointerType === 'mouse') setPreviewing(true);
       }}
@@ -160,9 +170,9 @@ function Thumbnail({ teacher }: { teacher: TeacherCardData }) {
         <span
           aria-hidden="true"
           title={t('teachers.card.play')}
-          className="absolute bottom-2 left-2 grid size-8 place-items-center rounded-full bg-scrim text-white"
+          className="absolute bottom-1.5 left-1.5 grid size-7 place-items-center rounded-full bg-scrim text-white md:bottom-2 md:left-2 md:size-8"
         >
-          <PlayIcon className="size-4 fill-current" />
+          <PlayIcon className="size-3.5 fill-current md:size-4" />
         </span>
       ) : null}
     </div>
@@ -174,17 +184,19 @@ function PriceBlock({ teacher }: { teacher: TeacherCardData }) {
   const money = useMoney();
   const { lesson25, lesson50, trial25, trial50 } = teacher.prices;
   const main = lesson50 ?? lesson25;
-  const mainLabel = lesson50 !== undefined ? 'price50' : 'price25';
+  const mainLabel = lesson50 !== undefined ? 'per50' : 'per25';
   const second = lesson50 !== undefined ? lesson25 : undefined;
   const trial = trial25 ?? trial50;
   if (main === undefined) return null;
   return (
     <div className="flex shrink-0 flex-col gap-0.5 md:items-end md:text-right">
       <p className="text-heading tabular-nums">{money.credits(main)}</p>
-      <p className="text-caption text-muted-foreground">
-        {t(`teachers.card.${mainLabel}`)}
-        {money.signedIn ? ` · ${t('patterns.approx', { amount: money.inCurrency(main) })}` : ''}
-      </p>
+      <p className="text-caption text-muted-foreground">{t(`teachers.card.${mainLabel}`)}</p>
+      {money.signedIn ? (
+        <p className="text-caption text-muted-foreground tabular-nums">
+          {t('patterns.approx', { amount: money.inCurrency(main) })}
+        </p>
+      ) : null}
       {second !== undefined ? (
         <p className="text-sm tabular-nums">
           {t('teachers.card.price25')} · {money.credits(second)}
@@ -220,83 +232,137 @@ export function TeacherCard({ teacher }: { teacher: TeacherCardData }) {
       interactive
       className="relative gap-0 p-4 focus-within:ring-2 focus-within:ring-ring md:p-5"
     >
-      <div className="flex flex-col gap-4 md:flex-row">
+      <div className="flex gap-4 md:gap-5">
         <Thumbnail teacher={teacher} />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-subheading">
-              <RouterLink
-                href={`/teachers/${teacher._id}`}
-                className="outline-none after:absolute after:inset-0"
-              >
-                {teacher.displayName}
-              </RouterLink>
-            </h2>
-            <Badge variant={teacher.type === 'professional' ? 'default' : 'secondary'}>
-              {t(`teachers.types.${teacher.type}`)}
-            </Badge>
-            {isNew ? <Badge variant="outline">{t('teachers.card.new')}</Badge> : null}
-          </div>
-          <p className="text-sm text-muted-foreground">{t('teachers.teaches', { languages })}</p>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            {stats.ratingCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5">
-                <RatingStars value={stats.ratingAvg} />
-                <span className="tabular-nums">
-                  {t('teachers.card.ratingLine', {
-                    rating: stats.ratingAvg.toFixed(1),
-                    count: stats.ratingCount,
-                  })}
-                </span>
-              </span>
-            ) : (
-              <span className="text-muted-foreground">{t('teachers.card.noRatings')}</span>
-            )}
-            {stats.lessonsTaught > 0 ? (
-              <span className="text-muted-foreground tabular-nums">
-                {t('teachers.card.lessons', { count: stats.lessonsTaught })}
-              </span>
-            ) : null}
-            {stats.lessonsTaught > 0 ? (
-              <span className="text-muted-foreground tabular-nums">
-                {t('teachers.card.attendance', { pct: Math.round(stats.attendanceRate * 100) })}
-              </span>
-            ) : null}
-          </p>
-          <p className="line-clamp-2 text-sm">{teacher.headline}</p>
-          {speaks.length > 0 ? (
-            <ul
-              className="flex flex-wrap items-center gap-1.5"
-              aria-label={t('teachers.card.speaks')}
-            >
-              {speaks.slice(0, 4).map((l) => (
-                <li key={l.code}>
-                  <Badge variant="outline">
-                    {names(l.code)} · {t(`teachers.levels.${l.level}`)}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <NextSlots teacher={teacher} />
-        </div>
-        <div className="flex flex-col justify-between gap-3 md:w-44">
-          <PriceBlock teacher={teacher} />
-          {!own ? (
-            <div className="relative z-10 flex flex-wrap gap-2 md:flex-col">
-              <RouterLink
-                href={bookingHref(teacher._id, booking)}
-                className={cn(buttonVariants({ variant: 'brand' }), 'flex-1 md:flex-none')}
-              >
-                {booking.kind === 'trial'
-                  ? t('teachers.card.bookTrial')
-                  : t('teachers.card.bookLesson')}
-              </RouterLink>
-              {canMessage ? (
-                <MessageButton userId={teacher.userId} area="app" className="flex-1 md:flex-none" />
-              ) : null}
+        <div className="flex min-w-0 flex-1 flex-col gap-4 md:flex-row md:gap-5">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-subheading">
+                <RouterLink
+                  href={`/teachers/${teacher._id}`}
+                  className="outline-none after:absolute after:inset-0"
+                >
+                  {teacher.displayName}
+                </RouterLink>
+              </h2>
+              <Badge variant={teacher.type === 'professional' ? 'default' : 'secondary'}>
+                {t(`teachers.types.${teacher.type}`)}
+              </Badge>
+              {isNew ? <Badge variant="outline">{t('teachers.card.new')}</Badge> : null}
             </div>
-          ) : null}
+            <p className="text-sm text-muted-foreground">{t('teachers.teaches', { languages })}</p>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              {stats.ratingCount > 0 ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <RatingStars value={stats.ratingAvg} />
+                  <span className="tabular-nums">
+                    {t('teachers.card.ratingLine', {
+                      rating: stats.ratingAvg.toFixed(1),
+                      count: stats.ratingCount,
+                    })}
+                  </span>
+                </span>
+              ) : (
+                <span className="text-muted-foreground">{t('teachers.card.noRatings')}</span>
+              )}
+              {stats.lessonsTaught > 0 ? (
+                <span className="text-muted-foreground tabular-nums">
+                  {t('teachers.card.lessons', { count: stats.lessonsTaught })}
+                </span>
+              ) : null}
+              {stats.lessonsTaught > 0 ? (
+                <span className="text-muted-foreground tabular-nums">
+                  {t('teachers.card.attendance', { pct: Math.round(stats.attendanceRate * 100) })}
+                </span>
+              ) : null}
+            </p>
+            <p className="line-clamp-2 text-sm">{teacher.headline}</p>
+            {speaks.length > 0 ? (
+              <ul
+                className="flex flex-wrap items-center gap-1.5"
+                aria-label={t('teachers.card.speaks')}
+              >
+                {speaks.slice(0, 4).map((l) => (
+                  <li key={l.code}>
+                    <Badge variant="outline">
+                      {names(l.code)} · {t(`teachers.levels.${l.level}`)}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <NextSlots teacher={teacher} />
+          </div>
+          <div className="flex flex-col justify-between gap-3 md:w-44 md:shrink-0 md:border-l md:pl-5">
+            <PriceBlock teacher={teacher} />
+            {!own ? (
+              <div className="relative z-10 flex flex-wrap gap-2 md:flex-col">
+                <RouterLink
+                  href={bookingHref(teacher._id, booking)}
+                  className={cn(buttonVariants({ variant: 'brand' }), 'flex-1 md:flex-none')}
+                >
+                  {booking.kind === 'trial'
+                    ? t('teachers.card.bookTrial')
+                    : t('teachers.card.bookLesson')}
+                </RouterLink>
+                {canMessage ? (
+                  <MessageButton
+                    userId={teacher.userId}
+                    area="app"
+                    className="flex-1 md:flex-none"
+                  />
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+/** The loading shape of a card: same photo, lines, time pills, price and button as `TeacherCard`. */
+export function TeacherCardSkeleton() {
+  const current = useCurrentUser();
+  // Students also get a Message button under Book.
+  const twoButtons = current.status === 'ready' && current.user.roles.includes('student');
+  return (
+    <Card className="gap-0 p-4 md:p-5" aria-hidden="true">
+      <div className="flex gap-4 md:gap-5">
+        <Skeleton className={cn('shrink-0 self-start rounded-xl', PHOTO_SIZE)} />
+        <div className="flex min-w-0 flex-1 flex-col gap-4 md:flex-row md:gap-5">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="flex h-7 items-center gap-2">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-5 w-20 rounded-full" />
+            </div>
+            <Skeleton className="my-0.5 h-4 w-32" />
+            <Skeleton className="my-0.5 h-4 w-64 max-w-full" />
+            <Skeleton className="my-0.5 h-4 w-80 max-w-full" />
+            <div className="flex gap-1.5">
+              <Skeleton className="h-5 w-20 rounded-full" />
+              <Skeleton className="h-5 w-20 rounded-full" />
+            </div>
+            <div className="mt-1 flex flex-col gap-1.5">
+              <Skeleton className="h-3 w-24" />
+              <div className="flex gap-1.5">
+                <Skeleton className="h-7 w-28 rounded-full" />
+                <Skeleton className="h-7 w-28 rounded-full" />
+                <Skeleton className="h-7 w-28 rounded-full" />
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-col justify-between gap-3 md:w-44 md:shrink-0 md:border-l md:pl-5">
+            <div className="flex flex-col gap-1.5 md:items-end">
+              <Skeleton className="h-7 w-28" />
+              <Skeleton className="h-3 w-14" />
+              <Skeleton className="h-4 w-24" />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-9 w-full rounded-lg" />
+              {twoButtons ? <Skeleton className="h-9 w-full rounded-lg" /> : null}
+            </div>
+          </div>
         </div>
       </div>
     </Card>

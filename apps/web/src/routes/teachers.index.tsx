@@ -21,8 +21,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@videdoo/ui/components/ui/sheet';
-import { Skeleton } from '@videdoo/ui/components/ui/skeleton';
-import { useMediaQuery } from '@videdoo/ui/hooks/use-media-query';
 import {
   AnimatePresence,
   AnimatedNumber,
@@ -35,7 +33,7 @@ import { EmptyState, PageHeader, SegmentedControl } from '@videdoo/ui/patterns';
 import { BrowseFrame } from '~/components/browse-frame';
 import { CardBoundary } from '~/components/card-boundary';
 import { OptionSelect } from '~/components/option-select';
-import { TeacherCard } from '~/components/teacher-card';
+import { TeacherCard, TeacherCardSkeleton } from '~/components/teacher-card';
 import { TeacherFilters } from '~/components/teacher-filters';
 import { useLanguageNames } from '~/lib/language-names';
 import {
@@ -53,26 +51,6 @@ export const Route = createFileRoute('/teachers/')({
   component: Teachers,
   staticData: { layout: 'filter' },
 });
-
-function TeacherCardSkeleton() {
-  return (
-    <Card className="gap-0 p-5" aria-hidden="true">
-      <div className="flex flex-col gap-4 md:flex-row">
-        <Skeleton className="aspect-video w-full rounded-lg md:w-52" />
-        <div className="flex flex-1 flex-col gap-2.5">
-          <Skeleton className="h-5 w-1/3" />
-          <Skeleton className="h-4 w-1/2" />
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-8 w-2/3 rounded-full" />
-        </div>
-        <div className="flex flex-col gap-2 md:w-44">
-          <Skeleton className="h-6 w-24 md:ml-auto" />
-          <Skeleton className="h-9 w-full" />
-        </div>
-      </div>
-    </Card>
-  );
-}
 
 /** The text search: keeps `?q=`, typing updates it after a short pause and Enter at once. */
 function SearchField({
@@ -192,7 +170,6 @@ function Teachers() {
   const navigate = useNavigate({ from: Route.fullPath });
   const names = useLanguageNames();
   const zone = useViewerZone();
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [sheetOpen, setSheetOpen] = useState(false);
   const [shown, setShown] = useState(PAGE_SIZE);
 
@@ -231,6 +208,9 @@ function Teachers() {
   }));
 
   const filters = <TeacherFilters search={search} onChange={(next) => setSearch(next)} />;
+  const sheetFilters = (
+    <TeacherFilters search={search} onChange={(next) => setSearch(next)} idPrefix="sheet-f" />
+  );
 
   return (
     <BrowseFrame wide>
@@ -251,8 +231,11 @@ function Teachers() {
         />
         <PageLayout
           layout="filter"
-          aside={isDesktop ? filters : undefined}
+          aside={filters}
           asideLabel={t('teachers.filtersTitle')}
+          // The column is in the server HTML too, so the first paint has the final layout; below
+          // 1024 px the same filters open in a sheet.
+          asideClassName="hidden lg:flex"
         >
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -264,19 +247,18 @@ function Teachers() {
                   }
                 />
               </div>
-              {!isDesktop ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  onClick={() => setSheetOpen(true)}
-                >
-                  <SlidersHorizontalIcon aria-hidden="true" />
-                  {filterCount > 0
-                    ? t('teachers.filtersButtonCount', { count: filterCount })
-                    : t('teachers.filtersButton')}
-                </Button>
-              ) : null}
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className="lg:hidden"
+                onClick={() => setSheetOpen(true)}
+              >
+                <SlidersHorizontalIcon aria-hidden="true" />
+                {filterCount > 0
+                  ? t('teachers.filtersButtonCount', { count: filterCount })
+                  : t('teachers.filtersButton')}
+              </Button>
               <div className="hidden sm:block">
                 <SegmentedControl
                   label={t('teachers.sortLabel')}
@@ -377,7 +359,7 @@ function Teachers() {
           <SheetHeader>
             <SheetTitle>{t('teachers.filtersTitle')}</SheetTitle>
           </SheetHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">{filters}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">{sheetFilters}</div>
           <SheetFooter className="border-t bg-card">
             <Button type="button" variant="brand" size="lg" onClick={() => setSheetOpen(false)}>
               {t('teachers.showTeachers', { count: total })}

@@ -534,7 +534,7 @@
       "modeInstant": "Instant booking: your lesson is confirmed as soon as you book.",
       "modeRequest": "Booking request: the teacher has up to 48 hours to answer.",
       "lengthLabel": "Lesson length",
-      "packageChip": "{{count}} lessons · −{{discount}}%",
+      "packageChip": "{{count}} lessons · {{discount}}% off",
       "packagesNote": "Packages are valid for 6 months.",
       "bookTrial": "Book a trial lesson",
       "bookLesson": "Book a lesson",
@@ -548,7 +548,8 @@
       "resumeType": {
         "professional": "Professional teacher: qualifications were checked by videdoo when they applied.",
         "community": "Community teacher."
-      }
+      },
+      "dayEmpty": "No times"
     },
     "titleFor": "{{language}} teachers",
     "subtitle": "times shown in {{zone}}",
@@ -604,7 +605,9 @@
       "play": "Preview of the introduction video",
       "ratingLine": "{{rating}} ({{count}})",
       "noRatings": "No reviews yet",
-      "perLesson": "per lesson"
+      "perLesson": "per lesson",
+      "per50": "per 50-minute lesson",
+      "per25": "per 25-minute lesson"
     },
     "countNoun_one": "teacher",
     "countNoun_other": "teachers"
@@ -1713,7 +1716,8 @@
     "ratingCount_other": "{{count}} ratings",
     "distributionRow": "{{stars}} stars: {{count}} ratings",
     "showAll": "Show all {{count}} reviews",
-    "showFewer": "Show fewer reviews"
+    "showFewer": "Show fewer reviews",
+    "noneWritten": "No written reviews yet."
   },
   "adminIssues": {
     "title": "Issues",

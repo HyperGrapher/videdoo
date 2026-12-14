@@ -30,6 +30,8 @@ interface PageLayoutProps {
   aside?: React.ReactNode;
   /** Name of the aside landmark (filter or list); the rail is "Side panels". */
   asideLabel?: string;
+  /** Extra classes for the aside, e.g. `hidden lg:flex` when a page shows it in a sheet on phones. */
+  asideClassName?: string;
   className?: string;
   children: React.ReactNode;
 }
@@ -42,6 +44,7 @@ export function PageLayout({
   rail,
   aside,
   asideLabel,
+  asideClassName,
   className,
   children,
 }: PageLayoutProps) {
@@ -74,6 +77,7 @@ export function PageLayout({
             layout === 'filter'
               ? 'lg:sticky lg:top-[76px] lg:max-h-[calc(100dvh-92px)] lg:overflow-y-auto'
               : 'md:sticky md:top-[76px]',
+            asideClassName,
           )}
         >
           {aside}

@@ -22,7 +22,9 @@ export function formatZone(timeZone: string, locale: string, at = Date.now()): s
       new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: 'short' })
         .formatToParts(at)
         .find((part) => part.type === 'timeZoneName')?.value ?? '';
-    return offset ? `${timeZone.replace(/_/g, ' ')} (${offset})` : timeZone;
+    const name = timeZone.replace(/_/g, ' ');
+    // "UTC (UTC)" says the same thing twice.
+    return offset && offset !== timeZone ? `${name} (${offset})` : name;
   } catch {
     return timeZone;
   }

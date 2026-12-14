@@ -51,9 +51,12 @@ function toCredits(value: string): number | undefined {
 export function TeacherFilters({
   search,
   onChange,
+  idPrefix = 'f',
 }: {
   search: TeacherSearchParams;
   onChange: (next: TeacherSearchParams) => void;
+  /** Keeps ids unique while the column and the phone sheet are both in the page. */
+  idPrefix?: string;
 }) {
   const { t } = useTranslation('common');
   const names = useLanguageNames();
@@ -99,8 +102,8 @@ export function TeacherFilters({
   return (
     <div className="flex flex-col gap-5">
       <Field>
-        <FieldLabel htmlFor="f-language">{t('teachers.learn')}</FieldLabel>
-        <OptionSelect id="f-language" options={languageOptions} {...pick('language')} />
+        <FieldLabel htmlFor={`${idPrefix}-language`}>{t('teachers.learn')}</FieldLabel>
+        <OptionSelect id={`${idPrefix}-language`} options={languageOptions} {...pick('language')} />
       </Field>
 
       <div className="flex flex-col gap-1.5">
@@ -168,8 +171,8 @@ export function TeacherFilters({
       </div>
 
       <Field>
-        <FieldLabel htmlFor="f-speaks">{t('teachers.speaks')}</FieldLabel>
-        <OptionSelect id="f-speaks" options={languageOptions} {...pick('speaks')} />
+        <FieldLabel htmlFor={`${idPrefix}-speaks`}>{t('teachers.speaks')}</FieldLabel>
+        <OptionSelect id={`${idPrefix}-speaks`} options={languageOptions} {...pick('speaks')} />
       </Field>
 
       {active.length > 0 ? (

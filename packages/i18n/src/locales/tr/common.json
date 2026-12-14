@@ -534,7 +534,7 @@
       "modeInstant": "Anında rezervasyon: dersin, ayırdığın anda onaylanır.",
       "modeRequest": "Rezervasyon isteği: öğretmenin yanıtlamak için 48 saati var.",
       "lengthLabel": "Ders süresi",
-      "packageChip": "{{count}} ders · −%{{discount}}",
+      "packageChip": "{{count}} ders · %{{discount}} indirim",
       "packagesNote": "Paketler 6 ay geçerlidir.",
       "bookTrial": "Deneme dersi ayır",
       "bookLesson": "Ders ayır",
@@ -548,7 +548,8 @@
       "resumeType": {
         "professional": "Profesyonel öğretmen: nitelikleri başvuru sırasında videdoo tarafından kontrol edildi.",
         "community": "Topluluk öğretmeni."
-      }
+      },
+      "dayEmpty": "Saat yok"
     },
     "titleFor": "{{language}} öğretmenleri",
     "subtitle": "saatler {{zone}} diliminde",
@@ -604,7 +605,9 @@
       "play": "Tanıtım videosunun önizlemesi",
       "ratingLine": "{{rating}} ({{count}})",
       "noRatings": "Henüz yorum yok",
-      "perLesson": "ders başına"
+      "perLesson": "ders başına",
+      "per50": "50 dakikalık ders başına",
+      "per25": "25 dakikalık ders başına"
     },
     "countNoun_one": "öğretmen",
     "countNoun_other": "öğretmen"
@@ -1713,7 +1716,8 @@
     "ratingCount_other": "{{count}} puan",
     "distributionRow": "{{stars}} yıldız: {{count}} puan",
     "showAll": "{{count}} yorumun hepsini göster",
-    "showFewer": "Daha az yorum göster"
+    "showFewer": "Daha az yorum göster",
+    "noneWritten": "Henüz yazılı yorum yok."
   },
   "adminIssues": {
     "title": "Sorunlar",
