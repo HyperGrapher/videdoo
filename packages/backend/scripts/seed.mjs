@@ -288,10 +288,12 @@ for (let i = 0; i < TEACHERS; i++) {
 // --- Students and the campaign ------------------------------------------------------------
 
 const STUDENTS = 8;
+const studentIds = [];
 for (let i = 0; i < STUDENTS; i++) {
   const language = f.helpers.arrayElement(['tr', 'en']);
   const name = `${fakers.en.person.firstName()} ${fakers.en.person.lastName()}`;
   const clerkId = `seed_student_${String(i + 1).padStart(2, '0')}`;
+  studentIds.push(clerkId);
   const learning = f.helpers
     .arrayElements(LANGUAGES, f.number.int({ min: 1, max: 2 }))
     .map((code) => ({
@@ -311,9 +313,84 @@ for (let i = 0; i < STUDENTS; i++) {
   });
 }
 
+// --- Lesson, money and review history -----------------------------------------------------
+// Only some teachers get history (every other established one); the rest, and every "new"
+// teacher, stay like freshly registered accounts. Students 7 and 8 stay history-free too.
+
+const REVIEWS = [
+  'Patient and well prepared. Every lesson felt useful and I could feel myself improving.',
+  'Lovely lessons. Clear corrections and a short word list after each one.',
+  'Great energy, lots of speaking time. I finally dare to talk to colleagues.',
+  'Friendly and organised. We stuck to my goals and I passed my test.',
+  'Very good at explaining grammar without making it boring.',
+  'Relaxed, on time, and always had a plan. Recommended.',
+];
+let historyLessons = 0;
+let historyReviews = 0;
+for (let i = 0; i < TEACHERS; i++) {
+  if (i % 6 === 5 || i % 2 === 1) continue; // new teachers and every other one stay empty
+  const teacherId = `seed_teacher_${String(i + 1).padStart(2, '0')}`;
+  const students = f.helpers.arrayElements(
+    studentIds.slice(0, 6),
+    f.number.int({ min: 1, max: 3 }),
+  );
+  for (const studentId of students) {
+    const past = f.number.int({ min: 2, max: 6 });
+    const lessons = Array.from({ length: past }, (_, n) => ({
+      outcome: 'completed',
+      startsAt:
+        Math.round((now - (past - n) * f.number.int({ min: 4, max: 9 }) * DAY) / 3.6e6) * 3.6e6,
+      durationMin: f.helpers.arrayElement([25, 50, 50]),
+      // Some lessons are never rated.
+      ...(f.number.int({ min: 1, max: 100 }) <= 75
+        ? {
+            stars: f.helpers.weightedArrayElement([
+              { value: 5, weight: 6 },
+              { value: 4, weight: 3 },
+              { value: 3, weight: 1 },
+            ]),
+          }
+        : {}),
+    }));
+    if (f.number.int({ min: 1, max: 100 }) <= 30) {
+      lessons.push({
+        outcome: 'cancelled',
+        startsAt: Math.round((now - 2 * DAY) / 3.6e6) * 3.6e6,
+        durationMin: 25,
+      });
+    }
+    if (f.number.int({ min: 1, max: 100 }) <= 60) {
+      lessons.push({
+        outcome: 'upcoming',
+        startsAt: Math.round((now + f.number.int({ min: 2, max: 6 }) * DAY) / 3.6e6) * 3.6e6,
+        durationMin: f.helpers.arrayElement([25, 50]),
+      });
+    }
+    const wantsReview = past >= 3 && f.number.int({ min: 1, max: 100 }) <= 60;
+    const created = await mutate('seed:upsertHistory', {
+      teacherClerkId: teacherId,
+      studentClerkId: studentId,
+      lessons,
+      ...(wantsReview
+        ? {
+            review: {
+              stars: f.helpers.arrayElement([5, 5, 4]),
+              body: f.helpers.arrayElement(REVIEWS),
+            },
+          }
+        : {}),
+    });
+    historyLessons += created;
+    if (created && wantsReview) historyReviews++;
+  }
+}
+
 await mutate('seed:upsertCampaign', {
   rates: { trial: 0, single: 1500, pack5: 1400, pack10: 1300, pack15: 1200, pack20: 1200 },
 });
 
 console.log(`Seeded ${teachersDone} teachers, ${STUDENTS} students and 1 campaign.`);
+console.log(
+  `History: ${historyLessons} lessons (with their money movements) and ${historyReviews} reviews.`,
+);
 console.log('Run `pnpm seed:clear` to remove them. Demo accounts cannot sign in.');
