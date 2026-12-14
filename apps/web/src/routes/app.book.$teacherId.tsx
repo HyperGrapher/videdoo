@@ -19,18 +19,68 @@ export const Route = createFileRoute('/app/book/$teacherId')({
   staticData: { layout: 'dashboard' },
 });
 
+/** The loading shape of the page: stepper and the three step cards, and the summary rail. */
 function BookingSkeleton() {
+  const step = (rows: React.ReactNode) => (
+    <Card aria-hidden="true" className="gap-4">
+      <div className="flex items-center gap-3 px-(--card-spacing)">
+        <Skeleton className="size-7 rounded-full" />
+        <Skeleton className="h-5 w-40" />
+      </div>
+      <div className="flex flex-col gap-3 px-(--card-spacing)">{rows}</div>
+    </Card>
+  );
   return (
     <PageLayout
       layout="dashboard"
-      rail={<Skeleton aria-hidden="true" className="h-80 w-full rounded-2xl" />}
-    >
-      {[0, 1, 2].map((index) => (
-        <Card key={index} aria-hidden="true" className="gap-4 p-6">
-          <Skeleton className="h-6 w-1/3" />
-          <Skeleton className="h-20 w-full" />
+      rail={
+        <Card aria-hidden="true" className="gap-4">
+          <div className="flex flex-col gap-4 px-(--card-spacing)">
+            <Skeleton className="h-5 w-24" />
+            <div className="flex items-center gap-3">
+              <Skeleton className="size-10 rounded-full" />
+              <div className="flex flex-1 flex-col gap-1.5">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-3 w-20" />
+              </div>
+            </div>
+            {[0, 1, 2].map((row) => (
+              <div key={row} className="flex justify-between">
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            ))}
+            <Skeleton className="h-20 w-full rounded-xl" />
+            <Skeleton className="h-11 w-full rounded-lg" />
+            <Skeleton className="h-3 w-full" />
+            <Skeleton className="h-3 w-3/4" />
+          </div>
         </Card>
-      ))}
+      }
+    >
+      <div aria-hidden="true" className="flex h-7 items-center gap-3">
+        <Skeleton className="h-6 w-28 rounded-full" />
+        <Skeleton className="h-6 w-28 rounded-full" />
+        <Skeleton className="h-6 w-40 rounded-full" />
+      </div>
+      {step(
+        <>
+          <Skeleton className="h-24 w-full max-w-64 rounded-xl" />
+          <Skeleton className="h-16 w-full max-w-md" />
+        </>,
+      )}
+      {step(
+        <>
+          <Skeleton className="h-9 w-full" />
+          <div className="grid grid-cols-7 gap-2">
+            {[0, 1, 2, 3, 4, 5, 6].map((day) => (
+              <Skeleton key={day} className="h-[72px] rounded-xl" />
+            ))}
+          </div>
+          <Skeleton className="h-9 w-full" />
+        </>,
+      )}
+      {step(<Skeleton className="h-40 w-full rounded-xl" />)}
     </PageLayout>
   );
 }
@@ -85,7 +135,11 @@ function BookTeacher() {
       {teacher ? (
         <BookingHeader teacherName={teacher.displayName} teacherId={teacher._id} />
       ) : (
-        <PageHeader title={t('booking.pageTitleLoading')} />
+        <PageHeader
+          title={t('booking.pageTitleLoading')}
+          // The back link's line, so the title does not move down when the teacher loads.
+          breadcrumb={<Skeleton aria-hidden="true" className="h-5 w-48" />}
+        />
       )}
       <Loadable loading={loading} skeleton={<BookingSkeleton />}>
         {teacher && packages && wallet ? (
