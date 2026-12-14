@@ -1,7 +1,17 @@
+import { MenuIcon } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@videdoo/ui/components/ui/sheet';
 import { cn } from '@videdoo/ui/lib/utils';
 import { AccountMenu, type LanguageOption } from './account-menu';
 import { Logo } from './logo';
+import { iconButton } from './app-shell';
 import { PlainLink, type ShellLink } from './nav';
 
 export interface PublicShellProps {
@@ -39,6 +49,8 @@ export function PublicShell({
   children,
 }: PublicShellProps) {
   const { t } = useTranslation('common');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const hasLinks = links !== undefined && links.length > 0;
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <a
@@ -73,6 +85,20 @@ export function PublicShell({
         ) : null}
         <div className="flex items-center gap-2">
           {actions}
+          {/* Phones have no room for the links: they open in a sheet. */}
+          {hasLinks ? (
+            <button
+              type="button"
+              className={cn(iconButton, 'md:hidden')}
+              aria-label={t('nav.menu')}
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+              data-testid="public-menu-button"
+            >
+              <MenuIcon aria-hidden="true" className="size-5" />
+            </button>
+          ) : null}
           <AccountMenu
             variant="preferences"
             language={language}
@@ -81,6 +107,30 @@ export function PublicShell({
           />
         </div>
       </header>
+      {hasLinks ? (
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetContent side="top" className="gap-0 pb-4" data-testid="public-menu">
+            <SheetHeader className="px-4 pt-4 pb-2">
+              <SheetTitle className="text-title">{t('nav.menu')}</SheetTitle>
+              <SheetDescription className="sr-only">
+                {t('shell.publicMenuDescription')}
+              </SheetDescription>
+            </SheetHeader>
+            <nav aria-label={t('shell.publicNav')} className="flex flex-col gap-1 px-3">
+              {links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-11 items-center rounded-lg px-3 text-base font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </SheetContent>
+        </Sheet>
+      ) : null}
       <main
         id="main-content"
         tabIndex={-1}
