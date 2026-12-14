@@ -205,12 +205,18 @@ test.describe('payouts and the admin pages', () => {
     await page.getByTestId('user-confirm').click();
     await expect(card).toHaveAttribute('data-status', 'active');
 
-    // An admin cannot be suspended: there is no button for the admin's own card.
+    // An admin cannot be suspended: there is no Suspend for the admin's own row.
     await page.locator('#user-search').fill('Ada Admin');
     await page.getByRole('button', { name: 'Search', exact: true }).click();
     const own = page.getByTestId('admin-user').filter({ hasText: 'Ada Admin' });
     await expect(own).toBeVisible();
-    await expect(own.getByRole('button', { name: /Actions for/ })).toHaveCount(0);
+    // The menu (if the admin also teaches, it has Hide) never offers Suspend for an admin.
+    const ownMenu = own.getByRole('button', { name: /Actions for/ });
+    if ((await ownMenu.count()) > 0) {
+      await ownMenu.click();
+      await expect(page.getByTestId('suspend-open')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+    }
 
     await page.goto('/admin/users?tab=reports');
     await expect(page.getByTestId('reports-empty')).toBeVisible();
