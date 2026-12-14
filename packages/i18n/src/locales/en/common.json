@@ -511,7 +511,44 @@
       "videoLabel": "Introduction video of {{name}}",
       "bookTitle": "Book a lesson",
       "stats": "Lessons taught",
-      "noRatings": "No reviews yet"
+      "noRatings": "No reviews yet",
+      "breadcrumb": "Breadcrumb",
+      "sectionsLabel": "Profile sections",
+      "tabs": {
+        "about": "About",
+        "schedule": "Schedule",
+        "reviews": "Reviews",
+        "resume": "Resume"
+      },
+      "ownTitle": "This is how students see you",
+      "ownBody": "Students find this page in search. Change what they see in your pricing and calendar.",
+      "editPricing": "Edit pricing",
+      "editAvailability": "Edit availability",
+      "replyMinutes": "Replies in about {{count}} min",
+      "replyHours": "Replies in about {{count}} h",
+      "schedule": "Availability",
+      "scheduleNote": "Free times for {{minutes}}-minute lessons",
+      "legendFree": "Free time: choose one to book it",
+      "moreTimes": "+{{count}} more",
+      "showFewer": "Show fewer",
+      "modeInstant": "Instant booking: your lesson is confirmed as soon as you book.",
+      "modeRequest": "Booking request: the teacher has up to 48 hours to answer.",
+      "lengthLabel": "Lesson length",
+      "packageChip": "{{count}} lessons · −{{discount}}%",
+      "packagesNote": "Packages are valid for 6 months.",
+      "bookTrial": "Book a trial lesson",
+      "bookLesson": "Book a lesson",
+      "policy": "Free cancellation up to 24 hours before the lesson. Lessons are recorded and kept for 7 days.",
+      "statsTitle": "Teacher stats",
+      "statLessons": "Lessons taught",
+      "statAttendance": "Attendance",
+      "statOnTime": "Recordings on time",
+      "statSince": "Teaching since",
+      "resume": "Resume",
+      "resumeType": {
+        "professional": "Professional teacher: qualifications were checked by videdoo when they applied.",
+        "community": "Community teacher."
+      }
     },
     "titleFor": "{{language}} teachers",
     "subtitle": "times shown in {{zone}}",
@@ -798,7 +835,8 @@
     "kinds": {
       "trial": "Trial lesson",
       "single": "Single lesson",
-      "package": "From my package ({{left}} left)"
+      "package": "From my package ({{left}} left)",
+      "packageShort": "From my package"
     },
     "language": "Language",
     "duration": "Length",
@@ -837,7 +875,7 @@
       "chooseTime": "Choose a time first.",
       "noteLong": "The note can be at most 500 characters.",
       "INSUFFICIENT_FUNDS": "You do not have enough credits.",
-      "SLOT_TAKEN": "That time is no longer free. Please choose another.",
+      "SLOT_TAKEN": "That time was just taken. Choose another one from the list.",
       "STUDENT_BUSY": "You already have a lesson at that time.",
       "TOO_FAR_AHEAD": "That is too far ahead to book.",
       "OWN_LESSON": "You cannot book yourself.",
@@ -856,7 +894,51 @@
       "UNAUTHENTICATED": "Please sign in again.",
       "FORBIDDEN": "You are not allowed to do that.",
       "UNKNOWN": "Something went wrong. Please try again."
-    }
+    },
+    "pageTitle": "Book a lesson with {{name}}",
+    "pageTitleLoading": "Book a lesson",
+    "backToProfile": "Back to {{name}}'s profile",
+    "ownTitle": "Book a lesson",
+    "viewProfile": "View your profile",
+    "stepsLabel": "Booking steps",
+    "steps": {
+      "type": "Lesson type",
+      "time": "Pick a time",
+      "about": "Tell {{name}} about you"
+    },
+    "kindNotes": {
+      "trial": "One time with each teacher",
+      "single": "A regular lesson",
+      "package": "Lessons you already paid for"
+    },
+    "days": "Days of the week",
+    "timesCount_one": "{{count}} free time",
+    "timesCount_other": "{{count}} free times",
+    "parts": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "learningTitle": "Your learning profile",
+    "summary": {
+      "title": "Summary",
+      "lesson": "Length",
+      "when": "When",
+      "noTime": "Choose a time",
+      "mode": "Booking",
+      "instant": "Confirmed at once",
+      "request": "Request",
+      "total": "Total",
+      "fromPackage": "From your package",
+      "walletAfter": "Wallet after booking: {{after}} of {{before}} credits",
+      "needMore": "You need {{amount}} more.",
+      "holdInstant": "The credits are held until the lesson is confirmed, then paid to the teacher.",
+      "policy": "Free cancellation up to 24 hours before the lesson."
+    },
+    "toastConfirmed": "Lesson booked",
+    "toastRequested": "Request sent",
+    "doneRequestedNote": "You will get a notification as soon as they answer.",
+    "backHome": "Back to home"
   },
   "lessons": {
     "title": "{{language}} with {{name}}",
@@ -1628,7 +1710,10 @@
     "summary": "Lesson ratings",
     "noRatings": "No ratings yet.",
     "ratingCount_one": "{{count}} rating",
-    "ratingCount_other": "{{count}} ratings"
+    "ratingCount_other": "{{count}} ratings",
+    "distributionRow": "{{stars}} stars: {{count}} ratings",
+    "showAll": "Show all {{count}} reviews",
+    "showFewer": "Show fewer reviews"
   },
   "adminIssues": {
     "title": "Issues",

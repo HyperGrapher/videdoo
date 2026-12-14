@@ -340,3 +340,13 @@ describe('loading', () => {
     expect(container.textContent).toContain('Ready');
   });
 });
+
+describe('SuccessCheck', () => {
+  it('is decorative: nothing for a screen reader', async () => {
+    const { SuccessCheck } = await import('./success-check');
+    const { container } = await render(<SuccessCheck />);
+    expect(
+      container.querySelector('[data-slot="success-check"]')?.getAttribute('aria-hidden'),
+    ).toBe('true');
+  });
+});

@@ -14,7 +14,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   DEFAULT_BOOKING_POLICY,
-  buildCalendar,
   canProposeTime,
   canStudentCancel,
   formatDayShort,
@@ -44,6 +43,7 @@ import { toast } from '@videdoo/ui/components/ui/toast';
 import { SlotPicker } from '~/components/slot-picker';
 import { errorCode } from '~/lib/errors';
 import { useLanguageNames } from '~/lib/language-names';
+import { downloadLessonIcs } from '~/lib/lesson-ics';
 import { useMoney } from '~/lib/use-money';
 import type { StudentLesson } from '~/lib/student-lessons';
 import { useCurrentUser } from './current-user';
@@ -246,31 +246,6 @@ export function RescheduleDialog({
   );
 }
 
-/** Downloads one lesson as an `.ics` file (same event id as the calendar feed). */
-function downloadIcs(lesson: StudentLesson, title: string) {
-  const text = buildCalendar(
-    [
-      {
-        uid: `lesson-${lesson._id}@videdoo`,
-        sequence: 0,
-        status: lesson.status === 'confirmed' ? 'CONFIRMED' : 'TENTATIVE',
-        startsAt: lesson.startsAt,
-        endsAt: lesson.endsAt,
-        summary: title,
-        url: `${window.location.origin}/lesson/${lesson._id}`,
-        alarmMinutes: 10,
-      },
-    ],
-    { name: 'videdoo', now: Date.now() },
-  );
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'videdoo-lesson.ics';
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 /**
  * The row's overflow menu (spec §8.5): Reschedule, Cancel, Report a problem, Message teacher, Add
  * to calendar, each only when it applies.
@@ -333,7 +308,17 @@ export function LessonMenu({ lesson, now }: { lesson: StudentLesson; now: number
             {t('lessonsPage.menu.message')}
           </DropdownMenuItem>
           {inCalendar ? (
-            <DropdownMenuItem onClick={() => downloadIcs(lesson, title)}>
+            <DropdownMenuItem
+              onClick={() =>
+                downloadLessonIcs({
+                  id: lesson._id,
+                  startsAt: lesson.startsAt,
+                  endsAt: lesson.endsAt,
+                  title,
+                  confirmed: lesson.status === 'confirmed',
+                })
+              }
+            >
               <CalendarPlusIcon aria-hidden="true" />
               {t('lessonsPage.menu.calendar')}
             </DropdownMenuItem>

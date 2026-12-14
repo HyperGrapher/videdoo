@@ -511,7 +511,44 @@
       "videoLabel": "{{name}} tanıtım videosu",
       "bookTitle": "Ders ayırt",
       "stats": "Verilen ders",
-      "noRatings": "Henüz değerlendirme yok"
+      "noRatings": "Henüz değerlendirme yok",
+      "breadcrumb": "Gezinti yolu",
+      "sectionsLabel": "Profil bölümleri",
+      "tabs": {
+        "about": "Hakkında",
+        "schedule": "Program",
+        "reviews": "Yorumlar",
+        "resume": "Özgeçmiş"
+      },
+      "ownTitle": "Öğrenciler seni böyle görüyor",
+      "ownBody": "Öğrenciler bu sayfayı aramada bulur. Gördüklerini fiyatlarından ve takviminden değiştirebilirsin.",
+      "editPricing": "Fiyatları düzenle",
+      "editAvailability": "Müsaitliği düzenle",
+      "replyMinutes": "Yaklaşık {{count}} dk içinde yanıtlar",
+      "replyHours": "Yaklaşık {{count}} sa içinde yanıtlar",
+      "schedule": "Müsaitlik",
+      "scheduleNote": "{{minutes}} dakikalık dersler için boş saatler",
+      "legendFree": "Boş saat: ders ayırmak için seç",
+      "moreTimes": "+{{count}} daha",
+      "showFewer": "Daha az göster",
+      "modeInstant": "Anında rezervasyon: dersin, ayırdığın anda onaylanır.",
+      "modeRequest": "Rezervasyon isteği: öğretmenin yanıtlamak için 48 saati var.",
+      "lengthLabel": "Ders süresi",
+      "packageChip": "{{count}} ders · −%{{discount}}",
+      "packagesNote": "Paketler 6 ay geçerlidir.",
+      "bookTrial": "Deneme dersi ayır",
+      "bookLesson": "Ders ayır",
+      "policy": "Dersten 24 saat öncesine kadar ücretsiz iptal. Dersler kaydedilir ve 7 gün saklanır.",
+      "statsTitle": "Öğretmen istatistikleri",
+      "statLessons": "Verilen ders",
+      "statAttendance": "Katılım",
+      "statOnTime": "Zamanında yüklenen kayıtlar",
+      "statSince": "Öğretmenlik başlangıcı",
+      "resume": "Özgeçmiş",
+      "resumeType": {
+        "professional": "Profesyonel öğretmen: nitelikleri başvuru sırasında videdoo tarafından kontrol edildi.",
+        "community": "Topluluk öğretmeni."
+      }
     },
     "titleFor": "{{language}} öğretmenleri",
     "subtitle": "saatler {{zone}} diliminde",
@@ -798,7 +835,8 @@
     "kinds": {
       "trial": "Deneme dersi",
       "single": "Tek ders",
-      "package": "Paketimden ({{left}} kaldı)"
+      "package": "Paketimden ({{left}} kaldı)",
+      "packageShort": "Paketimden"
     },
     "language": "Dil",
     "duration": "Süre",
@@ -837,7 +875,7 @@
       "chooseTime": "Önce bir saat seçin.",
       "noteLong": "Not en çok 500 karakter olabilir.",
       "INSUFFICIENT_FUNDS": "Yeterli krediniz yok.",
-      "SLOT_TAKEN": "Bu saat artık boş değil. Lütfen başka bir saat seçin.",
+      "SLOT_TAKEN": "Bu saat az önce alındı. Listeden başka bir saat seç.",
       "STUDENT_BUSY": "Bu saatte zaten bir dersiniz var.",
       "TOO_FAR_AHEAD": "Bu tarih ders ayırtmak için çok ileride.",
       "OWN_LESSON": "Kendinize ders ayırtamazsınız.",
@@ -856,7 +894,51 @@
       "UNAUTHENTICATED": "Lütfen yeniden giriş yapın.",
       "FORBIDDEN": "Bunu yapmaya yetkiniz yok.",
       "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
-    }
+    },
+    "pageTitle": "{{name}} ile ders ayır",
+    "pageTitleLoading": "Ders ayır",
+    "backToProfile": "{{name}} profiline dön",
+    "ownTitle": "Ders ayır",
+    "viewProfile": "Profilini gör",
+    "stepsLabel": "Rezervasyon adımları",
+    "steps": {
+      "type": "Ders türü",
+      "time": "Saat seç",
+      "about": "{{name}} öğretmene kendini anlat"
+    },
+    "kindNotes": {
+      "trial": "Her öğretmenle bir kez",
+      "single": "Normal bir ders",
+      "package": "Önceden ödediğin dersler"
+    },
+    "days": "Haftanın günleri",
+    "timesCount_one": "{{count}} boş saat",
+    "timesCount_other": "{{count}} boş saat",
+    "parts": {
+      "morning": "Sabah",
+      "afternoon": "Öğleden sonra",
+      "evening": "Akşam"
+    },
+    "learningTitle": "Öğrenme profilin",
+    "summary": {
+      "title": "Özet",
+      "lesson": "Süre",
+      "when": "Zaman",
+      "noTime": "Bir saat seç",
+      "mode": "Rezervasyon",
+      "instant": "Hemen onaylanır",
+      "request": "İstek",
+      "total": "Toplam",
+      "fromPackage": "Paketinden",
+      "walletAfter": "Rezervasyondan sonra cüzdan: {{before}} kredinin {{after}} kredisi",
+      "needMore": "{{amount}} daha gerekiyor.",
+      "holdInstant": "Krediler ders onaylanana kadar tutulur, sonra öğretmene ödenir.",
+      "policy": "Dersten 24 saat öncesine kadar ücretsiz iptal."
+    },
+    "toastConfirmed": "Ders ayrıldı",
+    "toastRequested": "İstek gönderildi",
+    "doneRequestedNote": "Yanıtladığında bildirim alacaksın.",
+    "backHome": "Ana sayfaya dön"
   },
   "lessons": {
     "title": "{{name}} ile {{language}}",
@@ -1628,7 +1710,10 @@
     "summary": "Ders puanları",
     "noRatings": "Henüz puan yok.",
     "ratingCount_one": "{{count}} puan",
-    "ratingCount_other": "{{count}} puan"
+    "ratingCount_other": "{{count}} puan",
+    "distributionRow": "{{stars}} yıldız: {{count}} puan",
+    "showAll": "{{count}} yorumun hepsini göster",
+    "showFewer": "Daha az yorum göster"
   },
   "adminIssues": {
     "title": "Sorunlar",

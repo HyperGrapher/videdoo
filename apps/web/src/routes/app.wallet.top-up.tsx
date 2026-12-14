@@ -12,12 +12,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@videdoo/ui/components
 import { Checkbox } from '@videdoo/ui/components/ui/checkbox';
 import { Field, FieldLabel } from '@videdoo/ui/components/ui/field';
 import { RouterLink } from '~/components/router-link';
+import { safeRedirect } from '~/lib/redirect';
 import { useMoney } from '~/lib/use-money';
 
 export const Route = createFileRoute('/app/wallet/top-up')({
   validateSearch: (search: Record<string, unknown>) => {
     const credits = Number(search['credits']);
-    return { credits: Number.isFinite(credits) ? credits : undefined };
+    // Where to go after paying or cancelling (the booking page sends people here and takes them back).
+    const back = safeRedirect(search['return'], '');
+    return {
+      credits: Number.isFinite(credits) ? credits : undefined,
+      return: back === '' ? undefined : back,
+    };
   },
   component: TopUp,
 });
@@ -31,7 +37,7 @@ function errorCode(error: unknown): string | undefined {
 function TopUp() {
   const { t } = useTranslation('common');
   const money = useMoney();
-  const { credits: requested } = Route.useSearch();
+  const { credits: requested, return: returnTo } = Route.useSearch();
 
   if (!money.packsCredits) {
     return <p className="text-sm text-muted-foreground">{t('wallet.loading')}</p>;
@@ -42,12 +48,20 @@ function TopUp() {
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">{t('wallet.checkout.title')}</h1>
-      <Checkout key={credits} credits={credits} packs={packs} />
+      <Checkout key={credits} credits={credits} packs={packs} returnTo={returnTo} />
     </>
   );
 }
 
-function Checkout({ credits, packs }: { credits: number; packs: number[] }) {
+function Checkout({
+  credits,
+  packs,
+  returnTo,
+}: {
+  credits: number;
+  packs: number[];
+  returnTo: string | undefined;
+}) {
   const { t } = useTranslation('common');
   const money = useMoney();
   const navigate = useNavigate();
@@ -82,7 +96,8 @@ function Checkout({ credits, packs }: { credits: number; packs: number[] }) {
                 idempotencyKey: attemptKey,
                 simulateFailure: values.simulateFailure,
               });
-              await navigate({ to: '/app/wallet', search: { added: values.credits } });
+              if (returnTo) await navigate({ href: returnTo });
+              else await navigate({ to: '/app/wallet', search: { added: values.credits } });
             } catch (error) {
               setFailed(errorCode(error) === 'PAYMENT_FAILED' ? 'payment' : 'other');
             }
@@ -132,7 +147,10 @@ function Checkout({ credits, packs }: { credits: number; packs: number[] }) {
                 ? t('wallet.checkout.paying')
                 : t('wallet.checkout.pay', { price })}
             </Button>
-            <RouterLink href="/app/wallet" className={buttonVariants({ variant: 'ghost' })}>
+            <RouterLink
+              href={returnTo ?? '/app/wallet'}
+              className={buttonVariants({ variant: 'ghost' })}
+            >
               {t('wallet.checkout.cancel')}
             </RouterLink>
           </div>
@@ -144,7 +162,7 @@ function Checkout({ credits, packs }: { credits: number; packs: number[] }) {
             {packs.map((pack) => (
               <li key={pack}>
                 <RouterLink
-                  href={`/app/wallet/top-up?credits=${pack}`}
+                  href={`/app/wallet/top-up?credits=${pack}${returnTo ? `&return=${encodeURIComponent(returnTo)}` : ''}`}
                   aria-current={pack === credits ? 'true' : undefined}
                   className={buttonVariants({
                     variant: pack === credits ? 'default' : 'outline',

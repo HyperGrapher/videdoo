@@ -207,9 +207,7 @@ test.describe('teachers', () => {
     const visitorPage = await visitor.newPage();
     await mockR2(visitorPage);
     await visitorPage.goto('/teachers');
-    await expect(
-      visitorPage.getByRole('link', { name: 'Ela Student', exact: true }),
-    ).toBeVisible();
+    await expect(visitorPage.getByRole('link', { name: 'Ela Student', exact: true })).toBeVisible();
     await expect(visitorPage.getByRole('link', { name: 'Sign in' })).toBeVisible();
     await visitorPage.goto(profilePath);
     await expect(visitorPage.getByTestId('teacher-name')).toHaveText('Ela Student');
@@ -396,7 +394,10 @@ test.describe('teachers', () => {
     // No match: the empty state with the filter as a removable chip.
     await page.goto('/teachers?language=de&specialty=exam');
     await expect(page.getByTestId('teachers-empty')).toContainText('No teachers match');
-    await page.getByTestId('teachers-empty').getByRole('button', { name: /Remove filter: German/ }).click();
+    await page
+      .getByTestId('teachers-empty')
+      .getByRole('button', { name: /Remove filter: German/ })
+      .click();
     await expect(page).not.toHaveURL(/language=/);
 
     // The top-bar search is gone (design spec §6.1); /teachers?q= still filters by name and specialty.
