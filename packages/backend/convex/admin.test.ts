@@ -343,3 +343,37 @@ describe('admin settings', () => {
     expect(audit).toHaveLength(2);
   });
 });
+
+describe('admin overview', () => {
+  it('counts what waits for an admin, and only an admin can read it', async () => {
+    const { t, as, ids } = await setup();
+    expect(await as.admin.query(api.admin.overview, {})).toEqual({
+      applications: 0,
+      payouts: 0,
+      issues: 0,
+      reports: 0,
+      capped: 100,
+    });
+    await t.run(async (ctx) => {
+      await ctx.db.insert('payouts', {
+        teacherId: ids.teacher,
+        amountCents: 1000,
+        method: 'simulated',
+        status: 'requested',
+        requestKey: 'a',
+        requestedAt: NOW,
+      });
+      await ctx.db.insert('payouts', {
+        teacherId: ids.teacher,
+        amountCents: 500,
+        method: 'simulated',
+        status: 'paid',
+        requestKey: 'b',
+        requestedAt: NOW,
+        paidAt: NOW,
+      });
+    });
+    expect((await as.admin.query(api.admin.overview, {})).payouts).toBe(1);
+    await expect(as.student.query(api.admin.overview, {})).rejects.toThrow();
+  });
+});

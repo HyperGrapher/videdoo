@@ -59,7 +59,13 @@
     "messagesUnread": "Messages, {{count}} unread",
     "notificationsUnread": "Notifications, {{count}} unread",
     "modeTeach": "Teach",
-    "modeAdmin": "Admin"
+    "modeAdmin": "Admin",
+    "publicNav": "Site navigation",
+    "findTeacher": "Find a teacher",
+    "howItWorks": "How it works",
+    "becomeTeacher": "Become a teacher",
+    "getStarted": "Get started",
+    "logIn": "Log in"
   },
   "theme": {
     "light": "Light",
@@ -272,14 +278,44 @@
     "subtitle": "Find a teacher, book a lesson and learn in your browser. Every lesson is recorded so you can watch it again.",
     "signUp": "Create an account",
     "signIn": "Sign in",
-    "openApp": "Open the app",
+    "openApp": "Open app",
     "stepsTitle": "How it works",
-    "step1Title": "Find a teacher",
-    "step1Body": "Search by language, price and time. Book a trial lesson to start.",
-    "step2Title": "Join in your browser",
-    "step2Body": "No download for students. Lessons are peer to peer and recorded.",
-    "step3Title": "Review and improve",
-    "step3Body": "Watch the recording and use the shared notebook after each lesson."
+    "step1Title": "Find your teacher",
+    "step1Body": "Filter by language, price, time and specialty. Watch intro videos and read reviews from other students.",
+    "step2Title": "Book a time that suits you",
+    "step2Body": "Times are shown in your time zone. Tell the teacher your level and goals, and pay with credits.",
+    "step3Title": "Join from your browser",
+    "step3Body": "No download for students. Slides, a shared board, notes and chat are all in the lesson room.",
+    "eyebrow": "Live 1-on-1 lessons, right in your browser",
+    "searchLabel": "Pick a language",
+    "proof": "4.9 average from 1,200 lessons · Trial lessons from 5 credits",
+    "proofLabel": "Rated 4.9 out of 5",
+    "stepsIntro": "Three steps from finding a teacher to your first lesson.",
+    "featuresTitle": "Everything a lesson needs",
+    "f1Title": "Every lesson recorded",
+    "f1Body": "Watch, download or delete your recording for 7 days. Chat messages jump to their moment in the video.",
+    "f2Title": "One notebook per teacher",
+    "f2Body": "Vocabulary, corrections and homework that you and your teacher both edit, in and between lessons.",
+    "f3Title": "Write on the board",
+    "f3Body": "When your teacher lets you draw, fill in worksheets and practise new scripts by hand.",
+    "f4Title": "Works on a weak line",
+    "f4Body": "Switch to audio only and the slides keep working. Rejoin with one click if the call drops.",
+    "f5Title": "In your calendar",
+    "f5Body": "A private calendar link keeps Google Calendar or Outlook up to date with your lessons.",
+    "f6Title": "Fair for both sides",
+    "f6Body": "24-hour free cancellation, a clear no-show rule and help when something goes wrong.",
+    "teachTitle": "Teach on videdoo",
+    "teachBody": "Apply as a Professional teacher or a Community tutor. Teach from the videdoo desktop app for Windows with slides, a board, a second camera and screen share. Your recordings upload in the background.",
+    "seeStudio": "See the studio",
+    "demoLabel": "A sample lesson",
+    "demoTitle": "Der, die oder das?",
+    "demoSub": "Choose the right article",
+    "demoTeacher": "Anna",
+    "demoYou": "You",
+    "demoRecorded": "Recorded",
+    "demoRecordedSub": "Watch again for 7 days",
+    "demoNotebook": "Added to notebook",
+    "demoNotebookSub": "das Fenster · the window"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -307,7 +343,24 @@
   "admin": {
     "title": "Admin home",
     "body": "Applications, issues and payouts will appear here.",
-    "accessOk": "Server-side admin check passed for {{name}}."
+    "accessOk": "Server-side admin check passed for {{name}}.",
+    "density": {
+      "label": "Row density",
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    },
+    "tiles": {
+      "applications": "Applications to review",
+      "applicationsSub": "Waiting for a decision",
+      "payouts": "Payouts to pay",
+      "payoutsSub": "Requested by teachers",
+      "issues": "Escalated issues",
+      "issuesSub": "Need an admin decision",
+      "reports": "Open reports",
+      "reportsSub": "People reported by others",
+      "cappedSub": "At least this many",
+      "sections": "Sections"
+    }
   },
   "welcome": {
     "title": "Welcome to videdoo",
@@ -508,7 +561,25 @@
     "apply": "Start your application",
     "continue": "Continue your application",
     "signUp": "Sign up to apply",
-    "goTeach": "Open the teacher area"
+    "goTeach": "Open the teacher area",
+    "eyebrow": "For teachers",
+    "compareTitle": "Two ways to teach",
+    "professionalPoint1": "Upload a teaching certificate or diploma",
+    "professionalPoint2": "The team checks it before you go live",
+    "professionalPoint3": "Higher price limits per lesson",
+    "communityPoint1": "Native speakers and conversation partners",
+    "communityPoint2": "No certificate needed",
+    "communityPoint3": "Prices stay in a friendly range",
+    "requirementsTitle": "What you need",
+    "req1": "You are 18 or older",
+    "req2": "You speak the language you teach well, and can explain it",
+    "req3": "A clear photo and a short intro video",
+    "req4": "A Windows PC with a webcam and a microphone for the videdoo studio",
+    "req5": "A stable internet connection",
+    "step4Title": "Teach and get paid",
+    "step4Body": "Teach from the desktop studio. Earnings arrive in your wallet after each lesson and you can request a payout.",
+    "ctaTitle": "Ready to start?",
+    "ctaBody": "Applying takes about ten minutes. You can save a draft and come back."
   },
   "teachers": {
     "title": "Find a teacher",
@@ -1446,7 +1517,8 @@
       "weak": "weak",
       "bad": "poor",
       "tip": "Close other apps or tabs that use the internet.",
-      "suggest": "Your connection is poor. Try Audio only."
+      "suggest": "Your connection is poor. Try Audio only.",
+      "switch": "Switch to audio only"
     },
     "recording": "Recording",
     "selfView": "You",
@@ -1634,6 +1706,12 @@
         "homework": "Homework",
         "menu": "Add this message to the notebook"
       }
+    },
+    "banner": {
+      "dismiss": "Dismiss"
+    },
+    "tabs": {
+      "unread": "{{count}} unread"
     }
   },
   "notes": {
@@ -2008,6 +2086,11 @@
       "REASON_REQUIRED": "Write a reason of at least 5 characters.",
       "INSUFFICIENT_FUNDS": "The wallet cannot go below zero.",
       "INVALID_ACCOUNT": "Only wallets can be corrected."
+    },
+    "columns": {
+      "when": "When",
+      "type": "Movement",
+      "amount": "Credits"
     }
   },
   "adminLessons": {
@@ -2038,6 +2121,12 @@
       "holdback": "Held back",
       "recording": "Recording",
       "issue": "Issue"
+    },
+    "columns": {
+      "lesson": "Teacher · student",
+      "when": "When",
+      "price": "Price",
+      "status": "Status"
     }
   },
   "adminUsers": {
@@ -2123,7 +2212,13 @@
     "title": "Audit log",
     "intro": "Every admin action, newest first.",
     "filter": "Filter by action",
-    "empty": "Nothing recorded."
+    "empty": "Nothing recorded.",
+    "columns": {
+      "when": "When",
+      "action": "Action",
+      "actor": "Who",
+      "target": "What"
+    }
   },
   "mode": {
     "switchToTeaching": "Switch to teaching",
@@ -2442,5 +2537,12 @@
       "refundCredits": "{{name}} gets {{credits}} back.",
       "refundPackage": "The lesson goes back to {{name}}'s package."
     }
+  },
+  "footer": {
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "recordingNotice": "Recording notice",
+    "credits": "Credits are simulated and have no cash value in v1.",
+    "copyright": "© 2026 videdoo"
   }
 }

@@ -27,7 +27,7 @@ export function VideoTile({
     if (stream) void element.play().catch(() => {});
   }, [stream]);
   return (
-    <div className={cn('relative overflow-hidden rounded-xl bg-muted', className)}>
+    <div className={cn('relative overflow-hidden rounded-2xl bg-muted', className)}>
       {/* Lesson video has no captions: it is a live call. */}
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption */}
       <video

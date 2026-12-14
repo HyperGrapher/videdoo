@@ -125,7 +125,7 @@ test.describe('teachers', () => {
     test.setTimeout(180_000);
     await mockR2(page);
     await signInAs(page, 'student', '/become-a-teacher');
-    await page.getByRole('link', { name: 'Start your application' }).click();
+    await page.getByRole('link', { name: 'Start your application' }).first().click();
     await expect(page).toHaveURL(/\/teach\/apply/);
     // The page is outside the teacher area: a student can open it and keeps the student navigation.
     await expect(
@@ -209,7 +209,7 @@ test.describe('teachers', () => {
     await mockR2(visitorPage);
     await visitorPage.goto('/teachers');
     await expect(visitorPage.getByRole('link', { name: 'Ela Student', exact: true })).toBeVisible();
-    await expect(visitorPage.getByRole('link', { name: 'Sign in' })).toBeVisible();
+    await expect(visitorPage.getByRole('link', { name: 'Log in' })).toBeVisible();
     await visitorPage.goto(profilePath);
     await expect(visitorPage.getByTestId('teacher-name')).toHaveText('Ela Student');
     const prices = visitorPage.getByTestId('teacher-prices');

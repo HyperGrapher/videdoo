@@ -140,6 +140,8 @@ async function videoBlue(page: Page) {
 
 /** Drags a line across the middle of a canvas-like element. */
 async function drawLine(page: Page, target: Locator, from = [0.3, 0.45], to = [0.7, 0.55]) {
+  // Clicking a button below the picture (undo) scrolls the page; bring the picture back first.
+  await target.scrollIntoViewIfNeeded();
   const box = (await target.boundingBox())!;
   const at = (point: number[]) => [box.x + box.width * point[0]!, box.y + box.height * point[1]!];
   const [x0, y0] = at(from);

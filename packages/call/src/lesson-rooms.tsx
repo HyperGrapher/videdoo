@@ -7,6 +7,7 @@ import { LessonNotesPanel, NotebookPanel, useAddToNotebook } from './notes/notes
 import { RoomView } from './call-room';
 import { ChatPanel } from './chat/chat-panel';
 import { useLessonChat } from './chat/use-lesson-chat';
+import { useChatUnread } from './chat/use-unread';
 import { InkToolbar } from './slides/ink-toolbar';
 import { SlideView } from './slides/slide-view';
 import { useRoomSlides } from './slides/use-room-slides';
@@ -47,6 +48,7 @@ function TeacherRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
   const chat = useLessonChat(lessonId, 'teacher', useChannel(call));
   const notebook = useAddToNotebook(lessonId);
   const { compositor } = studio;
+  const panel = useChatUnread(chat.items, 'slides');
 
   return (
     <RoomView
@@ -83,7 +85,7 @@ function TeacherRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
       }
       sidebar={
         call.joined ? (
-          <Tabs defaultValue="slides">
+          <Tabs value={panel.tab} onValueChange={panel.onTabChange}>
             <TabsList aria-label={t('call.studio.tabs.label')}>
               <TabsTrigger value="slides" data-testid="tab-slides">
                 {t('call.studio.tabs.slides')}
@@ -96,6 +98,20 @@ function TeacherRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
               </TabsTrigger>
               <TabsTrigger value="chat" data-testid="tab-chat">
                 {t('call.studio.tabs.chat')}
+                {panel.unread > 0 ? (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      data-testid="chat-unread"
+                      className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-semibold text-brand-foreground"
+                    >
+                      {panel.unread}
+                    </span>
+                    <span className="sr-only">
+                      , {t('call.tabs.unread', { count: panel.unread })}
+                    </span>
+                  </>
+                ) : null}
               </TabsTrigger>
             </TabsList>
             <TabsContent value="slides">
@@ -131,6 +147,7 @@ function StudentRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
   const slides = useRoomSlides(call, lessonId);
   const chat = useLessonChat(lessonId, 'student', channel);
   const notebook = useAddToNotebook(lessonId);
+  const panel = useChatUnread(chat.items, 'notes');
   const layout = useCallStore((s) => s.layout);
   const screenShare = useCallStore((s) => s.screenShare);
   const studentPen = useCallStore((s) => s.studentPen);
@@ -164,7 +181,7 @@ function StudentRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
               drawing={penOn}
               onPointer={pen.onPointer}
               testId="student-slide"
-              className="w-full rounded-xl border bg-white"
+              className="w-full rounded-2xl border bg-white"
             />
           ) : null}
           {slideVisible && view.failed ? (
@@ -204,7 +221,7 @@ function StudentRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
       )}
       sidebar={
         call.joined ? (
-          <Tabs defaultValue="notes">
+          <Tabs value={panel.tab} onValueChange={panel.onTabChange}>
             <TabsList aria-label={t('call.studio.tabs.label')}>
               <TabsTrigger value="notes" data-testid="tab-notes">
                 {t('call.studio.tabs.notes')}
@@ -214,6 +231,20 @@ function StudentRoom({ lessonId }: { lessonId: Id<'lessons'> }) {
               </TabsTrigger>
               <TabsTrigger value="chat" data-testid="tab-chat">
                 {t('call.studio.tabs.chat')}
+                {panel.unread > 0 ? (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      data-testid="chat-unread"
+                      className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-semibold text-brand-foreground"
+                    >
+                      {panel.unread}
+                    </span>
+                    <span className="sr-only">
+                      , {t('call.tabs.unread', { count: panel.unread })}
+                    </span>
+                  </>
+                ) : null}
               </TabsTrigger>
             </TabsList>
             <TabsContent value="notes">
