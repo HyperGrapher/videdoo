@@ -2070,6 +2070,22 @@
       "paid": "Paid",
       "rejected": "Rejected"
     },
+    "search": "Find a teacher",
+    "pending": "{{count}} waiting · {{amount}} in total",
+    "payTitle": "Pay {{amount}} to {{teacher}}?",
+    "payBody": "Pay it outside the app first, then confirm. The credits leave the teacher's earnings balance.",
+    "rejectTitle": "Reject {{amount}} for {{teacher}}?",
+    "rejectBody": "The credits go back to the teacher, and they see your reason.",
+    "actionsFor": "Actions for {{name}}",
+    "columns": {
+      "teacher": "Teacher",
+      "amount": "Amount",
+      "requested": "Requested",
+      "details": "Details",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "noMatch": "No payout matches.",
     "empty": "Nothing here.",
     "requestedAt": "Requested {{time}}",
     "paidAt": "paid {{time}}",

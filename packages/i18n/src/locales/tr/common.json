@@ -2070,6 +2070,22 @@
       "paid": "Ödenen",
       "rejected": "Reddedilen"
     },
+    "search": "Öğretmen bul",
+    "pending": "{{count}} bekliyor · toplam {{amount}}",
+    "payTitle": "{{teacher}} için {{amount}} ödensin mi?",
+    "payBody": "Önce uygulama dışında öde, sonra onayla. Krediler öğretmenin kazanç bakiyesinden düşer.",
+    "rejectTitle": "{{teacher}} için {{amount}} reddedilsin mi?",
+    "rejectBody": "Krediler öğretmene geri döner ve gerekçeni görür.",
+    "actionsFor": "{{name}} için işlemler",
+    "columns": {
+      "teacher": "Öğretmen",
+      "amount": "Tutar",
+      "requested": "İstendi",
+      "details": "Ayrıntı",
+      "status": "Durum",
+      "actions": "İşlemler"
+    },
+    "noMatch": "Eşleşen ödeme yok.",
     "empty": "Burada bir şey yok.",
     "requestedAt": "Talep: {{time}}",
     "paidAt": "ödeme: {{time}}",
